@@ -4,6 +4,7 @@ import { Download } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 
 import { Badge } from "@/components/ui/Badge";
+import { Banner } from "@/components/ui/Banner";
 import { Button } from "@/components/ui/Button";
 import { Dialog } from "@/components/ui/Dialog";
 import { Field, inputClass } from "@/components/ui/Field";
@@ -220,7 +221,7 @@ export function VllmPicker({
       ) : (
         <p className="px-5 py-4 text-sm text-stone-500">No vLLM on this machine yet: install one to continue.</p>
       )}
-      {remove.error && <p className="px-5 pb-3 text-sm text-rose-700">{message(remove.error)}</p>}
+      {remove.error && <Banner tone="error" compact className="mx-5 mb-3">{message(remove.error)}</Banner>}
       <div className="flex items-center justify-between gap-3 border-t border-line px-5 py-3">
         <span className="text-xs text-stone-500">
           Installs found on the machine are reused as they are. New versions install alongside them.
@@ -292,7 +293,7 @@ function InstallDialog({
       {options.isLoading ? (
         <Spinner label="Loading published versions…" />
       ) : options.error ? (
-        <p className="text-sm text-rose-700">{message(options.error)}</p>
+        <Banner tone="error" compact>{message(options.error)}</Banner>
       ) : (
         <div className="space-y-5">
           <p className="text-sm text-stone-600">
@@ -379,7 +380,7 @@ function InstallDialog({
             </div>
           )}
           {start.error && (
-            <p className="text-sm text-rose-700">{message(start.error)}</p>
+            <Banner tone="error" compact>{message(start.error)}</Banner>
           )}
           <div className="flex justify-end gap-2">
             <Button variant="secondary" onClick={onClose}>
@@ -458,7 +459,7 @@ function InstallLog({
               {elapsed(d.started_at, d.finished_at)}
             </span>
           </div>
-          {d.error && <p className="text-sm text-rose-700">{d.error}</p>}
+          {d.error && <Banner tone="error" compact>{d.error}</Banner>}
           <pre
             ref={pre}
             className="h-80 overflow-auto rounded-md bg-stone-950 p-3 font-mono text-xs leading-relaxed text-stone-100"

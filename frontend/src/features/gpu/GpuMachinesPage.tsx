@@ -13,6 +13,7 @@ import {
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 
+import { Banner } from "@/components/ui/Banner";
 import { Button, buttonClass } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { Dialog } from "@/components/ui/Dialog";
@@ -450,9 +451,7 @@ export function GpuMachinesPage() {
               </div>
             </div>
             {recheck.error && (
-              <p className="px-5 pb-3 text-sm text-rose-700">
-                {String((recheck.error as Error).message)}
-              </p>
+              <Banner tone="error" compact className="mx-5 mb-3">{String((recheck.error as Error).message)}</Banner>
             )}
 
             {!rows.length ? (
@@ -507,9 +506,7 @@ export function GpuMachinesPage() {
           </ul>
         )}
         {remove.error && (
-          <p className="mt-2 text-sm text-rose-700">
-            {String((remove.error as Error).message)}
-          </p>
+          <Banner tone="error" compact className="mt-3">{String((remove.error as Error).message)}</Banner>
         )}
         <div className="mt-5 flex justify-end gap-2">
           <Button variant="secondary" onClick={() => setConfirmRemove(false)}>

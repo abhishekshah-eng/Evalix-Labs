@@ -4,6 +4,7 @@ import { Download, FolderSearch, KeyRound, Search } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
 import { Badge } from "@/components/ui/Badge";
+import { Banner } from "@/components/ui/Banner";
 import { Button } from "@/components/ui/Button";
 import { Dialog } from "@/components/ui/Dialog";
 import { Field, inputClass } from "@/components/ui/Field";
@@ -360,7 +361,7 @@ function HubAdd({
         <Spinner label="Reading the repo on Hugging Face…" />
       )}
       {lookup.error && (
-        <p className="text-sm text-rose-700">{message(lookup.error)}</p>
+        <Banner tone="error" compact>{message(lookup.error)}</Banner>
       )}
       {lookup.data && (
         <LookupCard
@@ -474,20 +475,24 @@ function LookupCard({
           ))}
         </ul>
       )}
-      {(info.warnings.length > 0 || info.already) && (
-        <ul className="space-y-1 border-t border-line bg-amber-50/60 px-4 py-2 text-xs text-amber-900">
+      {(info.warnings.length > 0 || info.already || !!error) && (
+        <div className="space-y-2 border-t border-line p-3">
           {info.already && (
-            <li>This model at this version is already on the machine.</li>
+            <Banner tone="info" compact>
+              This model at this version is already on the machine.
+            </Banner>
           )}
           {info.warnings.map((w) => (
-            <li key={w}>{w}</li>
+            <Banner key={w} tone="warning" compact>
+              {w}
+            </Banner>
           ))}
-        </ul>
-      )}
-      {!!error && (
-        <p className="border-t border-line px-4 py-2 text-sm text-rose-700">
-          {message(error)}
-        </p>
+          {!!error && (
+            <Banner tone="error" compact>
+              {message(error)}
+            </Banner>
+          )}
+        </div>
       )}
     </div>
   );
@@ -550,7 +555,7 @@ function HfTokenControl() {
             />
           </Field>
           {save.error && (
-            <p className="text-sm text-rose-700">{message(save.error)}</p>
+            <Banner tone="error" compact>{message(save.error)}</Banner>
           )}
           <div className="flex justify-between gap-2">
             {s?.source === "saved" ? (
@@ -635,10 +640,10 @@ function FolderAdd({
         are never changed or deleted.
       </p>
       {add.error && (
-        <p className="text-sm text-rose-700">{message(add.error)}</p>
+        <Banner tone="error" compact>{message(add.error)}</Banner>
       )}
       {scan.error && (
-        <p className="text-sm text-rose-700">{message(scan.error)}</p>
+        <Banner tone="error" compact>{message(scan.error)}</Banner>
       )}
       {scan.isSuccess && !found.length && (
         <p className="text-sm text-stone-500">
@@ -736,7 +741,7 @@ function ModelLog({
               {d.path}
             </span>
           </div>
-          {d.error && <p className="text-sm text-rose-700">{d.error}</p>}
+          {d.error && <Banner tone="error" compact>{d.error}</Banner>}
           <pre
             ref={pre}
             className="h-80 overflow-auto rounded-md bg-stone-950 p-3 font-mono text-xs leading-relaxed text-stone-100"
@@ -800,7 +805,7 @@ function RemoveModelDialog({
           </p>
         )}
         {remove.error && (
-          <p className="text-rose-700">{message(remove.error)}</p>
+          <Banner tone="error" compact>{message(remove.error)}</Banner>
         )}
         <div className="flex justify-end gap-2">
           <Button variant="secondary" onClick={onClose}>

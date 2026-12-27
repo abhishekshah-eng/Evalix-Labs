@@ -12,10 +12,10 @@ import { useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 
 import { Badge } from "@/components/ui/Badge";
+import { Banner } from "@/components/ui/Banner";
 import { Button } from "@/components/ui/Button";
 import { Card, CardHeader } from "@/components/ui/Card";
 import { Dialog } from "@/components/ui/Dialog";
-import { Notice } from "@/components/ui/Notice";
 import { MetaLine, PageHeader } from "@/components/ui/PageHeader";
 import { StatTile } from "@/components/ui/StatTile";
 import { ErrorState, Spinner } from "@/components/ui/States";
@@ -116,10 +116,9 @@ export function MachineDetailPage() {
       />
 
       {m.status === "unreachable" && check?.error && (
-        <Notice
-          icon={<XCircle className="h-4 w-4" />}
-          label="Couldn't connect"
-          tone="amber"
+        <Banner
+          tone="error"
+          title="Couldn't connect"
           action={
             check.error.includes("host key") ? (
               <Button
@@ -133,7 +132,7 @@ export function MachineDetailPage() {
           }
         >
           {check.error}
-        </Notice>
+        </Banner>
       )}
 
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
@@ -191,9 +190,7 @@ export function MachineDetailPage() {
           the machine is changed or deleted.
         </p>
         {remove.error && (
-          <p className="mt-2 text-sm text-rose-700">
-            {String((remove.error as Error).message)}
-          </p>
+          <Banner tone="error" compact className="mt-3">{String((remove.error as Error).message)}</Banner>
         )}
         <div className="mt-5 flex justify-end gap-2">
           <Button variant="secondary" onClick={() => setConfirmDelete(false)}>
@@ -437,7 +434,7 @@ function HostKeyDialog({
       {scan.isLoading ? (
         <Spinner label="Reading the machine's key…" />
       ) : scan.error ? (
-        <p className="text-sm text-rose-700">{(scan.error as Error).message}</p>
+        <Banner tone="error" compact>{(scan.error as Error).message}</Banner>
       ) : current ? (
         <div className="space-y-4 text-sm">
           <dl className="grid gap-2 sm:grid-cols-[110px_1fr]">
@@ -462,7 +459,7 @@ function HostKeyDialog({
             </p>
           )}
           {trust.error && (
-            <p className="text-rose-700">{(trust.error as Error).message}</p>
+            <Banner tone="error" compact>{(trust.error as Error).message}</Banner>
           )}
           <div className="flex justify-end gap-2">
             <Button variant="secondary" onClick={onClose}>

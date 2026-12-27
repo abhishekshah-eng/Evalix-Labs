@@ -4,6 +4,7 @@ import { KeyRound, Lock, ShieldCheck } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 
+import { Banner } from "@/components/ui/Banner";
 import { Button } from "@/components/ui/Button";
 import { Card, CardHeader } from "@/components/ui/Card";
 import { Field, inputClass } from "@/components/ui/Field";
@@ -242,15 +243,18 @@ function AddMachineForm({ settings }: { settings: GpuSettings }) {
                   : "Connect"}
             </Button>
             <span className="text-xs text-stone-500">
-              {scan.error ? (
-                <span className="text-rose-700">{message(scan.error)}</span>
-              ) : ready ? (
+              {scan.error ? null : ready ? (
                 "Reads the machine's host key first."
               ) : (
                 "Fill in the connection details."
               )}
             </span>
           </div>
+          {scan.error && (
+            <Banner tone="error" title="Couldn't connect" className="mx-5 mb-4">
+              {message(scan.error)}
+            </Banner>
+          )}
         </Card>
       </section>
 
@@ -288,13 +292,16 @@ function AddMachineForm({ settings }: { settings: GpuSettings }) {
                 {create.isPending ? "Signing in…" : "Trust and add machine"}
               </Button>
               <span className="text-xs text-stone-500">
-                {create.error ? (
-                  <span className="text-rose-700">{message(create.error)}</span>
-                ) : (
-                  "Signs in, saves the machine, then runs the check."
-                )}
+                {create.error
+                  ? null
+                  : "Signs in, saves the machine, then runs the check."}
               </span>
             </div>
+            {create.error && (
+              <Banner tone="error" title="Couldn't add the machine" className="mx-5 mb-4">
+                {message(create.error)}
+              </Banner>
+            )}
           </Card>
         </section>
       )}
