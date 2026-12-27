@@ -626,7 +626,7 @@ function MachineCards({
   onSelected: (s: string[]) => void;
 }) {
   return (
-    <div className="grid gap-3 border-t border-line bg-subtle/60 p-5 sm:grid-cols-2 xl:grid-cols-3">
+    <div className="grid gap-3 border-t border-line bg-subtle/60 p-5 md:grid-cols-2 2xl:grid-cols-3">
       {rows.map((m) => {
         const on = selected.includes(m.id);
         const facts: [string, string][] = [
@@ -673,7 +673,7 @@ function MachineCards({
               {facts.map(([k, v]) => (
                 <div key={k} className="contents">
                   <dt className="text-stone-500">{k}</dt>
-                  <dd className="truncate text-stone-900">{v}</dd>
+                  <dd className="text-stone-900">{v}</dd>
                 </div>
               ))}
             </dl>
