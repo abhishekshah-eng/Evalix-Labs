@@ -114,7 +114,7 @@ function Highlights({ machines }: { machines: GpuMachine[] }) {
     },
   ];
   return (
-    <div className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+    <div className="-mt-2 mb-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
       {cards.map((c) => (
         <div
           key={c.label}
@@ -160,11 +160,6 @@ export function GpuMachinesPage() {
   const [confirmRemove, setConfirmRemove] = useState(false);
 
   const all = useMemo(() => machines.data ?? [], [machines.data]);
-  useEffect(
-    () => setSelected((s) => s.filter((id) => all.some((m) => m.id === id))),
-    [all],
-  );
-
   const statusCounts = useMemo(() => {
     const c = new Map<string, number>();
     all.forEach((m) => c.set(m.status, (c.get(m.status) ?? 0) + 1));
@@ -203,6 +198,12 @@ export function GpuMachinesPage() {
     };
     return list.sort(by[sort]);
   }, [all, q, statuses, kinds, sort]);
+
+  // Only visible machines stay selected, so actions never touch rows hidden by a filter.
+  useEffect(
+    () => setSelected((s) => s.filter((id) => rows.some((m) => m.id === id))),
+    [rows],
+  );
 
   const refresh = () => qc.invalidateQueries({ queryKey: ["gpu", "machines"] });
   const recheck = useMutation({
@@ -260,9 +261,8 @@ export function GpuMachinesPage() {
         }
         description="GPU, TPU, Gaudi, Neuron or CPU machines you connect over SSH. FrontierLM checks what each one has, so you can serve models on it from the Models page."
         actions={add}
-      >
-        {all.length > 0 && <Highlights machines={all} />}
-      </PageHeader>
+      />
+      {all.length > 0 && <Highlights machines={all} />}
 
       {machines.isLoading ? (
         <Spinner />
