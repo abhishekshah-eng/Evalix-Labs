@@ -11,6 +11,7 @@ import { gpuApi } from "@/lib/api/endpoints";
 import type { GpuMachine } from "@/lib/api/types";
 
 import { acceleratorSummary, bytes, vllmSummary } from "./format";
+import { MachineTile } from "./GpuMachinesPage";
 import { modelName, ModelPicker, useMachineModels } from "./ModelsSection";
 import { VllmPicker } from "./VllmSection";
 
@@ -105,8 +106,9 @@ function MachineChoice({
         selected ? "border-brand-600 ring-1 ring-brand-600" : "border-line",
       )}
     >
-      <div className="flex items-start justify-between gap-2">
-        <div className="min-w-0">
+      <div className="flex items-start gap-3">
+        <MachineTile machine={m} />
+        <div className="min-w-0 flex-1">
           <div className="truncate font-medium text-stone-900">{m.name}</div>
           <div className="truncate text-xs text-stone-500">
             {m.username}@{m.host}

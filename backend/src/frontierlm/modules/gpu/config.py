@@ -78,6 +78,7 @@ class Accelerator(BaseModel):
 
     id: str
     label: str
+    vendor: str = ""  # logo in the UI
     detect: str
     parser: str
     columns: list[str] | None = None
@@ -167,6 +168,7 @@ class MachinesConfig(BaseModel):
     versions: VersionSources
     install: InstallSettings
     models: ModelsSettings
+    cpu_vendors: dict[str, str] = Field(default_factory=dict)
     install_methods: list[InstallMethod] = Field(default_factory=list)
     checks: list[CheckSpec] = Field(min_length=1)
 

@@ -1,11 +1,9 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import clsx from "clsx";
 import {
-  Cpu,
   HardDrive,
   LayoutGrid,
   MemoryStick,
-  Microchip,
   Plus,
   RefreshCw,
   Rows3,
@@ -24,10 +22,17 @@ import { SearchInput } from "@/components/ui/SearchInput";
 import { SortSelect } from "@/components/ui/SortSelect";
 import { EmptyState, ErrorState, Spinner } from "@/components/ui/States";
 import { StatusBadge } from "@/components/ui/StatusBadge";
+import { VendorLogo } from "@/components/ui/VendorLogo";
 import { gpuApi } from "@/lib/api/endpoints";
-import type { GpuMachine } from "@/lib/api/types";
+import type { GpuMachine, GpuSettings } from "@/lib/api/types";
 
-import { acceleratorSummary, ago, bytes } from "./format";
+import {
+  acceleratorSummary,
+  ago,
+  bytes,
+  familyVendor,
+  machineVendor,
+} from "./format";
 
 type Sort = "name" | "memory" | "checked";
 type View = "table" | "cards";
@@ -48,28 +53,40 @@ const hostLine = (m: GpuMachine, port: number | undefined) =>
 const toggle = <T,>(list: T[], v: T) =>
   list.includes(v) ? list.filter((x) => x !== v) : [...list, v];
 
-/** Logo-style tile, as BenchLM shows beside model names. */
+/** The machine's vendor logo (accelerator maker, or CPU maker when CPU-only). */
 export function MachineTile({
   machine: m,
   size = "md",
 }: {
   machine: GpuMachine;
-  size?: "md" | "lg";
+  size?: "sm" | "md" | "lg";
 }) {
-  const Icon = isCpuOnly(m) ? Cpu : Microchip;
+  const settings = useQuery({
+    queryKey: ["gpu", "settings"],
+    queryFn: gpuApi.settings,
+  });
   return (
-    <span
-      className={clsx(
-        "flex shrink-0 items-center justify-center rounded-md border border-line bg-tile text-stone-700",
-        size === "lg" ? "h-11 w-11" : "h-9 w-9",
-      )}
-    >
-      <Icon className={size === "lg" ? "h-5 w-5" : "h-4 w-4"} />
-    </span>
+    <VendorLogo
+      vendor={machineVendor(m, settings.data)}
+      size={size}
+      title={acceleratorSummary(m)}
+    />
   );
 }
 
-function Highlights({ machines }: { machines: GpuMachine[] }) {
+const TINTS = {
+  emerald: "bg-emerald-50 text-emerald-700 ring-emerald-200",
+  violet: "bg-violet-50 text-violet-700 ring-violet-200",
+  sky: "bg-sky-50 text-sky-700 ring-sky-200",
+} as const;
+
+function Highlights({
+  machines,
+  settings,
+}: {
+  machines: GpuMachine[];
+  settings: GpuSettings | undefined;
+}) {
   const ready = machines.filter(
     (m) => m.status === "ready" || m.status === "warning",
   ).length;
@@ -82,32 +99,40 @@ function Highlights({ machines }: { machines: GpuMachine[] }) {
     0,
   );
   const disk = machines.reduce((n, m) => n + (m.facts.disk_free ?? 0), 0);
-  const kinds = [
-    ...new Set(
-      machines.flatMap((m) => families(m).map((f) => f.label.split(" (")[0])),
-    ),
-  ];
+  const fams = machines.flatMap((m) => families(m).filter((f) => !f.fallback));
+  const kinds = [...new Set(fams.map((f) => f.label.split(" (")[0]))];
+  const top = fams.length ? familyVendor(fams[0].id, settings) : "cpu";
+  const tile = (Icon: typeof ShieldCheck, tint: keyof typeof TINTS) => (
+    <span
+      className={clsx(
+        "flex h-9 w-9 shrink-0 items-center justify-center rounded-md ring-1 ring-inset",
+        TINTS[tint],
+      )}
+    >
+      <Icon className="h-4 w-4" />
+    </span>
+  );
   const cards = [
     {
-      icon: ShieldCheck,
+      icon: tile(ShieldCheck, "emerald"),
       label: "Ready",
       value: `${ready} of ${machines.length}`,
       hint: "passed their last check",
     },
     {
-      icon: Microchip,
+      icon: <VendorLogo vendor={top} />,
       label: "Accelerators",
       value: devices,
-      hint: kinds.join(", ") || "none found yet",
+      hint: kinds.join(", ") || "CPU only",
     },
     {
-      icon: MemoryStick,
+      icon: tile(MemoryStick, "violet"),
       label: "Accelerator memory",
       value: bytes(memory || null),
       hint: "across all machines",
     },
     {
-      icon: HardDrive,
+      icon: tile(HardDrive, "sky"),
       label: "Disk free",
       value: bytes(disk || null),
       hint: "in the workspaces",
@@ -120,9 +145,7 @@ function Highlights({ machines }: { machines: GpuMachine[] }) {
           key={c.label}
           className="flex items-center gap-3 rounded-lg border border-line bg-white px-4 py-3.5"
         >
-          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md border border-line bg-tile text-stone-700">
-            <c.icon className="h-4 w-4" />
-          </span>
+          {c.icon}
           <div className="min-w-0">
             <div className="text-xs text-stone-500">{c.label}</div>
             <div className="text-base font-semibold tabular-nums text-stone-900">
@@ -168,13 +191,17 @@ export function GpuMachinesPage() {
     );
   }, [all]);
   const kindCounts = useMemo(() => {
-    const c = new Map<string, number>();
-    all.forEach((m) =>
-      new Set(families(m).map((f) => f.label)).forEach((l) =>
-        c.set(l, (c.get(l) ?? 0) + 1),
-      ),
-    );
-    return [...c].sort((a, b) => b[1] - a[1]);
+    const c = new Map<string, { id: string; n: number }>();
+    all.forEach((m) => {
+      const seen = new Set<string>();
+      families(m).forEach((f) => {
+        if (seen.has(f.label)) return;
+        seen.add(f.label);
+        const e = c.get(f.label) ?? { id: f.id, n: 0 };
+        c.set(f.label, { id: e.id, n: e.n + 1 });
+      });
+    });
+    return [...c].sort((a, b) => b[1].n - a[1].n);
   }, [all]);
 
   const rows = useMemo(() => {
@@ -262,7 +289,7 @@ export function GpuMachinesPage() {
         description="GPU, TPU, Gaudi, Neuron or CPU machines you connect over SSH. FrontierLM checks what each one has, so you can serve models on it from the Models page."
         actions={add}
       />
-      {all.length > 0 && <Highlights machines={all} />}
+      {all.length > 0 && <Highlights machines={all} settings={settings.data} />}
 
       {machines.isLoading ? (
         <Spinner />
@@ -301,13 +328,19 @@ export function GpuMachinesPage() {
             </FilterSection>
             {kindCounts.length > 0 && (
               <FilterSection title="Accelerator">
-                {kindCounts.map(([k, n]) => (
+                {kindCounts.map(([k, { id, n }]) => (
                   <CheckRow
                     key={k}
                     checked={kinds.includes(k)}
                     onChange={() => setKinds((l) => toggle(l, k))}
                     label={k}
                     count={n}
+                    icon={
+                      <VendorLogo
+                        vendor={familyVendor(id, settings.data)}
+                        size="sm"
+                      />
+                    }
                   />
                 ))}
               </FilterSection>

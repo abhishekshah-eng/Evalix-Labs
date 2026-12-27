@@ -93,6 +93,7 @@ class AcceleratorInfo(BaseModel):
     id: str
     label: str
     fallback: bool
+    vendor: str = ""
 
 
 class GpuSettingsOut(BaseModel):
@@ -103,6 +104,7 @@ class GpuSettingsOut(BaseModel):
     accelerators: list[AcceleratorInfo]
     install_methods: list[dict[str, Any]]
     checks: list[dict[str, str]]
+    cpu_vendors: dict[str, str]
 
 
 class InstallCreate(BaseModel):

@@ -20,10 +20,11 @@ import { MetaLine, PageHeader } from "@/components/ui/PageHeader";
 import { StatTile } from "@/components/ui/StatTile";
 import { ErrorState, Spinner } from "@/components/ui/States";
 import { StatusBadge } from "@/components/ui/StatusBadge";
+import { VendorLogo } from "@/components/ui/VendorLogo";
 import { gpuApi } from "@/lib/api/endpoints";
 import type { CheckStep, GpuMachine } from "@/lib/api/types";
 
-import { ago, bytes, familySummary } from "./format";
+import { ago, bytes, familySummary, familyVendor } from "./format";
 import { MachineTile } from "./GpuMachinesPage";
 
 const STEP_ICON = {
@@ -280,6 +281,7 @@ function CheckCard({ machine: m }: { machine: GpuMachine }) {
 
 function AcceleratorsCard({ machine: m }: { machine: GpuMachine }) {
   const families = m.facts.accelerators ?? [];
+  const settings = useQuery({ queryKey: ["gpu", "settings"], queryFn: gpuApi.settings });
   if (!families.length) return null;
   return (
     <Card className="overflow-x-auto">
@@ -305,7 +307,12 @@ function AcceleratorsCard({ machine: m }: { machine: GpuMachine }) {
               <tr key={`${f.id}-${d.index}`}>
                 <td className="tabular-nums text-stone-500">{d.index}</td>
                 <td className="font-medium text-stone-900">{d.name}</td>
-                <td>{f.label}</td>
+                <td>
+                  <span className="flex items-center gap-2">
+                    <VendorLogo vendor={familyVendor(f.id, settings.data)} size="sm" />
+                    {f.label}
+                  </span>
+                </td>
                 <td className="text-right tabular-nums">
                   {bytes(d.memory_total)}
                 </td>

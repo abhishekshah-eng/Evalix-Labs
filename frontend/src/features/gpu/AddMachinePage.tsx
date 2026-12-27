@@ -9,6 +9,7 @@ import { Card, CardHeader } from "@/components/ui/Card";
 import { Field, inputClass } from "@/components/ui/Field";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { ErrorState, Spinner } from "@/components/ui/States";
+import { VendorLogo } from "@/components/ui/VendorLogo";
 import { Tabs } from "@/components/ui/Tabs";
 import { gpuApi } from "@/lib/api/endpoints";
 import type { GpuSettings, HostKey } from "@/lib/api/types";
@@ -104,6 +105,13 @@ function AddMachineForm({ settings }: { settings: GpuSettings }) {
       <PageHeader
         title="Add a machine"
         description="Connect a GPU, TPU or CPU machine over SSH. FrontierLM checks its accelerators, drivers and disk."
+        meta={
+          <span className="flex flex-wrap items-center gap-1.5">
+            {[...new Map(settings.accelerators.map((a) => [a.vendor, a])).values()].map((a) => (
+              <VendorLogo key={a.vendor} vendor={a.vendor} size="sm" title={a.label} />
+            ))}
+          </span>
+        }
         actions={
           <Link to="/gpu" className="text-sm text-brand-700 hover:underline">
             ← Back to machines
