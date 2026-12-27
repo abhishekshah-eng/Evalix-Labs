@@ -148,6 +148,9 @@ class CheckSpec(BaseModel):
     fix: str = ""
     min_version: str | None = None
     min_free_gb: float | None = None
+    section: Literal["machine", "serving"] = (
+        "machine"  # serving checks are shown in the model setup, not on the machine
+    )
 
     @model_validator(mode="after")
     def _runnable(self) -> CheckSpec:

@@ -949,6 +949,7 @@ export interface GpuSettings {
   auth_methods: ("key" | "password")[];
   accelerators: { id: string; label: string; fallback: boolean }[];
   install_methods: { id: string; label: string; requires: string[] }[];
+  checks: { id: string; label: string; section: "machine" | "serving" }[];
 }
 
 export type InstallStatus = "queued" | "running" | "completed" | "failed" | "cancelling" | "cancelled" | "removed";

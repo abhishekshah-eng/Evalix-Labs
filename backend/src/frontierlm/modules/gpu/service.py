@@ -44,6 +44,7 @@ def settings_out() -> GpuSettingsOut:
         auth_methods=list(cfg.defaults.auth_methods),
         accelerators=[{"id": a.id, "label": a.label, "fallback": a.fallback} for a in cfg.accelerators],  # type: ignore[misc]
         install_methods=[m.model_dump() for m in cfg.install_methods],
+        checks=[{"id": c.id, "label": c.label, "section": c.section} for c in cfg.checks],
     )
 
 

@@ -243,9 +243,11 @@ checks:
     min_version: "3.10"
     fix: "Install Python 3.10 or newer."
   - id: vllm_docker
+    section: serving
     label: vLLM images already pulled
     builtin: true
   - id: vllm_python
+    section: serving
     label: vLLM already installed in Python
     command: >-
       for py in {pythons}; do [ -x "$py" ] || py=$(command -v "$py" 2>/dev/null) || continue;
@@ -253,6 +255,7 @@ checks:
       done | sort -u
     parser: vllm_python
   - id: vllm_running
+    section: serving
     label: vLLM servers already running
     command: >-
       (docker ps --format '{{{{.ID}}}}\t{{{{.Image}}}}\t{{{{.Ports}}}}\t{{{{.Names}}}}' 2>/dev/null | grep -i vllm | sed 's/^/docker\t/');

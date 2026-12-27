@@ -102,6 +102,7 @@ class GpuSettingsOut(BaseModel):
     auth_methods: list[str]
     accelerators: list[AcceleratorInfo]
     install_methods: list[dict[str, Any]]
+    checks: list[dict[str, str]]
 
 
 class InstallCreate(BaseModel):

@@ -2,11 +2,9 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import clsx from "clsx";
 import { Download } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Link } from "react-router-dom";
 
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
-import { Card, CardHeader } from "@/components/ui/Card";
 import { Dialog } from "@/components/ui/Dialog";
 import { Field, inputClass } from "@/components/ui/Field";
 import { Spinner } from "@/components/ui/States";
@@ -100,7 +98,7 @@ function ServersList({ machine: m }: { machine: GpuMachine }) {
   return (
     <div className="border-t border-line px-5 py-4 text-sm">
       <div className="mb-2 font-medium text-stone-900">Already running</div>
-      <ul className="space-y-1 font-mono text-xs text-stone-600">
+      <ul className="space-y-1 text-xs text-stone-600">
         {servers.map((s) => (
           <li key={s.id}>
             {s.kind === "docker" ? `${s.name || s.id} · ${s.image}` : `pid ${s.id} · ${s.command}`}
@@ -109,55 +107,6 @@ function ServersList({ machine: m }: { machine: GpuMachine }) {
         ))}
       </ul>
     </div>
-  );
-}
-
-/** Read-only: what the check found. Installing happens in the setup on the Models page. */
-export function VllmFoundCard({ machine: m }: { machine: GpuMachine }) {
-  const rows = useInstalls(m).rows.filter(usableVllm);
-  if (!m.last_checked_at) return null;
-  return (
-    <Card className="overflow-x-auto">
-      <CardHeader
-        title="vLLM on this machine"
-        subtitle="Found by the last check. Install or pick a version when you set up a model."
-        actions={
-          <Link to={`/models?tab=gpu&machine=${m.id}`} className="text-sm font-medium text-brand-700 hover:underline">
-            Set up a model on this machine →
-          </Link>
-        }
-      />
-      {rows.length ? (
-        <table className="table-base">
-          <thead>
-            <tr>
-              <th>Version</th>
-              <th>Installed as</th>
-              <th>Where</th>
-              <th>Status</th>
-            </tr>
-          </thead>
-          <tbody>
-            {rows.map((r) => (
-              <tr key={r.key}>
-                <td className="font-medium text-stone-900">{r.version}</td>
-                <td>{r.method === "docker" ? "Docker image" : "Python environment"}</td>
-                <td className="font-mono text-xs text-stone-600">
-                  {r.where}
-                  {r.size && <span className="ml-2 text-stone-400">{r.size}</span>}
-                </td>
-                <td>
-                  <StatusBadge status={r.status} />
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      ) : (
-        <p className="px-5 py-4 text-sm text-stone-500">No vLLM on this machine yet.</p>
-      )}
-      <ServersList machine={m} />
-    </Card>
   );
 }
 
@@ -223,7 +172,7 @@ export function VllmPicker({
                   </td>
                   <td className="font-medium text-stone-900">{r.version}</td>
                   <td>{r.method === "docker" ? "Docker image" : "Python environment"}</td>
-                  <td className="font-mono text-xs text-stone-600">
+                  <td className="text-xs text-stone-600">
                     {r.where}
                     {r.size && <span className="ml-2 text-stone-400">{r.size}</span>}
                   </td>
@@ -408,7 +357,7 @@ function InstallDialog({
                 )}
                 {choice === OTHER && (
                   <input
-                    className={clsx(inputClass, "w-full font-mono")}
+                    className={clsx(inputClass, "w-full")}
                     placeholder={
                       method.id === "docker"
                         ? "image tag, e.g. v0.9.2"
@@ -426,7 +375,7 @@ function InstallDialog({
             <div className="rounded-md bg-stone-50 px-3 py-2 text-xs text-stone-600">
               Installs{" "}
               <span className="font-medium text-stone-900">{shown}</span>:{" "}
-              <span className="break-all font-mono">{where}</span>
+              <span className="break-all">{where}</span>
             </div>
           )}
           {start.error && (
@@ -502,7 +451,7 @@ function InstallLog({
             <StatusBadge
               status={d.status === "completed" ? "installed" : d.status}
             />
-            <span className="break-all font-mono text-xs text-stone-500">
+            <span className="break-all text-xs text-stone-500">
               {d.target}
             </span>
             <span className="ml-auto text-xs text-stone-500">

@@ -16,7 +16,7 @@ import { Button } from "@/components/ui/Button";
 import { Card, CardHeader } from "@/components/ui/Card";
 import { Dialog } from "@/components/ui/Dialog";
 import { Notice } from "@/components/ui/Notice";
-import { PageHeader } from "@/components/ui/PageHeader";
+import { MetaLine, PageHeader } from "@/components/ui/PageHeader";
 import { StatTile } from "@/components/ui/StatTile";
 import { ErrorState, Spinner } from "@/components/ui/States";
 import { StatusBadge } from "@/components/ui/StatusBadge";
@@ -24,7 +24,7 @@ import { gpuApi } from "@/lib/api/endpoints";
 import type { CheckStep, GpuMachine } from "@/lib/api/types";
 
 import { ago, bytes, familySummary } from "./format";
-import { VllmFoundCard } from "./VllmSection";
+import { MachineTile } from "./GpuMachinesPage";
 
 const STEP_ICON = {
   pass: <CheckCircle2 className="h-4 w-4 text-emerald-600" />,
@@ -77,13 +77,22 @@ export function MachineDetailPage() {
   return (
     <div className="space-y-6">
       <PageHeader
-        title={m.name}
+        title={
+          <span className="flex items-center gap-3">
+            <MachineTile machine={m} size="lg" />
+            {m.name}
+          </span>
+        }
         meta={
-          <div className="flex items-center gap-2 text-sm">
+          <div className="flex flex-wrap items-center gap-2">
             <StatusBadge status={m.status} />
-            <span className="font-mono text-xs text-stone-500">
-              {m.username}@{m.host}:{m.port}
-            </span>
+            <MetaLine
+              items={[
+                `${m.username}@${m.host}:${m.port}`,
+                m.facts.os ?? "OS not checked",
+                `checked ${ago(m.last_checked_at).toLowerCase()}`,
+              ]}
+            />
           </div>
         }
         actions={
@@ -147,22 +156,21 @@ export function MachineDetailPage() {
         <StatTile
           label="Disk free"
           value={bytes(m.facts.disk_free)}
-          hint={<span className="font-mono">{m.workspace}</span>}
+          hint={m.workspace}
         />
         <StatTile
-          label="vLLM found"
-          value={m.facts.vllm_installs?.length ?? "—"}
+          label="System memory"
+          value={bytes(m.facts.memory_total)}
           hint={
-            m.facts.servers?.length
-              ? `${m.facts.servers.length} server running`
-              : "installs on this machine"
+            m.facts.cpu_threads
+              ? `${m.facts.cpu_threads} CPU threads`
+              : " "
           }
         />
       </div>
 
       <CheckCard machine={m} />
       <AcceleratorsCard machine={m} />
-      <VllmFoundCard machine={m} />
       <ConnectionCard machine={m} onReviewKey={() => setReviewKey(true)} />
       {reviewKey && (
         <HostKeyDialog
@@ -205,6 +213,10 @@ export function MachineDetailPage() {
 
 function CheckCard({ machine: m }: { machine: GpuMachine }) {
   const check = m.latest_check;
+  const settings = useQuery({ queryKey: ["gpu", "settings"], queryFn: gpuApi.settings });
+  // Serving checks (vLLM) are shown in the model setup, not here.
+  const serving = new Set(settings.data?.checks.filter((c) => c.section === "serving").map((c) => c.id));
+  const steps = settings.data ? (check?.steps ?? []).filter((s) => !serving.has(s.id)) : [];
   const running =
     check && (check.status === "queued" || check.status === "running");
   return (
@@ -219,7 +231,7 @@ function CheckCard({ machine: m }: { machine: GpuMachine }) {
               : "Not checked yet."
         }
       />
-      {check?.steps.length || running ? (
+      {steps.length || running ? (
         <table className="table-base">
           <thead>
             <tr>
@@ -229,7 +241,7 @@ function CheckCard({ machine: m }: { machine: GpuMachine }) {
             </tr>
           </thead>
           <tbody>
-            {check?.steps.map((s) => (
+            {steps.map((s) => (
               <tr key={s.id}>
                 <td>{stepIcon(s)}</td>
                 <td className="font-medium text-stone-900">{s.label}</td>
@@ -337,7 +349,7 @@ function ConnectionCard({
     [
       "Host key",
       <span>
-        <span className="break-all font-mono text-xs">
+        <span className="break-all text-xs">
           {m.host_key_fingerprint}
         </span>
         <button
@@ -353,7 +365,7 @@ function ConnectionCard({
       m.auth_method === "key" ? (
         <span>
           SSH key{" "}
-          <span className="ml-1 break-all font-mono text-xs text-stone-500">
+          <span className="ml-1 break-all text-xs text-stone-500">
             {m.key_fingerprint}
           </span>
         </span>
@@ -361,7 +373,7 @@ function ConnectionCard({
         "Password"
       ),
     ],
-    ["Workspace", <span className="font-mono text-xs">{m.workspace}</span>],
+    ["Workspace", <span className="text-xs">{m.workspace}</span>],
     [
       "System",
       [
@@ -423,11 +435,11 @@ function HostKeyDialog({
         <div className="space-y-4 text-sm">
           <dl className="grid gap-2 sm:grid-cols-[110px_1fr]">
             <dt className="text-stone-500">Trusted</dt>
-            <dd className="break-all font-mono text-xs">
+            <dd className="break-all text-xs">
               {m.host_key_fingerprint}
             </dd>
             <dt className="text-stone-500">Machine now</dt>
-            <dd className="break-all font-mono text-xs">
+            <dd className="break-all text-xs">
               {current.fingerprint}
             </dd>
           </dl>

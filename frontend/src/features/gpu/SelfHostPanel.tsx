@@ -108,7 +108,7 @@ function MachineChoice({
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0">
           <div className="truncate font-medium text-stone-900">{m.name}</div>
-          <div className="truncate font-mono text-xs text-stone-500">
+          <div className="truncate text-xs text-stone-500">
             {m.username}@{m.host}
             {m.port !== 22 ? `:${m.port}` : ""}
           </div>
@@ -187,7 +187,7 @@ export function SelfHostPanel() {
     <div className="space-y-5">
       <Step
         n={1}
-        title="Choose a GPU machine"
+        title="Choose a machine"
         subtitle="Machines you've connected and checked. vLLM and the model go onto the one you pick."
         done={!!machine}
       >
@@ -215,7 +215,7 @@ export function SelfHostPanel() {
             <span className="font-medium">
               {list.length
                 ? "Add another machine"
-                : "Connect your first GPU machine"}
+                : "Connect your first machine"}
             </span>
             <span className="text-center text-xs text-stone-500">
               Over SSH. FrontierLM checks its GPUs, drivers and disk.

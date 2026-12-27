@@ -146,7 +146,7 @@ export function ModelPicker({
                     </div>
                   </td>
                   <td
-                    className="max-w-xs truncate font-mono text-xs text-stone-600"
+                    className="max-w-xs truncate text-xs text-stone-600"
                     title={r.path}
                   >
                     {r.path}
@@ -311,7 +311,7 @@ function HubAdd({
           />
         </div>
         <input
-          className={clsx(inputClass, "w-36 font-mono")}
+          className={clsx(inputClass, "w-36")}
           aria-label="Revision"
           title="Branch, tag or commit"
           value={revision}
@@ -438,14 +438,14 @@ function LookupCard({
       </div>
       <dl className="grid gap-x-6 gap-y-1 border-t border-line px-4 py-3 text-xs sm:grid-cols-[8rem_1fr]">
         <dt className="text-stone-500">Version</dt>
-        <dd className="font-mono text-stone-700">
+        <dd className="text-stone-700">
           {info.revision !== info.sha && (
             <span className="mr-1">{info.revision} →</span>
           )}
           {info.sha.slice(0, 12)}
         </dd>
         <dt className="text-stone-500">Saved to</dt>
-        <dd className="break-all font-mono text-stone-700">{info.path}</dd>
+        <dd className="break-all text-stone-700">{info.path}</dd>
         <dt className="text-stone-500">Disk free</dt>
         <dd
           className={clsx(info.fits_disk ? "text-stone-700" : "text-rose-700")}
@@ -463,7 +463,7 @@ function LookupCard({
         </dd>
       </dl>
       {showFiles && (
-        <ul className="max-h-48 overflow-auto border-t border-line px-4 py-2 font-mono text-xs text-stone-600">
+        <ul className="max-h-48 overflow-auto border-t border-line px-4 py-2 text-xs text-stone-600">
           {info.files.map((f) => (
             <li key={f.name} className="flex justify-between gap-3">
               <span className="truncate">{f.name}</span>
@@ -543,7 +543,7 @@ function HfTokenControl() {
             <input
               type="password"
               autoComplete="off"
-              className={clsx(inputClass, "w-full font-mono")}
+              className={clsx(inputClass, "w-full")}
               placeholder="hf_…"
               value={token}
               onChange={(e) => setToken(e.target.value)}
@@ -606,7 +606,7 @@ function FolderAdd({
     <div className="space-y-3">
       <div className="flex flex-wrap gap-2">
         <input
-          className={clsx(inputClass, "min-w-[16rem] flex-1 font-mono")}
+          className={clsx(inputClass, "min-w-[16rem] flex-1")}
           placeholder="/data/models/Llama-3.1-8B-Instruct"
           value={path}
           onChange={(e) => setPath(e.target.value)}
@@ -663,7 +663,7 @@ function FolderAdd({
                     <div className="font-medium text-stone-900">
                       {f.repo_id ?? f.path.split("/").slice(-1)[0]}
                     </div>
-                    <div className="break-all font-mono text-xs text-stone-500">
+                    <div className="break-all text-xs text-stone-500">
                       {f.path}
                     </div>
                   </td>
@@ -732,7 +732,7 @@ function ModelLog({
             {ACTIVE.includes(d.status) && (
               <Progress done={d.done_bytes} total={d.total_bytes} />
             )}
-            <span className="ml-auto break-all font-mono text-xs text-stone-500">
+            <span className="ml-auto break-all text-xs text-stone-500">
               {d.path}
             </span>
           </div>
@@ -791,7 +791,7 @@ function RemoveModelDialog({
             />
             <span>
               Also delete its files from the machine ({bytes(r.total_bytes)} in{" "}
-              <span className="break-all font-mono text-xs">{r.path}</span>)
+              <span className="break-all text-xs">{r.path}</span>)
             </span>
           </label>
         ) : (

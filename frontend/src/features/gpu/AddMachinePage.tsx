@@ -103,10 +103,10 @@ function AddMachineForm({ settings }: { settings: GpuSettings }) {
     <div className="space-y-8">
       <PageHeader
         title="Add a machine"
-        description="Connect a GPU machine over SSH. FrontierLM checks its accelerators, drivers, disk and any vLLM already installed."
+        description="Connect a GPU, TPU or CPU machine over SSH. FrontierLM checks its accelerators, drivers and disk."
         actions={
           <Link to="/gpu" className="text-sm text-brand-700 hover:underline">
-            ← Back to GPU servers
+            ← Back to machines
           </Link>
         }
       />
@@ -127,7 +127,7 @@ function AddMachineForm({ settings }: { settings: GpuSettings }) {
             </Field>
             <Field label="Username" hint="The SSH login on the machine.">
               <input
-                className={clsx(inputClass, "w-full font-mono")}
+                className={clsx(inputClass, "w-full")}
                 placeholder="ubuntu"
                 value={form.username}
                 onChange={(e) => set("username", e.target.value)}
@@ -138,7 +138,7 @@ function AddMachineForm({ settings }: { settings: GpuSettings }) {
               hint="Hostname or IP address. For a machine on this computer use host.docker.internal."
             >
               <input
-                className={clsx(inputClass, "w-full font-mono")}
+                className={clsx(inputClass, "w-full")}
                 placeholder="10.0.0.12"
                 value={form.host}
                 onChange={(e) => set("host", e.target.value)}
@@ -146,7 +146,7 @@ function AddMachineForm({ settings }: { settings: GpuSettings }) {
             </Field>
             <Field label="SSH port">
               <input
-                className={clsx(inputClass, "w-full font-mono")}
+                className={clsx(inputClass, "w-full")}
                 inputMode="numeric"
                 value={form.port}
                 onChange={(e) => set("port", e.target.value.replace(/\D/g, ""))}
@@ -174,7 +174,7 @@ function AddMachineForm({ settings }: { settings: GpuSettings }) {
                   <textarea
                     className={clsx(
                       inputClass,
-                      "h-36 w-full py-2 font-mono text-xs",
+                      "h-36 w-full py-2 text-xs",
                     )}
                     placeholder={
                       "-----BEGIN OPENSSH PRIVATE KEY-----\n…\n-----END OPENSSH PRIVATE KEY-----"
@@ -185,7 +185,7 @@ function AddMachineForm({ settings }: { settings: GpuSettings }) {
                   />
                   <input
                     type="password"
-                    className={clsx(inputClass, "w-full font-mono")}
+                    className={clsx(inputClass, "w-full")}
                     placeholder="Passphrase (only if the key has one)"
                     autoComplete="off"
                     value={form.passphrase}
@@ -195,7 +195,7 @@ function AddMachineForm({ settings }: { settings: GpuSettings }) {
               ) : (
                 <input
                   type="password"
-                  className={clsx(inputClass, "w-full font-mono")}
+                  className={clsx(inputClass, "w-full")}
                   autoComplete="off"
                   value={form.password}
                   onChange={(e) => set("password", e.target.value)}
@@ -213,7 +213,7 @@ function AddMachineForm({ settings }: { settings: GpuSettings }) {
                 hint="Folder on the machine for models, vLLM installs and server logs. Each login user gets their own."
               >
                 <input
-                  className={clsx(inputClass, "w-full font-mono")}
+                  className={clsx(inputClass, "w-full")}
                   value={form.workspace}
                   onChange={(e) => set("workspace", e.target.value)}
                 />
@@ -258,13 +258,13 @@ function AddMachineForm({ settings }: { settings: GpuSettings }) {
             />
             <dl className="grid gap-3 px-5 py-4 text-sm sm:grid-cols-[140px_1fr]">
               <dt className="text-stone-500">Type</dt>
-              <dd className="font-mono">{hostKey.algorithm}</dd>
+              <dd>{hostKey.algorithm}</dd>
               <dt className="text-stone-500">Fingerprint</dt>
-              <dd className="break-all font-mono">{hostKey.fingerprint}</dd>
+              <dd className="break-all">{hostKey.fingerprint}</dd>
               <dt className="text-stone-500">Check it</dt>
               <dd className="text-stone-600">
                 On the machine, run{" "}
-                <code className="rounded bg-stone-100 px-1 py-0.5 font-mono text-xs">
+                <code className="rounded bg-stone-100 px-1 py-0.5 text-xs">
                   ssh-keygen -lf {hostKeyFile(hostKey.algorithm)}
                 </code>{" "}
                 and compare.
