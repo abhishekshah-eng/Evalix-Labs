@@ -106,9 +106,9 @@ function AddMachineForm({ settings }: { settings: GpuSettings }) {
         title="Add a machine"
         description="Connect a GPU, TPU or CPU machine over SSH. FrontierLM checks its accelerators, drivers and disk."
         meta={
-          <span className="flex flex-wrap items-center gap-1.5">
+          <span className="mt-1 flex flex-wrap items-center gap-2">
             {[...new Map(settings.accelerators.map((a) => [a.vendor, a])).values()].map((a) => (
-              <VendorLogo key={a.vendor} vendor={a.vendor} size="sm" title={a.label} />
+              <VendorLogo key={a.vendor} vendor={a.vendor} title={a.label} />
             ))}
           </span>
         }
