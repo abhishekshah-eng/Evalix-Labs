@@ -185,9 +185,7 @@ function AddMachineForm({ settings }: { settings: GpuSettings }) {
                       inputClass,
                       "h-36 w-full py-2 text-xs",
                     )}
-                    placeholder={
-                      "-----BEGIN OPENSSH PRIVATE KEY-----\n…\n-----END OPENSSH PRIVATE KEY-----"
-                    }
+                    aria-label="Private key"
                     spellCheck={false}
                     value={form.privateKey}
                     onChange={(e) => set("privateKey", e.target.value)}
