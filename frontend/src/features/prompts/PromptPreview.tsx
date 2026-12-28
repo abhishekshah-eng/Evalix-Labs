@@ -5,6 +5,7 @@ import { useEffect, useMemo, useState } from "react";
 import { Card, CardHeader } from "@/components/ui/Card";
 import { inputClass } from "@/components/ui/Field";
 import { Spinner } from "@/components/ui/States";
+import { Select } from "@/components/ui/Select";
 import { useDatasets, useDatasetSamples } from "@/hooks/queries";
 import { useDebounced } from "@/hooks/useDebounced";
 import { promptsApi } from "@/lib/api/endpoints";
@@ -88,7 +89,7 @@ export function PromptPreview({
         subtitle="What the model receives for one real record. Updates as you type."
       />
       <div className="space-y-3 border-b border-line p-5">
-        <select
+        <Select
           aria-label="Dataset"
           className={`${inputClass} w-full`}
           value={slug}
@@ -103,9 +104,9 @@ export function PromptPreview({
               {d.name}
             </option>
           ))}
-        </select>
+        </Select>
         <div className="flex gap-2">
-          <select
+          <Select
             aria-label="Record"
             className={`${inputClass} min-w-0 flex-1 font-mono`}
             value={index}
@@ -116,7 +117,7 @@ export function PromptPreview({
                 {s.split}:{s.external_id}
               </option>
             ))}
-          </select>
+          </Select>
           <button
             type="button"
             className="inline-flex h-10 items-center gap-1.5 rounded-md border border-stone-300 bg-white px-3 text-sm text-stone-700 hover:border-stone-400"

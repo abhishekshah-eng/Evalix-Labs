@@ -2,6 +2,7 @@ import clsx from "clsx";
 
 import { Field, inputClass } from "@/components/ui/Field";
 import { Tabs } from "@/components/ui/Tabs";
+import { Select } from "@/components/ui/Select";
 import type { Dataset, DatasetTarget, MappingSpec, SamplingSpec, ValidationPolicy } from "@/lib/api/types";
 import { fmtInt } from "@/lib/format";
 
@@ -95,13 +96,13 @@ export function TargetStep({
             </div>
           ) : (
             <Field label="Dataset" hint="The import becomes the next version. Identical content reuses the existing version.">
-              <select className={`${inputClass} w-full`} value={target.existing_slug ?? ""} onChange={(e) => onTarget({ existing_slug: e.target.value })}>
+              <Select className={`${inputClass} w-full`} value={target.existing_slug ?? ""} onChange={(e) => onTarget({ existing_slug: e.target.value })}>
                 {custom.map((d) => (
                   <option key={d.slug} value={d.slug}>
                     {d.name} ({d.slug}) · {d.versions.length} version(s)
                   </option>
                 ))}
-              </select>
+              </Select>
             </Field>
           )}
         </div>
@@ -153,10 +154,10 @@ export function ValidationCard({
       <h2 className="mb-4 text-base font-semibold tracking-tight">Validation</h2>
       <div className="grid gap-5 sm:grid-cols-3">
         <Field label="Invalid rows">
-          <select className={`${inputClass} w-full`} value={validation.on_invalid} onChange={(e) => onValidation({ ...validation, on_invalid: e.target.value as ValidationPolicy["on_invalid"] })}>
+          <Select className={`${inputClass} w-full`} value={validation.on_invalid} onChange={(e) => onValidation({ ...validation, on_invalid: e.target.value as ValidationPolicy["on_invalid"] })}>
             <option value="skip">Skip and report</option>
             <option value="fail">Fail the import</option>
-          </select>
+          </Select>
         </Field>
         <Field label="Fail above" hint="Share of invalid rows that aborts the import.">
           <div className="flex items-center gap-2">
@@ -173,11 +174,11 @@ export function ValidationCard({
           </div>
         </Field>
         <Field label="Duplicate content">
-          <select className={`${inputClass} w-full`} value={validation.dedupe} onChange={(e) => onValidation({ ...validation, dedupe: e.target.value as ValidationPolicy["dedupe"] })}>
+          <Select className={`${inputClass} w-full`} value={validation.dedupe} onChange={(e) => onValidation({ ...validation, dedupe: e.target.value as ValidationPolicy["dedupe"] })}>
             <option value="skip_duplicates">Skip duplicates</option>
             <option value="keep">Keep duplicates</option>
             <option value="fail">Fail the import</option>
-          </select>
+          </Select>
         </Field>
       </div>
       <p className="mt-3 text-xs text-stone-500">Duplicate IDs are always rejected, because every sample needs a unique ID.</p>

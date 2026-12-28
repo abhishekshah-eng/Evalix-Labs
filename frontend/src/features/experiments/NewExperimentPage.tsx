@@ -9,6 +9,7 @@ import { ErrorState, Spinner } from "@/components/ui/States";
 import { Tabs } from "@/components/ui/Tabs";
 import { ModelLogo } from "@/components/ui/ModelLogo";
 import { flash } from "@/components/ui/Flash";
+import { Select } from "@/components/ui/Select";
 import { ConfigSummary } from "@/features/configs/ConfigSummary";
 import { CollectionPicker, latestReady, type Selection } from "@/features/experiments/CollectionPicker";
 import { experimentsApi } from "@/lib/api/endpoints";
@@ -268,7 +269,7 @@ export function NewExperimentPage() {
                     <input className={`${inputClass} w-full`} placeholder={collection.name} value={name} onChange={(e) => setName(e.target.value)} />
                   </Field>
                   <Field label="Collection" hint="Pick datasets or single JSONL files below; referenced assets come along automatically.">
-                    <select
+                    <Select
                       className={`${inputClass} w-full`}
                       value={collection.slug}
                       onChange={(e) => {
@@ -281,7 +282,7 @@ export function NewExperimentPage() {
                           {c.name}
                         </option>
                       ))}
-                    </select>
+                    </Select>
                   </Field>
                 </div>
                 <CollectionPicker collection={collection} selection={selection} onSelection={setSelection} />
@@ -298,14 +299,14 @@ export function NewExperimentPage() {
                 label="Dataset"
                 hint={version && `v${version.version} · ${humanize(dataset?.task_type ?? "")} · ${fmtInt(version.num_samples)} samples${hasSubjects ? ` · ${numSubjects} subjects` : ""}`}
               >
-                <select className={`${inputClass} w-full`} value={datasetSlug} onChange={(e) => setDatasetSlug(e.target.value)}>
+                <Select className={`${inputClass} w-full`} value={datasetSlug} onChange={(e) => setDatasetSlug(e.target.value)}>
                   {readyDatasets.map((d) => <option key={d.slug} value={d.slug}>{d.name}</option>)}
-                </select>
+                </Select>
               </Field>
               <Field label="Evaluation split" hint={`${fmtInt(testSize)} samples`}>
-                <select className={`${inputClass} w-full`} value={split} onChange={(e) => setSplit(e.target.value)}>
+                <Select className={`${inputClass} w-full`} value={split} onChange={(e) => setSplit(e.target.value)}>
                   {splits.map((s) => <option key={s} value={s}>{s}</option>)}
-                </select>
+                </Select>
               </Field>
               <Field
                 label="Prompt"
@@ -316,7 +317,7 @@ export function NewExperimentPage() {
                     : `${numShots}-shot${numShots ? ` (exemplars from the ${fewshotSplit} split)` : ""}`)
                 }
               >
-                <select className={`${inputClass} w-full`} value={promptVersionId} onChange={(e) => setPromptVersionId(e.target.value)}>
+                <Select className={`${inputClass} w-full`} value={promptVersionId} onChange={(e) => setPromptVersionId(e.target.value)}>
                   {promptGroups.map(([label, list]) => (
                     <optgroup key={label} label={label}>
                       {list.flatMap((p) =>
@@ -324,12 +325,12 @@ export function NewExperimentPage() {
                       )}
                     </optgroup>
                   ))}
-                </select>
+                </Select>
               </Field>
               <Field label="Evaluator">
-                <select className={`${inputClass} w-full`} value={evaluator} onChange={(e) => setEvaluator(e.target.value)}>
+                <Select className={`${inputClass} w-full`} value={evaluator} onChange={(e) => setEvaluator(e.target.value)}>
                   {evaluators.data?.map((ev) => <option key={ev.name} value={ev.name}>{ev.name} v{ev.version}</option>)}
-                </select>
+                </Select>
               </Field>
             </div>
             )}
@@ -400,13 +401,13 @@ export function NewExperimentPage() {
                         <Link to={`/configs?model=${model.slug}`} className="link text-xs">No configs — add one →</Link>
                       ) : (
                         targets[d.id] !== undefined && (
-                          <select className={`${inputClass} w-80`} value={targets[d.id]} onChange={(e) => setTargets((t) => ({ ...t, [d.id]: e.target.value }))}>
+                          <Select className={`${inputClass} w-80`} value={targets[d.id]} onChange={(e) => setTargets((t) => ({ ...t, [d.id]: e.target.value }))}>
                             {options.map((c) => (
                               <option key={c.id} value={c.id}>
                                 {c.name} · {c.config_key.slice(model.slug.length + 2)}@v{c.version}
                               </option>
                             ))}
-                          </select>
+                          </Select>
                         )
                       )}
                     </div>

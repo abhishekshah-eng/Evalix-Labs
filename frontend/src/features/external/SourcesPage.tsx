@@ -10,6 +10,7 @@ import { Pagination } from "@/components/ui/Pagination";
 import { EmptyState, ErrorState, Spinner } from "@/components/ui/States";
 import { Tabs } from "@/components/ui/Tabs";
 import { Toggle } from "@/components/ui/Toggle";
+import { Select } from "@/components/ui/Select";
 import {
   useExternalBenchmarks,
   useExternalCategories,
@@ -176,7 +177,7 @@ function SourceRow({
           {manual ? (
             "—"
           ) : (
-            <select
+            <Select
               className="h-8 rounded-md border border-stone-300 bg-white px-2 text-xs"
               value={s.schedule_hours ?? ""}
               onChange={(e) =>
@@ -203,7 +204,7 @@ function SourceRow({
                       : `${h} h`}
                   </option>
                 ))}
-            </select>
+            </Select>
           )}
           {s.next_sync_at && (
             <div className="mt-1 text-[11px] text-stone-400">
@@ -341,7 +342,7 @@ function MatchingTab() {
             { value: "ignored", label: "Ignored" },
           ]}
         />
-        <select
+        <Select
           className="h-8 rounded-md border border-stone-300 bg-white px-2 text-xs"
           value={source}
           onChange={(e) => {
@@ -357,7 +358,7 @@ function MatchingTab() {
                 {s.name}
               </option>
             ))}
-        </select>
+        </Select>
         <input
           value={q}
           onChange={(e) => {
@@ -420,7 +421,7 @@ function MatchingTab() {
                     <td className="text-sm text-stone-600">{m.lab ?? "—"}</td>
                     <td className="text-right tabular-nums">{m.scores}</td>
                     <td>
-                      <select
+                      <Select
                         className="h-8 max-w-[16rem] rounded-md border border-stone-300 bg-white px-2 text-xs"
                         value={m.model?.slug ?? ""}
                         onChange={(e) =>
@@ -440,7 +441,7 @@ function MatchingTab() {
                             {o.display_name}
                           </option>
                         ))}
-                      </select>
+                      </Select>
                       {m.match !== "none" && m.match !== "ignored" && (
                         <span className="ml-2 text-[11px] text-stone-400">
                           {m.match === "auto" ? "exact name" : "set by hand"}
@@ -517,7 +518,7 @@ function BenchmarksTab() {
   return (
     <Card>
       <div className="flex flex-wrap items-center gap-3 border-b border-line px-5 py-3">
-        <select
+        <Select
           className="h-8 rounded-md border border-stone-300 bg-white px-2 text-xs"
           value={category}
           onChange={(e) => {
@@ -532,7 +533,7 @@ function BenchmarksTab() {
             </option>
           ))}
           <option value="uncategorized">Uncategorized</option>
-        </select>
+        </Select>
         <input
           value={q}
           onChange={(e) => {
@@ -643,7 +644,7 @@ function BenchmarkRow({
         <div className="font-mono text-xs text-stone-500">{b.key}</div>
       </td>
       <td>
-        <select
+        <Select
           className="h-8 rounded-md border border-stone-300 bg-white px-2 text-xs"
           value={b.category ?? ""}
           onChange={(e) =>
@@ -660,7 +661,7 @@ function BenchmarkRow({
               {c.label}
             </option>
           ))}
-        </select>
+        </Select>
       </td>
       <td>
         <input
@@ -673,7 +674,7 @@ function BenchmarkRow({
         />
       </td>
       <td>
-        <select
+        <Select
           className="h-8 rounded-md border border-stone-300 bg-white px-2 text-xs"
           value={b.lower_is_better ? "lower" : "higher"}
           onChange={(e) =>
@@ -682,7 +683,7 @@ function BenchmarkRow({
         >
           <option value="higher">Higher</option>
           <option value="lower">Lower</option>
-        </select>
+        </Select>
       </td>
       <td>
         <div className="flex items-center gap-1 text-xs text-stone-500">

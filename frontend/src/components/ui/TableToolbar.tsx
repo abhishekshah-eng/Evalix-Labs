@@ -2,6 +2,7 @@ import clsx from "clsx";
 import type { ReactNode } from "react";
 
 import { SearchInput } from "./SearchInput";
+import { Select } from "./Select";
 
 /** Search bar (+ optional filters/sort on the right) that sits on top of every data table. */
 export function TableToolbar({
@@ -47,20 +48,12 @@ export function SelectControl<T extends string>({
   label?: string;
 }) {
   return (
-    <select
+    <Select
       aria-label={label}
-      className={clsx(
-        "h-10 rounded-md border border-stone-300 bg-white px-3 pr-8 text-sm text-stone-800 hover:border-stone-400 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/20",
-        className,
-      )}
+      className={className}
       value={value}
       onChange={(e) => onChange(e.target.value as T)}
-    >
-      {options.map((o) => (
-        <option key={o.value} value={o.value}>
-          {o.label}
-        </option>
-      ))}
-    </select>
+      options={options}
+    />
   );
 }

@@ -7,6 +7,8 @@ import { Button } from "@/components/ui/Button";
 import { inputClass } from "@/components/ui/Field";
 import { TableToolbar } from "@/components/ui/TableToolbar";
 import { Toggle } from "@/components/ui/Toggle";
+import { Combobox } from "@/components/ui/Combobox";
+import { Select } from "@/components/ui/Select";
 import type { AssetMapping, FieldMapping, FieldSource, ImportOptions, Inspection, MappingSpec, SchemaField, TransformStep } from "@/lib/api/types";
 import { fmtInt, matchesQuery } from "@/lib/format";
 
@@ -97,7 +99,7 @@ function SchemaPanel({ inspection }: { inspection: Partial<Inspection> }) {
 function SourceEditor({ source, paths, onChange }: { source: FieldSource; paths: string[]; onChange: (s: FieldSource) => void }) {
   return (
     <div className="flex min-w-0 flex-1 items-center gap-2">
-      <select
+      <Select
         className={clsx(inputClass, "h-9 w-28 shrink-0")}
         value={source.kind}
         onChange={(e) => {
@@ -117,13 +119,13 @@ function SourceEditor({ source, paths, onChange }: { source: FieldSource; paths:
         <option value="combine">Combine</option>
         <option value="template">Template</option>
         <option value="constant">Constant</option>
-      </select>
+      </Select>
       {source.kind === "path" && (
-        <input
-          list="schema-paths"
-          className={clsx(inputClass, "h-9 min-w-0 flex-1 font-mono text-xs")}
+        <Combobox
+          className="h-9 min-w-0 flex-1 font-mono text-xs"
+          options={paths.map((p) => ({ value: p, label: p }))}
           value={source.path ?? ""}
-          onChange={(e) => onChange({ ...source, path: e.target.value })}
+          onValueChange={(path) => onChange({ ...source, path })}
           placeholder="field.path"
         />
       )}
@@ -137,14 +139,14 @@ function SourceEditor({ source, paths, onChange }: { source: FieldSource; paths:
               </button>
             </span>
           ))}
-          <select className={clsx(inputClass, "h-8 w-32 text-xs")} value="" onChange={(e) => e.target.value && onChange({ ...source, paths: [...(source.paths ?? []), e.target.value] })}>
+          <Select className={clsx(inputClass, "h-8 w-32 text-xs")} value="" onChange={(e) => e.target.value && onChange({ ...source, paths: [...(source.paths ?? []), e.target.value] })}>
             <option value="">+ add field</option>
             {paths.map((p) => (
               <option key={p} value={p}>
                 {p}
               </option>
             ))}
-          </select>
+          </Select>
         </div>
       )}
       {source.kind === "template" && (
@@ -200,7 +202,7 @@ function TransformsEditor({ steps, options, onChange }: { steps: TransformStep[]
           </button>
         </span>
       ))}
-      <select
+      <Select
         className="h-7 w-28 rounded border border-dashed border-stone-300 bg-white px-1.5 text-xs text-stone-600 hover:border-stone-400"
         value=""
         onChange={(e) => e.target.value && onChange([...steps, { op: e.target.value, args: {} }])}
@@ -212,7 +214,7 @@ function TransformsEditor({ steps, options, onChange }: { steps: TransformStep[]
             {t.op} — {t.description}
           </option>
         ))}
-      </select>
+      </Select>
     </div>
   );
 }
@@ -314,11 +316,6 @@ export function MappingStep({
               </span>
             )}
           </div>
-          <datalist id="schema-paths">
-            {paths.map((p) => (
-              <option key={p} value={p} />
-            ))}
-          </datalist>
           <div className="grid grid-cols-[10rem_minmax(0,1fr)_2rem] gap-x-4 border-b border-line bg-head px-5 py-2.5 text-xs font-medium text-stone-600">
             <span>Canonical field</span>
             <span>Source · transforms · default</span>
@@ -355,19 +352,14 @@ export function MappingStep({
             ))}
           </ul>
           <div className="flex flex-wrap items-center gap-2 border-t border-line px-5 py-3">
-            <input
-              list="target-suggestions"
-              className={clsx(inputClass, "h-9 w-64 font-mono text-xs")}
+            <Combobox
+              className="h-9 w-64 font-mono text-xs"
               placeholder="input.question, metadata.source…"
+              options={suggestions.map((s) => ({ value: s, label: s }))}
               value={newTarget}
-              onChange={(e) => setNewTarget(e.target.value)}
-              onKeyDown={(e) => e.key === "Enter" && addField(newTarget.trim())}
+              onValueChange={setNewTarget}
+              onKeyDown={(e) => e.key === "Enter" && !e.defaultPrevented && addField(newTarget.trim())}
             />
-            <datalist id="target-suggestions">
-              {suggestions.map((s) => (
-                <option key={s} value={s} />
-              ))}
-            </datalist>
             <Button variant="secondary" size="sm" onClick={() => addField(newTarget.trim())} disabled={!/^(external_id|split|subset|category|(input|reference|metadata)\.[A-Za-z_]\w*)$/.test(newTarget.trim())}>
               <Plus className="h-3.5 w-3.5" /> Add field
             </Button>
@@ -395,20 +387,20 @@ export function MappingStep({
             <ul className="divide-y divide-line">
               {mapping.assets.map((a, i) => (
                 <li key={i} className="flex flex-wrap items-center gap-2 px-5 py-3">
-                  <input list="schema-paths" className={clsx(inputClass, "h-9 w-56 font-mono text-xs")} value={a.path} onChange={(e) => setAsset(i, { ...a, path: e.target.value })} />
-                  <select className={clsx(inputClass, "h-9 w-32")} value={a.kind ?? "auto"} onChange={(e) => setAsset(i, { ...a, kind: e.target.value as AssetMapping["kind"] })}>
+                  <Combobox className="h-9 w-56 font-mono text-xs" options={paths.map((p) => ({ value: p, label: p }))} value={a.path} onValueChange={(path) => setAsset(i, { ...a, path })} />
+                  <Select className={clsx(inputClass, "h-9 w-32")} value={a.kind ?? "auto"} onChange={(e) => setAsset(i, { ...a, kind: e.target.value as AssetMapping["kind"] })}>
                     {["auto", "image", "audio", "video", "document"].map((k) => (
                       <option key={k} value={k}>
                         {k === "auto" ? "Detect type" : k}
                       </option>
                     ))}
-                  </select>
-                  <select className={clsx(inputClass, "h-9 w-40")} value={a.resolve ?? "auto"} onChange={(e) => setAsset(i, { ...a, resolve: e.target.value as AssetMapping["resolve"] })}>
+                  </Select>
+                  <Select className={clsx(inputClass, "h-9 w-40")} value={a.resolve ?? "auto"} onChange={(e) => setAsset(i, { ...a, resolve: e.target.value as AssetMapping["resolve"] })}>
                     <option value="auto">Resolve automatically</option>
                     <option value="bytes">Embedded bytes</option>
                     <option value="archive_path">Path in upload</option>
                     <option value="url">URL (reference)</option>
-                  </select>
+                  </Select>
                   <button className="ml-auto text-stone-400 hover:text-rose-600" onClick={() => onChange({ ...mapping, assets: mapping.assets.filter((_, j) => j !== i) })} aria-label="Remove asset">
                     <Trash2 className="h-4 w-4" />
                   </button>

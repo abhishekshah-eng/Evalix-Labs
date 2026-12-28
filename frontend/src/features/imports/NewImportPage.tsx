@@ -12,6 +12,7 @@ import { PageHeader } from "@/components/ui/PageHeader";
 import { SearchInput } from "@/components/ui/SearchInput";
 import { ErrorState, Spinner } from "@/components/ui/States";
 import { Tabs } from "@/components/ui/Tabs";
+import { Select } from "@/components/ui/Select";
 import { useHfDescribe, useHfSearch, useImportOptions } from "@/hooks/queries";
 import { useDebounced } from "@/hooks/useDebounced";
 import { importsApi } from "@/lib/api/endpoints";
@@ -296,13 +297,13 @@ function HuggingFaceSource({ into }: { into: string | null }) {
               </div>
               {info.data!.configs.length > 1 && (
                 <Field label="Configuration">
-                  <select className={`${inputClass} w-full`} value={conf?.name} onChange={(e) => (setConfig(e.target.value), setSplits([]))}>
+                  <Select className={`${inputClass} w-full`} value={conf?.name} onChange={(e) => (setConfig(e.target.value), setSplits([]))}>
                     {info.data!.configs.map((c) => (
                       <option key={c.name} value={c.name}>
                         {c.name}
                       </option>
                     ))}
-                  </select>
+                  </Select>
                 </Field>
               )}
               <div>

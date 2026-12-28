@@ -7,6 +7,7 @@ import { Card } from "@/components/ui/Card";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { Field, inputClass } from "@/components/ui/Field";
 import { flash } from "@/components/ui/Flash";
+import { Select } from "@/components/ui/Select";
 import {
   useAddExternalScore,
   useExternalBenchmarks,
@@ -93,7 +94,7 @@ export function AddScorePage() {
       <Card className="max-w-3xl">
         <form onSubmit={submit} className="space-y-4 p-6">
           <Field label="Benchmark">
-            <select
+            <Select
               className={`${inputClass} w-full`}
               value={bench}
               onChange={(e) => setBench(e.target.value)}
@@ -109,7 +110,7 @@ export function AddScorePage() {
                   {b.unit !== "%" ? ` (${b.unit})` : ""}
                 </option>
               ))}
-            </select>
+            </Select>
           </Field>
           {bench === NEW && (
             <div className="grid grid-cols-3 gap-3">
@@ -126,7 +127,7 @@ export function AddScorePage() {
               </div>
               <div className="col-span-2">
                 <Field label="Category">
-                  <select
+                  <Select
                     className={`${inputClass} w-full`}
                     value={form.category}
                     onChange={set("category")}
@@ -137,7 +138,7 @@ export function AddScorePage() {
                         {c.label}
                       </option>
                     ))}
-                  </select>
+                  </Select>
                 </Field>
               </div>
               <Field label="Unit">

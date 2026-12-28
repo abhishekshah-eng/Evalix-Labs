@@ -13,6 +13,8 @@ import { ProviderLogo } from "@/components/ui/ProviderLogo";
 import { ErrorState, Spinner } from "@/components/ui/States";
 import { Tabs } from "@/components/ui/Tabs";
 import { flash } from "@/components/ui/Flash";
+import { Combobox } from "@/components/ui/Combobox";
+import { Select } from "@/components/ui/Select";
 import { queryKeys, useProviders } from "@/hooks/queries";
 import { ApiError } from "@/lib/api/client";
 import { registryApi } from "@/lib/api/endpoints";
@@ -261,12 +263,16 @@ function ConfigureForm({ provider }: { provider: ProviderInfo }) {
           }
         >
           <div className="flex gap-2">
-            <input
-              className={clsx(inputClass, "w-full font-mono")}
-              list={`models-${provider.id}`}
+            <Combobox
+              className="w-full font-mono"
               placeholder={f.placeholder}
+              options={sortedModels.map((m) => ({
+                value: m.id,
+                label: m.id,
+                hint: `${m.label}${m.context_window ? ` · ${fmtContext(m.context_window)}` : ""}`,
+              }))}
               value={form.model_id}
-              onChange={(e) => set("model_id", e.target.value)}
+              onValueChange={(v) => set("model_id", v)}
             />
             <Button
               type="button"
@@ -280,14 +286,6 @@ function ConfigureForm({ provider }: { provider: ProviderInfo }) {
               <RefreshCw className="h-4 w-4" /> {models ? "Reload" : "Load models"}
             </Button>
           </div>
-          <datalist id={`models-${provider.id}`}>
-            {sortedModels.map((m) => (
-              <option key={m.id} value={m.id}>
-                {m.label}
-                {m.context_window ? ` · ${fmtContext(m.context_window)}` : ""}
-              </option>
-            ))}
-          </datalist>
           {listModels.error && <p className="mt-1.5 text-xs text-rose-700">{errorText(listModels.error)}</p>}
         </Field>
       );
@@ -304,14 +302,14 @@ function ConfigureForm({ provider }: { provider: ProviderInfo }) {
         hint={f.help || undefined}
       >
         {f.kind === "choice" ? (
-          <select className={clsx(inputClass, "w-full")} value={form[f.key]} onChange={(e) => set(f.key, e.target.value)}>
+          <Select className={clsx(inputClass, "w-full")} value={form[f.key]} onChange={(e) => set(f.key, e.target.value)}>
             <option value="">{f.placeholder || "—"}</option>
             {f.options.map((o) => (
               <option key={o} value={o}>
                 {o}
               </option>
             ))}
-          </select>
+          </Select>
         ) : (
           <input
             className={clsx(inputClass, "w-full", f.key !== "organization" && !grouped && "font-mono", f.kind === "number" && "tabular-nums")}

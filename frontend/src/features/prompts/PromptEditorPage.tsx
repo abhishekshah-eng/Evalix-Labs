@@ -17,6 +17,7 @@ import { ModelLogo } from "@/components/ui/ModelLogo";
 import { MetaLine, PageHeader } from "@/components/ui/PageHeader";
 import { EmptyState, ErrorState, Spinner } from "@/components/ui/States";
 import { flash } from "@/components/ui/Flash";
+import { Select } from "@/components/ui/Select";
 import { TASK_LABEL, taskLabel } from "@/features/datasets/taskTypes";
 import { queryKeys, useModels, usePrompt } from "@/hooks/queries";
 import { useDebounced } from "@/hooks/useDebounced";
@@ -377,7 +378,7 @@ export function PromptEditorPage() {
                     : "Works with any model"
                 }
               >
-                <select
+                <Select
                   className={`${inputClass} w-full`}
                   value={form.model_id}
                   onChange={(e) => set("model_id", e.target.value)}
@@ -388,13 +389,13 @@ export function PromptEditorPage() {
                       {m.display_name}
                     </option>
                   ))}
-                </select>
+                </Select>
               </Field>
               <Field
                 label="Task type"
                 hint="Experiments offer this prompt for datasets of the same task type."
               >
-                <select
+                <Select
                   className={`${inputClass} w-full`}
                   value={form.task_type}
                   onChange={(e) => set("task_type", e.target.value)}
@@ -404,7 +405,7 @@ export function PromptEditorPage() {
                       {taskLabel(t)}
                     </option>
                   ))}
-                </select>
+                </Select>
               </Field>
               <Field label="Description">
                 <input
@@ -434,7 +435,7 @@ export function PromptEditorPage() {
               actions={
                 !isNew &&
                 p!.versions.length > 1 && (
-                  <select
+                  <Select
                     aria-label="Version"
                     className="h-8 rounded-md border border-stone-300 bg-white px-2 pr-7 text-sm text-stone-800"
                     value={vNum}
@@ -446,7 +447,7 @@ export function PromptEditorPage() {
                         {i === 0 ? " (latest)" : ""}
                       </option>
                     ))}
-                  </select>
+                  </Select>
                 )
               }
             />

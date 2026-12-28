@@ -10,6 +10,7 @@ import { Dialog } from "@/components/ui/Dialog";
 import { Field, inputClass } from "@/components/ui/Field";
 import { Spinner } from "@/components/ui/States";
 import { StatusBadge } from "@/components/ui/StatusBadge";
+import { Select } from "@/components/ui/Select";
 import { gpuApi } from "@/lib/api/endpoints";
 import type {
   GpuMachine,
@@ -339,7 +340,7 @@ function InstallDialog({
             >
               <div className="flex gap-2">
                 {method.versions.length > 0 && (
-                  <select
+                  <Select
                     className={clsx(inputClass, "w-full")}
                     value={choice}
                     onChange={(e) => setChoice(e.target.value)}
@@ -354,7 +355,7 @@ function InstallDialog({
                       </option>
                     ))}
                     <option value={OTHER}>Other…</option>
-                  </select>
+                  </Select>
                 )}
                 {choice === OTHER && (
                   <input

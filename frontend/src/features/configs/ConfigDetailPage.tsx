@@ -9,6 +9,7 @@ import { ModelLogo } from "@/components/ui/ModelLogo";
 import { MetaLine, PageHeader } from "@/components/ui/PageHeader";
 import { ErrorState, Spinner } from "@/components/ui/States";
 import { CodeEditor } from "@/components/ui/CodeEditor";
+import { Select } from "@/components/ui/Select";
 import { useInferenceConfig } from "@/hooks/queries";
 import { fmtDateTime } from "@/lib/format";
 import { DeleteButton, InTrashBanner } from "@/features/trash/TrashActions";
@@ -84,7 +85,7 @@ export function ConfigDetailPage() {
             actions={
               <label className="flex items-center gap-2 text-xs text-stone-600">
                 Version
-                <select
+                <Select
                   className="rounded-md border border-stone-300 px-2 py-1 text-xs"
                   value={shown.version}
                   onChange={(e) => setVersion(Number(e.target.value))}
@@ -94,7 +95,7 @@ export function ConfigDetailPage() {
                       v{v.version} · {fmtDateTime(v.created_at)} · {v.source}
                     </option>
                   ))}
-                </select>
+                </Select>
               </label>
             }
           />
