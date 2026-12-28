@@ -631,7 +631,7 @@ export function NewExperimentPage() {
                           <td className="whitespace-nowrap">
                             <span className="flex items-center gap-2.5">
                               {dep && logo(dep.model.provider, dep.model.slug, dep.model.display_name)}
-                              <span className="text-sm font-medium text-stone-900">
+                              <span className="text-sm text-stone-900">
                                 {dep?.model.display_name ?? "Unavailable model"}
                               </span>
                             </span>
