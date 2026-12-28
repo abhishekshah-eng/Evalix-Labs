@@ -574,7 +574,8 @@ async def create_integration(session: AsyncSession, body: IntegrationCreate) -> 
         )
     if model is not None:
         # Same model, provider and endpoint is a duplicate; another provider is a new listing.
-        same = await session.scalar(
+        where = {k: body.deployment_settings().get(k) for k in ("project_id", "location", "organization")}
+        candidates = await session.scalars(
             select(Deployment).where(
                 Deployment.model_id == model.id,
                 Deployment.is_active.is_(True),
@@ -582,6 +583,10 @@ async def create_integration(session: AsyncSession, body: IntegrationCreate) -> 
                 Deployment.provider_model_id == model_id,
                 Deployment.endpoint_url.is_not_distinct_from(body.endpoint()),
             )
+        )
+        # Vertex projects/regions and OpenAI organizations are separate listings too.
+        same = next(
+            (d for d in candidates if all((d.settings or {}).get(k) == v for k, v in where.items())), None
         )
         if same is not None:
             raise ConflictError(

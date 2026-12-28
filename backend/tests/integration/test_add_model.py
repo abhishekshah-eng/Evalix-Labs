@@ -28,3 +28,12 @@ async def test_same_provider_twice_is_refused_another_provider_is_a_new_row(sess
     assert again.id == model.id
     deps = (await session.scalars(Deployment.__table__.select().where(Deployment.model_id == model.id))).all()
     assert len(deps) == 2
+
+
+async def test_another_vertex_project_is_a_new_row(session, monkeypatch) -> None:  # noqa: F811
+    monkeypatch.setenv("SOME_KEY", "not-a-real-key")
+    vertex = dict(client_id="c", client_secret="s", refresh_token="r", location="us-central1")
+    await providers.create_integration(session, _body("vertex_ai", project_id="proj-one", **vertex))
+    await providers.create_integration(session, _body("vertex_ai", project_id="proj-two", **vertex))
+    with pytest.raises(ConflictError):
+        await providers.create_integration(session, _body("vertex_ai", project_id="proj-one", **vertex))
