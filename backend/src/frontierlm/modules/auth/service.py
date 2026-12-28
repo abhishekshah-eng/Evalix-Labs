@@ -98,8 +98,19 @@ class AuthService:
         if n > self.settings.login_attempts_per_window:
             raise RateLimitedError("Too many sign-in attempts. Wait a few minutes and try again.")
 
+    @property
+    def domains(self) -> set[str]:
+        return {d.lower().lstrip("@") for d in self.settings.auth_allowed_domains}
+
+    def check_domain(self, email: str) -> None:
+        """With AUTH_ALLOWED_DOMAINS set, only those domains can sign in or be added."""
+        if self.domains and email.rsplit("@", 1)[-1] not in self.domains:
+            allowed = " or ".join(f"@{d}" for d in sorted(self.domains))
+            raise ForbiddenError(f"Only {allowed} accounts can sign in to FrontierLM.")
+
     async def sign_in_password(self, email: str, password: str, ip: str, user_agent: str) -> str:
         e = normalize_email(email)
+        self.check_domain(e)
         await self._check_rate(f"email:{e}")
         await self._check_rate(f"ip:{ip}")
         user = await self.session.scalar(select(User).where(User.email == e))
@@ -117,6 +128,7 @@ class AuthService:
     # ---- Google -----------------------------------------------------------------------------
     async def sign_in_google(self, sub: str, email: str, name: str, user_agent: str) -> str:
         e = normalize_email(email)
+        self.check_domain(e)
         user = await self.session.scalar(select(User).where(User.google_sub == sub))
         if user is None:
             user = await self.session.scalar(select(User).where(User.email == e))
@@ -124,7 +136,7 @@ class AuthService:
                 raise ForbiddenError(NOT_ALLOWED)
         if user is None:
             domain = e.rsplit("@", 1)[1]
-            if domain not in {d.lower().lstrip("@") for d in self.settings.auth_allowed_domains}:
+            if domain not in self.domains:
                 log.info("auth.google_refused", domain=domain)
                 raise ForbiddenError(NOT_ALLOWED)
             user = User(email=e, name=name, role=Role.MEMBER, is_active=True)
@@ -144,6 +156,7 @@ class AuthService:
         self, email: str, name: str, role: Role, with_password: bool
     ) -> tuple[User, str | None]:
         e = normalize_email(email)
+        self.check_domain(e)
         if await self.session.scalar(select(User).where(User.email == e)):
             raise ConflictError(f"{e} can already sign in")
         password = generate_password() if with_password else None

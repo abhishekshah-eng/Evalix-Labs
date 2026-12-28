@@ -27,7 +27,7 @@ async def svc():
     for k in await r.keys("auth:attempts:*test.example*") + await r.keys("auth:attempts:ip:test-*"):
         await r.delete(k)
     get_redis.cache_clear()
-    settings = get_settings().model_copy(update={"auth_allowed_domains": ["team.example"]})
+    settings = get_settings().model_copy(update={"auth_allowed_domains": ["test.example"]})
     async with async_sessionmaker(engine, expire_on_commit=False)() as s:
         yield AuthService(s, settings)
     await get_redis().aclose()
@@ -59,17 +59,21 @@ async def test_too_many_attempts_are_slowed_down(svc: AuthService) -> None:
 
 async def test_google_allowlist(svc: AuthService) -> None:
     # Allowed domain: a member account is created on first sign-in.
-    token = await svc.sign_in_google("g-1", "new@team.example", "New Person", "pytest")
+    token = await svc.sign_in_google("g-1", "new@test.example", "New Person", "pytest")
     u = await svc.user_for_token(token)
     assert u and u.role == Role.MEMBER and u.google_sub == "g-1"
-    # Other domains need an admin to add them first.
-    with pytest.raises(ForbiddenError):
-        await svc.sign_in_google("g-2", "stranger@gmail.com", "", "pytest")
-    await svc.add_user("friend@gmail.com", "", Role.MEMBER, with_password=False)
-    assert await svc.sign_in_google("g-3", "friend@gmail.com", "Friend", "pytest")
     # A different Google account can't take over that email.
     with pytest.raises(ForbiddenError):
-        await svc.sign_in_google("g-4", "friend@gmail.com", "", "pytest")
+        await svc.sign_in_google("g-2", "new@test.example", "", "pytest")
+
+
+async def test_only_allowed_domains_sign_in(svc: AuthService) -> None:
+    with pytest.raises(ForbiddenError, match=r"Only @test\.example accounts"):
+        await svc.sign_in_google("g-3", "stranger@gmail.com", "", "pytest")
+    with pytest.raises(ForbiddenError, match=r"Only @test\.example accounts"):
+        await svc.sign_in_password("stranger@gmail.com", "whatever-pass", "test-9", "pytest")
+    with pytest.raises(ForbiddenError, match=r"Only @test\.example accounts"):
+        await svc.add_user("friend@gmail.com", "", Role.MEMBER, with_password=False)
 
 
 async def test_disabling_someone_signs_them_out(svc: AuthService) -> None:

@@ -51,6 +51,7 @@ class UserOut(BaseModel):
 class AuthConfigOut(BaseModel):
     google: bool
     password: bool = True
+    domains: list[str] = []  # only these email domains can sign in (empty: any added person)
 
 
 class SignIn(BaseModel):
@@ -110,7 +111,9 @@ def _ip(request: Request) -> str:
 
 @router.get("/config", response_model=AuthConfigOut)
 async def auth_config():
-    return AuthConfigOut(google=google.enabled(get_settings()))
+    settings = get_settings()
+    domains = sorted({d.lower().lstrip("@") for d in settings.auth_allowed_domains})
+    return AuthConfigOut(google=google.enabled(settings), domains=domains)
 
 
 @router.post("/login", response_model=UserOut)
@@ -148,6 +151,9 @@ async def change_password(
 
 @router.get("/google/start")
 async def google_start(next: str | None = Query(None)):
+    if not google.enabled(get_settings()):
+        msg = "Google sign-in isn't set up yet. Use your email and password for now."
+        return RedirectResponse(f"/login?error={quote(msg)}", status_code=status.HTTP_302_FOUND)
     url, state = await google.start(get_settings(), next)
     res = RedirectResponse(url, status_code=status.HTTP_302_FOUND)
     res.set_cookie(

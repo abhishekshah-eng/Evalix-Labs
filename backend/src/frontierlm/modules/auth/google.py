@@ -65,6 +65,9 @@ async def start(settings: Settings, next_path: str | None) -> tuple[str, str]:
         "code_challenge_method": "S256",
         "prompt": "select_account",
     }
+    if len(settings.auth_allowed_domains) == 1:
+        # Google then offers only that domain's accounts.
+        query["hd"] = settings.auth_allowed_domains[0].lower().lstrip("@")
     return f"{settings.google_auth_url}?{urlencode(query)}", state
 
 
