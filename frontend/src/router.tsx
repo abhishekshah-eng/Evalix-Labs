@@ -7,6 +7,7 @@ import { BenchmarksPage } from "@/features/benchmarks/BenchmarksPage";
 import { ComparePage } from "@/features/compare/ComparePage";
 import { ConfigDetailPage } from "@/features/configs/ConfigDetailPage";
 import { ConfigEditorPage } from "@/features/configs/ConfigEditorPage";
+import { AddScorePage } from "@/features/external/AddScorePage";
 import { ConfigsPage } from "@/features/configs/ConfigsPage";
 import { CollectionPage } from "@/features/datasets/CollectionPage";
 import { PromptEditorPage } from "@/features/prompts/PromptEditorPage";
@@ -40,6 +41,7 @@ export const router = createBrowserRouter([
       { path: "/models", element: <ModelsPage /> },
       { path: "/models/new", element: <AddModelPage /> },
       { path: "/models/:slug", element: <ModelDetailPage /> },
+      { path: "/models/:slug/scores/new", element: <AddScorePage /> },
       { path: "/compare", element: <ComparePage /> },
       { path: "/configs", element: <ConfigsPage /> },
       { path: "/configs/new", element: <ConfigEditorPage /> },

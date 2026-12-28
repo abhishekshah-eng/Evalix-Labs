@@ -6,7 +6,7 @@ import { useCrumbLabels } from "./crumbs";
 import { SECTION_LABELS } from "./nav";
 
 // Path segments that only group sub-pages and have no page of their own.
-const GROUPS = new Set(["samples"]);
+const GROUPS = new Set(["samples", "scores"]);
 const WORDS: Record<string, string> = { new: "New", edit: "Edit", import: "Import" };
 
 export function Breadcrumbs() {

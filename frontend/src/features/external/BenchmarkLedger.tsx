@@ -3,14 +3,13 @@ import { ChevronDown, Info, Plus, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { Link } from "react-router-dom";
 
-import { Button, buttonClass } from "@/components/ui/Button";
+import { buttonClass } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { EmptyState, ErrorState, Spinner } from "@/components/ui/States";
 import { useDeleteExternalScore, useLedger } from "@/hooks/queries";
 import type { Ledger, LedgerGroup, LedgerRow } from "@/lib/api/types";
 import { fmtAgo, matchesQuery } from "@/lib/format";
 
-import { AddScoreDrawer } from "./AddScoreDrawer";
 import {
   OrgLogo,
   ScaleBar,
@@ -27,7 +26,6 @@ const WHO_HELP =
 export function BenchmarkLedger({ slug }: { slug: string }) {
   const ledger = useLedger(slug);
   const [q, setQ] = useState("");
-  const [adding, setAdding] = useState(false);
 
   return (
     <Card className="mt-6">
@@ -48,9 +46,12 @@ export function BenchmarkLedger({ slug }: { slug: string }) {
             placeholder="Search benchmarks"
             className="h-8 w-48 rounded-md border border-stone-300 bg-white px-2.5 text-xs placeholder:text-stone-400 focus:border-brand-500 focus:outline-none"
           />
-          <Button variant="secondary" size="sm" onClick={() => setAdding(true)}>
+          <Link
+            to={`/models/${slug}/scores/new`}
+            className={buttonClass("secondary", "sm")}
+          >
             <Plus className="h-3.5 w-3.5" /> Lab-reported score
-          </Button>
+          </Link>
           <Link to="/sources" className={buttonClass("ghost", "sm")}>
             Sources →
           </Link>
@@ -64,12 +65,6 @@ export function BenchmarkLedger({ slug }: { slug: string }) {
       ) : (
         <LedgerBody ledger={ledger.data!} q={q} />
       )}
-      <AddScoreDrawer
-        open={adding}
-        onClose={() => setAdding(false)}
-        modelSlug={slug}
-        labName={ledger.data?.lab?.name}
-      />
     </Card>
   );
 }
