@@ -4,6 +4,7 @@ import { AppLayout } from "@/components/layout/AppLayout";
 import { LoginPage } from "@/features/auth/LoginPage";
 import { PeoplePage } from "@/features/auth/PeoplePage";
 import { RequireAuth } from "@/features/auth/RequireAuth";
+import { PrivacyPage, TermsPage } from "@/features/legal/LegalPages";
 import { EmptyState } from "@/components/ui/States";
 import { BenchmarkDetailPage } from "@/features/benchmarks/BenchmarkDetailPage";
 import { BenchmarksPage } from "@/features/benchmarks/BenchmarksPage";
@@ -37,6 +38,8 @@ import { SamplePage } from "@/features/runs/SampleInspector";
 
 export const router = createBrowserRouter([
   { path: "/login", element: <LoginPage /> },
+  { path: "/privacy", element: <PrivacyPage /> },
+  { path: "/terms", element: <TermsPage /> },
   {
     element: (
       <RequireAuth>

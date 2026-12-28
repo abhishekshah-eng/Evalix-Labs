@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from "react";
-import { Navigate, useNavigate, useSearchParams } from "react-router-dom";
+import { Link, Navigate, useNavigate, useSearchParams } from "react-router-dom";
 
 import { BrandLockup } from "@/components/brand/Brand";
 import { Banner } from "@/components/ui/Banner";
@@ -125,6 +125,14 @@ export function LoginPage() {
               : "No account? Ask an admin to add you."}
           </p>
         </div>
+        <p className="flex justify-center gap-4 text-xs text-stone-500">
+          <Link to="/privacy" className="hover:text-stone-900">
+            Privacy
+          </Link>
+          <Link to="/terms" className="hover:text-stone-900">
+            Terms
+          </Link>
+        </p>
       </div>
     </div>
   );
