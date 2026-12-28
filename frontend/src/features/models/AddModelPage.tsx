@@ -214,6 +214,11 @@ function ConfigureForm({ provider }: { provider: ProviderInfo }) {
         description: form.description.trim(),
         context_window: num(form.context_window),
       }),
+    onError: (e) => {
+      const duplicate = e instanceof ApiError && e.status === 409;
+      flash({ tone: "error", title: duplicate ? "Model already exists" : "Couldn't add the model", body: errorText(e) });
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    },
     onSuccess: (m) => {
       void qc.invalidateQueries({ queryKey: queryKeys.models });
       flash({ title: `Added ${m.display_name}`, body: "Next: create a config for it, then run a benchmark.", path: `/models/${m.slug}` });
@@ -513,9 +518,6 @@ function ConfigureForm({ provider }: { provider: ProviderInfo }) {
           </Card>
         </section>
 
-        {save.error && (
-          <div className="rounded-lg border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800">{errorText(save.error)}</div>
-        )}
         <div className="flex items-center justify-end gap-3">
           {!tested?.ok && canSave && <span className="text-xs text-stone-500">Tip: test the connection before saving.</span>}
           <Link to="/models" className="text-sm font-medium text-stone-600 hover:text-stone-900">

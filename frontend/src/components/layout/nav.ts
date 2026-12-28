@@ -33,4 +33,5 @@ export const SECTION_LABELS: Record<string, string> = {
   runs: "Runs",
   imports: "Imports",
   trash: "Trash",
+  settings: "Settings",
 };

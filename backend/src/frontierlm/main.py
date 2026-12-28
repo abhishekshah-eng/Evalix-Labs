@@ -5,7 +5,7 @@ from __future__ import annotations
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 
-from fastapi import FastAPI
+from fastapi import Depends, FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from frontierlm import __version__
@@ -14,6 +14,8 @@ from frontierlm.api.health import router as system_router
 from frontierlm.core.config import get_settings
 from frontierlm.core.logging import configure_logging, get_logger
 from frontierlm.db.session import get_engine
+from frontierlm.modules.auth.deps import current_user
+from frontierlm.modules.auth.router import router as auth_router
 from frontierlm.modules.dataset_imports.router import assets_router
 from frontierlm.modules.dataset_imports.router import router as imports_router
 from frontierlm.modules.datasets.explorer import collections_router, explorer_router
@@ -59,6 +61,7 @@ def create_app() -> FastAPI:
     )
     install_error_handlers(app)
     app.include_router(system_router)
+    app.include_router(auth_router, prefix=API_PREFIX)
     for router in (
         leaderboard_router,  # before registry so /models/{slug}/scores is not shadowed
         explorer_router,
@@ -75,7 +78,8 @@ def create_app() -> FastAPI:
         evaluation_router,
         trash_router,
     ):
-        app.include_router(router, prefix=API_PREFIX)
+        # Everything else needs a signed-in user.
+        app.include_router(router, prefix=API_PREFIX, dependencies=[Depends(current_user)])
     return app
 
 

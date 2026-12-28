@@ -17,7 +17,7 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from frontierlm.core.config import get_settings
-from frontierlm.core.errors import ValidationError
+from frontierlm.core.errors import ConflictError, ValidationError
 from frontierlm.modules.inference.adapters import ADAPTERS
 from frontierlm.modules.inference.adapters.anthropic import API_VERSION as ANTHROPIC_VERSION
 from frontierlm.modules.inference.adapters.anthropic import DEFAULT_BASE_URL as ANTHROPIC_URL
@@ -568,6 +568,31 @@ async def create_integration(session: AsyncSession, body: IntegrationCreate) -> 
     slug = _slugify(model_id.rsplit("/", 1)[-1] if body.provider != "azure_openai" else body.display_name)
     hosted = body.provider == "self_hosted"
     model = await session.scalar(select(Model).where(Model.slug == slug))
+    if model is not None and model.deleted_at is not None:
+        raise ConflictError(
+            f"{model.display_name} is in the Trash. Restore it from the Trash instead of adding it again."
+        )
+    if model is not None:
+        # Same model, provider and endpoint is a duplicate; another provider is a new listing.
+        where = {k: body.deployment_settings().get(k) for k in ("project_id", "location", "organization")}
+        candidates = await session.scalars(
+            select(Deployment).where(
+                Deployment.model_id == model.id,
+                Deployment.is_active.is_(True),
+                Deployment.adapter == p.adapter,
+                Deployment.provider_model_id == model_id,
+                Deployment.endpoint_url.is_not_distinct_from(body.endpoint()),
+            )
+        )
+        # Vertex projects/regions and OpenAI organizations are separate listings too.
+        same = next(
+            (d for d in candidates if all((d.settings or {}).get(k) == v for k, v in where.items())), None
+        )
+        if same is not None:
+            raise ConflictError(
+                f"{model.display_name} from {p.name} already exists. "
+                "Open it from Models, or pick another provider."
+            )
     if model is None:
         model = Model(
             slug=slug,

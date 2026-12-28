@@ -6,6 +6,7 @@ import { Link, NavLink, Outlet, useLocation } from "react-router-dom";
 import { FlashBar } from "@/components/ui/Flash";
 import { CompareTray } from "@/features/compare/CompareTray";
 import { useTheme } from "@/hooks/useTheme";
+import { UserMenu } from "@/features/auth/UserMenu";
 
 import { Breadcrumbs } from "./Breadcrumbs";
 import { CommandPalette } from "./CommandPalette";
@@ -103,6 +104,7 @@ export function AppLayout() {
             >
               <FlaskConical className="h-4 w-4" /> Run benchmark
             </Link>
+            <UserMenu />
             <button className="rounded-md border border-stone-300 bg-white p-2.5 lg:hidden" onClick={() => setMobileOpen((o) => !o)} aria-label="Menu">
               <Menu className="h-4 w-4" />
             </button>

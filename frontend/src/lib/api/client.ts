@@ -56,6 +56,11 @@ export async function apiFetch<T>(
     } catch {
       /* non-JSON error body */
     }
+    // Signed out (or the session expired): go to the sign-in page, then come back here.
+    if (res.status === 401 && !path.startsWith("/auth/") && window.location.pathname !== "/login") {
+      const here = window.location.pathname + window.location.search;
+      window.location.assign(`/login?next=${encodeURIComponent(here)}`);
+    }
     throw new ApiError(res.status, code, message, details);
   }
   return (res.status === 204 ? undefined : await res.json()) as T;

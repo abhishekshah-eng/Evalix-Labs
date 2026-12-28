@@ -23,12 +23,23 @@ Dataset version ─► Prompt version ─► Experiment (frozen manifest) ─►
 cp .env.example .env          # no model API keys go here; add them in the app
 make up                       # postgres, redis, object store, migrations+seed, api, workers, web
 docker compose exec api frontierlm dataset import mmlu    # or use the Datasets page
+docker compose exec api frontierlm users create --email you@example.com --admin  # prints a password once
 ```
 
 Open **http://localhost:3000**, add a key for a model under *Models*, then *Run benchmark* → pick MMLU, a sample scope (start with the smoke test or 10 per
 subject — the Gemini free tier allows only 5–15 requests/minute) and Gemini 2.5 Flash → *Start*.
 
 API docs: http://localhost:8000/api/v1/docs · Health: `/ready` · Queues: `/queues` · Prometheus: `/metrics`
+
+## Signing in
+
+Everything except sign-in needs an account. Only people an admin adds can sign in (*avatar → People*), with a
+password or with the Google account for their email. Create the first admin with `frontierlm users create --admin`.
+
+To offer **Continue with Google**, create an OAuth client (Google Cloud Console → APIs & Services → Credentials →
+*OAuth client ID* → *Web application*), add the redirect URI `<PUBLIC_URL>/api/v1/auth/google/callback`, and set
+`GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` and `PUBLIC_URL` in `.env`. `AUTH_ALLOWED_DOMAINS` (e.g. `["example.com"]`)
+lets everyone with a Google account at those domains in as a member without being added first.
 
 ## Local development
 

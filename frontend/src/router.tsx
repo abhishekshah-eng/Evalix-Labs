@@ -1,6 +1,9 @@
 import { createBrowserRouter, Navigate } from "react-router-dom";
 
 import { AppLayout } from "@/components/layout/AppLayout";
+import { LoginPage } from "@/features/auth/LoginPage";
+import { PeoplePage } from "@/features/auth/PeoplePage";
+import { RequireAuth } from "@/features/auth/RequireAuth";
 import { EmptyState } from "@/components/ui/States";
 import { BenchmarkDetailPage } from "@/features/benchmarks/BenchmarkDetailPage";
 import { BenchmarksPage } from "@/features/benchmarks/BenchmarksPage";
@@ -33,8 +36,13 @@ import { RunPage } from "@/features/runs/RunPage";
 import { SamplePage } from "@/features/runs/SampleInspector";
 
 export const router = createBrowserRouter([
+  { path: "/login", element: <LoginPage /> },
   {
-    element: <AppLayout />,
+    element: (
+      <RequireAuth>
+        <AppLayout />
+      </RequireAuth>
+    ),
     children: [
       { path: "/", element: <LeaderboardPage /> },
       { path: "/benchmarks", element: <BenchmarksPage /> },
@@ -67,6 +75,8 @@ export const router = createBrowserRouter([
       { path: "/gpu/new", element: <AddMachinePage /> },
       { path: "/gpu/:id", element: <MachineDetailPage /> },
       { path: "/trash", element: <TrashPage /> },
+      { path: "/settings", element: <Navigate to="/settings/people" replace /> },
+      { path: "/settings/people", element: <PeoplePage /> },
       { path: "/methodology", element: <MethodologyPage /> },
       { path: "*", element: <EmptyState title="Page not found" description="This page does not exist." /> },
     ],
