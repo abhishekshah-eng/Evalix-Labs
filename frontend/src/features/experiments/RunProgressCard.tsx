@@ -28,11 +28,14 @@ export function RunProgressCard({
   progress,
   entry,
   className = "",
+  hideLink = false,
 }: {
   run: Run;
   progress?: RunProgress;
   entry?: ManifestRunEntry;
   className?: string;
+  /** Already on the run's page. */
+  hideLink?: boolean;
 }) {
   const total = progress?.total || run.total_jobs;
   const succeeded = progress?.completed ?? 0;
@@ -44,7 +47,6 @@ export function RunProgressCard({
   const left = timeLeft(run, done, total);
   const errors = Object.entries(progress?.errors_by_code ?? {});
   const retries = Object.entries(progress?.failed_attempts_by_code ?? {});
-  const w = (n: number) => `${total ? Math.min(100, (n / total) * 100) : 0}%`;
 
   return (
     <Card className={`p-5 ${className}`}>
@@ -65,7 +67,7 @@ export function RunProgressCard({
             </span>
           </div>
         </div>
-        {(run.status === "completed" || run.status === "evaluating") && (
+        {!hideLink && (run.status === "completed" || run.status === "evaluating") && (
           <Link to={`/runs/${run.id}`} className="link text-sm">
             View results →
           </Link>
@@ -98,26 +100,12 @@ export function RunProgressCard({
         )}
       </div>
 
-      {/* Stacked layers, each with round ends, so segments meet without a hard edge. */}
-      <div
-        className="relative mt-2.5 h-2 w-full overflow-hidden rounded-full bg-stone-100"
-        role="progressbar"
-        aria-valuenow={done}
-        aria-valuemax={total}
-      >
-        <div
-          className="absolute inset-y-0 left-0 animate-pulse rounded-full bg-brand-400/40 transition-[width] duration-700 ease-out"
-          style={{ width: w(done + running) }}
-        />
-        <div
-          className="absolute inset-y-0 left-0 rounded-full bg-rose-500 transition-[width] duration-700 ease-out"
-          style={{ width: w(done) }}
-        />
-        <div
-          className="absolute inset-y-0 left-0 rounded-full bg-gradient-to-r from-emerald-600 to-emerald-400 transition-[width] duration-700 ease-out"
-          style={{ width: w(succeeded) }}
-        />
-      </div>
+      <ProgressStack
+        total={total}
+        done={succeeded}
+        failed={failed}
+        pending={running}
+      />
 
       <ul className="mt-2.5 flex flex-wrap gap-x-4 gap-y-1 text-xs text-stone-600">
         <Legend color="bg-emerald-500" label="Done" n={succeeded} />
@@ -161,7 +149,7 @@ export function RunProgressCard({
   );
 }
 
-function Legend({
+export function Legend({
   color,
   label,
   n,
@@ -181,7 +169,15 @@ function Legend({
   );
 }
 
-function Stat({ label, value, hint }: { label: string; value: string; hint?: string }) {
+function Stat({
+  label,
+  value,
+  hint,
+}: {
+  label: string;
+  value: string;
+  hint?: string;
+}) {
   return (
     <div className="px-3.5 py-2.5">
       <dt className="text-xs text-stone-500">{label}</dt>
@@ -189,6 +185,44 @@ function Stat({ label, value, hint }: { label: string; value: string; hint?: str
         {value}
       </dd>
       {hint && <dd className="text-[11px] text-stone-400">{hint}</dd>}
+    </div>
+  );
+}
+
+/** Stacked bar with round ends: done (green), failed (red), in flight (fading). */
+export function ProgressStack({
+  total,
+  done,
+  failed = 0,
+  pending = 0,
+}: {
+  total: number;
+  done: number;
+  failed?: number;
+  pending?: number;
+}) {
+  const w = (n: number) => `${total ? Math.min(100, (n / total) * 100) : 0}%`;
+  const layer =
+    "absolute inset-y-0 left-0 rounded-full transition-[width] duration-700 ease-out";
+  return (
+    <div
+      className="relative mt-2.5 h-2 w-full overflow-hidden rounded-full bg-stone-100"
+      role="progressbar"
+      aria-valuenow={done + failed}
+      aria-valuemax={total}
+    >
+      <div
+        className={`${layer} animate-pulse bg-brand-400/40`}
+        style={{ width: w(done + failed + pending) }}
+      />
+      <div
+        className={`${layer} bg-rose-500`}
+        style={{ width: w(done + failed) }}
+      />
+      <div
+        className={`${layer} bg-gradient-to-r from-emerald-600 to-emerald-400`}
+        style={{ width: w(done) }}
+      />
     </div>
   );
 }

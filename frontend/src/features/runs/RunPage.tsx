@@ -23,6 +23,7 @@ import type { EvaluationMetrics, EvaluationRun } from "@/lib/api/types";
 import { fmtCompact, fmtMs, fmtPct, fmtScore, fmtUsd } from "@/lib/format";
 
 import { SampleInspector } from "./SampleInspector";
+import { JudgeProgressCard } from "./JudgeProgressCard";
 import { ScoreDialog } from "./ScoreDialog";
 import { SubjectBreakdown } from "./SubjectBreakdown";
 
@@ -52,6 +53,11 @@ export function RunPage() {
   useCrumb(run.data && `${run.data.run.model.display_name} on ${run.data.dataset.name}`);
   const inspectorRef = useRef<HTMLDivElement>(null);
   const latest = evaluations.data?.[0];
+  // Inference and LLM-judge grading side by side while either is going (or the judge stopped).
+  const judgeBusy =
+    !!latest && latest.evaluator.startsWith("judge:") && [...ACTIVE, "failed"].includes(latest.status);
+  const showCards = !!run.data && (active || judgeBusy || run.data.run.status === "evaluating");
+  const judgeCard = judgeBusy || !!run.data?.protocol.evaluator?.startsWith("judge:");
   const { refetch } = run;
   // A re-score doesn't change the run's status, so reload the scores when it finishes.
   useEffect(() => {
@@ -115,20 +121,28 @@ export function RunPage() {
         onClose={() => setScoring(false)}
         onStarted={() => void evaluations.refetch()}
       />
-      {active && (
-        <div className="mb-6">
+      {showCards && (
+        <div className={`mb-6 grid items-start gap-6 ${judgeCard ? "lg:grid-cols-2" : ""}`}>
           <RunProgressCard
             run={d.run}
             progress={progress.data?.runs.find((p) => p.run_id === d.run.id)}
             entry={d.manifest_entry}
-            className="max-w-3xl"
+            className={judgeCard ? "" : "max-w-3xl"}
+            hideLink
           />
+          {judgeCard && (
+            <JudgeProgressCard
+              evaluation={judgeBusy ? latest : undefined}
+              evaluator={judgeBusy ? latest!.evaluator : d.protocol.evaluator}
+              onChange={() => void evaluations.refetch()}
+            />
+          )}
         </div>
       )}
-      {latest && <EvaluationStatusPanel evaluation={latest} onChange={() => void evaluations.refetch()} />}
+      {latest && !judgeBusy && <EvaluationStatusPanel evaluation={latest} onChange={() => void evaluations.refetch()} />}
 
       {!metrics ? (
-        !active && <Card>
+        !showCards && <Card>
           <EmptyState title={d.run.status === "evaluating" ? "Scoring in progress…" : "No evaluation yet"} description="Scores appear when all inference jobs have finished and the evaluator has run." />
         </Card>
       ) : (
