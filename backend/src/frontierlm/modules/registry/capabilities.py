@@ -21,3 +21,31 @@ class ModelCapabilities(BaseModel):
     supports_seed: bool = True
 
     model_config = {"extra": "forbid"}
+
+
+# Published limits of models we can recognise by id, used when one is added. Others start blank.
+KNOWN_CAPABILITIES: dict[str, ModelCapabilities] = {
+    "gemini-2.5-pro": ModelCapabilities(
+        thinking="required",
+        thinking_control="budget",
+        thinking_budget_range=(128, 32768),
+        max_output_tokens=65536,
+    ),
+    "gemini-2.5-flash": ModelCapabilities(
+        thinking="optional",
+        thinking_control="budget",
+        thinking_budget_range=(1, 24576),
+        max_output_tokens=65536,
+    ),
+    "gemini-2.5-flash-lite": ModelCapabilities(
+        thinking="optional",
+        thinking_control="budget",
+        thinking_budget_range=(512, 24576),
+        max_output_tokens=65536,
+    ),
+}
+
+
+def known_capabilities(model_id: str) -> ModelCapabilities:
+    """Capabilities for a provider model id such as ``gemini-2.5-pro`` or ``publishers/google/models/…``."""
+    return KNOWN_CAPABILITIES.get(model_id.rsplit("/", 1)[-1], ModelCapabilities())

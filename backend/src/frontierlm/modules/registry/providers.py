@@ -30,7 +30,7 @@ from frontierlm.modules.inference.adapters.vertex import (
 )
 from frontierlm.modules.inference.types import DeploymentSpec, InferenceError, InferenceRequest
 from frontierlm.modules.registry import credentials, self_hosted
-from frontierlm.modules.registry.capabilities import ModelCapabilities
+from frontierlm.modules.registry.capabilities import known_capabilities
 from frontierlm.modules.registry.models import Deployment, Model, ModelType, Pathway
 
 ProviderId = Literal["gemini", "vertex_ai", "openai", "anthropic", "azure_openai", "self_hosted"]
@@ -602,7 +602,7 @@ async def create_integration(session: AsyncSession, body: IntegrationCreate) -> 
             family=(body.family or "").strip() or None,
             context_window=body.context_window,
             description=body.description,
-            capabilities=ModelCapabilities.model_validate({}).model_dump(),
+            capabilities=known_capabilities(model_id).model_dump(),
             metadata_={"added_via": "ui", "integration": body.provider},
         )
         session.add(model)
