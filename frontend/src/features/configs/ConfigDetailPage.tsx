@@ -10,12 +10,12 @@ import { ModelLogo } from "@/components/ui/ModelLogo";
 import { MetaLine, PageHeader } from "@/components/ui/PageHeader";
 import { ErrorState, Spinner } from "@/components/ui/States";
 import { CodeEditor } from "@/components/ui/CodeEditor";
+import { IdCell } from "@/components/ui/IdCell";
 import { Select } from "@/components/ui/Select";
 import { useInferenceConfig } from "@/hooks/queries";
-import { fmtDateTime } from "@/lib/format";
+import { fmtDateTime, fmtStamp } from "@/lib/format";
 import { DeleteButton, InTrashBanner } from "@/features/trash/TrashActions";
 
-import { ConfigSummary } from "./ConfigSummary";
 
 export function ConfigDetailPage() {
   const { key = "" } = useParams();
@@ -95,7 +95,7 @@ export function ConfigDetailPage() {
         }
       />
 
-      <div className="grid gap-6 lg:grid-cols-[1fr_18rem]">
+      <div className="grid gap-6 lg:grid-cols-[1fr_20rem]">
         <Card>
           <CardHeader
             title="YAML"
@@ -125,30 +125,44 @@ export function ConfigDetailPage() {
 
         <div className="space-y-6">
           <Card>
-            <CardHeader title="Settings" />
-            <div className="p-5">
-              <ConfigSummary
-                params={shown.params}
-                options={shown.provider_options}
-              />
-            </div>
-          </Card>
-          <Card>
             <CardHeader title="Details" />
-            <dl className="grid grid-cols-[6rem_1fr] gap-x-3 gap-y-2 p-5 text-sm">
-              <dt className="text-stone-500">Source</dt>
-              <dd className="text-stone-800">{shown.source}</dd>
-              <dt className="text-stone-500">Checksum</dt>
-              <dd
-                className="truncate font-mono text-xs text-stone-800"
-                title={shown.checksum}
-              >
-                {shown.checksum.slice(0, 16)}…
-              </dd>
-              <dt className="text-stone-500">Created</dt>
-              <dd className="text-stone-800">
-                {fmtDateTime(shown.created_at)}
-              </dd>
+            <dl className="space-y-3 p-5 text-sm">
+              <div>
+                <dt className="text-xs text-stone-500">ID</dt>
+                <dd>
+                  <IdCell id={data!.latest.config_uid ?? shown.id} className="text-xs" />
+                </dd>
+              </div>
+              {shown.id !== (data!.latest.config_uid ?? shown.id) && (
+                <div>
+                  <dt className="text-xs text-stone-500">Version {shown.version} ID</dt>
+                  <dd>
+                    <IdCell id={shown.id} className="text-xs" />
+                  </dd>
+                </div>
+              )}
+              <div>
+                <dt className="text-xs text-stone-500">Source</dt>
+                <dd className="text-stone-800">
+                  {shown.source.startsWith("repo:") ? `configs/inference/${shown.source.slice(5)}` : "Created in the app"}
+                </dd>
+              </div>
+              <div>
+                <dt className="text-xs text-stone-500">Used by</dt>
+                <dd className="text-stone-800">
+                  {shown.experiments
+                    ? `${shown.experiments} experiment${shown.experiments === 1 ? "" : "s"} (frozen)`
+                    : "No experiments yet"}
+                </dd>
+              </div>
+              <div>
+                <dt className="text-xs text-stone-500">Version created</dt>
+                <dd className="text-stone-800">{fmtStamp(shown.created_at)}</dd>
+              </div>
+              <div>
+                <dt className="text-xs text-stone-500">Checksum</dt>
+                <dd className="break-all text-xs text-stone-600">{shown.checksum}</dd>
+              </div>
             </dl>
           </Card>
         </div>
