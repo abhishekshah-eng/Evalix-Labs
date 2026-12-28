@@ -3,7 +3,7 @@ from __future__ import annotations
 import uuid
 from typing import Any
 
-from sqlalchemy import ForeignKey, Integer, String, Text, UniqueConstraint
+from sqlalchemy import Boolean, ForeignKey, Integer, String, Text, UniqueConstraint
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from evalix.db.base import Base, CreatedAt, Timestamps, Trashable, UUIDPrimaryKey
@@ -40,6 +40,7 @@ class JudgeVersion(UUIDPrimaryKey, CreatedAt, Base):
     inference_config_id: Mapped[uuid.UUID | None] = mapped_column(
         ForeignKey("inference_configs.id", ondelete="SET NULL")
     )
+    send_images: Mapped[bool] = mapped_column(Boolean, default=False)  # attach the record's images
     variables: Mapped[list[Any]] = mapped_column(default=list)
     notes: Mapped[str] = mapped_column(Text, default="")
     checksum: Mapped[str] = mapped_column(String(64))

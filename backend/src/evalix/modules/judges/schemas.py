@@ -39,6 +39,7 @@ class JudgeVersionCreate(BaseModel):
     verdict: Verdict = Field(default_factory=PassFail)
     deployment_id: uuid.UUID | None = None
     inference_config_id: uuid.UUID | None = None
+    send_images: bool = Field(False, description="Attach the record's images to the judge's request")
     notes: str = ""
 
 
@@ -65,6 +66,7 @@ class JudgeVersionOut(ORMModel):
     verdict: dict
     deployment_id: uuid.UUID | None
     inference_config_id: uuid.UUID | None
+    send_images: bool = False
     variables: list[str]
     notes: str
     checksum: str
