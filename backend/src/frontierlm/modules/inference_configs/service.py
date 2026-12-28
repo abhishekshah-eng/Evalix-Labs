@@ -8,7 +8,7 @@ from dataclasses import dataclass
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from frontierlm.core.errors import NotFoundError
+from frontierlm.core.errors import ConflictError, NotFoundError
 from frontierlm.core.logging import get_logger
 from frontierlm.modules.inference_configs.domain import InferenceConfigSpec
 from frontierlm.modules.inference_configs.models import InferenceConfig
@@ -93,6 +93,10 @@ class InferenceConfigService:
         validated = await self.validate(yaml_text)
         spec = validated.spec
         latest = await self.repo.latest(spec.id)
+        if latest is not None and latest.deleted_at is not None:
+            if source.startswith("repo:"):  # a trashed config stays in the Trash on restart
+                return RegisterResult(config=latest, created=False)
+            raise ConflictError(f"Config '{spec.id}' is in the Trash. Restore it to add a version.")
         if latest is not None and latest.checksum == validated.checksum:
             return RegisterResult(config=latest, created=False)
         cfg = InferenceConfig(

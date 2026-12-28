@@ -36,6 +36,7 @@ class Settings(BaseSettings):
     job_max_attempts: int = 6
     stream_reclaim_idle_ms: int = 10 * 60 * 1000
     reconcile_interval_seconds: int = 60
+    trash_retention_days: int = 14  # deleted items stay restorable this long
 
     # Providers
     gemini_base_url: str = "https://generativelanguage.googleapis.com/v1beta"

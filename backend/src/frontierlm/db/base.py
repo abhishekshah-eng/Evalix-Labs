@@ -35,6 +35,12 @@ class CreatedAt:
     )
 
 
+class Trashable:
+    """Moved to the Trash at this time; hidden from lists until restored or purged."""
+
+    deleted_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), index=True)
+
+
 class Timestamps(CreatedAt):
     updated_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now(), onupdate=func.now(), nullable=False

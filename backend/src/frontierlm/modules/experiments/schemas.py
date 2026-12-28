@@ -102,6 +102,7 @@ class ExperimentOut(ORMModel):
     manifest: dict[str, Any]
     manifest_checksum: str
     created_at: datetime
+    deleted_at: datetime | None = None
     started_at: datetime | None
     finished_at: datetime | None
     runs: list[RunOut] = []

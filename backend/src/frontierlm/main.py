@@ -26,6 +26,7 @@ from frontierlm.modules.inference_configs.router import router as inference_conf
 from frontierlm.modules.leaderboard.router import router as leaderboard_router
 from frontierlm.modules.prompts.router import router as prompts_router
 from frontierlm.modules.registry.router import router as registry_router
+from frontierlm.modules.trash.router import router as trash_router
 
 API_PREFIX = "/api/v1"
 log = get_logger(__name__)
@@ -72,6 +73,7 @@ def create_app() -> FastAPI:
         experiments_router,
         gpu_router,
         evaluation_router,
+        trash_router,
     ):
         app.include_router(router, prefix=API_PREFIX)
     return app

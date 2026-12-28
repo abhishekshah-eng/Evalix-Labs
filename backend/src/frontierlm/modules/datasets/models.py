@@ -7,7 +7,7 @@ from typing import Any
 from sqlalchemy import BigInteger, ForeignKey, Index, Integer, String, Text, UniqueConstraint
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
-from frontierlm.db.base import Base, CreatedAt, UUIDPrimaryKey, str_enum
+from frontierlm.db.base import Base, CreatedAt, Trashable, UUIDPrimaryKey, str_enum
 
 
 class DatasetVersionStatus(StrEnum):
@@ -16,7 +16,7 @@ class DatasetVersionStatus(StrEnum):
     FAILED = "failed"
 
 
-class Dataset(UUIDPrimaryKey, CreatedAt, Base):
+class Dataset(UUIDPrimaryKey, CreatedAt, Trashable, Base):
     """A benchmark dataset (e.g. MMLU). Content lives in immutable DatasetVersions."""
 
     __tablename__ = "datasets"
@@ -105,7 +105,7 @@ class DatasetSample(UUIDPrimaryKey, Base):
     source_line: Mapped[int | None] = mapped_column(Integer)
 
 
-class DatasetCollection(UUIDPrimaryKey, CreatedAt, Base):
+class DatasetCollection(UUIDPrimaryKey, CreatedAt, Trashable, Base):
     """A group of datasets imported together (one ZIP archive → several datasets)."""
 
     __tablename__ = "dataset_collections"

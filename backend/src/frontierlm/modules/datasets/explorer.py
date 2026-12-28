@@ -80,6 +80,7 @@ class CollectionOut(BaseModel):
     name: str
     description: str
     created_at: datetime
+    deleted_at: datetime | None = None
     import_id: uuid.UUID | None
     source: dict[str, Any]
     summary: dict[str, Any]
@@ -161,6 +162,7 @@ async def _collection_out(session: AsyncSession, col: DatasetCollection) -> Coll
         name=col.name,
         description=col.description,
         created_at=col.created_at,
+        deleted_at=col.deleted_at,
         import_id=col.import_id,
         source=col.source,
         summary=col.summary,
@@ -215,7 +217,11 @@ def _own_files(versions: list[DatasetVersion]) -> list[CollectionFileOut]:
 @collections_router.get("", response_model=list[CollectionOut])
 async def list_collections(session: AsyncSession = Depends(get_session)) -> list[CollectionOut]:
     cols = (
-        await session.scalars(select(DatasetCollection).order_by(DatasetCollection.created_at.desc()))
+        await session.scalars(
+            select(DatasetCollection)
+            .where(DatasetCollection.deleted_at.is_(None))
+            .order_by(DatasetCollection.created_at.desc())
+        )
     ).all()
     return [await _collection_out(session, c) for c in cols]
 

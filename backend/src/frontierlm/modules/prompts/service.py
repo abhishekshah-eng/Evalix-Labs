@@ -73,7 +73,7 @@ class PromptService:
         return templates
 
     async def list_templates(self, model: str | None = None) -> Sequence[PromptTemplate]:
-        stmt = self._query().order_by(PromptTemplate.name)
+        stmt = self._query().where(PromptTemplate.deleted_at.is_(None)).order_by(PromptTemplate.name)
         if model == "none":
             stmt = stmt.where(PromptTemplate.model_id.is_(None))
         elif model:

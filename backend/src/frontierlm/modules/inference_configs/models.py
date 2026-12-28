@@ -6,10 +6,10 @@ from typing import Any
 from sqlalchemy import ForeignKey, Integer, String, Text, UniqueConstraint
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
-from frontierlm.db.base import Base, CreatedAt, UUIDPrimaryKey
+from frontierlm.db.base import Base, CreatedAt, Trashable, UUIDPrimaryKey
 
 
-class InferenceConfig(UUIDPrimaryKey, CreatedAt, Base):
+class InferenceConfig(UUIDPrimaryKey, CreatedAt, Trashable, Base):
     """One immutable version of a YAML inference config.
 
     ``config_key`` (= file name without .yaml) identifies the config across versions; changing the

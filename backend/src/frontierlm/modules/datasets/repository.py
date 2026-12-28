@@ -21,7 +21,12 @@ class DatasetRepository:
         self.session = session
 
     async def list(self) -> Sequence[Dataset]:
-        stmt = select(Dataset).options(selectinload(Dataset.versions)).order_by(Dataset.name)
+        stmt = (
+            select(Dataset)
+            .options(selectinload(Dataset.versions))
+            .where(Dataset.deleted_at.is_(None))
+            .order_by(Dataset.name)
+        )
         return (await self.session.scalars(stmt)).all()
 
     async def get_by_slug(self, slug: str) -> Dataset | None:

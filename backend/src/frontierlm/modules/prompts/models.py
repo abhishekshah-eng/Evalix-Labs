@@ -7,13 +7,13 @@ from typing import TYPE_CHECKING, Any
 from sqlalchemy import DateTime, ForeignKey, Integer, String, Text, UniqueConstraint
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
-from frontierlm.db.base import Base, CreatedAt, Timestamps, UUIDPrimaryKey
+from frontierlm.db.base import Base, CreatedAt, Timestamps, Trashable, UUIDPrimaryKey
 
 if TYPE_CHECKING:
     from frontierlm.modules.registry.models import Model
 
 
-class PromptTemplate(UUIDPrimaryKey, Timestamps, Base):
+class PromptTemplate(UUIDPrimaryKey, Timestamps, Trashable, Base):
     __tablename__ = "prompt_templates"
 
     slug: Mapped[str] = mapped_column(String(100), unique=True)

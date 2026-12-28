@@ -104,6 +104,7 @@ class ExperimentService:
             await self.session.scalars(
                 select(Experiment)
                 .options(selectinload(Experiment.runs).selectinload(Run.model))
+                .where(Experiment.deleted_at.is_(None))
                 .order_by(Experiment.created_at.desc())
                 .limit(limit)
                 .offset(offset)

@@ -63,6 +63,7 @@ class PromptTemplateOut(ORMModel):
     description: str
     task_type: str
     created_at: datetime
+    deleted_at: datetime | None = None
     updated_at: datetime | None = None
     model: PromptModelOut | None = None
     versions: list[PromptVersionOut] = []

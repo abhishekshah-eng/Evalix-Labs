@@ -53,7 +53,12 @@ class RegistryService:
 
     # ---- models ----------------------------------------------------------------------------
     async def list_models(self) -> Sequence[Model]:
-        stmt = select(Model).options(selectinload(Model.deployments)).order_by(Model.provider, Model.slug)
+        stmt = (
+            select(Model)
+            .options(selectinload(Model.deployments))
+            .where(Model.deleted_at.is_(None))
+            .order_by(Model.provider, Model.slug)
+        )
         return (await self.session.scalars(stmt)).all()
 
     async def get_model_by_id(self, model_id: uuid.UUID) -> Model:

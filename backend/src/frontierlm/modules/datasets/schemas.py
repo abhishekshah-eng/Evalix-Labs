@@ -39,6 +39,7 @@ class DatasetOut(ORMModel):
     source: dict[str, Any]
     loader: str
     created_at: datetime
+    deleted_at: datetime | None = None
     versions: list[DatasetVersionOut] = []
     collection_id: uuid.UUID | None = None
     collection_path: str | None = None

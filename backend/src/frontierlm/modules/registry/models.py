@@ -11,7 +11,7 @@ from typing import Any
 from sqlalchemy import Boolean, Date, ForeignKey, Integer, Numeric, String, Text
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
-from frontierlm.db.base import Base, CreatedAt, UUIDPrimaryKey, str_enum
+from frontierlm.db.base import Base, CreatedAt, Trashable, UUIDPrimaryKey, str_enum
 
 
 class ModelType(StrEnum):
@@ -24,7 +24,7 @@ class Pathway(StrEnum):
     GPU = "gpu"
 
 
-class Model(UUIDPrimaryKey, CreatedAt, Base):
+class Model(UUIDPrimaryKey, CreatedAt, Trashable, Base):
     __tablename__ = "models"
 
     slug: Mapped[str] = mapped_column(String(100), unique=True)

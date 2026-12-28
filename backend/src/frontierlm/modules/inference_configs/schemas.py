@@ -30,6 +30,7 @@ class InferenceConfigOut(ORMModel):
     source: str
     checksum: str
     created_at: datetime
+    deleted_at: datetime | None = None
     num_versions: int = 1
 
 

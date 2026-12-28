@@ -36,6 +36,7 @@ from frontierlm.modules.gpu.model_store import run_download
 from frontierlm.modules.gpu.service import run_machine_check
 from frontierlm.modules.inference.executor import JobExecutor
 from frontierlm.modules.inference.orchestrator import plan_run, reconcile
+from frontierlm.modules.trash.worker import purge_trash
 
 log = get_logger(__name__)
 Handler = Callable[[dict[str, Any]], Awaitable[None]]
@@ -179,6 +180,10 @@ class Worker:
                     await schedule_due()
                 except Exception:
                     log.exception("worker.external_schedule_failed")
+                try:
+                    await purge_trash()
+                except Exception:
+                    log.exception("worker.trash_purge_failed")
             if Queue.INGEST in self.queues:
                 try:
                     await reconcile_imports()

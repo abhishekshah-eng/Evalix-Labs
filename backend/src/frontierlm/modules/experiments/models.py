@@ -8,7 +8,7 @@ from typing import Any
 from sqlalchemy import DateTime, ForeignKey, Integer, String, Text
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
-from frontierlm.db.base import Base, Timestamps, UUIDPrimaryKey, str_enum
+from frontierlm.db.base import Base, Timestamps, Trashable, UUIDPrimaryKey, str_enum
 
 
 class ExperimentStatus(StrEnum):
@@ -34,7 +34,7 @@ ACTIVE_RUN_STATUSES = (RunStatus.PENDING, RunStatus.RUNNING, RunStatus.EVALUATIN
 TERMINAL_RUN_STATUSES = (RunStatus.COMPLETED, RunStatus.FAILED, RunStatus.CANCELLED)
 
 
-class Experiment(UUIDPrimaryKey, Timestamps, Base):
+class Experiment(UUIDPrimaryKey, Timestamps, Trashable, Base):
     """A benchmark experiment: one dataset version × one prompt version × N model targets.
 
     ``manifest`` freezes every input (dataset checksum, prompt text, params, protocol) at creation,

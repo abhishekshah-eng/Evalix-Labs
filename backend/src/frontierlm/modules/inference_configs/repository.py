@@ -61,6 +61,7 @@ class InferenceConfigRepository:
             .join(ranked, (ranked.c.id == InferenceConfig.id) & (ranked.c.rn == 1))
             .outerjoin(Model, Model.id == InferenceConfig.model_id)
             .options(selectinload(InferenceConfig.model))
+            .where(InferenceConfig.deleted_at.is_(None))
             .order_by(Model.provider, Model.slug, InferenceConfig.config_key)
         )
         if not include_legacy:

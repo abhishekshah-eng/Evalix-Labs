@@ -71,4 +71,5 @@ class ModelOut(ORMModel):
     description: str
     capabilities: dict[str, Any]
     created_at: datetime
+    deleted_at: datetime | None = None
     deployments: list[DeploymentOut] = []

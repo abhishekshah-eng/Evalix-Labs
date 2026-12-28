@@ -91,6 +91,7 @@ class LeaderboardService:
             .join(Experiment, Experiment.id == Run.experiment_id)
             .join(Model, Model.id == Run.model_id)
             .join(Dataset, Dataset.slug == Experiment.manifest["dataset"]["slug"].astext)
+            .where(Experiment.deleted_at.is_(None), Model.deleted_at.is_(None), Dataset.deleted_at.is_(None))
             .order_by(EvaluationRun.created_at.desc())
         )
         if dataset_id is not None:
@@ -171,7 +172,11 @@ class LeaderboardService:
 
     async def benchmarks(self) -> list[BenchmarkInfo]:
         out = []
-        for ds in (await self.session.scalars(select(Dataset).order_by(Dataset.name))).all():
+        for ds in (
+            await self.session.scalars(
+                select(Dataset).where(Dataset.deleted_at.is_(None)).order_by(Dataset.name)
+            )
+        ).all():
             board = await self.leaderboard(ds.slug)
             out.append(board.benchmark)
         return out
@@ -202,9 +207,13 @@ class LeaderboardService:
             return int(await self.session.scalar(stmt) or 0)
 
         return Overview(
-            models=await count(select(func.count()).select_from(Model)),
-            benchmarks=await count(select(func.count()).select_from(Dataset)),
-            experiments=await count(select(func.count()).select_from(Experiment)),
+            models=await count(select(func.count()).select_from(Model).where(Model.deleted_at.is_(None))),
+            benchmarks=await count(
+                select(func.count()).select_from(Dataset).where(Dataset.deleted_at.is_(None))
+            ),
+            experiments=await count(
+                select(func.count()).select_from(Experiment).where(Experiment.deleted_at.is_(None))
+            ),
             evaluated_runs=await count(
                 select(func.count(func.distinct(EvaluationRun.run_id))).where(
                     EvaluationRun.status == EvaluationStatus.COMPLETED
