@@ -5,6 +5,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from frontierlm.db.session import get_session
 from frontierlm.modules.inference.adapters import ADAPTERS
+from frontierlm.modules.inference_configs.domain import GenerationSettings
 from frontierlm.modules.inference_configs.parser import ConfigError
 from frontierlm.modules.inference_configs.schemas import (
     ConfigValidation,
@@ -69,6 +70,15 @@ async def validate_config(body: ConfigYaml, session: AsyncSession = Depends(get_
 async def options_schema() -> dict:
     """JSON Schema of each adapter's ``provider_options`` block (for editors and the UI)."""
     return {name: adapter.options_model.model_json_schema() for name, adapter in ADAPTERS.items()}
+
+
+@router.get("/editor-schema")
+async def editor_schema() -> dict:
+    """What the YAML editor offers: generation settings and each adapter's options."""
+    return {
+        "generation": GenerationSettings.model_json_schema(),
+        "provider_options": {name: a.options_model.model_json_schema() for name, a in ADAPTERS.items()},
+    }
 
 
 @router.get("/{config_key}", response_model=InferenceConfigDetail)

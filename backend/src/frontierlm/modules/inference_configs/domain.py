@@ -19,12 +19,18 @@ class GenerationSettings(BaseModel):
 
     model_config = ConfigDict(extra="forbid")
 
-    temperature: float | None = Field(None, ge=0, le=2)
-    top_p: float | None = Field(None, ge=0, le=1)
-    top_k: int | None = Field(None, ge=1)
-    max_output_tokens: int = Field(1024, ge=1, le=1_000_000)
-    stop_sequences: list[str] = Field(default_factory=list, max_length=8)
-    seed: int | None = None
+    temperature: float | None = Field(None, ge=0, le=2, description="0 = greedy; higher = more varied")
+    top_p: float | None = Field(
+        None, ge=0, le=1, description="Nucleus sampling: keep the top tokens up to this mass"
+    )
+    top_k: int | None = Field(None, ge=1, description="Sample only from the k most likely tokens")
+    max_output_tokens: int = Field(
+        1024, ge=1, le=1_000_000, description="Answer length cap; thinking tokens count toward it"
+    )
+    stop_sequences: list[str] = Field(
+        default_factory=list, max_length=8, description="Stop when any of these is produced"
+    )
+    seed: int | None = Field(None, description="Fixed seed, where the provider supports one")
 
 
 class InferenceConfigSpec(BaseModel):
