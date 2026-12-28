@@ -9,7 +9,11 @@ import { ConfigsPage } from "@/features/configs/ConfigsPage";
 import { DatasetDetailPage } from "@/features/datasets/DatasetDetailPage";
 import { DatasetsPage } from "@/features/datasets/DatasetsPage";
 import { ExperimentDetailPage } from "@/features/experiments/ExperimentDetailPage";
+import { SourcesPage } from "@/features/external/SourcesPage";
 import { ExperimentsPage } from "@/features/experiments/ExperimentsPage";
+import { AddMachinePage } from "@/features/gpu/AddMachinePage";
+import { GpuMachinesPage } from "@/features/gpu/GpuMachinesPage";
+import { MachineDetailPage } from "@/features/gpu/MachineDetailPage";
 import { NewExperimentPage } from "@/features/experiments/NewExperimentPage";
 import { ImportPage } from "@/features/imports/ImportPage";
 import { NewImportPage } from "@/features/imports/NewImportPage";
@@ -41,6 +45,10 @@ export const router = createBrowserRouter([
       { path: "/datasets/:slug", element: <DatasetDetailPage /> },
       { path: "/imports", element: <Navigate to="/datasets?tab=imports" replace /> },
       { path: "/imports/:id", element: <ImportPage /> },
+      { path: "/sources", element: <SourcesPage /> },
+      { path: "/gpu", element: <GpuMachinesPage /> },
+      { path: "/gpu/new", element: <AddMachinePage /> },
+      { path: "/gpu/:id", element: <MachineDetailPage /> },
       { path: "/methodology", element: <MethodologyPage /> },
       { path: "*", element: <EmptyState title="Page not found" description="This page does not exist." /> },
     ],
