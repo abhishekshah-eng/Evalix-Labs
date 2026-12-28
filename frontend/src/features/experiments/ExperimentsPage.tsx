@@ -574,7 +574,7 @@ function HollowProgress({
   const pct = (n: number) => (total ? Math.min(100, (n / total) * 100) : 0);
   return (
     <div
-      className="flex h-3.5 w-full overflow-hidden rounded-full border-2 border-stone-400 p-[3px]"
+      className="flex h-3.5 w-full overflow-hidden rounded-full border-2 border-emerald-500 bg-black p-[3px]"
       role="progressbar"
       aria-valuenow={done + failed}
       aria-valuemax={total}
