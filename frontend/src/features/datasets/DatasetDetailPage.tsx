@@ -215,7 +215,7 @@ export function DatasetDetailPage() {
               <Upload className="h-4 w-4" /> New version
             </Link>
             <Link to={`/experiments/new?dataset=${d.slug}`} className={buttonClass("primary")}>
-              <FlaskConical className="h-4 w-4" /> Run benchmark
+              <FlaskConical className="h-4 w-4" /> Run experiment
             </Link>
           </>
         }

@@ -1,4 +1,4 @@
-"""Trash: soft-deleted models, datasets, collections, prompts, configs and experiments.
+"""Trash: soft-deleted models, datasets, collections, prompts, configs, benchmarks, experiments and runs.
 
 Items stay restorable for ``trash_retention_days``; after that they are purged unless a past
 experiment still uses them, which keeps every scored run reproducible.
@@ -18,6 +18,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from frontierlm.core.errors import NotFoundError, ValidationError
 from frontierlm.core.logging import get_logger
 from frontierlm.core.time import utcnow
+from frontierlm.modules.benchmarks.models import Benchmark
 from frontierlm.modules.datasets.models import Dataset, DatasetCollection, DatasetVersion
 from frontierlm.modules.experiments.models import Experiment, Run
 from frontierlm.modules.inference_configs.models import InferenceConfig
@@ -26,8 +27,20 @@ from frontierlm.modules.registry.models import Model
 
 log = get_logger(__name__)
 
-Kind = Literal["models", "datasets", "collections", "prompts", "configs", "experiments"]
-KINDS: tuple[Kind, ...] = ("models", "datasets", "collections", "prompts", "configs", "experiments")
+Kind = Literal["models", "datasets", "collections", "prompts", "configs", "benchmarks", "experiments", "runs"]
+KINDS: tuple[Kind, ...] = (
+    "models",
+    "datasets",
+    "collections",
+    "prompts",
+    "configs",
+    "benchmarks",
+    "experiments",
+    "runs",
+)
+_BY_UUID = ("experiments", "runs")
+# A run is shown by its model's name.
+_RUN_NAME = select(Model.display_name).where(Model.id == Run.model_id).scalar_subquery()
 
 # Each kind: its table, the column the UI addresses it by, and the column shown as its name.
 _TABLE: dict[str, Any] = {
@@ -36,7 +49,9 @@ _TABLE: dict[str, Any] = {
     "collections": (DatasetCollection, DatasetCollection.slug, DatasetCollection.name),
     "prompts": (PromptTemplate, PromptTemplate.slug, PromptTemplate.name),
     "configs": (InferenceConfig, InferenceConfig.config_key, InferenceConfig.name),
+    "benchmarks": (Benchmark, Benchmark.benchmark_key, Benchmark.name),
     "experiments": (Experiment, Experiment.id, Experiment.name),
+    "runs": (Run, Run.id, _RUN_NAME),
 }
 
 
@@ -73,12 +88,12 @@ class TrashService:
     def _idents(self, kind: str, idents: Sequence[str]) -> list[Any]:
         if not idents:
             raise ValidationError("Choose at least one item")
-        if kind != "experiments":
+        if kind not in _BY_UUID:
             return list(idents)
         try:
             return [uuid.UUID(i) for i in idents]
         except ValueError as e:
-            raise ValidationError("Experiment ids must be UUIDs") from e
+            raise ValidationError(f"{kind.capitalize()} ids must be UUIDs") from e
 
     async def move(self, kind: str, idents: Sequence[str]) -> int:
         table, col, _ = self._table(kind)
@@ -112,7 +127,7 @@ class TrashService:
 
     async def _in_use(self, kind: str, keys: list[Any]) -> dict[Any, str]:
         """Why each item can't be purged yet: what still points at it."""
-        if not keys or kind in ("experiments", "collections"):
+        if not keys or kind in ("experiments", "collections", "benchmarks", "runs"):
             return {}
         if kind == "prompts":
             rows = await self.session.execute(
@@ -204,7 +219,17 @@ class TrashService:
         """Purge every kind. Experiments go first, which can free the prompts, configs and
         datasets they used."""
         out = PurgeResult()
-        for kind in ("experiments", "collections", "prompts", "configs", "datasets", "models"):
+        kinds = (
+            "runs",
+            "experiments",
+            "benchmarks",
+            "collections",
+            "prompts",
+            "configs",
+            "datasets",
+            "models",
+        )
+        for kind in kinds:
             r = await self.purge(kind, before=before)
             out.deleted += r.deleted
             out.kept.update(r.kept)

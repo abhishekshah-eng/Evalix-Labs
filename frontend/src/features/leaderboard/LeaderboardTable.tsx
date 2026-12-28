@@ -81,7 +81,7 @@ export function LeaderboardTable({ rows, categories }: { rows: BoardRow[]; categ
               </td>
               {multi && (
                 <td onClick={(e) => e.stopPropagation()}>
-                  <Link to={`/benchmarks/${r.benchmark?.slug}`} className="text-sm text-stone-800 hover:text-brand-700 hover:underline">
+                  <Link to={`/leaderboard/${r.benchmark?.slug}`} className="text-sm text-stone-800 hover:text-brand-700 hover:underline">
                     {r.benchmark?.name}
                   </Link>
                 </td>

@@ -2,6 +2,7 @@
 
 from frontierlm.db.base import Base
 from frontierlm.modules.auth.models import User, UserSession
+from frontierlm.modules.benchmarks.models import Benchmark
 from frontierlm.modules.dataset_imports.models import DatasetAsset, DatasetImport
 from frontierlm.modules.datasets.models import Dataset, DatasetSample, DatasetVersion
 from frontierlm.modules.evaluation.models import EvaluationRun, SampleScore
@@ -24,6 +25,7 @@ from frontierlm.modules.registry.models import AppSetting, Credential, Deploymen
 __all__ = [
     "AppSetting",
     "Base",
+    "Benchmark",
     "Credential",
     "Dataset",
     "DatasetAsset",

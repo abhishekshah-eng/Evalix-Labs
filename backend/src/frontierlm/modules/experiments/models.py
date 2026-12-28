@@ -55,11 +55,13 @@ class Experiment(UUIDPrimaryKey, Timestamps, Trashable, Base):
     manifest_checksum: Mapped[str] = mapped_column(String(64))
     started_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     finished_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    # The saved benchmark version this was started from, if any (no foreign key: deleted separately).
+    benchmark_id: Mapped[uuid.UUID | None] = mapped_column(index=True)
 
     runs: Mapped[list[Run]] = relationship(back_populates="experiment", order_by="Run.created_at")
 
 
-class Run(UUIDPrimaryKey, Timestamps, Base):
+class Run(UUIDPrimaryKey, Timestamps, Trashable, Base):
     """One model target inside an experiment (model deployment + inference config)."""
 
     __tablename__ = "runs"

@@ -1607,3 +1607,87 @@ export interface HfTokenStatus {
   hint: string | null;
   user?: string;
 }
+
+/** The run page's fields, saved with a benchmark so the page can be refilled exactly. */
+export type BenchmarkForm = Record<string, unknown>;
+
+export interface BenchmarkSave {
+  name: string;
+  description?: string;
+  dataset_slug: string;
+  dataset_version?: number | null;
+  prompt_version_id: UUID;
+  protocol: Partial<BenchmarkProtocol>;
+  targets: { deployment_id: UUID; inference_config_id: UUID }[];
+  form?: BenchmarkForm;
+}
+
+/** One version of a saved benchmark: a ready-to-run experiment setup. */
+export interface SavedBenchmark {
+  id: UUID;
+  benchmark_key: string;
+  version: number;
+  name: string;
+  description: string;
+  dataset_id: UUID;
+  spec: Omit<ExperimentCreate, "name" | "start"> & { dataset_version: number };
+  form: BenchmarkForm;
+  created_at: string;
+  updated_at: string;
+  benchmark_uid: UUID | null;
+  first_created_at: string | null;
+  versions: number;
+  experiments: number;
+  all_experiments: number;
+  dataset_name: string | null;
+  dataset_deleted: boolean;
+  newer_dataset_version: number | null;
+  models: string[];
+  prompt: string | null;
+  last_experiment: { id: UUID; status: ExperimentStatus; created_at: string } | null;
+}
+
+export interface SavedBenchmarkDetail {
+  latest: SavedBenchmark;
+  versions: SavedBenchmark[];
+  experiments: {
+    id: UUID;
+    name: string;
+    status: ExperimentStatus;
+    version: number;
+    runs: number;
+    created_at: string;
+    finished_at: string | null;
+  }[];
+}
+
+/** One model run, listed as a row on the Experiments page. */
+export interface RunRow {
+  id: UUID;
+  status: RunStatus;
+  experiment_id: UUID;
+  experiment_name: string;
+  benchmark_key: string | null;
+  benchmark_name: string | null;
+  benchmark_version: number | null;
+  model: string;
+  model_slug: string;
+  deployment: string;
+  adapter: string;
+  config_key: string;
+  config_name: string;
+  config_version: number;
+  dataset_id: UUID;
+  dataset_slug: string;
+  dataset_name: string;
+  dataset_version: number;
+  prompt_slug: string;
+  prompt_version: number;
+  total: number;
+  done: number;
+  failed: number;
+  score: number | null;
+  paused_reason: string | null;
+  created_at: string;
+  finished_at: string | null;
+}

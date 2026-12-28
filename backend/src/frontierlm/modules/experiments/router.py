@@ -1,10 +1,10 @@
 from __future__ import annotations
 
 import uuid
-from typing import Any
+from typing import Any, Literal
 
 from fastapi import APIRouter, Depends, Query, status
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from frontierlm.core.schemas import Page
@@ -12,6 +12,7 @@ from frontierlm.db.session import get_session
 from frontierlm.modules.evaluation.models import ScoreOutcome
 from frontierlm.modules.evaluation.schemas import EvaluationRunOut
 from frontierlm.modules.evaluation.service import EvaluationService
+from frontierlm.modules.experiments.run_list import RunRow, list_runs
 from frontierlm.modules.experiments.run_queries import (
     SampleDetail,
     SampleRow,
@@ -72,6 +73,21 @@ async def resume_experiment(experiment_id: uuid.UUID, session: AsyncSession = De
 @router.post("/experiments/{experiment_id}/cancel", response_model=ExperimentOut)
 async def cancel_experiment(experiment_id: uuid.UUID, session: AsyncSession = Depends(get_session)):
     return await ExperimentService(session).cancel(experiment_id)
+
+
+class RunAction(BaseModel):
+    action: Literal["pause", "resume", "cancel"]
+    run_ids: list[uuid.UUID] = Field(..., min_length=1, max_length=500)
+
+
+@router.get("/runs", response_model=list[RunRow])
+async def runs(limit: int = Query(500, ge=1, le=2000), session: AsyncSession = Depends(get_session)):
+    return await list_runs(session, limit)
+
+
+@router.post("/runs/actions")
+async def run_action(body: RunAction, session: AsyncSession = Depends(get_session)):
+    return {"updated": await ExperimentService(session).act_on_runs(body.action, body.run_ids)}
 
 
 class RunDetail(BaseModel):

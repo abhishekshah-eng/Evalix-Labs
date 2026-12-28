@@ -5,6 +5,7 @@ from __future__ import annotations
 import uuid
 from collections import defaultdict
 from collections.abc import Sequence
+from typing import Any
 
 from sqlalchemy import func, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -126,7 +127,9 @@ class ExperimentService:
         ]
 
     # ---- create -------------------------------------------------------------------------
-    async def create(self, body: ExperimentCreate) -> Experiment:
+    async def check(self, body: ExperimentCreate) -> tuple[DatasetVersion, Any, list[tuple[Any, Any]]]:
+        """Everything create() validates, without writing: the dataset version, prompt version and
+        each target's deployment and config."""
         datasets = DatasetService(self.session)
         dv = await datasets.get_version(body.dataset_slug, body.dataset_version)
         await datasets.assert_ready(dv)
@@ -150,21 +153,7 @@ class ExperimentService:
 
         prompt_version = await PromptService(self.session).get_version(body.prompt_version_id)
         registry = RegistryService(self.session)
-
-        exp = Experiment(
-            name=body.name,
-            description=body.description,
-            status=ExperimentStatus.DRAFT,
-            dataset_version_id=dv.id,
-            prompt_version_id=prompt_version.id,
-            protocol=protocol.model_dump(),
-            manifest={},
-            manifest_checksum="",
-        )
-        self.session.add(exp)
-        await self.session.flush()
-
-        run_entries: dict[str, dict] = {}
+        targets = []
         for target in body.targets:
             deployment = await registry.get_deployment(target.deployment_id)
             if not deployment.is_active:
@@ -176,6 +165,28 @@ class ExperimentService:
                     f"Config '{config.config_key}' is for model '{config_model}', "
                     f"not '{deployment.model.slug}'"
                 )
+            targets.append((deployment, config))
+        return dv, prompt_version, targets
+
+    async def create(self, body: ExperimentCreate, benchmark_id: uuid.UUID | None = None) -> Experiment:
+        dv, prompt_version, targets = await self.check(body)
+
+        exp = Experiment(
+            name=body.name,
+            description=body.description,
+            status=ExperimentStatus.DRAFT,
+            dataset_version_id=dv.id,
+            prompt_version_id=prompt_version.id,
+            protocol=body.protocol.model_dump(),
+            manifest={},
+            benchmark_id=benchmark_id,
+            manifest_checksum="",
+        )
+        self.session.add(exp)
+        await self.session.flush()
+
+        run_entries: dict[str, dict] = {}
+        for deployment, config in targets:
             run = Run(
                 experiment_id=exp.id,
                 model_id=deployment.model_id,
@@ -217,35 +228,72 @@ class ExperimentService:
 
     async def pause(self, experiment_id: uuid.UUID, reason: str = "Paused by user") -> Experiment:
         exp = await self.get(experiment_id)
-        for run in exp.runs:
-            if run.status in (RunStatus.PENDING, RunStatus.RUNNING):
-                run.status = RunStatus.PAUSED
-                run.paused_reason = reason
+        await self._pause(exp.runs, reason)
         await refresh_experiment_status(self.session, exp.id)
         await self.session.flush()
         return await self.get(experiment_id)
 
     async def resume(self, experiment_id: uuid.UUID) -> Experiment:
         exp = await self.get(experiment_id)
-        to_resume = [r for r in exp.runs if r.status == RunStatus.PAUSED]
-        if not to_resume:
-            raise InvalidStateError("No paused runs to resume")
-        for run in to_resume:
-            # Runs that never got planned go back to PENDING; others continue RUNNING.
-            run.status = RunStatus.RUNNING if run.total_jobs else RunStatus.PENDING
-            run.paused_reason = None
-        await refresh_experiment_status(self.session, exp.id)
-        await self.session.commit()
-        queue = get_queue(Queue.CONTROL)
-        for run in to_resume:
-            await queue.publish({"type": "plan_run", "run_id": str(run.id)})  # planner re-dispatches
+        await self._resume(exp.runs, [exp.id])
         return await self.get(experiment_id)
 
     async def cancel(self, experiment_id: uuid.UUID) -> Experiment:
         exp = await self.get(experiment_id)
         if exp.status == ExperimentStatus.DRAFT:
             exp.status = ExperimentStatus.CANCELLED
-        for run in exp.runs:
+        await self._cancel(exp.runs)
+        await refresh_experiment_status(self.session, exp.id)
+        await self.session.flush()
+        return await self.get(experiment_id)
+
+    async def act_on_runs(self, action: str, run_ids: Sequence[uuid.UUID]) -> int:
+        """Pause, resume or cancel single runs; their experiments' statuses follow."""
+        runs = list(
+            (
+                await self.session.scalars(select(Run).where(Run.id.in_(run_ids), Run.deleted_at.is_(None)))
+            ).all()
+        )
+        if not runs:
+            raise NotFoundError("No runs found with those ids")
+        experiments = list({r.experiment_id for r in runs})
+        if action == "resume":
+            await self._resume(runs, experiments)
+            return len(runs)
+        if action == "pause":
+            await self._pause(runs, "Paused by user")
+        elif action == "cancel":
+            await self._cancel(runs)
+        else:
+            raise ValidationError("Action must be pause, resume or cancel")
+        for exp_id in experiments:
+            await refresh_experiment_status(self.session, exp_id)
+        await self.session.commit()
+        return len(runs)
+
+    async def _pause(self, runs: Sequence[Run], reason: str) -> None:
+        for run in runs:
+            if run.status in (RunStatus.PENDING, RunStatus.RUNNING):
+                run.status = RunStatus.PAUSED
+                run.paused_reason = reason
+
+    async def _resume(self, runs: Sequence[Run], experiment_ids: Sequence[uuid.UUID]) -> None:
+        to_resume = [r for r in runs if r.status == RunStatus.PAUSED]
+        if not to_resume:
+            raise InvalidStateError("No paused runs to resume")
+        for run in to_resume:
+            # Runs that never got planned go back to PENDING; others continue RUNNING.
+            run.status = RunStatus.RUNNING if run.total_jobs else RunStatus.PENDING
+            run.paused_reason = None
+        for exp_id in experiment_ids:
+            await refresh_experiment_status(self.session, exp_id)
+        await self.session.commit()
+        queue = get_queue(Queue.CONTROL)
+        for run in to_resume:
+            await queue.publish({"type": "plan_run", "run_id": str(run.id)})  # planner re-dispatches
+
+    async def _cancel(self, runs: Sequence[Run]) -> None:
+        for run in runs:
             if run.status not in TERMINAL_RUN_STATUSES:
                 run.status = RunStatus.CANCELLED
                 run.finished_at = utcnow()
@@ -254,9 +302,6 @@ class ExperimentService:
                     .where(InferenceJob.run_id == run.id, InferenceJob.status.in_(OPEN_JOB_STATUSES))
                     .values(status=JobStatus.CANCELLED, finished_at=utcnow())
                 )
-        await refresh_experiment_status(self.session, exp.id)
-        await self.session.flush()
-        return await self.get(experiment_id)
 
     # ---- progress / failure analysis -----------------------------------------------------
     async def progress(self, experiment_id: uuid.UUID) -> ExperimentProgress:

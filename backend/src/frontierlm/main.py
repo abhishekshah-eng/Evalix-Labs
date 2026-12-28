@@ -16,6 +16,7 @@ from frontierlm.core.logging import configure_logging, get_logger
 from frontierlm.db.session import get_engine
 from frontierlm.modules.auth.deps import current_user
 from frontierlm.modules.auth.router import router as auth_router
+from frontierlm.modules.benchmarks.router import router as benchmarks_router
 from frontierlm.modules.dataset_imports.router import assets_router
 from frontierlm.modules.dataset_imports.router import router as imports_router
 from frontierlm.modules.datasets.explorer import collections_router, explorer_router
@@ -70,6 +71,7 @@ def create_app() -> FastAPI:
         datasets_router,
         prompts_router,
         registry_router,
+        benchmarks_router,
         inference_configs_router,
         imports_router,
         assets_router,

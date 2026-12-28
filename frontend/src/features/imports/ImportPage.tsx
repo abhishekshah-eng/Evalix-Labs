@@ -500,7 +500,7 @@ export function ImportPage() {
             )}
             {d.status === "completed" && collection && d.collection_slug && (
               <Link to={`/experiments/new?collection=${d.collection_slug}`} className={buttonClass("primary")}>
-                <FlaskConical className="h-4 w-4" /> Run benchmark
+                <FlaskConical className="h-4 w-4" /> Run experiment
               </Link>
             )}
             {d.status === "completed" && !collection && d.dataset_slug && (
@@ -509,7 +509,7 @@ export function ImportPage() {
                   View dataset
                 </Link>
                 <Link to={`/experiments/new?dataset=${d.dataset_slug}`} className={buttonClass("primary")}>
-                  <FlaskConical className="h-4 w-4" /> Run benchmark
+                  <FlaskConical className="h-4 w-4" /> Run experiment
                 </Link>
               </>
             )}

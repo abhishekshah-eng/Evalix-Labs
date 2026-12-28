@@ -3,7 +3,7 @@ import { Boxes, FileCode2, FlaskConical, LayoutList, Search, Trophy } from "luci
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 
-import { useBenchmarks, useInferenceConfigs, useModels } from "@/hooks/queries";
+import { useBoards, useInferenceConfigs, useModels } from "@/hooks/queries";
 
 import { MORE_NAV, NAV } from "./nav";
 
@@ -16,7 +16,7 @@ export function CommandPalette({ open, onClose }: { open: boolean; onClose: () =
   const [active, setActive] = useState(0);
   const input = useRef<HTMLInputElement>(null);
   const models = useModels();
-  const benchmarks = useBenchmarks();
+  const benchmarks = useBoards();
   const configs = useInferenceConfigs();
 
   useEffect(() => {
@@ -30,9 +30,9 @@ export function CommandPalette({ open, onClose }: { open: boolean; onClose: () =
   const items = useMemo<Item[]>(() => {
     const all: Item[] = [
       ...[...NAV, ...MORE_NAV].map((n) => ({ label: n.label, sub: "Page", to: n.to, icon: LayoutList })),
-      { label: "Run benchmark", sub: "Action", to: "/experiments/new", icon: FlaskConical },
+      { label: "Run experiment", sub: "Action", to: "/experiments/new", icon: FlaskConical },
       ...(models.data ?? []).map((m) => ({ label: m.display_name, sub: `Model · ${m.provider}`, to: `/models/${m.slug}`, icon: Boxes })),
-      ...(benchmarks.data ?? []).map((b) => ({ label: b.name, sub: "Benchmark", to: `/benchmarks/${b.slug}`, icon: Trophy })),
+      ...(benchmarks.data ?? []).map((b) => ({ label: b.name, sub: "Leaderboard", to: `/leaderboard/${b.slug}`, icon: Trophy })),
       ...(configs.data ?? []).map((c) => ({
         label: c.config_key,
         sub: `Config · ${c.name}`,

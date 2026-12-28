@@ -27,6 +27,7 @@ import { MachineDetailPage } from "@/features/gpu/MachineDetailPage";
 import { NewExperimentPage } from "@/features/experiments/NewExperimentPage";
 import { ImportPage } from "@/features/imports/ImportPage";
 import { NewImportPage } from "@/features/imports/NewImportPage";
+import { BoardPage } from "@/features/leaderboard/BoardPage";
 import { LeaderboardPage } from "@/features/leaderboard/LeaderboardPage";
 import { MethodologyPage } from "@/features/methodology/MethodologyPage";
 import { ModelDetailPage } from "@/features/models/ModelDetailPage";
@@ -49,7 +50,8 @@ export const router = createBrowserRouter([
     children: [
       { path: "/", element: <LeaderboardPage /> },
       { path: "/benchmarks", element: <BenchmarksPage /> },
-      { path: "/benchmarks/:slug", element: <BenchmarkDetailPage /> },
+      { path: "/benchmarks/:key", element: <BenchmarkDetailPage /> },
+      { path: "/leaderboard/:slug", element: <BoardPage /> },
       { path: "/models", element: <ModelsPage /> },
       { path: "/models/new", element: <AddModelPage /> },
       { path: "/models/:slug", element: <ModelDetailPage /> },

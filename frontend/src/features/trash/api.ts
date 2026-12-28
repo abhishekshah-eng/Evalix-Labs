@@ -3,7 +3,14 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { apiFetch } from "@/lib/api/client";
 
 export type TrashKind =
-  "models" | "datasets" | "collections" | "prompts" | "configs" | "experiments";
+  | "models"
+  | "datasets"
+  | "collections"
+  | "prompts"
+  | "configs"
+  | "benchmarks"
+  | "experiments"
+  | "runs";
 
 export const KINDS: {
   kind: TrashKind;
@@ -42,10 +49,22 @@ export const KINDS: {
     path: (id) => `/configs/${encodeURIComponent(id)}`,
   },
   {
+    kind: "benchmarks",
+    label: "Benchmarks",
+    one: "benchmark",
+    path: (id) => `/benchmarks/${id}`,
+  },
+  {
     kind: "experiments",
     label: "Experiments",
     one: "experiment",
     path: (id) => `/experiments/${id}`,
+  },
+  {
+    kind: "runs",
+    label: "Runs",
+    one: "run",
+    path: (id) => `/runs/${id}`,
   },
 ];
 export const kindInfo = (k: TrashKind) => KINDS.find((x) => x.kind === k)!;

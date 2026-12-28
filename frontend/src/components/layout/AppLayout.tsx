@@ -76,9 +76,9 @@ export function AppLayout() {
   return (
     <div className="flex min-h-screen flex-col">
       <header className="sticky top-0 z-40 border-t-[3px] border-brand-700 bg-canvas/95 backdrop-blur">
-        <div className="mx-auto flex h-14 max-w-[1240px] items-center gap-6 px-5">
+        <div className="mx-auto flex h-14 max-w-[1240px] items-center gap-8 px-5">
           <Logo />
-          <nav className="hidden flex-1 items-center gap-0.5 lg:flex">
+          <nav className="hidden flex-1 items-center gap-0.5 xl:flex">
             {NAV.map((item) => (
               <NavLink key={item.to} to={item.to} end={item.end} className={navClass}>
                 {item.label}
@@ -86,31 +86,32 @@ export function AppLayout() {
             ))}
             <MoreMenu />
           </nav>
-          <div className="ml-auto flex items-center gap-2">
+          <div className="ml-auto flex items-center gap-3">
             <button
               onClick={() => setPaletteOpen(true)}
               aria-label="Search"
-              className="hidden h-10 w-10 items-center justify-center gap-2 rounded-md border border-stone-300 bg-white text-sm text-stone-600 hover:border-stone-400 sm:flex min-[1400px]:w-44 min-[1400px]:justify-start min-[1400px]:px-3"
+              title="Search (Ctrl K)"
+              className="hidden h-10 w-10 items-center justify-center rounded-md border border-stone-300 bg-white text-stone-600 hover:border-stone-400 sm:flex"
             >
               <Search className="h-4 w-4" />
-              <span className="hidden flex-1 text-left min-[1400px]:inline">Search</span>
-              <span className="kbd hidden min-[1400px]:inline">Ctrl K</span>
             </button>
             <ThemeToggle />
             <Link
               to="/experiments/new"
               className="flex h-10 items-center gap-2 whitespace-nowrap rounded-md bg-brand-700 px-4 text-sm font-medium text-white hover:bg-brand-800"
             >
-              <FlaskConical className="h-4 w-4" /> Run benchmark
+              <FlaskConical className="h-4 w-4" /> Run experiment
             </Link>
-            <UserMenu />
-            <button className="rounded-md border border-stone-300 bg-white p-2.5 lg:hidden" onClick={() => setMobileOpen((o) => !o)} aria-label="Menu">
+            <span className="ml-1 flex">
+              <UserMenu />
+            </span>
+            <button className="rounded-md border border-stone-300 bg-white p-2.5 xl:hidden" onClick={() => setMobileOpen((o) => !o)} aria-label="Menu">
               <Menu className="h-4 w-4" />
             </button>
           </div>
         </div>
         {mobileOpen && (
-          <nav className="flex flex-wrap gap-1 border-t border-line px-5 py-2 lg:hidden">
+          <nav className="flex flex-wrap gap-1 border-t border-line px-5 py-2 xl:hidden">
             {[...NAV, ...MORE_NAV].map((item) => (
               <NavLink key={item.to} to={item.to} end={"end" in item ? item.end : undefined} className={navClass}>
                 {item.label}

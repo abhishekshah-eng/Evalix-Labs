@@ -15,7 +15,7 @@ async def overview(session: AsyncSession = Depends(get_session)):
     return await LeaderboardService(session).overview()
 
 
-@router.get("/benchmarks", response_model=list[BenchmarkInfo])
+@router.get("/boards", response_model=list[BenchmarkInfo])
 async def benchmarks(session: AsyncSession = Depends(get_session)):
     return await LeaderboardService(session).benchmarks()
 

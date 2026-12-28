@@ -1,8 +1,11 @@
+import { useQueryClient } from "@tanstack/react-query";
+import { BookmarkPlus } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 
 import { Button } from "@/components/ui/Button";
 import { Card, CardHeader } from "@/components/ui/Card";
+import { Dialog } from "@/components/ui/Dialog";
 import { Field, inputClass } from "@/components/ui/Field";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { ErrorState, Spinner } from "@/components/ui/States";
@@ -12,7 +15,7 @@ import { flash } from "@/components/ui/Flash";
 import { Select } from "@/components/ui/Select";
 import { ConfigSummary } from "@/features/configs/ConfigSummary";
 import { CollectionPicker, latestReady, type Selection } from "@/features/experiments/CollectionPicker";
-import { experimentsApi } from "@/lib/api/endpoints";
+import { benchmarksApi, experimentsApi } from "@/lib/api/endpoints";
 import {
   useCollections,
   useCreateExperiment,
@@ -21,8 +24,11 @@ import {
   useInferenceConfigs,
   useModels,
   usePrompts,
+  useSavedBenchmark,
+  useSavedBenchmarks,
+  queryKeys,
 } from "@/hooks/queries";
-import type { InferenceConfig } from "@/lib/api/types";
+import type { BenchmarkSave, InferenceConfig, SavedBenchmark } from "@/lib/api/types";
 import { fmtInt, humanize } from "@/lib/format";
 
 type Scope = "smoke" | "per_subject" | "full";
@@ -49,6 +55,20 @@ export function NewExperimentPage() {
   const configs = useInferenceConfigs();
   const evaluators = useEvaluators();
   const create = useCreateExperiment();
+  const qc = useQueryClient();
+  const saved = useSavedBenchmarks();
+  const fromKey = params.get("benchmark") ?? "";
+  const fromV = Number(params.get("v")) || undefined;
+  const from = useSavedBenchmark(fromKey, fromV);
+  const fromB: SavedBenchmark | undefined = from.data
+    ? (from.data.versions.find((b) => b.version === fromV) ?? from.data.latest)
+    : undefined;
+  const copying = params.get("copy") === "1";
+  const [filled, setFilled] = useState<{ id: string; done: boolean } | null>(null);
+  const [saving, setSaving] = useState<null | "create" | "version" | "update">(null);
+  const [saveName, setSaveName] = useState("");
+  const [saveDesc, setSaveDesc] = useState("");
+  const [saveError, setSaveError] = useState<string | null>(null);
 
   const [name, setName] = useState("");
   const [datasetSlug, setDatasetSlug] = useState(params.get("dataset") ?? "");
@@ -110,6 +130,29 @@ export function NewExperimentPage() {
     const chosen = own ?? generic ?? matchingPrompts[0] ?? prompts.data?.[0];
     setPromptVersionId(chosen?.versions[0]?.id ?? "");
   }, [dataset?.slug]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Refill the page from a saved benchmark: the dataset first, then (after the effect above has
+  // picked its defaults) everything else.
+  useEffect(() => {
+    if (!fromB || filled?.id === fromB.id) return;
+    setSource("dataset");
+    setDatasetSlug(fromB.spec.dataset_slug);
+    setFilled({ id: fromB.id, done: false });
+  }, [fromB?.id]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    if (!fromB || !filled || filled.id !== fromB.id || filled.done || dataset?.slug !== fromB.spec.dataset_slug) return;
+    const f = fromB.form as Partial<{ scope: Scope; perSubject: number; name: string }>;
+    const proto = fromB.spec.protocol;
+    if (proto.split) setSplit(proto.split);
+    setPromptVersionId(fromB.spec.prompt_version_id);
+    if (proto.evaluator) setEvaluator(proto.evaluator);
+    setSeed(proto.sample_seed ?? 0);
+    setScope(f.scope ?? (proto.max_samples || proto.max_samples_per_subset ? "per_subject" : "full"));
+    setPerSubject(f.perSubject ?? 10);
+    setTargets(Object.fromEntries(fromB.spec.targets.map((t) => [t.deployment_id, t.inference_config_id])));
+    setName(f.name ?? "");
+    setFilled({ id: fromB.id, done: true });
+  }, [dataset?.slug, filled]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const numSubjects = source === "dataset" && version ? Object.keys(version.subsets).length : 0;
   const hasSubjects = numSubjects > 0;
@@ -185,6 +228,62 @@ export function NewExperimentPage() {
     }
   };
 
+  /** What the dataset path runs, and what a saved benchmark stores. */
+  const request = () => ({
+    dataset_slug: datasetSlug,
+    prompt_version_id: promptVersionId,
+    protocol: {
+      split,
+      num_shots: numShots,
+      fewshot_split: numShots ? fewshotSplit : null,
+      max_samples_per_subset: !hasSubjects || scope === "full" ? null : scope === "smoke" ? 2 : perSubject,
+      max_samples: hasSubjects || scope === "full" ? null : scope === "smoke" ? smokeSize : perSubject,
+      sample_seed: seed,
+      evaluator,
+    },
+    targets: targetList(),
+  });
+
+  const openSave = (mode: "create" | "version" | "update") => {
+    setSaveName(
+      mode !== "create" ? (fromB?.name ?? "") : copying && fromB ? `${fromB.name} (copy)` : name || dataset?.name || "",
+    );
+    setSaveDesc(mode === "create" && !copying ? "" : (fromB?.description ?? ""));
+    setSaveError(null);
+    setSaving(mode);
+  };
+  const [savePending, setSavePending] = useState(false);
+  const save = async () => {
+    const body: BenchmarkSave = {
+      ...request(),
+      name: saveName.trim(),
+      description: saveDesc,
+      form: { scope, perSubject, name },
+    };
+    setSavePending(true);
+    setSaveError(null);
+    try {
+      const b =
+        saving === "update" && fromB
+          ? await benchmarksApi.update(fromB.benchmark_key, fromB.version, body)
+          : saving === "version" && fromB
+            ? await benchmarksApi.newVersion(fromB.benchmark_key, body)
+            : await benchmarksApi.create(body);
+      void qc.invalidateQueries({ queryKey: queryKeys.savedBenchmarks });
+      const path = `/benchmarks/${b.benchmark_key}`;
+      flash({
+        title: saving === "update" ? `Updated ${b.name} v${b.version}` : `Saved ${b.name} v${b.version}`,
+        body: "Run it from here any time; it keeps these exact settings.",
+        path,
+      });
+      navigate(b.version > 1 ? `${path}?v=${b.version}` : path);
+    } catch (e) {
+      setSaveError((e as Error).message);
+    } finally {
+      setSavePending(false);
+    }
+  };
+
   const submit = () => {
     if (source === "collection") {
       void submitCollection();
@@ -192,19 +291,8 @@ export function NewExperimentPage() {
     }
     create.mutate(
       {
+        ...request(),
         name: name || `${dataset?.name ?? datasetSlug} · ${new Date().toLocaleString()}`,
-        dataset_slug: datasetSlug,
-        prompt_version_id: promptVersionId,
-        protocol: {
-          split,
-          num_shots: numShots,
-          fewshot_split: numShots ? fewshotSplit : null,
-          max_samples_per_subset: !hasSubjects || scope === "full" ? null : scope === "smoke" ? 2 : perSubject,
-          max_samples: hasSubjects || scope === "full" ? null : scope === "smoke" ? smokeSize : perSubject,
-          sample_seed: seed,
-          evaluator,
-        },
-        targets: Object.entries(targets).map(([deployment_id, inference_config_id]) => ({ deployment_id, inference_config_id })),
         start: true,
       },
       {
@@ -243,12 +331,35 @@ export function NewExperimentPage() {
   return (
     <>
       <PageHeader
-        back={{ to: "/experiments", label: "Back to experiments" }} title="Run a benchmark" description="Everything you choose here is frozen into the experiment manifest, so the result is reproducible." />
+        back={{ to: "/experiments", label: "Back to experiments" }} title="Run an experiment" description="Everything you choose here is frozen into the experiment manifest, so the result is reproducible. Save it as a benchmark to run the same setup again later." />
+      <Card className="mb-6 flex flex-wrap items-center gap-3 p-4">
+        <span className="text-sm font-medium text-stone-800">Start from a saved benchmark</span>
+        <Select
+          className="w-72"
+          value={fromKey}
+          onChange={(e) =>
+            navigate(e.target.value ? `/experiments/new?benchmark=${e.target.value}` : "/experiments/new", { replace: true })
+          }
+          options={[
+            { value: "", label: (saved.data ?? []).length ? "None: set it up here" : "No saved benchmarks yet" },
+            ...(saved.data ?? []).map((b) => ({ value: b.benchmark_key, label: `${b.name} · v${b.version}` })),
+          ]}
+        />
+        {fromB && (
+          <span className="text-sm text-stone-500">
+            Filled from{" "}
+            <Link className="link" to={`/benchmarks/${fromB.benchmark_key}?v=${fromB.version}`}>
+              {fromB.name} v{fromB.version}
+            </Link>
+            {copying ? ". Save it to make a separate benchmark." : ". Changes here don't touch it until you save."}
+          </span>
+        )}
+      </Card>
       <div className="grid gap-6 lg:grid-cols-3">
         <div className="space-y-6 lg:col-span-2">
           <Card>
             <CardHeader
-              title="1 · Benchmark & prompt"
+              title="1 · Dataset & prompt"
               actions={
                 usableCollections.length > 0 && (
                   <Tabs
@@ -440,7 +551,7 @@ export function NewExperimentPage() {
                 </>
               ) : (
                 <>
-                  <div className="flex justify-between"><dt className="text-stone-500">Benchmark</dt><dd className="font-medium">{dataset?.name}</dd></div>
+                  <div className="flex justify-between"><dt className="text-stone-500">Dataset</dt><dd className="font-medium">{dataset?.name}</dd></div>
                   <div className="flex justify-between"><dt className="text-stone-500">Prompt</dt><dd className="font-medium">{prompt?.slug}@v{promptVersion?.version}</dd></div>
                 </>
               )}
@@ -474,13 +585,60 @@ export function NewExperimentPage() {
                 loading={create.isPending || (!!creating && !creating.error)}
                 onClick={submit}
               >
-                Start benchmark
+                Run experiment
               </Button>
+              {source === "dataset" && (
+                <div className="mt-2 flex gap-2">
+                  {fromB && !copying ? (
+                    <>
+                      {fromB.experiments === 0 && (
+                        <Button variant="secondary" className="flex-1" disabled={!selectedTargets || !promptVersionId} onClick={() => openSave("update")}>
+                          Update v{fromB.version}
+                        </Button>
+                      )}
+                      <Button variant="secondary" className="flex-1" disabled={!selectedTargets || !promptVersionId} onClick={() => openSave("version")}>
+                        Save as new version
+                      </Button>
+                    </>
+                  ) : (
+                    <Button variant="secondary" className="w-full" disabled={!selectedTargets || !promptVersionId} onClick={() => openSave("create")}>
+                      <BookmarkPlus className="h-4 w-4" /> Save as benchmark
+                    </Button>
+                  )}
+                </div>
+              )}
               <p className="mt-2 text-center text-xs text-stone-500">{source === "collection" ? `${picked.length} ${picked.length === 1 ? "experiment" : "experiments"} · ` : ""}{scope === "full" ? (source === "collection" ? "Everything selected" : `Full ${split} split`) : scope === "smoke" ? "Smoke test" : hasSubjects ? `${perSubject} per subject` : `${perSubject} samples`} · seed {seed}</p>
             </div>
           </Card>
         </div>
       </div>
+      <Dialog
+        open={!!saving}
+        onClose={() => setSaving(null)}
+        title={saving === "update" ? `Update ${fromB?.name} v${fromB?.version}` : saving === "version" ? `New version of ${fromB?.name}` : "Save as benchmark"}
+      >
+        <div className="space-y-4">
+          <p className="text-sm text-stone-600">
+            Saves this dataset ({dataset?.name}, version pinned), prompt, sample scope and {selectedTargets}{" "}
+            {selectedTargets === 1 ? "model" : "models"} with their configs. Nothing runs now.
+          </p>
+          <Field label="Name">
+            <input className={`${inputClass} w-full`} value={saveName} autoFocus onChange={(e) => setSaveName(e.target.value)} />
+          </Field>
+          <Field label="Description" hint="Optional">
+            <textarea className={`${inputClass} h-20 w-full py-2`} value={saveDesc} onChange={(e) => setSaveDesc(e.target.value)} />
+          </Field>
+          {saveError && <p className="rounded-md bg-rose-50 px-3 py-2 text-sm text-rose-800">{saveError}</p>}
+          <div className="flex justify-end gap-2">
+            <Button variant="secondary" onClick={() => setSaving(null)}>
+              Cancel
+            </Button>
+            <Button disabled={!saveName.trim()} loading={savePending} onClick={() => void save()}>
+              {saving === "update" ? `Update v${fromB?.version}` : saving === "version" ? "Save new version" : "Save benchmark"}
+            </Button>
+          </div>
+        </div>
+      </Dialog>
     </>
   );
 }

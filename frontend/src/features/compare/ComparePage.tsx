@@ -8,7 +8,7 @@ import { TableToolbar } from "@/components/ui/TableToolbar";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { ScoreBar } from "@/components/ui/ScoreBar";
 import { EmptyState, Spinner } from "@/components/ui/States";
-import { queryKeys, useBenchmarks, useLeaderboard } from "@/hooks/queries";
+import { queryKeys, useBoards, useLeaderboard } from "@/hooks/queries";
 import { runsApi } from "@/lib/api/endpoints";
 import { fmtScore, humanize, matchesQuery } from "@/lib/format";
 
@@ -17,7 +17,7 @@ const COLORS = ["text-brand-700", "text-emerald-700", "text-violet-700", "text-a
 
 export function ComparePage() {
   const [params, setParams] = useSearchParams();
-  const benchmarks = useBenchmarks();
+  const benchmarks = useBoards();
   const benchmark = params.get("benchmark") ?? benchmarks.data?.[0]?.slug;
   const board = useLeaderboard(benchmark);
   const selected = (params.get("runs") ?? "").split(",").filter(Boolean);
