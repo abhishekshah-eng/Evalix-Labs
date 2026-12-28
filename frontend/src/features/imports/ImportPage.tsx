@@ -457,6 +457,7 @@ export function ImportPage() {
   return (
     <>
       <PageHeader
+        back={{ to: "/datasets?tab=imports", label: "Back to imports" }}
         title={
           <span className="flex items-center gap-3">
             <SourceLogo kind={kind} /> {d.target.existing_slug ? `${d.name} → ${d.target.existing_slug}` : d.name}

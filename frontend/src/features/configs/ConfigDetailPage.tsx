@@ -28,6 +28,7 @@ export function ConfigDetailPage() {
   return (
     <>
       <PageHeader
+        back={{ to: "/configs", label: "Back to configs" }}
         title={
           <span className="flex flex-wrap items-center gap-3">
             {shown.model && (

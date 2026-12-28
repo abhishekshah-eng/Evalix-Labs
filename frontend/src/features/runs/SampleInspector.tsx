@@ -1,5 +1,5 @@
 import clsx from "clsx";
-import { Link, useLocation, useNavigate, useParams, useSearchParams } from "react-router-dom";
+import { useLocation, useNavigate, useParams, useSearchParams } from "react-router-dom";
 
 import { useCrumb } from "@/components/layout/crumbs";
 
@@ -41,8 +41,8 @@ export function SamplePage() {
   return (
     <>
     <PageHeader
+        back={{ to: `/runs/${runId}${listQuery}`, label: `Back to ${runName ?? "run"}` }}
       title={`Sample ${s.external_id}`}
-      meta={<Link className="link" to={`/runs/${runId}${listQuery}`}>← {runName ?? "Back to run"}</Link>}
     />
     <div className="space-y-6 rounded-lg border border-line bg-white p-6 text-sm">
       <div className="flex flex-wrap items-center gap-2">

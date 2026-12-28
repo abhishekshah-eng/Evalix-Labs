@@ -35,6 +35,7 @@ export function ExperimentDetailPage() {
   return (
     <>
       <PageHeader
+        back={{ to: "/experiments", label: "Back to experiments" }}
         title={e.name}
         actions={
           <>

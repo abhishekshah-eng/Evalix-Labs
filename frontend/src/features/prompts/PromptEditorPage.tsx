@@ -299,6 +299,7 @@ export function PromptEditorPage() {
   return (
     <>
       <PageHeader
+        back={{ to: "/prompts", label: "Back to prompts" }}
         title={isNew ? "New prompt" : p!.name}
         meta={
           isNew ? undefined : (

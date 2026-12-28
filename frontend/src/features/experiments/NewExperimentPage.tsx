@@ -235,7 +235,8 @@ export function NewExperimentPage() {
 
   return (
     <>
-      <PageHeader title="Run a benchmark" description="Everything you choose here is frozen into the experiment manifest, so the result is reproducible." />
+      <PageHeader
+        back={{ to: "/experiments", label: "Back to experiments" }} title="Run a benchmark" description="Everything you choose here is frozen into the experiment manifest, so the result is reproducible." />
       <div className="grid gap-6 lg:grid-cols-3">
         <div className="space-y-6 lg:col-span-2">
           <Card>

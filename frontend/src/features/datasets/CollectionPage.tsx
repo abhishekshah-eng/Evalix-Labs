@@ -69,6 +69,7 @@ export function CollectionPage() {
   return (
     <>
       <PageHeader
+        back={{ to: "/datasets", label: "Back to datasets" }}
         title={c.name}
         meta={
           <MetaLine

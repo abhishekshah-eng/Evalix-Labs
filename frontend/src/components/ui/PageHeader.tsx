@@ -1,4 +1,22 @@
-import type { ReactNode } from "react";
+import { ArrowLeft } from "lucide-react";
+import type { MouseEvent, ReactNode } from "react";
+import { Link, useNavigate } from "react-router-dom";
+
+/** "← Back to Prompts": returns to the exact page you came from inside the app, else to `to`. */
+export function BackLink({ to, label }: { to: string; label: ReactNode }) {
+  const navigate = useNavigate();
+  const onClick = (e: MouseEvent) => {
+    if ((window.history.state?.idx ?? 0) > 0) {
+      e.preventDefault();
+      navigate(-1);
+    }
+  };
+  return (
+    <Link to={to} onClick={onClick} className="mb-3 inline-flex items-center gap-1.5 text-sm text-stone-500 hover:text-stone-900">
+      <ArrowLeft className="h-4 w-4" /> {label}
+    </Link>
+  );
+}
 
 /** Large title, an inline stats line ("4 models · 1 benchmark · December 2026"), description and actions. */
 export function PageHeader({
@@ -6,9 +24,11 @@ export function PageHeader({
   meta,
   description,
   actions,
+  back,
   children,
 }: {
   title: ReactNode;
+  back?: { to: string; label: ReactNode };
   meta?: ReactNode;
   description?: ReactNode;
   actions?: ReactNode;
@@ -17,6 +37,7 @@ export function PageHeader({
   return (
     <div className="mb-8 flex flex-wrap items-start justify-between gap-6">
       <div className="min-w-0">
+        {back && <BackLink to={back.to} label={back.label} />}
         <h1 className="text-[2rem] font-semibold leading-tight tracking-tight text-stone-900">{title}</h1>
         {meta && <div className="mt-2 text-sm text-stone-500">{meta}</div>}
         {description && <p className="mt-3 max-w-3xl text-sm leading-relaxed text-stone-600">{description}</p>}

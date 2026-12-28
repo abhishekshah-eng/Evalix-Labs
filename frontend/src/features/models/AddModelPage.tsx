@@ -90,13 +90,9 @@ export function AddModelPage() {
   return (
     <>
       <PageHeader
+        back={{ to: "/models", label: "Back to models" }}
         title="Add a model"
         meta="Connect a provider, test the connection, then save the model for benchmarks."
-        actions={
-          <Link to="/models" className="text-sm font-medium text-brand-700 hover:underline">
-            ← Back to models
-          </Link>
-        }
       />
 
       <section>

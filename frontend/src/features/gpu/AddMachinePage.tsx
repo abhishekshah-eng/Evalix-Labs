@@ -2,7 +2,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import clsx from "clsx";
 import { KeyRound, Lock, ShieldCheck } from "lucide-react";
 import { useEffect, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 
 import { Banner } from "@/components/ui/Banner";
 import { Button } from "@/components/ui/Button";
@@ -104,6 +104,7 @@ function AddMachineForm({ settings }: { settings: GpuSettings }) {
   return (
     <div className="space-y-8">
       <PageHeader
+        back={{ to: "/gpu", label: "Back to machines" }}
         title="Add a machine"
         description="Connect a GPU, TPU or CPU machine over SSH. FrontierLM checks its accelerators, drivers and disk."
         meta={
@@ -112,11 +113,6 @@ function AddMachineForm({ settings }: { settings: GpuSettings }) {
               <VendorLogo key={a.vendor} vendor={a.vendor} title={a.label} />
             ))}
           </span>
-        }
-        actions={
-          <Link to="/gpu" className="text-sm text-brand-700 hover:underline">
-            ← Back to machines
-          </Link>
         }
       />
 

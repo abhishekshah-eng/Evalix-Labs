@@ -27,6 +27,7 @@ export function BenchmarkDetailPage() {
   return (
     <>
       <PageHeader
+        back={{ to: "/benchmarks", label: "Back to benchmarks" }}
         title={b.name}
         description={b.description}
         actions={

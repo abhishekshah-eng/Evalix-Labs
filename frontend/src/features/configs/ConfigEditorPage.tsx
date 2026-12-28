@@ -68,6 +68,7 @@ export function ConfigEditorPage() {
   return (
     <>
       <PageHeader
+        back={{ to: back, label: key ? "Back to config" : "Back to configs" }}
         title={key ? "New version" : "New config"}
         description={
           <>

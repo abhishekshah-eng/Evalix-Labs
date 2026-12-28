@@ -165,6 +165,7 @@ export function DatasetDetailPage() {
   return (
     <>
       <PageHeader
+        back={{ to: "/datasets", label: "Back to datasets" }}
         title={
           <span className="flex items-center gap-3">
             <SourceLogo kind={kind} /> {d.name}

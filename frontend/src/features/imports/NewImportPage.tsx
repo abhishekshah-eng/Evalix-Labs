@@ -402,6 +402,7 @@ export function NewImportPage() {
   return (
     <>
       <PageHeader
+        back={{ to: "/datasets", label: "Back to datasets" }}
         title={into ? `New version of ${into}` : "Import dataset"}
         description="Bring in any dataset. Next you'll review the detected schema, map fields to the canonical format, preview validation, and optionally take a reproducible sample."
       />

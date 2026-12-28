@@ -80,6 +80,7 @@ export function MachineDetailPage() {
   return (
     <div className="space-y-6">
       <PageHeader
+        back={{ to: "/gpu", label: "Back to machines" }}
         title={
           <span className="flex items-center gap-3">
             <MachineTile machine={m} size="lg" />

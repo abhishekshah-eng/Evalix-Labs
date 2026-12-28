@@ -81,6 +81,7 @@ export function AddScorePage() {
   return (
     <>
       <PageHeader
+        back={{ to: `/models/${modelSlug}`, label: `Back to ${model.data?.display_name ?? "model"}` }}
         title="Add a lab-reported score"
         meta={model.data?.display_name}
         description="For numbers a lab published: the model's developer (system card, launch post) or another lab (a paper, a blog post). They appear under “Other lab-reported results”, credited to whoever reported them, and are never ranked."

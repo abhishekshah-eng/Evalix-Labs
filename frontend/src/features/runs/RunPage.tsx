@@ -57,7 +57,7 @@ export function RunPage() {
   return (
     <>
       <PageHeader
-        meta={<Link className="link" to={`/experiments/${d.run.experiment_id}`}>← {d.experiment_name}</Link>}
+        back={{ to: `/experiments/${d.run.experiment_id}`, label: `Back to ${d.experiment_name}` }}
         title={
           <span className="flex flex-wrap items-center gap-3">
             <Link to={`/models/${d.manifest_entry.model.slug}`} className="hover:text-brand-700">{d.run.model.display_name}</Link>

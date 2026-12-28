@@ -46,6 +46,7 @@ export function ModelDetailPage() {
   return (
     <>
       <PageHeader
+        back={{ to: "/models", label: "Back to models" }}
         title={
           <span className="flex items-center gap-3">
             <ModelLogo provider={m.provider} model={`${m.slug} ${m.display_name}`} />
