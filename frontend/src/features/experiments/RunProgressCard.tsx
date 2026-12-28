@@ -98,30 +98,31 @@ export function RunProgressCard({
         )}
       </div>
 
+      {/* Stacked layers, each with round ends, so segments meet without a hard edge. */}
       <div
-        className="mt-2.5 flex h-3 w-full overflow-hidden rounded-full bg-stone-100 ring-1 ring-inset ring-stone-200/60"
+        className="relative mt-2.5 h-2 w-full overflow-hidden rounded-full bg-stone-100"
         role="progressbar"
         aria-valuenow={done}
         aria-valuemax={total}
       >
         <div
-          className="rounded-l-full bg-gradient-to-r from-emerald-600 to-emerald-400 transition-[width] duration-700 ease-out"
+          className="absolute inset-y-0 left-0 animate-pulse rounded-full bg-brand-400/40 transition-[width] duration-700 ease-out"
+          style={{ width: w(done + running) }}
+        />
+        <div
+          className="absolute inset-y-0 left-0 rounded-full bg-rose-500 transition-[width] duration-700 ease-out"
+          style={{ width: w(done) }}
+        />
+        <div
+          className="absolute inset-y-0 left-0 rounded-full bg-gradient-to-r from-emerald-600 to-emerald-400 transition-[width] duration-700 ease-out"
           style={{ width: w(succeeded) }}
-        />
-        <div
-          className="bg-rose-500 transition-[width] duration-700 ease-out"
-          style={{ width: w(failed) }}
-        />
-        <div
-          className="progress-stripes bg-brand-500 transition-[width] duration-700 ease-out"
-          style={{ width: w(running) }}
         />
       </div>
 
       <ul className="mt-2.5 flex flex-wrap gap-x-4 gap-y-1 text-xs text-stone-600">
         <Legend color="bg-emerald-500" label="Done" n={succeeded} />
         {running > 0 && (
-          <Legend color="bg-brand-500" label="In flight" n={running} />
+          <Legend color="bg-brand-400/60" label="In flight" n={running} />
         )}
         {failed > 0 && <Legend color="bg-rose-500" label="Failed" n={failed} />}
         <Legend color="bg-stone-300" label="Queued" n={queued} />
@@ -132,7 +133,11 @@ export function RunProgressCard({
           label="Tokens in / out"
           value={`${fmtCompact(progress?.input_tokens)} / ${fmtCompact((progress?.output_tokens ?? 0) + (progress?.reasoning_tokens ?? 0))}`}
         />
-        <Stat label="Cost so far" value={fmtUsd(progress?.cost_usd, 4)} />
+        <Stat
+          label="Cost so far"
+          value={progress?.cost_usd === null ? "—" : fmtUsd(progress?.cost_usd, 4)}
+          hint={progress?.cost_usd === null ? "model has no prices set" : undefined}
+        />
         <Stat label="Avg latency" value={fmtMs(progress?.avg_latency_ms)} />
         <Stat label="p95 latency" value={fmtMs(progress?.p95_latency_ms)} />
       </dl>
@@ -180,13 +185,14 @@ function Legend({
   );
 }
 
-function Stat({ label, value }: { label: string; value: string }) {
+function Stat({ label, value, hint }: { label: string; value: string; hint?: string }) {
   return (
     <div className="px-3.5 py-2.5">
       <dt className="text-xs text-stone-500">{label}</dt>
       <dd className="mt-0.5 text-sm font-semibold tabular-nums text-stone-900">
         {value}
       </dd>
+      {hint && <dd className="text-[11px] text-stone-400">{hint}</dd>}
     </div>
   );
 }

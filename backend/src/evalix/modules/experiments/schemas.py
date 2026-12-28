@@ -132,7 +132,7 @@ class RunProgress(BaseModel):
     input_tokens: int
     output_tokens: int
     reasoning_tokens: int
-    cost_usd: float
+    cost_usd: float | None
     avg_latency_ms: float | None
     p95_latency_ms: float | None
     paused_reason: str | None

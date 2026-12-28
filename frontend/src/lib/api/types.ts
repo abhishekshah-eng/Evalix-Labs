@@ -647,7 +647,7 @@ export interface RunProgress {
   input_tokens: number;
   output_tokens: number;
   reasoning_tokens: number;
-  cost_usd: number;
+  cost_usd: number | null;
   avg_latency_ms: number | null;
   p95_latency_ms: number | null;
   paused_reason: string | null;

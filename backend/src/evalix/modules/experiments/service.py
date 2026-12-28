@@ -359,7 +359,7 @@ class ExperimentService:
                     func.coalesce(func.sum(InferenceResult.input_tokens), 0).label("inp"),
                     func.coalesce(func.sum(InferenceResult.output_tokens), 0).label("out"),
                     func.coalesce(func.sum(InferenceResult.reasoning_tokens), 0).label("rsn"),
-                    func.coalesce(func.sum(InferenceResult.cost_usd), 0).label("cost"),
+                    func.sum(InferenceResult.cost_usd).label("cost"),
                     func.avg(InferenceResult.latency_ms).label("avg_lat"),
                     func.percentile_cont(0.95).within_group(InferenceResult.latency_ms).label("p95_lat"),
                 )
@@ -385,7 +385,7 @@ class ExperimentService:
                     input_tokens=int(u.inp) if u else 0,
                     output_tokens=int(u.out) if u else 0,
                     reasoning_tokens=int(u.rsn) if u else 0,
-                    cost_usd=float(u.cost) if u else 0.0,
+                    cost_usd=float(u.cost) if u and u.cost is not None else None,  # None: no model prices
                     avg_latency_ms=float(u.avg_lat) if u and u.avg_lat is not None else None,
                     p95_latency_ms=float(u.p95_lat) if u and u.p95_lat is not None else None,
                     paused_reason=run.paused_reason,
