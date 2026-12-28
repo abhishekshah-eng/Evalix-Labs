@@ -1,5 +1,4 @@
 import { useMutation, useQuery } from "@tanstack/react-query";
-import { Check, X } from "lucide-react";
 import { Fragment, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 
@@ -228,7 +227,7 @@ function TrialTable({ rows }: { rows: JudgeTrialRow[] }) {
       <thead>
         <tr className="border-b border-line text-left text-xs font-medium text-stone-500">
           <th className="px-4 py-2">Record</th>
-          <th className="px-2 py-2">Verdict</th>
+          <th className="px-2 py-2">Score</th>
           <th className="px-2 py-2">Reasoning</th>
           <th className="px-4 py-2 text-right">Cost</th>
         </tr>
@@ -284,24 +283,19 @@ function Verdict({ row }: { row: JudgeTrialRow }) {
   const failed = row.fields
     ? Object.values(row.fields).filter((v) => !v).length
     : 0;
-  const extra = [
-    typeof row.verdict === "number" && `score ${row.verdict}`,
-    failed > 0 && `${failed} field${failed > 1 ? "s" : ""} off`,
-  ].filter(Boolean);
   return (
     <div className="whitespace-nowrap text-xs">
       <span
-        className={`inline-flex items-center gap-1 font-medium ${row.correct ? "text-emerald-700" : "text-rose-700"}`}
+        className={`text-sm font-semibold tabular-nums ${row.correct ? "text-emerald-700" : "text-stone-900"}`}
       >
-        {row.correct ? (
-          <Check className="h-3.5 w-3.5" />
-        ) : (
-          <X className="h-3.5 w-3.5" />
-        )}
-        {row.correct ? "Pass" : "Fail"}
+        {typeof row.verdict === "number" || typeof row.verdict === "string"
+          ? String(row.verdict)
+          : "—"}
       </span>
-      {extra.length > 0 && (
-        <div className="mt-0.5 text-stone-500">{extra.join(" · ")}</div>
+      {failed > 0 && (
+        <div className="mt-0.5 text-stone-500">
+          {failed} field{failed > 1 ? "s" : ""} off
+        </div>
       )}
     </div>
   );

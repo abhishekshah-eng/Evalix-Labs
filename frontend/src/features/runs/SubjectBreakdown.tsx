@@ -15,13 +15,16 @@ export function SubjectBreakdown({
   onSelect,
   onReload,
   reloading,
+  metricLabel = "Accuracy",
 }: {
   bySubset: Record<string, GroupMetrics>;
   subsetCategory: Record<string, string>;
   onSelect: (subset: string) => void;
   onReload?: () => unknown;
   reloading?: boolean;
+  metricLabel?: string;
 }) {
+  const scored = metricLabel !== "Accuracy";
   const [sort, setSort] = useState<Sort>("score");
   const [q, setQ] = useState("");
   const rows = useMemo(() => {
@@ -42,9 +45,9 @@ export function SubjectBreakdown({
             <tr>
               <th>Subject</th>
               <th>Category</th>
-              <th>Accuracy</th>
-              <th className="text-right">Correct</th>
-              <th className="text-right">Invalid</th>
+              <th>{metricLabel}</th>
+              <th className="text-right">{scored ? "Full marks" : "Correct"}</th>
+              {!scored && <th className="text-right">Invalid</th>}
             </tr>
           </thead>
           <tbody className="divide-y divide-stone-100">
@@ -54,7 +57,7 @@ export function SubjectBreakdown({
                 <td className="text-xs text-stone-500">{subsetCategory[r.k] ?? "—"}</td>
                 <td><ScoreBar size="sm" score={r.score} ci={r.ci95 ? [r.ci95[0] * 100, r.ci95[1] * 100] : null} width="w-32" /></td>
                 <td className="text-right tabular-nums">{r.correct}/{r.answered}</td>
-                <td className="text-right tabular-nums text-xs">{r.invalid ? <span className="text-amber-700">{r.invalid}</span> : "0"}</td>
+                {!scored && <td className="text-right tabular-nums text-xs">{r.invalid ? <span className="text-amber-700">{r.invalid}</span> : "0"}</td>}
               </tr>
             ))}
           </tbody>

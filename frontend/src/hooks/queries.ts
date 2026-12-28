@@ -18,7 +18,8 @@ import {
   runsApi,
 } from "@/lib/api/endpoints";
 import type { FilesQuery } from "@/lib/api/endpoints";
-import type { ExperimentCreate, ExternalBenchmarkPatch, ManualScoreIn, ExperimentStatus, RunStatus, ScoreOutcome, UUID } from "@/lib/api/types";
+import type { ExperimentCreate, ExternalBenchmarkPatch, ManualScoreIn, ExperimentStatus, RunStatus, ScoreBand,
+  ScoreOutcome, UUID } from "@/lib/api/types";
 
 export const queryKeys = {
   overview: ["overview"] as const,
@@ -271,7 +272,7 @@ export const useRun = (id: UUID) =>
   });
 export const useRunSamples = (
   id: UUID,
-  q: { subset?: string; outcome?: ScoreOutcome | ""; search?: string; limit?: number; offset?: number },
+  q: { subset?: string; outcome?: ScoreOutcome | ""; band?: ScoreBand | ""; search?: string; limit?: number; offset?: number },
 ) =>
   useQuery({
     queryKey: queryKeys.runSamples(id, q),

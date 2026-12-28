@@ -12,7 +12,7 @@ import { Pagination } from "@/components/ui/Pagination";
 import { ErrorState, Spinner } from "@/components/ui/States";
 import { useRun, useRunSample, useRunSamples } from "@/hooks/queries";
 import { assetThumbUrl, assetUrl } from "@/lib/api/endpoints";
-import type { ScoreOutcome } from "@/lib/api/types";
+import type { ScoreBand, ScoreOutcome } from "@/lib/api/types";
 import { fmtCompact, fmtMs, fmtUsd, humanize } from "@/lib/format";
 
 const OUTCOME: Record<ScoreOutcome, { tone: Tone; label: string }> = {
@@ -26,6 +26,33 @@ export function OutcomeBadge({ outcome }: { outcome: ScoreOutcome | null }) {
   if (!outcome) return <Badge>pending</Badge>;
   return <Badge tone={OUTCOME[outcome].tone}>{OUTCOME[outcome].label}</Badge>;
 }
+
+/** LLM-judge rows show the judge's score instead of right/wrong. */
+export function JudgeScoreBadge({ outcome, score }: { outcome: ScoreOutcome | null; score: number | null | undefined }) {
+  if (!outcome) return <Badge>pending</Badge>;
+  if (outcome === "invalid") return <Badge tone="amber">Judge failed</Badge>;
+  if (outcome === "inference_failed" || score === null || score === undefined) return <OutcomeBadge outcome={outcome} />;
+  return <Badge tone={outcome === "correct" ? "green" : "neutral"} className="tabular-nums">{fmtNum(score)}</Badge>;
+}
+
+const fmtNum = (n: number) => (Number.isInteger(n) ? String(n) : n.toFixed(1));
+
+// Score filter for judged runs: a band of scores, or a row the judge or model failed on.
+const SCORE_FILTER = [
+  { value: "", label: "All scores" },
+  { value: "full", label: "Full marks" },
+  { value: "half_up", label: "Half or more" },
+  { value: "below_half", label: "Below half" },
+  { value: "invalid", label: "Judge failed" },
+  { value: "inference_failed", label: "No output" },
+];
+const BANDS = ["full", "half_up", "below_half"];
+
+// Letters stay centred and bold; long answers (e.g. JSON) are cut to one line.
+const answerCell = (v: string | null) =>
+  (v?.length ?? 0) > 12
+    ? "max-w-[16rem] truncate !whitespace-nowrap font-mono text-xs text-stone-600"
+    : "text-center font-semibold";
 
 /** One sample of a run at /runs/:id/samples/:jobId. */
 export function SamplePage() {
@@ -48,7 +75,11 @@ export function SamplePage() {
     />
     <div className="space-y-6 rounded-lg border border-line bg-white p-6 text-sm">
       <div className="flex flex-wrap items-center gap-2">
-        <OutcomeBadge outcome={s.outcome} />
+        {s.score_details && isJudged(s.score_details) ? (
+          <JudgeScoreBadge outcome={s.outcome} score={s.judge_score} />
+        ) : (
+          <OutcomeBadge outcome={s.outcome} />
+        )}
         <Badge>{humanize(s.subset ?? "")}</Badge>
         <Badge tone="neutral" className="font-mono">{s.external_id}</Badge>
         {s.finish_reason && <Badge tone="neutral">finish: {s.finish_reason}</Badge>}
@@ -144,16 +175,22 @@ export function SamplePage() {
   );
 }
 
-export function SampleInspector({ runId, subset, onSubsetChange, subsets }: {
+export function SampleInspector({ runId, subset, onSubsetChange, subsets, scored = false }: {
   runId: string;
   subset: string;
   onSubsetChange: (s: string) => void;
   subsets: string[];
+  /** Scored by an LLM judge: show scores and filter by score. */
+  scored?: boolean;
 }) {
   // Filters live in the URL so coming back from a sample restores the same list.
   const [params, setParams] = useSearchParams();
   const navigate = useNavigate();
-  const outcome = (params.get("outcome") ?? "") as ScoreOutcome | "";
+  const scoreFilter = params.get("score") ?? "";
+  const band = (scored && BANDS.includes(scoreFilter) ? scoreFilter : "") as ScoreBand | "";
+  const outcome = (
+    scored ? (BANDS.includes(scoreFilter) ? "" : scoreFilter) : (params.get("outcome") ?? "")
+  ) as ScoreOutcome | "";
   const search = params.get("q") ?? "";
   const offset = Number(params.get("offset") ?? 0) || 0;
   const setParam = (key: string, value: string | number) =>
@@ -168,7 +205,7 @@ export function SampleInspector({ runId, subset, onSubsetChange, subsets }: {
       { replace: true },
     );
   const limit = 25;
-  const { data, isLoading, error, isFetching, refetch } = useRunSamples(runId, { subset, outcome, search, limit, offset });
+  const { data, isLoading, error, isFetching, refetch } = useRunSamples(runId, { subset, outcome, band, search, limit, offset });
 
   return (
     <div>
@@ -193,14 +230,18 @@ export function SampleInspector({ runId, subset, onSubsetChange, subsets }: {
             options={[{ value: "", label: "All subjects" }, ...subsets.map((x) => ({ value: x, label: humanize(x) }))]}
           />
         )}
-        <SelectControl<ScoreOutcome | "">
-          label="Outcome"
-          value={outcome}
-          onChange={(v) => {
-            setParam("outcome", v);
-          }}
-          options={[{ value: "", label: "All outcomes" }, ...Object.entries(OUTCOME).map(([k, v]) => ({ value: k as ScoreOutcome, label: v.label }))]}
-        />
+        {scored ? (
+          <SelectControl label="Score" value={scoreFilter} onChange={(v) => setParam("score", v)} options={SCORE_FILTER} />
+        ) : (
+          <SelectControl<ScoreOutcome | "">
+            label="Outcome"
+            value={outcome}
+            onChange={(v) => {
+              setParam("outcome", v);
+            }}
+            options={[{ value: "", label: "All outcomes" }, ...Object.entries(OUTCOME).map(([k, v]) => ({ value: k as ScoreOutcome, label: v.label }))]}
+          />
+        )}
       </TableToolbar>
       {isLoading ? (
         <Spinner />
@@ -216,7 +257,7 @@ export function SampleInspector({ runId, subset, onSubsetChange, subsets }: {
                   <th>Subject</th>
                   <th className="text-center">Ref</th>
                   <th className="text-center">Model</th>
-                  <th>Outcome</th>
+                  <th>{scored ? "Score" : "Outcome"}</th>
                   <th className="text-right">Latency</th>
                 </tr>
               </thead>
@@ -225,9 +266,9 @@ export function SampleInspector({ runId, subset, onSubsetChange, subsets }: {
                   <tr key={r.job_id} className="cursor-pointer" onClick={() => navigate(`/runs/${runId}/samples/${r.job_id}`, { state: { from: window.location.search } })}>
                     <td className="max-w-md truncate !whitespace-nowrap" title={r.question ?? ""}>{r.question}</td>
                     <td className="text-xs text-stone-500">{humanize(r.subset ?? "")}</td>
-                    <td className="text-center font-semibold">{r.expected_answer}</td>
-                    <td className="text-center font-semibold">{r.extracted_answer ?? "—"}</td>
-                    <td><OutcomeBadge outcome={r.outcome} />{r.error_code && <span className="ml-1 text-xs text-rose-600">{r.error_code}</span>}</td>
+                    <td className={answerCell(r.expected_answer)} title={r.expected_answer ?? ""}>{r.expected_answer}</td>
+                    <td className={answerCell(r.extracted_answer)} title={r.extracted_answer ?? ""}>{r.extracted_answer ?? "—"}</td>
+                    <td>{scored ? <JudgeScoreBadge outcome={r.outcome} score={r.judge_score} /> : <OutcomeBadge outcome={r.outcome} />}{r.error_code && <span className="ml-1 text-xs text-rose-600">{r.error_code}</span>}</td>
                     <td className="text-right tabular-nums text-xs">{fmtMs(r.latency_ms)}</td>
                   </tr>
                 ))}

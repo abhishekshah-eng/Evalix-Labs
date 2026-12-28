@@ -59,6 +59,7 @@ export function RunPage() {
   if (run.error) return <ErrorState error={run.error} />;
   const d = run.data!;
   const metrics = d.evaluation?.metrics;
+  const scored = metrics?.primary_metric === "mean_score";
   const version = datasets.data?.find((x) => x.slug === d.dataset.slug)?.versions.find((v) => v.version === d.dataset.version);
   const subsetCategory = Object.fromEntries(Object.entries(version?.subsets ?? {}).map(([k, v]) => [k, v.category]));
   const cfg = d.manifest_entry.inference_config;
@@ -121,10 +122,16 @@ export function RunPage() {
         <>
           <div className="mb-6 grid grid-cols-2 gap-3 lg:grid-cols-6">
             <div className="col-span-2 rounded-xl border border-stone-200 bg-white px-4 py-3 shadow-sm">
-              <div className="text-xs font-medium text-stone-500">Accuracy</div>
-              <div className="mt-1 text-3xl font-bold tabular-nums tracking-tight">{fmtScore(pct(metrics.accuracy))}</div>
+              <div className="text-xs font-medium text-stone-500">{scored ? "Mean score" : "Accuracy"}</div>
+              <div className="mt-1 text-3xl font-bold tabular-nums tracking-tight">
+                {fmtScore(pct(metrics.accuracy))}
+                {scored && <span className="ml-1 text-base font-medium text-stone-400">/ 100</span>}
+              </div>
               <div className="text-xs text-stone-500">
-                95% CI {fmtScore(pct(metrics.ci95?.[0]))}–{fmtScore(pct(metrics.ci95?.[1]))} · {metrics.correct}/{metrics.answered} correct
+                95% CI {fmtScore(pct(metrics.ci95?.[0]))}–{fmtScore(pct(metrics.ci95?.[1]))} ·{" "}
+                {scored && metrics.score_bands
+                  ? `${metrics.score_bands.full} full marks · ${metrics.score_bands.half_up} half or more · ${metrics.score_bands.below_half} below half`
+                  : `${metrics.correct}/${metrics.answered} correct`}
               </div>
             </div>
             {metrics.judge ? (
@@ -138,7 +145,7 @@ export function RunPage() {
             )}
             <StatTile label="Coverage" value={fmtPct(metrics.coverage, 1)} hint={metrics.inference_failed ? `${metrics.inference_failed} without output` : "all answered"} />
             {metrics.judge ? (
-              <StatTile label="Judge failed" value={fmtCompact(metrics.judge.failed)} hint="rows left out of accuracy" />
+              <StatTile label="Judge failed" value={fmtCompact(metrics.judge.failed)} hint="rows left out of the mean" />
             ) : (
               <StatTile label="Unparsable" value={fmtPct(metrics.invalid_rate, 1)} hint={`${metrics.invalid} outputs`} />
             )}
@@ -173,6 +180,7 @@ export function RunPage() {
                 onSelect={selectSubset}
                 onReload={() => run.refetch()}
                 reloading={run.isFetching}
+                metricLabel={scored ? "Mean score" : "Accuracy"}
               />
             </Card>
           </div>
@@ -182,7 +190,7 @@ export function RunPage() {
       <div ref={inspectorRef}>
         <Card>
           <CardHeader title="Sample inspector" subtitle="Every question, the exact prompt, the raw output and how it was scored" />
-          <SampleInspector runId={id} subset={subset} onSubsetChange={setSubset} subsets={Object.keys(metrics?.by_subset ?? {}).sort()} />
+          <SampleInspector runId={id} subset={subset} onSubsetChange={setSubset} subsets={Object.keys(metrics?.by_subset ?? {}).sort()} scored={scored} />
         </Card>
       </div>
     </>
@@ -230,7 +238,7 @@ function EvaluationStatusPanel({ evaluation: e, onChange }: { evaluation: Evalua
   if (failed > 0)
     return (
       <Banner tone="warning" className="mb-6" title={`The judge couldn't grade ${fmtCompact(failed)} rows`} action={retry}>
-        They're left out of accuracy. Filter the sample inspector by Unparsable to see why.
+        They're left out of the mean score. Filter the sample inspector by Judge failed to see why.
       </Banner>
     );
   return null;
@@ -246,7 +254,7 @@ function FieldBreakdown({ byField }: { byField: NonNullable<EvaluationMetrics["b
         <thead>
           <tr className="border-b border-line text-left text-xs font-medium text-stone-500">
             <th className="px-5 py-2">Field</th>
-            <th className="px-2 py-2">Accuracy</th>
+            <th className="px-2 py-2">Match rate</th>
             <th className="px-5 py-2 text-right">Matched</th>
           </tr>
         </thead>

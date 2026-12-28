@@ -681,6 +681,7 @@ export interface EvaluationMetrics extends GroupMetrics {
   by_field?: Record<string, { correct: number; total: number; accuracy: number | null }>;
   judge?: { calls: number; failed: number; input_tokens: number; output_tokens: number; cost_usd: number | null };
   progress?: { done: number; total: number };
+  score_bands?: { full: number; half_up: number; below_half: number };
   usage?: {
     results: number;
     input_tokens: number;
@@ -725,6 +726,8 @@ export interface RunDetail {
 
 export type ScoreOutcome = "correct" | "incorrect" | "invalid" | "inference_failed";
 
+/** LLM-judge rows by score: full marks, at least half, below half. */
+export type ScoreBand = "full" | "half_up" | "below_half";
 export interface SampleRow {
   job_id: UUID;
   sample_id: UUID;
@@ -735,6 +738,8 @@ export interface SampleRow {
   expected_answer: string | null;
   extracted_answer: string | null;
   outcome: ScoreOutcome | null;
+  /** LLM-judge rows: the judge's score on its own scale. */
+  judge_score?: number | null;
   job_status: string;
   output_text: string | null;
   finish_reason: string | null;
@@ -1712,7 +1717,9 @@ export interface DeploymentConfigs {
 }
 
 // ---- LLM-as-judge evaluators ------------------------------------------------------------------
-export type JudgeVerdict = { type: "pass_fail" } | { type: "score"; min: number; max: number; pass_at: number };
+/** Judges score on a scale; older versions may still be pass/fail or carry a pass mark. */
+export type ScoreVerdict = { type: "score"; min: number; max: number; pass_at?: number };
+export type JudgeVerdict = { type: "pass_fail" } | ScoreVerdict;
 export interface JudgeVersion {
   id: UUID;
   version: number;

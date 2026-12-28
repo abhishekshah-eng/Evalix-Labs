@@ -70,6 +70,7 @@ import type {
   RunDetail,
   SampleDetail,
   SampleRow,
+  ScoreBand,
   ScoreOutcome,
   UUID,
   GpuMachine,
@@ -282,7 +283,7 @@ export const runsApi = {
   get: (id: UUID) => apiFetch<RunDetail>(`/runs/${id}`),
   samples: (
     id: UUID,
-    q: { subset?: string; outcome?: ScoreOutcome | ""; search?: string; limit?: number; offset?: number },
+    q: { subset?: string; outcome?: ScoreOutcome | ""; band?: ScoreBand | ""; search?: string; limit?: number; offset?: number },
   ) => apiFetch<Page<SampleRow>>(`/runs/${id}/samples`, { query: q }),
   sample: (id: UUID, jobId: UUID) => apiFetch<SampleDetail>(`/runs/${id}/samples/${jobId}`),
   evaluations: (id: UUID) => apiFetch<EvaluationRun[]>(`/runs/${id}/evaluations`),
