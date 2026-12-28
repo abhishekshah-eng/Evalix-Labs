@@ -15,6 +15,7 @@ import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { Dialog } from "@/components/ui/Dialog";
 import { Field, inputClass } from "@/components/ui/Field";
+import { Select } from "@/components/ui/Select";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { ErrorState, Spinner } from "@/components/ui/States";
 import { fmtAgo } from "@/lib/format";
@@ -116,8 +117,9 @@ export function PeoplePage() {
                       </span>
                     </td>
                     <td>
-                      <select
-                        className="rounded-md border border-stone-300 bg-white px-2 py-1 text-sm"
+                      <Select
+                        size="sm"
+                        className="w-28"
                         value={u.role}
                         disabled={self}
                         onChange={(e) =>
@@ -130,7 +132,7 @@ export function PeoplePage() {
                       >
                         <option value="member">Member</option>
                         <option value="admin">Admin</option>
-                      </select>
+                      </Select>
                     </td>
                     <td>
                       {u.is_active ? (
@@ -305,7 +307,7 @@ function AddPersonDialog({
           />
         </Field>
         <Field label="Role" hint="Admins can also add and remove people.">
-          <select
+          <Select
             className={`${inputClass} w-full`}
             value={form.role}
             onChange={(e) =>
@@ -314,7 +316,7 @@ function AddPersonDialog({
           >
             <option value="member">Member</option>
             <option value="admin">Admin</option>
-          </select>
+          </Select>
         </Field>
         <label className="flex items-start gap-2.5 text-sm text-stone-700">
           <input
