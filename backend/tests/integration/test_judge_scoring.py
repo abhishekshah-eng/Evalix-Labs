@@ -169,7 +169,7 @@ async def _setup(factory) -> tuple[uuid.UUID, str]:  # type: ignore[no-untyped-d
             JudgeCreate(
                 name=f"Judge {tag}",
                 user_template="{{ reference.answer }}|{{ output }}",
-                verdict=Score(min=0, max=100, pass_at=100),
+                verdict=Score(min=0, max=100),
                 deployment_id=dep.id,
                 inference_config_id=cfg.id,
             )
@@ -199,7 +199,7 @@ async def test_judge_scores_a_run_and_resumes_failed_rows(maker) -> None:  # typ
         er = await s.get(EvaluationRun, eid)
         assert er.status == EvaluationStatus.COMPLETED and er.evaluator_version == "v1"
         m = er.metrics
-        assert m["correct"] == 1 and m["accuracy"] == 0.5  # A right, C wrong; B's judge call failed
+        assert m["primary_metric"] == "mean_score" and m["accuracy"] == 0.5  # mean of 100 and 0; B failed
         assert m["judge"]["calls"] == 3 and m["judge"]["failed"] == 1
         assert m["judge"]["cost_usd"] == pytest.approx(
             2 * (10 * 1 + 5 * 2) / 1e6

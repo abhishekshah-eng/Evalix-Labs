@@ -179,6 +179,7 @@ class JudgeEvaluation:
                         SampleScore.category,
                         SampleScore.outcome,
                         SampleScore.is_correct,
+                        SampleScore.score,
                         SampleScore.details,
                     ).where(SampleScore.evaluation_run_id == self.id)
                 )
@@ -219,6 +220,7 @@ def judge_metrics(scores: list[Any]) -> dict[str, Any]:
     items: list[ScoredItem] = []
     fields: dict[str, list[int]] = defaultdict(lambda: [0, 0])
     failed = calls = inp = out = 0
+    bands = {"full": 0, "half_up": 0, "below_half": 0}
     cost: float | None = None
     for s in scores:
         d = s.details or {}
@@ -233,11 +235,18 @@ def judge_metrics(scores: list[Any]) -> dict[str, Any]:
         if d.get("judge_error"):
             failed += 1
             continue
-        items.append(ScoredItem(s.subset, s.category, answered=True, valid=True, correct=bool(s.is_correct)))
+        items.append(
+            ScoredItem(
+                s.subset, s.category, answered=True, valid=True, correct=bool(s.is_correct), score=s.score
+            )
+        )
+        band = "full" if s.score >= 1 else "half_up" if s.score >= 0.5 else "below_half"
+        bands[band] += 1
         for k, ok in (d.get("fields") or {}).items():
             fields[k][0] += int(bool(ok))
             fields[k][1] += 1
-    metrics = compute_metrics(items)
+    metrics = compute_metrics(items, scored=True)
+    metrics["score_bands"] = bands
     metrics["judge"] = {
         "calls": calls,
         "failed": failed,

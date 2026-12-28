@@ -34,7 +34,7 @@ class JudgeVersion(UUIDPrimaryKey, CreatedAt, Base):
     version: Mapped[int] = mapped_column(Integer)
     system_prompt: Mapped[str | None] = mapped_column(Text)
     user_template: Mapped[str] = mapped_column(Text)
-    # {"type": "pass_fail"} or {"type": "score", "min": 1, "max": 5, "pass_at": 4}
+    # {"type": "score", "min": 0, "max": 100}; older versions may also carry pass_fail or pass_at
     verdict: Mapped[dict[str, Any]] = mapped_column()
     deployment_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("deployments.id", ondelete="SET NULL"))
     inference_config_id: Mapped[uuid.UUID | None] = mapped_column(

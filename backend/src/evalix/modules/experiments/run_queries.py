@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import uuid
-from typing import Any
+from typing import Any, Literal
 
 from pydantic import BaseModel
 from sqlalchemy import func, select
@@ -26,6 +26,7 @@ class SampleRow(BaseModel):
     expected_answer: str | None
     extracted_answer: str | None
     outcome: ScoreOutcome | None
+    judge_score: float | None = None  # the judge's own score, on its scale
     job_status: str
     output_text: str | None
     finish_reason: str | None
@@ -43,12 +44,35 @@ class SampleDetail(SampleRow):
     score_details: dict[str, Any] | None
 
 
+ScoreBand = Literal["full", "half_up", "below_half"]
+GRADED = (ScoreOutcome.CORRECT, ScoreOutcome.INCORRECT)
+
+
+def _band(band: ScoreBand) -> Any:
+    """LLM-judge rows by score: full marks, at least half, below half (scores are 0..1)."""
+    graded = SampleScore.outcome.in_(GRADED)
+    if band == "full":
+        return graded & (SampleScore.score >= 1)
+    if band == "half_up":
+        return graded & (SampleScore.score >= 0.5) & (SampleScore.score < 1)
+    return graded & (SampleScore.score < 0.5)
+
+
+def _judge_score(score: SampleScore | None) -> float | None:
+    raw = (score.details or {}).get("verdict") if score else None
+    try:
+        return float(raw) if raw is not None and not isinstance(raw, bool) else None
+    except (TypeError, ValueError):
+        return None
+
+
 async def list_run_samples(
     session: AsyncSession,
     run_id: uuid.UUID,
     *,
     subset: str | None = None,
     outcome: ScoreOutcome | None = None,
+    band: ScoreBand | None = None,
     search: str | None = None,
     limit: int = 50,
     offset: int = 0,
@@ -62,6 +86,8 @@ async def list_run_samples(
         conds.append(DatasetSample.subset == subset)
     if outcome:
         conds.append(SampleScore.outcome == outcome)
+    if band:
+        conds.append(_band(band))
     if search:
         conds.append(DatasetSample.input["question"].astext.ilike(f"%{search}%"))
 
@@ -96,6 +122,7 @@ def _row(
         expected_answer=score.expected_answer if score else sample.reference.get("answer"),
         extracted_answer=score.extracted_answer if score else None,
         outcome=score.outcome if score else None,
+        judge_score=_judge_score(score),
         job_status=str(job.status),
         output_text=result.output_text if result else None,
         finish_reason=result.finish_reason if result else None,

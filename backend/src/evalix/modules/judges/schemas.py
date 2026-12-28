@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import uuid
 from datetime import datetime
-from typing import Annotated, Literal
+from typing import Literal
 
 from pydantic import BaseModel, Field, model_validator
 
@@ -11,32 +11,24 @@ from evalix.core.schemas import ORMModel
 SLUG = r"^[a-z0-9][a-z0-9\-_.]{1,98}$"
 
 
-class PassFail(BaseModel):
-    type: Literal["pass_fail"] = "pass_fail"
-
-
 class Score(BaseModel):
+    """Judges grade on a numeric scale; a run's result is the mean score."""
+
     type: Literal["score"] = "score"
-    min: int = Field(1, ge=0, le=100)
-    max: int = Field(5, ge=1, le=100)
-    pass_at: float = Field(4, description="Scores at or above this count as correct")
+    min: int = Field(0, ge=0, le=100)
+    max: int = Field(100, ge=1, le=100)
 
     @model_validator(mode="after")
     def _range(self) -> Score:
         if self.min >= self.max:
             raise ValueError("min must be below max")
-        if not self.min <= self.pass_at <= self.max:
-            raise ValueError("pass_at must be between min and max")
         return self
-
-
-Verdict = Annotated[PassFail | Score, Field(discriminator="type")]
 
 
 class JudgeVersionCreate(BaseModel):
     system_prompt: str | None = None
     user_template: str = Field(..., min_length=1)
-    verdict: Verdict = Field(default_factory=PassFail)
+    verdict: Score = Field(default_factory=Score)
     deployment_id: uuid.UUID | None = None
     inference_config_id: uuid.UUID | None = None
     send_images: bool = Field(False, description="Attach the record's images to the judge's request")

@@ -160,7 +160,7 @@ def read_verdict(reply: str, spec: dict[str, Any]) -> Verdict:
         lo, hi = float(spec["min"]), float(spec["max"])
         if not lo <= value <= hi:
             raise ValueError(f"score {value:g} is outside {lo:g}–{hi:g}")
-        return Verdict((value - lo) / (hi - lo), value >= float(spec["pass_at"]), raw, reasoning, fields)
+        return Verdict((value - lo) / (hi - lo), value >= hi, raw, reasoning, fields)  # correct = full marks
     raw = obj.get("verdict", obj.get("result"))
     word = str(raw).strip().lower() if raw is not None else ""
     if word in _PASS or raw is True:
