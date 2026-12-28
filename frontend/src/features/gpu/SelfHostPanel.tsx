@@ -220,7 +220,7 @@ export function SelfHostPanel() {
                 : "Connect your first machine"}
             </span>
             <span className="text-center text-xs text-stone-500">
-              Over SSH. FrontierLM checks its GPUs, drivers and disk.
+              Over SSH. Evalix Labs checks its GPUs, drivers and disk.
             </span>
           </Link>
         </div>

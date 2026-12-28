@@ -801,7 +801,7 @@ function RemoveModelDialog({
           </label>
         ) : (
           <p>
-            FrontierLM stops listing this folder. Its files stay on the machine.
+            Evalix Labs stops listing this folder. Its files stay on the machine.
           </p>
         )}
         {remove.error && (

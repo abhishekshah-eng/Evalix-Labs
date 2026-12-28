@@ -182,7 +182,7 @@ export function VllmPicker({
                     <span
                       title={
                         r.status === "found"
-                          ? "Already on the machine: FrontierLM doesn't change it"
+                          ? "Already on the machine: Evalix Labs doesn't change it"
                           : r.status === "missing"
                             ? "The last check didn't find it: it was removed on the machine. Install it again."
                             : (r.job?.error ?? undefined)

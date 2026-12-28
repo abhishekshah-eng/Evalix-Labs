@@ -189,7 +189,7 @@ export function MachineDetailPage() {
         title={`Remove ${m.name}?`}
       >
         <p className="text-sm text-stone-600">
-          FrontierLM forgets this machine and its stored SSH secret. Nothing on
+          Evalix Labs forgets this machine and its stored SSH secret. Nothing on
           the machine is changed or deleted.
         </p>
         {remove.error && (

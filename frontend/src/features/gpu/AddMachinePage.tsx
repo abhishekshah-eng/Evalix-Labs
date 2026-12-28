@@ -108,7 +108,7 @@ function AddMachineForm({ settings }: { settings: GpuSettings }) {
       <PageHeader
         back={{ to: "/gpu", label: "Back to machines" }}
         title="Add a machine"
-        description="Connect a GPU, TPU or CPU machine over SSH. FrontierLM checks its accelerators, drivers and disk."
+        description="Connect a GPU, TPU or CPU machine over SSH. Evalix Labs checks its accelerators, drivers and disk."
         meta={
           <span className="mt-1 flex flex-wrap items-center gap-2">
             {[...new Map(settings.accelerators.map((a) => [a.vendor, a])).values()].map((a) => (
@@ -124,7 +124,7 @@ function AddMachineForm({ settings }: { settings: GpuSettings }) {
         </h2>
         <Card>
           <div className="grid gap-5 p-5 sm:grid-cols-2">
-            <Field label="Name" hint="How it's listed in FrontierLM.">
+            <Field label="Name" hint="How it's listed in Evalix Labs.">
               <input
                 className={clsx(inputClass, "w-full")}
                 placeholder="lab-a100-01"
@@ -264,7 +264,7 @@ function AddMachineForm({ settings }: { settings: GpuSettings }) {
           <Card>
             <CardHeader
               title="Host key"
-              subtitle="Confirm this is your machine. FrontierLM remembers it and refuses to connect if it changes."
+              subtitle="Confirm this is your machine. Evalix Labs remembers it and refuses to connect if it changes."
             />
             <dl className="grid gap-3 px-5 py-4 text-sm sm:grid-cols-[140px_1fr]">
               <dt className="text-stone-500">Type</dt>

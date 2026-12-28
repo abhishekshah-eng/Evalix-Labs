@@ -288,7 +288,7 @@ export function GpuMachinesPage() {
             />
           ) : undefined
         }
-        description="GPU, TPU, Gaudi, Neuron or CPU machines you connect over SSH. FrontierLM checks what each one has, so you can serve models on it from the Models page."
+        description="GPU, TPU, Gaudi, Neuron or CPU machines you connect over SSH. Evalix Labs checks what each one has, so you can serve models on it from the Models page."
         actions={add}
       />
       {all.length > 0 && <Highlights machines={all} settings={settings.data} />}
@@ -492,7 +492,7 @@ export function GpuMachinesPage() {
         }
       >
         <p className="text-sm text-stone-600">
-          FrontierLM forgets{" "}
+          Evalix Labs forgets{" "}
           {chosen.length === 1 ? "this machine" : "these machines"} and the
           stored SSH secrets. Nothing on the machines is changed or deleted.
         </p>
