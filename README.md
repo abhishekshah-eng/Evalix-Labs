@@ -1,4 +1,6 @@
-# FrontierLM
+# Evalix Labs
+
+<sub>Formerly FrontierLM. The code still uses the `frontierlm` package, CLI and database names.</sub>
 
 A benchmarking platform for frontier AI models — **API models** (Gemini today; OpenAI / Anthropic next) and
 **GPU-hosted open-weight models** (vLLM / SGLang through the OpenAI-compatible adapter).

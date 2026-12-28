@@ -1,4 +1,4 @@
-# FrontierLM developer commands. Run `make help`.
+# Evalix Labs developer commands. Run `make help`.
 SHELL := /bin/bash
 VENV  := .venv
 PY    := $(VENV)/bin/python
