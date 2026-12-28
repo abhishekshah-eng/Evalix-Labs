@@ -13,7 +13,7 @@ const safeNext = (p: string | null) =>
   p && p.startsWith("/") && !p.startsWith("//") && !p.includes("\\") ? p : "/";
 
 export function LoginPage() {
-  const [params] = useSearchParams();
+  const [params, setParams] = useSearchParams();
   const next = safeNext(params.get("next"));
   const navigate = useNavigate();
   const me = useMe();
@@ -21,12 +21,34 @@ export function LoginPage() {
   const signIn = useSignIn();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const redirectError = params.get("error");
+  const [localError, setLocalError] = useState<string | null>(null);
+  const domains = config.data?.domains ?? [];
+  const allowed = domains.map((d) => `@${d}`).join(" or ");
 
   if (me.data) return <Navigate to={next} replace />;
 
+  const error =
+    localError ??
+    params.get("error") ??
+    (signIn.error ? (signIn.error as Error).message : null);
+
+  const dismiss = () => {
+    setLocalError(null);
+    signIn.reset();
+    if (params.has("error")) {
+      params.delete("error");
+      setParams(params, { replace: true });
+    }
+  };
+
   const submit = (e: FormEvent) => {
     e.preventDefault();
+    dismiss();
+    const domain = email.trim().toLowerCase().split("@")[1] ?? "";
+    if (domains.length && !domains.includes(domain)) {
+      setLocalError(`Only ${allowed} accounts can sign in to FrontierLM.`);
+      return;
+    }
     signIn.mutate(
       { email, password },
       { onSuccess: () => navigate(next, { replace: true }) },
@@ -44,67 +66,67 @@ export function LoginPage() {
         </span>
       </div>
 
-      <div className="w-full max-w-sm rounded-xl border border-line bg-white p-8 shadow-sm">
-        <h1 className="text-xl font-semibold tracking-tight text-stone-900">
-          Sign in
-        </h1>
-        <p className="mt-1 text-sm text-stone-500">
-          Reproducible benchmarks for API and GPU-hosted models.
-        </p>
-
-        {(redirectError || signIn.error) && (
-          <Banner tone="error" compact className="mt-5">
-            {redirectError ?? (signIn.error as Error).message}
+      <div className="w-full max-w-sm space-y-4">
+        {error && (
+          <Banner tone="error" title="Couldn't sign in" onDismiss={dismiss}>
+            {error}
           </Banner>
         )}
 
-        {config.data?.google && (
-          <>
-            <a
-              href={googleStartUrl(next)}
-              className="mt-6 flex h-11 w-full items-center justify-center gap-3 rounded-md border border-stone-300 bg-white text-sm font-medium text-stone-800 hover:bg-stone-50"
-            >
-              <GoogleMark className="h-[18px] w-[18px]" /> Continue with Google
-            </a>
-            <div className="my-6 flex items-center gap-3 text-xs text-stone-400">
-              <span className="h-px flex-1 bg-line" /> or{" "}
-              <span className="h-px flex-1 bg-line" />
-            </div>
-          </>
-        )}
-
-        <form
-          onSubmit={submit}
-          className={config.data?.google ? "space-y-4" : "mt-6 space-y-4"}
-        >
-          <Field label="Email">
-            <input
-              className={`${inputClass} w-full`}
-              type="email"
-              autoComplete="email"
-              required
-              autoFocus
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-            />
-          </Field>
-          <Field label="Password">
-            <input
-              className={`${inputClass} w-full`}
-              type="password"
-              autoComplete="current-password"
-              required
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-            />
-          </Field>
-          <Button type="submit" className="w-full" loading={signIn.isPending}>
+        <div className="rounded-xl border border-line bg-white p-8 shadow-sm">
+          <h1 className="text-xl font-semibold tracking-tight text-stone-900">
             Sign in
-          </Button>
-        </form>
-        <p className="mt-6 text-center text-xs text-stone-500">
-          No account? Ask an admin to add you.
-        </p>
+          </h1>
+          <p className="mt-1 text-sm text-stone-500">
+            {allowed
+              ? `Use your ${allowed} account.`
+              : "Reproducible benchmarks for API and GPU-hosted models."}
+          </p>
+
+          <a
+            href={googleStartUrl(next)}
+            className="mt-6 flex h-11 w-full items-center justify-center gap-3 rounded-md border border-stone-300 bg-white text-sm font-medium text-stone-800 hover:bg-stone-50"
+          >
+            <GoogleMark className="h-[18px] w-[18px]" /> Continue with Google
+          </a>
+          <div className="my-6 flex items-center gap-3 text-xs text-stone-400">
+            <span className="h-px flex-1 bg-line" /> or{" "}
+            <span className="h-px flex-1 bg-line" />
+          </div>
+
+          <form onSubmit={submit} className="space-y-4">
+            <Field label="Email">
+              <input
+                className={`${inputClass} w-full`}
+                type="email"
+                autoComplete="email"
+                placeholder={domains[0] ? `name@${domains[0]}` : undefined}
+                required
+                autoFocus
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+              />
+            </Field>
+            <Field label="Password">
+              <input
+                className={`${inputClass} w-full`}
+                type="password"
+                autoComplete="current-password"
+                required
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+              />
+            </Field>
+            <Button type="submit" className="w-full" loading={signIn.isPending}>
+              Sign in
+            </Button>
+          </form>
+          <p className="mt-6 text-center text-xs text-stone-500">
+            {allowed
+              ? `New here? Continue with your ${allowed} Google account to create one.`
+              : "No account? Ask an admin to add you."}
+          </p>
+        </div>
       </div>
     </div>
   );

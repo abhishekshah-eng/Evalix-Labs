@@ -18,7 +18,7 @@ export interface User {
 
 export const authApi = {
   config: () =>
-    apiFetch<{ google: boolean; password: boolean }>("/auth/config"),
+    apiFetch<{ google: boolean; password: boolean; domains: string[] }>("/auth/config"),
   me: () => apiFetch<User>("/auth/me"),
   login: (email: string, password: string) =>
     apiFetch<User>("/auth/login", {
