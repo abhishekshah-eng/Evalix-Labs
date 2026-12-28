@@ -15,6 +15,7 @@ ssh:
 # Accelerator families vLLM runs on. Every family found is reported; a fallback only if none is.
 accelerators:
   - id: nvidia
+    vendor: nvidia
     label: NVIDIA (CUDA)
     detect: >-
       nvidia-smi --query-gpu=index,name,uuid,memory.total,memory.used,memory.free,driver_version,compute_cap,utilization.gpu
@@ -36,6 +37,7 @@ accelerators:
       - {feature: fp8, min_compute_capability: 8.9}
 
   - id: amd
+    vendor: amd
     label: AMD (ROCm)
     detect: "rocm-smi --showproductname --showmeminfo vram --showuniqueid --json"
     parser: rocm_smi_json
@@ -53,6 +55,7 @@ accelerators:
       - {feature: fp8, arch_in: [gfx942, gfx950, gfx1200, gfx1201]}
 
   - id: intel_gaudi
+    vendor: intel
     label: Intel Gaudi (HPU)
     detect: "hl-smi -Q index,name,uuid,memory.total,memory.used,memory.free,driver_version -f csv,noheader,nounits"
     parser: smi_csv
@@ -67,6 +70,7 @@ accelerators:
       - {feature: fp8, name_contains: [Gaudi3, HL-325]}
 
   - id: intel_xpu
+    vendor: intel
     label: Intel GPU (XPU)
     detect: "xpu-smi discovery --json"
     parser: xpu_smi_json
@@ -81,6 +85,7 @@ accelerators:
       - {feature: bf16}
 
   - id: google_tpu
+    vendor: google
     label: Google TPU
     detect: >-
       curl -sf -m 3 -H 'Metadata-Flavor: Google'
@@ -97,6 +102,7 @@ accelerators:
       - {feature: bf16}
 
   - id: aws_neuron
+    vendor: aws
     label: AWS Inferentia / Trainium (Neuron)
     detect: "neuron-ls --json-output"
     parser: neuron_json
@@ -109,6 +115,7 @@ accelerators:
       - {feature: fp8, name_contains: [trn2]}
 
   - id: cpu
+    vendor: cpu
     label: CPU only (small models)
     fallback: true
     detect: "nproc; grep -m1 -o -w -E 'avx512f|avx2|asimd' /proc/cpuinfo || true"
@@ -165,6 +172,31 @@ install:
       VIRTUAL_ENV={env} "$UV" pip install {package}=={version} --torch-backend=auto
     verify: "{env}/bin/python -c \"import importlib.metadata as m; print(m.version('vllm'))\""
     remove: "rm -rf {env}"
+
+# Logo shown for CPU-only machines: vendor -> pattern matched against the CPU model name.
+cpu_vendors:
+  amd: "AMD|EPYC|Ryzen|Threadripper"
+  intel: "Intel|Xeon|Core\\(TM\\)"
+  aws: "Graviton"
+  apple: "Apple"
+  arm: "Arm|ARM|Ampere|Neoverse|Cortex"
+
+# Models on a machine. Downloads go to <folder>/<org>/<name>/<commit>, pinned to the commit.
+models:
+  huggingface_endpoint: "https://huggingface.co"
+  search_limit: 10
+  folder: "{workspace}/models"
+  search_paths: ["{workspace}/models", "~/.cache/huggingface/hub", "/models", "/data/models"]
+  search_depth: 5
+  include: ["*.json", "*.safetensors", "*.model", "*.tiktoken", "*.txt", "*.jinja", "*.py", "tokenizer*"]
+  exclude: ["original/*", "*.gguf", "*.onnx", "*.msgpack", "*.h5", "*.ot", "*.mlmodel", "*.tflite", "*.ckpt", ".gitattributes"]
+  weight_patterns: ["*.safetensors", "*.bin", "*.pt", "*.pth", "*.gguf"]
+  prefer_safetensors: true  # skip .bin/.pt weights when safetensors exist
+  verify_checksums: true
+  disk_headroom_gb: 10
+  timeout_seconds: 86400
+  progress_seconds: 2
+  download_file: "curl -fsSL --retry 5 --retry-delay 5 -C - -H @\"$hdr\" -o {dest} {url}"
 
 # In order of preference; requires = check ids that must pass.
 install_methods:
@@ -226,9 +258,11 @@ checks:
     min_version: "3.10"
     fix: "Install Python 3.10 or newer."
   - id: vllm_docker
+    section: serving
     label: vLLM images already pulled
     builtin: true
   - id: vllm_python
+    section: serving
     label: vLLM already installed in Python
     command: >-
       for py in {pythons}; do [ -x "$py" ] || py=$(command -v "$py" 2>/dev/null) || continue;
@@ -236,6 +270,7 @@ checks:
       done | sort -u
     parser: vllm_python
   - id: vllm_running
+    section: serving
     label: vLLM servers already running
     command: >-
       (docker ps --format '{{{{.ID}}}}\t{{{{.Image}}}}\t{{{{.Ports}}}}\t{{{{.Names}}}}' 2>/dev/null | grep -i vllm | sed 's/^/docker\t/');

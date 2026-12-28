@@ -947,8 +947,10 @@ export interface GpuSettings {
   username: string;
   workspace: string;
   auth_methods: ("key" | "password")[];
-  accelerators: { id: string; label: string; fallback: boolean }[];
+  accelerators: { id: string; label: string; fallback: boolean; vendor: string }[];
   install_methods: { id: string; label: string; requires: string[] }[];
+  checks: { id: string; label: string; section: "machine" | "serving" }[];
+  cpu_vendors: Record<string, string>;
 }
 
 export type InstallStatus = "queued" | "running" | "completed" | "failed" | "cancelling" | "cancelled" | "removed";
@@ -985,4 +987,82 @@ export interface InstallMethodOption {
 export interface InstallOptions {
   accelerator: { id: string; label: string };
   methods: InstallMethodOption[];
+}
+
+export type ModelFileStatus = "queued" | "downloading" | "verifying" | "ready" | "failed" | "cancelling" | "cancelled" | "removed";
+
+export interface MachineModel {
+  id: UUID;
+  machine_id: UUID;
+  source: "huggingface" | "path";
+  repo_id: string | null;
+  revision: string | null;
+  commit_sha: string | null;
+  path: string;
+  status: ModelFileStatus;
+  total_bytes: number | null;
+  done_bytes: number | null;
+  info: {
+    architectures?: string[];
+    weight_format?: string;
+    license?: string | null;
+    gated?: boolean | string;
+    parameters?: number | null;
+    pipeline_tag?: string | null;
+  };
+  error: string | null;
+  created_at: string;
+  started_at: string | null;
+  finished_at: string | null;
+}
+
+export interface MachineModelDetail extends MachineModel {
+  files: { name: string; size: number; sha256?: string | null }[];
+  config: Record<string, unknown> | null;
+  log: string;
+}
+
+export interface HubSearchResult {
+  repo_id: string;
+  downloads: number | null;
+  pipeline_tag: string | null;
+}
+
+export interface HubLookup {
+  repo_id: string;
+  revision: string;
+  sha: string;
+  gated: boolean | string;
+  access: boolean;
+  private: boolean;
+  license: string | null;
+  pipeline_tag: string | null;
+  architectures: string[];
+  parameters: number | null;
+  files: { name: string; size: number; sha256: string | null }[];
+  total_bytes: number;
+  weight_format: string;
+  warnings: string[];
+  path: string;
+  disk_free: number | null;
+  fits_disk: boolean;
+  already: string | null;
+  last_modified: string | null;
+}
+
+export interface FoundModelFolder {
+  path: string;
+  size: number | null;
+  weight_files: number;
+  architecture: string | null;
+  repo_id: string | null;
+  commit: string | null;
+  by_frontierlm: boolean;
+  added: string | null;
+}
+
+export interface HfTokenStatus {
+  source: "saved" | "environment" | null;
+  hint: string | null;
+  user?: string;
 }

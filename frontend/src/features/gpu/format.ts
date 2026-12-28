@@ -1,8 +1,10 @@
-import type { AcceleratorFamily, GpuMachine } from "@/lib/api/types";
+import type { AcceleratorFamily, GpuMachine, GpuSettings } from "@/lib/api/types";
 
 export function bytes(n: number | null | undefined): string {
   if (n == null) return "—";
   const gb = n / 1024 ** 3;
+  if (n < 1024 ** 2) return `${Math.max(1, Math.round(n / 1024))} KB`;
+  if (gb < 1) return `${Math.round(n / 1024 ** 2)} MB`;
   if (gb >= 1024) return `${(gb / 1024).toFixed(1)} TB`;
   return gb >= 10 ? `${gb.toFixed(0)} GB` : `${gb.toFixed(1)} GB`;
 }
@@ -36,3 +38,16 @@ export function ago(iso: string | null): string {
   if (s < 86400) return `${Math.floor(s / 3600)} h ago`;
   return new Date(iso).toLocaleDateString();
 }
+
+/** Logo vendor for a machine: its accelerator's vendor, or its CPU maker for CPU-only machines. */
+export function machineVendor(m: GpuMachine, s: GpuSettings | undefined): string {
+  const fams = m.facts.accelerators ?? [];
+  const acc = fams.find((f) => !f.fallback);
+  if (acc) return familyVendor(acc.id, s);
+  const cpu = m.facts.cpu_model ?? "";
+  const hit = Object.entries(s?.cpu_vendors ?? {}).find(([, pattern]) => cpu && new RegExp(pattern).test(cpu));
+  return hit?.[0] ?? "cpu";
+}
+
+export const familyVendor = (id: string, s: GpuSettings | undefined) =>
+  s?.accelerators.find((a) => a.id === id)?.vendor ?? id;
