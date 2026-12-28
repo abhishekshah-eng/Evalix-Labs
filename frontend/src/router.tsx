@@ -5,6 +5,8 @@ import { EmptyState } from "@/components/ui/States";
 import { BenchmarkDetailPage } from "@/features/benchmarks/BenchmarkDetailPage";
 import { BenchmarksPage } from "@/features/benchmarks/BenchmarksPage";
 import { ComparePage } from "@/features/compare/ComparePage";
+import { ConfigDetailPage } from "@/features/configs/ConfigDetailPage";
+import { ConfigEditorPage } from "@/features/configs/ConfigEditorPage";
 import { ConfigsPage } from "@/features/configs/ConfigsPage";
 import { CollectionPage } from "@/features/datasets/CollectionPage";
 import { PromptEditorPage } from "@/features/prompts/PromptEditorPage";
@@ -39,6 +41,9 @@ export const router = createBrowserRouter([
       { path: "/models/:slug", element: <ModelDetailPage /> },
       { path: "/compare", element: <ComparePage /> },
       { path: "/configs", element: <ConfigsPage /> },
+      { path: "/configs/new", element: <ConfigEditorPage /> },
+      { path: "/configs/:key", element: <ConfigDetailPage /> },
+      { path: "/configs/:key/edit", element: <ConfigEditorPage /> },
       { path: "/prompts", element: <PromptsPage /> },
       { path: "/prompts/new", element: <PromptEditorPage key="new" /> },
       { path: "/prompts/:slug", element: <PromptEditorPage key="edit" /> },

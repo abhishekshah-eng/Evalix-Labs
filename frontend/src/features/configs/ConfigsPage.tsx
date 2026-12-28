@@ -1,8 +1,8 @@
 import { useMemo, useState } from "react";
-import { Link, useSearchParams } from "react-router-dom";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
 
 import { Badge } from "@/components/ui/Badge";
-import { Button } from "@/components/ui/Button";
+import { buttonClass } from "@/components/ui/Button";
 import { Card, CardHeader } from "@/components/ui/Card";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { EmptyState, ErrorState, Spinner } from "@/components/ui/States";
@@ -10,24 +10,19 @@ import { SearchInput } from "@/components/ui/SearchInput";
 import { matchesQuery } from "@/lib/format";
 import { Tabs } from "@/components/ui/Tabs";
 import { ModelLogo } from "@/components/ui/ModelLogo";
-import { useInferenceConfigs, useModels } from "@/hooks/queries";
+import { useInferenceConfigs } from "@/hooks/queries";
 import type { InferenceConfig } from "@/lib/api/types";
 
-import { ConfigDetailDrawer } from "./ConfigDetailDrawer";
-import { ConfigEditorDrawer } from "./ConfigEditorDrawer";
 import { ConfigSummary } from "./ConfigSummary";
-import { configTemplate } from "./template";
 
 export function ConfigsPage() {
   const [params, setParams] = useSearchParams();
   const provider = params.get("provider") ?? "all";
   const modelFilter = params.get("model") ?? "";
   const [search, setSearch] = useState("");
-  const [openKey, setOpenKey] = useState<string | null>(null);
-  const [editorYaml, setEditorYaml] = useState<string | null>(null);
+  const navigate = useNavigate();
 
   const configs = useInferenceConfigs();
-  const models = useModels();
 
   const providers = useMemo(
     () => [...new Set((configs.data ?? []).map((c) => c.model?.provider).filter(Boolean) as string[])].sort(),
@@ -57,7 +52,7 @@ export function ConfigsPage() {
     setParams(next);
   };
 
-  const newConfig = (slug?: string) => setEditorYaml(configTemplate(models.data?.find((m) => m.slug === slug) ?? models.data?.[0]));
+  const newConfig = (slug?: string) => `/configs/new${slug ? `?model=${encodeURIComponent(slug)}` : ""}`;
 
   return (
     <>
@@ -70,7 +65,11 @@ export function ConfigsPage() {
             <code className="rounded bg-stone-100 px-1">configs/inference/</code> are synced on startup; you can also add versions here.
           </>
         }
-        actions={<Button onClick={() => newConfig(modelFilter || undefined)}>New config</Button>}
+        actions={
+          <Link className={buttonClass("primary", "md")} to={newConfig(modelFilter || undefined)}>
+            New config
+          </Link>
+        }
       />
 
       <SearchInput className="mb-4" value={search} onChange={setSearch} placeholder="Search configs by key, name, model or tag" />
@@ -111,14 +110,14 @@ export function ConfigsPage() {
                 }
                 subtitle={`${items[0].model?.provider} · ${items.length} config${items.length === 1 ? "" : "s"}`}
                 actions={
-                  <Button size="sm" variant="ghost" onClick={() => newConfig(slug)}>
+                  <Link className={buttonClass("ghost", "sm")} to={newConfig(slug)}>
                     + Add config
-                  </Button>
+                  </Link>
                 }
               />
               <ul className="divide-y divide-stone-100">
                 {items.map((c) => (
-                  <li key={c.id} className="flex cursor-pointer flex-wrap items-start justify-between gap-3 px-5 py-3 hover:bg-stone-50" onClick={() => setOpenKey(c.config_key)}>
+                  <li key={c.id} className="flex cursor-pointer flex-wrap items-start justify-between gap-3 px-5 py-3 hover:bg-stone-50" onClick={() => navigate(`/configs/${encodeURIComponent(c.config_key)}`)}>
                     <div className="min-w-0">
                       <div className="flex flex-wrap items-center gap-2">
                         <span className="font-medium text-stone-900">{c.name}</span>
@@ -140,8 +139,6 @@ export function ConfigsPage() {
         </div>
       )}
 
-      <ConfigDetailDrawer configKey={openKey} onClose={() => setOpenKey(null)} onEdit={(y) => { setOpenKey(null); setEditorYaml(y); }} />
-      <ConfigEditorDrawer initialYaml={editorYaml} onClose={() => setEditorYaml(null)} onSaved={(key) => { setEditorYaml(null); setOpenKey(key); }} />
     </>
   );
 }
