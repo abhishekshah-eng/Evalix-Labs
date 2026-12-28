@@ -33,3 +33,18 @@ class ValidationError(DomainError):
 class InvalidStateError(DomainError):
     status_code = 409
     code = "invalid_state"
+
+
+class UnauthorizedError(DomainError):
+    status_code = 401
+    code = "unauthorized"
+
+
+class ForbiddenError(DomainError):
+    status_code = 403
+    code = "forbidden"
+
+
+class RateLimitedError(DomainError):
+    status_code = 429
+    code = "rate_limited"

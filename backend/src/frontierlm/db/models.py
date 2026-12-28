@@ -1,6 +1,7 @@
 """Import every ORM model so that Base.metadata is complete (used by Alembic)."""
 
 from frontierlm.db.base import Base
+from frontierlm.modules.auth.models import User, UserSession
 from frontierlm.modules.dataset_imports.models import DatasetAsset, DatasetImport
 from frontierlm.modules.datasets.models import Dataset, DatasetSample, DatasetVersion
 from frontierlm.modules.evaluation.models import EvaluationRun, SampleScore
@@ -51,5 +52,7 @@ __all__ = [
     "PromptVersion",
     "Run",
     "SampleScore",
+    "User",
+    "UserSession",
     "VllmInstall",
 ]

@@ -18,6 +18,8 @@ configs_app = typer.Typer(help="YAML inference configs (<model-id>--<variant>.ya
 app.add_typer(configs_app, name="configs")
 external_app = typer.Typer(help="Results published by others (configs/external)", no_args_is_help=True)
 app.add_typer(external_app, name="external")
+users_app = typer.Typer(help="People who can sign in", no_args_is_help=True)
+app.add_typer(users_app, name="users")
 
 
 def _read_configs(directory: Path) -> list[tuple[str, str]]:
@@ -270,3 +272,47 @@ def dataset_import(
 
 if __name__ == "__main__":
     app()
+
+
+@users_app.command("create")
+def users_create(
+    email: str = typer.Option(..., help="Their email address"),
+    name: str = typer.Option("", help="Display name"),
+    admin: bool = typer.Option(False, help="Can manage who signs in"),
+    google_only: bool = typer.Option(False, help="No password; they sign in with Google"),
+) -> None:
+    """Let someone sign in. Prints a generated password once; it isn't stored anywhere readable."""
+    from frontierlm.core.config import get_settings
+    from frontierlm.db.session import session_scope
+    from frontierlm.modules.auth.models import Role
+    from frontierlm.modules.auth.service import AuthService
+
+    async def _run() -> str | None:
+        async with session_scope() as session:
+            svc = AuthService(session, get_settings())
+            role = Role.ADMIN if admin else Role.MEMBER
+            _, password = await svc.add_user(email, name, role, with_password=not google_only)
+            return password
+
+    configure_logging()
+    password = asyncio.run(_run())
+    typer.secho(f"Added {email.strip().lower()} ({'admin' if admin else 'member'}).", fg="green")
+    if password:
+        typer.echo(f"Password (shown once): {password}")
+
+
+@users_app.command("list")
+def users_list() -> None:
+    """Who can sign in."""
+    from frontierlm.core.config import get_settings
+    from frontierlm.db.session import session_scope
+    from frontierlm.modules.auth.service import AuthService
+
+    async def _run() -> list[tuple[str, str, bool]]:
+        async with session_scope() as session:
+            users = await AuthService(session, get_settings()).list_users()
+            return [(u.email, u.role.value, u.is_active) for u in users]
+
+    configure_logging()
+    for email, role, active in asyncio.run(_run()):
+        typer.echo(f"{email:40s} {role:7s} {'active' if active else 'disabled'}")

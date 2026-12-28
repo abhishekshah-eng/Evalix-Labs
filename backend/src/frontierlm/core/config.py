@@ -38,6 +38,21 @@ class Settings(BaseSettings):
     reconcile_interval_seconds: int = 60
     trash_retention_days: int = 14  # deleted items stay restorable this long
 
+    # Sign-in
+    public_url: str = "http://localhost:5173"  # where people open the app; Google redirects back here
+    session_days: int = 14
+    # Domains whose Google accounts may sign in without being added first, e.g. ["example.com"]
+    auth_allowed_domains: list[str] = Field(default_factory=list)
+    google_client_id: str = ""
+    google_client_secret: SecretStr = SecretStr("")
+    google_auth_url: str = "https://accounts.google.com/o/oauth2/v2/auth"
+    google_token_url: str = "https://oauth2.googleapis.com/token"
+    google_issuers: list[str] = Field(
+        default_factory=lambda: ["https://accounts.google.com", "accounts.google.com"]
+    )
+    login_attempts_per_window: int = 10
+    login_window_seconds: int = 900
+
     # Providers
     gemini_base_url: str = "https://generativelanguage.googleapis.com/v1beta"
     provider_timeout_seconds: float = 120.0
