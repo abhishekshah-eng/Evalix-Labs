@@ -1,8 +1,14 @@
 import { Check, Copy } from "lucide-react";
 import { useState } from "react";
 
-/** A row's UUID: the first 8 characters, the full id on hover, and a copy button. */
-export function IdCell({ id }: { id: string | null | undefined }) {
+/** A row's full UUID with a copy button. */
+export function IdCell({
+  id,
+  className,
+}: {
+  id: string | null | undefined;
+  className?: string;
+}) {
   const [copied, setCopied] = useState(false);
   if (!id) return <span className="text-stone-400">—</span>;
   const copy = (e: React.MouseEvent) => {
@@ -15,10 +21,10 @@ export function IdCell({ id }: { id: string | null | undefined }) {
   };
   return (
     <span
-      className="group inline-flex items-center gap-1 whitespace-nowrap text-sm text-stone-600"
+      className={`group inline-flex items-center gap-1 whitespace-nowrap text-stone-600 ${className ?? "text-sm"}`}
       title={id}
     >
-      {id.slice(0, 8)}
+      {id}
       <button
         type="button"
         onClick={copy}

@@ -43,12 +43,10 @@ export function BenchmarksPage() {
               </div>
               <p className="mt-2 line-clamp-3 flex-1 text-sm text-stone-600">{b.description}</p>
               <div className="mt-4 border-t border-stone-100 pt-3">
-                <div className="flex items-center justify-between gap-2 text-xs text-stone-500">
-                  <span>
-                    {b.num_models} model{b.num_models === 1 ? "" : "s"} evaluated · {humanize(b.task_type)}
-                  </span>
-                  <IdCell id={b.id} />
+                <div className="text-xs text-stone-500">
+                  {b.num_models} model{b.num_models === 1 ? "" : "s"} evaluated · {humanize(b.task_type)}
                 </div>
+                <IdCell id={b.id} className="mt-1 text-xs" />
                 {b.top_model && (
                   <div className="mt-2 flex items-center justify-between gap-2">
                     <span className="truncate text-sm font-medium text-stone-800">🏆 {b.top_model}</span>
