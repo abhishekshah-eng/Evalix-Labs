@@ -492,6 +492,25 @@ export interface InferenceConfigDetail {
   versions: InferenceConfig[];
 }
 
+/** A JSON Schema object property, as the editor uses it. */
+export interface JsonSchemaField {
+  type?: string;
+  anyOf?: JsonSchemaField[];
+  enum?: (string | number)[];
+  default?: unknown;
+  description?: string;
+  minimum?: number;
+  maximum?: number;
+  exclusiveMinimum?: number;
+}
+export interface ObjectSchema {
+  properties: Record<string, JsonSchemaField>;
+}
+export interface ConfigEditorSchema {
+  generation: ObjectSchema;
+  provider_options: Record<string, ObjectSchema>;
+}
+
 export interface ConfigValidation {
   valid: boolean;
   errors: string[];

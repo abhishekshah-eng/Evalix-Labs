@@ -1,4 +1,5 @@
-import { useEffect, useState } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { useEffect, useMemo, useState } from "react";
 import {
   Link,
   useNavigate,
@@ -10,6 +11,7 @@ import { useCrumb } from "@/components/layout/crumbs";
 import { Badge } from "@/components/ui/Badge";
 import { Button, buttonClass } from "@/components/ui/Button";
 import { Card, CardHeader } from "@/components/ui/Card";
+import { CodeEditor } from "@/components/ui/CodeEditor";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { ErrorState, Spinner } from "@/components/ui/States";
 import {
@@ -18,8 +20,9 @@ import {
   useModels,
   useValidateConfig,
 } from "@/hooks/queries";
+import { configsApi } from "@/lib/api/endpoints";
 
-import { configTemplate } from "./template";
+import { configCompletions, configTemplate } from "./template";
 
 /** New config (/configs/new?model=) or a new version of one (/configs/:key/edit), validated as you type. */
 export function ConfigEditorPage() {
@@ -32,20 +35,23 @@ export function ConfigEditorPage() {
   const validate = useValidateConfig();
   const create = useCreateConfig();
   const { mutate: runValidate } = validate;
+  const schema = useQuery({ queryKey: ["configs", "editor-schema"], queryFn: configsApi.editorSchema, staleTime: Infinity });
+  const completions = useMemo(() => configCompletions(schema.data), [schema.data]);
   useCrumb(key, key ? `/configs/${encodeURIComponent(key)}` : undefined);
 
   useEffect(() => {
     if (yaml !== null) return;
     if (key && existing.data) setYaml(existing.data.latest.yaml_source);
-    else if (!key && models.data) {
+    else if (!key && models.data && !schema.isLoading) {
       const slug = params.get("model");
       setYaml(
         configTemplate(
           models.data.find((m) => m.slug === slug) ?? models.data[0],
+          schema.data,
         ),
       );
     }
-  }, [key, existing.data, models.data, params, yaml]);
+  }, [key, existing.data, models.data, params, yaml, schema.data, schema.isLoading]);
 
   useEffect(() => {
     if (!yaml?.trim()) return;
@@ -73,7 +79,7 @@ export function ConfigEditorPage() {
         description={
           <>
             Name configs{" "}
-            <code className="rounded bg-stone-100 px-1">
+            <code className="rounded bg-stone-100 px-1 font-mono">
               &lt;model-id&gt;--&lt;variant&gt;
             </code>
             . Saving identical content changes nothing; changed content becomes
@@ -103,12 +109,11 @@ export function ConfigEditorPage() {
           }
         />
         <div className="space-y-4 p-5">
-          <textarea
-            className="h-[28rem] w-full rounded-lg border-0 bg-stone-900 p-3 font-mono text-xs leading-relaxed text-stone-100 ring-1 ring-stone-700 focus:ring-2 focus:ring-brand-500"
-            spellCheck={false}
-            value={yaml ?? ""}
-            onChange={(e) => setYaml(e.target.value)}
-          />
+          <CodeEditor value={yaml ?? ""} onChange={setYaml} height="30rem" completions={completions} />
+          <p className="text-xs text-stone-500">
+            Lines starting with <code className="font-mono">#</code> are off. Remove the <code className="font-mono">#</code> to use a
+            setting. Press <span className="kbd">Ctrl Space</span> for suggestions.
+          </p>
           {v && !v.valid && (
             <ul className="space-y-1 rounded-lg border border-rose-200 bg-rose-50 p-3 text-xs text-rose-700">
               {v.errors.map((e) => (

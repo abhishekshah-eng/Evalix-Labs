@@ -8,6 +8,7 @@ import { Card, CardHeader } from "@/components/ui/Card";
 import { ModelLogo } from "@/components/ui/ModelLogo";
 import { MetaLine, PageHeader } from "@/components/ui/PageHeader";
 import { ErrorState, Spinner } from "@/components/ui/States";
+import { CodeEditor } from "@/components/ui/CodeEditor";
 import { useInferenceConfig } from "@/hooks/queries";
 import { fmtDateTime } from "@/lib/format";
 import { DeleteButton, InTrashBanner } from "@/features/trash/TrashActions";
@@ -98,9 +99,7 @@ export function ConfigDetailPage() {
             }
           />
           <div className="p-5">
-            <pre className="code-block">
-              {shown.yaml_source || "# (no source)"}
-            </pre>
+            <CodeEditor value={shown.yaml_source || "# (no source)"} readOnly />
           </div>
         </Card>
 

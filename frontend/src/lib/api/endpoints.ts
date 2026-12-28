@@ -39,6 +39,7 @@ import type {
   ExperimentCreate,
   ExperimentProgress,
   ExperimentSummary,
+  ConfigEditorSchema,
   ConfigValidation,
   ConnectionTest,
   IntegrationCreate,
@@ -224,6 +225,7 @@ export const configsApi = {
   validate: (yaml: string) =>
     apiFetch<ConfigValidation>("/inference-configs/validate", { method: "POST", body: { yaml } }),
   create: (yaml: string) => apiFetch<InferenceConfig>("/inference-configs", { method: "POST", body: { yaml } }),
+  editorSchema: () => apiFetch<ConfigEditorSchema>("/inference-configs/editor-schema"),
 };
 
 export const experimentsApi = {
