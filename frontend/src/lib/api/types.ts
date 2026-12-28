@@ -413,6 +413,7 @@ export type ModelType = "proprietary" | "open_weight";
 export interface Deployment {
   id: UUID;
   model_id: UUID;
+  created_at: string;
   name: string;
   pathway: "api" | "gpu";
   adapter: string;
@@ -441,6 +442,7 @@ export interface ModelCapabilities {
 export interface Model {
   id: UUID;
   slug: string;
+  created_at: string;
   display_name: string;
   provider: string;
   family: string | null;

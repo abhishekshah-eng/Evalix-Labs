@@ -29,12 +29,10 @@ export const fmtContext = (v: number | null | undefined) => {
 export const fmtMs = (v: number | null | undefined) =>
   v === null || v === undefined ? "—" : v >= 1000 ? `${(v / 1000).toFixed(1)}s` : `${Math.round(v)}ms`;
 
+/** Date in IST, e.g. "23 Dec 2026". */
 export const fmtDate = (iso: string | null | undefined) =>
-  iso ? new Date(iso).toLocaleDateString("en-US", { year: "numeric", month: "short", day: "numeric" }) : "—";
-
-export const fmtDateTime = (iso: string | null | undefined) =>
   iso
-    ? new Date(iso).toLocaleString("en-US", { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" })
+    ? new Date(iso).toLocaleDateString("en-GB", { timeZone: "Asia/Kolkata", day: "numeric", month: "short", year: "numeric" })
     : "—";
 
 /** Date and time in IST, e.g. "23 Dec 2026, 13:54 IST". */
@@ -50,6 +48,8 @@ export const fmtStamp = (iso: string | null | undefined) =>
         hour12: false,
       })} IST`
     : "—";
+
+export const fmtDateTime = (iso: string | null | undefined) => fmtStamp(iso);
 
 export const humanize = (s: string) => s.replace(/[_-]+/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
 
