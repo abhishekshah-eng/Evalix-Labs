@@ -80,6 +80,7 @@ import type {
   MachineModel,
   MachineModelDetail,
   BenchmarkSave,
+  DeploymentConfigs,
   RunRow,
   SavedBenchmark,
   SavedBenchmarkDetail,
@@ -226,6 +227,7 @@ export const configsApi = {
   list: (q: { model?: string; provider?: string } = {}) =>
     apiFetch<InferenceConfig[]>("/inference-configs", { query: q }),
   get: (key: string) => apiFetch<InferenceConfigDetail>(`/inference-configs/${key}`),
+  compatibility: () => apiFetch<DeploymentConfigs[]>("/inference-configs/compatibility"),
   validate: (yaml: string) =>
     apiFetch<ConfigValidation>("/inference-configs/validate", { method: "POST", body: { yaml } }),
   create: (yaml: string) => apiFetch<InferenceConfig>("/inference-configs", { method: "POST", body: { yaml } }),

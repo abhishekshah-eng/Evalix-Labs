@@ -1,5 +1,5 @@
 import { useQueryClient } from "@tanstack/react-query";
-import { BookmarkPlus } from "lucide-react";
+import { BookmarkPlus, RefreshCw } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 
@@ -12,12 +12,14 @@ import { ErrorState, Spinner } from "@/components/ui/States";
 import { Tabs } from "@/components/ui/Tabs";
 import { ModelLogo } from "@/components/ui/ModelLogo";
 import { flash } from "@/components/ui/Flash";
+import { InfoTip } from "@/components/ui/InfoTip";
 import { Select } from "@/components/ui/Select";
 import { ConfigSummary } from "@/features/configs/ConfigSummary";
 import { CollectionPicker, latestReady, type Selection } from "@/features/experiments/CollectionPicker";
 import { benchmarksApi, experimentsApi } from "@/lib/api/endpoints";
 import {
   useCollections,
+  useConfigFits,
   useCreateExperiment,
   useDatasets,
   useEvaluators,
@@ -55,6 +57,7 @@ export function NewExperimentPage() {
   const configs = useInferenceConfigs();
   const evaluators = useEvaluators();
   const create = useCreateExperiment();
+  const fits = useConfigFits();
   const qc = useQueryClient();
   const saved = useSavedBenchmarks();
   const fromKey = params.get("benchmark") ?? "";
@@ -166,21 +169,75 @@ export function NewExperimentPage() {
     [models.data],
   );
   const providers = useMemo(() => [...new Set(deployments.map(({ model }) => model.provider))].sort(), [deployments]);
-  const configsByModel = useMemo(() => {
-    const map = new Map<string, InferenceConfig[]>();
-    (configs.data ?? []).forEach((c) => c.model && map.set(c.model.id, [...(map.get(c.model.id) ?? []), c]));
-    return map;
-  }, [configs.data]);
-  const configById = useMemo(() => new Map((configs.data ?? []).map((c) => [c.id, c])), [configs.data]);
+  // Per deployment: its model's configs, then configs for any model, each checked server-side.
+  const fitsBy = useMemo(() => new Map((fits.data ?? []).map((d) => [d.deployment_id, d.configs])), [fits.data]);
+  const configById = useMemo(
+    () =>
+      new Map<string, InferenceConfig>(
+        [...(configs.data ?? []), ...(fits.data ?? []).flatMap((d) => d.configs.map((f) => f.config))].map((c) => [c.id, c]),
+      ),
+    [configs.data, fits.data],
+  );
+  const [configFirst, setConfigFirst] = useState("");
+  const reloadConfigs = () => {
+    void fits.refetch();
+    void configs.refetch();
+  };
+  const reloadButton = (
+    <button
+      type="button"
+      onClick={reloadConfigs}
+      disabled={fits.isFetching}
+      title="Reload configs"
+      aria-label="Reload configs"
+      className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-md border border-stone-300 bg-white text-stone-600 hover:border-stone-400 hover:text-stone-900 disabled:opacity-50"
+    >
+      <RefreshCw className={`h-4 w-4 ${fits.isFetching ? "animate-spin" : ""}`} />
+    </button>
+  );
+  const usable = (depId: string) => (fitsBy.get(depId) ?? []).filter((f) => !f.errors.length).map((f) => f.config);
+  /** Why a deployment can't use the config picked first; null when it can. */
+  const whyNot = (depId: string, configId: string) => {
+    const fit = (fitsBy.get(depId) ?? []).find((f) => f.config.id === configId);
+    if (fit) return fit.errors.length ? fit.errors.join("; ") : null;
+    const c = configById.get(configId);
+    return `made for ${c?.model?.display_name ?? "another model"}`;
+  };
+  const pickConfig = (id: string) => {
+    setConfigFirst(id);
+    if (!id) return;
+    setTargets((t) => {
+      const next = { ...t };
+      deployments.forEach(({ d }) => {
+        if (!whyNot(d.id, id)) next[d.id] = id;
+      });
+      return next;
+    });
+  };
+  const configChoices = useMemo(() => {
+    const seen = new Map<string, InferenceConfig>();
+    configById.forEach((c) => !seen.has(c.id) && seen.set(c.id, c));
+    return [...seen.values()]
+      .sort((a, b) => (a.model?.display_name ?? "~").localeCompare(b.model?.display_name ?? "~") || a.name.localeCompare(b.name))
+      .map((c) => ({
+        value: c.id,
+        label: `${c.name} · v${c.version}`,
+        hint: c.config_key,
+        group: c.model?.display_name ?? "Any model",
+      }));
+  }, [configById]);
   const visible = deployments.filter(({ model }) => provider === "all" || model.provider === provider);
 
-  const toggleTarget = (depId: string, modelId: string) =>
+  const toggleTarget = (depId: string) =>
     setTargets((t) => {
       const next = { ...t };
       if (next[depId]) delete next[depId];
       else {
-        const options = configsByModel.get(modelId) ?? [];
-        const preferred = options.find((c) => c.config_key.endsWith("--default")) ?? options[0];
+        const options = usable(depId);
+        const preferred =
+          options.find((c) => c.id === configFirst) ??
+          options.find((c) => c.model && c.config_key.endsWith("--default")) ??
+          options[0];
         if (preferred) next[depId] = preferred.id;
       }
       return next;
@@ -316,7 +373,7 @@ export function NewExperimentPage() {
     return groups.filter(([, l]) => l.length);
   }, [deployments, targets, matchingPrompts, prompts.data]);
 
-  if (datasets.isLoading || prompts.isLoading || models.isLoading || configs.isLoading || collections.isLoading) return <Spinner />;
+  if (datasets.isLoading || prompts.isLoading || models.isLoading || configs.isLoading || fits.isLoading || collections.isLoading) return <Spinner />;
   if (!readyDatasets.length) {
     return (
       <Card className="p-8 text-center text-sm text-stone-600">
@@ -479,7 +536,7 @@ export function NewExperimentPage() {
           <Card>
             <CardHeader
               title="3 · Models & inference configs"
-              subtitle="Each selected deployment becomes one run. Configs are the YAML files for that model."
+              subtitle="Each selected deployment becomes one run. Pick a model to see the configs it can use, or pick a config first."
               actions={
                 providers.length > 1 && (
                   <Tabs
@@ -490,15 +547,37 @@ export function NewExperimentPage() {
                 )
               }
             />
+            {fits.error && (
+              <div className="flex flex-wrap items-center gap-3 border-b border-line bg-rose-50 px-5 py-3 text-sm text-rose-800">
+                Couldn't load configs: {(fits.error as Error).message}
+                <Button size="sm" variant="secondary" loading={fits.isFetching} onClick={reloadConfigs}>
+                  <RefreshCw className="h-3.5 w-3.5" /> Try again
+                </Button>
+              </div>
+            )}
+            <div className="flex flex-wrap items-center gap-3 border-b border-line px-5 py-3">
+              <span className="text-sm text-stone-600">Start from a config</span>
+              <Select
+                className="w-80"
+                value={configFirst}
+                onChange={(e) => pickConfig(e.target.value)}
+                options={[{ value: "", label: "None: pick per model" }, ...configChoices]}
+              />
+              {configFirst && (
+                <span className="text-xs text-stone-500">Selected on every model it fits. The ⓘ next to a model says why it doesn't.</span>
+              )}
+            </div>
             <div className="divide-y divide-stone-100">
               {visible.map(({ model, d }) => {
-                const options = configsByModel.get(model.id) ?? [];
+                const offered = fitsBy.get(d.id) ?? [];
+                const options = usable(d.id);
                 const selected = targets[d.id] ? configById.get(targets[d.id]) : undefined;
+                const blocked = configFirst && !targets[d.id] ? whyNot(d.id, configFirst) : null;
                 return (
                   <div key={d.id} className="px-5 py-3">
                     <div className="flex flex-wrap items-center gap-3">
                       <label className={`flex min-w-[14rem] flex-1 items-center gap-3 ${options.length ? "cursor-pointer" : "opacity-60"}`}>
-                        <input type="checkbox" disabled={!options.length} checked={!!targets[d.id]} onChange={() => toggleTarget(d.id, model.id)} />
+                        <input type="checkbox" disabled={!options.length} checked={!!targets[d.id]} onChange={() => toggleTarget(d.id)} />
                         <ModelLogo provider={model.provider} model={`${model.slug} ${model.display_name}`} />
                         <div>
                           <div className="text-sm font-medium text-stone-900">{model.display_name}</div>
@@ -508,17 +587,49 @@ export function NewExperimentPage() {
                           </div>
                         </div>
                       </label>
-                      {!options.length ? (
-                        <Link to={`/configs?model=${model.slug}`} className="link text-xs">No configs — add one →</Link>
+                      {blocked && (
+                        <InfoTip label={`Why ${model.display_name} can't use this config`}>
+                          {configById.get(configFirst)?.name} can't run on {model.display_name}: {blocked}.
+                        </InfoTip>
+                      )}
+                      {!offered.length ? (
+                        <span className="flex items-center gap-2 text-xs">
+                          <Link to={`/configs/new?model=${model.slug}`} className="link">No configs — add one →</Link>
+                          {reloadButton}
+                        </span>
+                      ) : !options.length ? (
+                        <span className="flex items-center gap-1 text-xs text-stone-500">
+                          No config fits this model
+                          <InfoTip label="Why no config fits">
+                            <ul className="space-y-1.5">
+                              {offered.map((f) => (
+                                <li key={f.config.id}>
+                                  <span className="font-medium text-stone-900">{f.config.name}</span>: {f.errors.join("; ")}
+                                </li>
+                              ))}
+                            </ul>
+                          </InfoTip>
+                          <Link to={`/configs/new?model=${model.slug}`} className="link ml-2">Add one →</Link>
+                          {reloadButton}
+                        </span>
                       ) : (
                         targets[d.id] !== undefined && (
-                          <Select className={`${inputClass} w-80`} value={targets[d.id]} onChange={(e) => setTargets((t) => ({ ...t, [d.id]: e.target.value }))}>
-                            {options.map((c) => (
-                              <option key={c.id} value={c.id}>
-                                {c.name} · {c.config_key.slice(model.slug.length + 2)}@v{c.version}
-                              </option>
-                            ))}
-                          </Select>
+                          <span className="flex items-center gap-2">
+                          <Select
+                            className="w-80"
+                            value={targets[d.id]}
+                            onChange={(e) => setTargets((t) => ({ ...t, [d.id]: e.target.value }))}
+                            options={offered.map((f) => ({
+                              value: f.config.id,
+                              label: `${f.config.name} · v${f.config.version}`,
+                              hint: f.config.config_key,
+                              group: f.config.model ? `For ${model.display_name}` : "Any model",
+                              disabled: f.errors.length > 0,
+                              info: f.errors.length ? `Can't run on ${model.display_name}: ${f.errors.join("; ")}` : undefined,
+                            }))}
+                          />
+                          {reloadButton}
+                          </span>
                         )
                       )}
                     </div>

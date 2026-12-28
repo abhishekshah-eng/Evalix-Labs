@@ -48,6 +48,7 @@ export const queryKeys = {
   providers: ["providers"] as const,
   model: (slug: string) => ["models", slug] as const,
   configs: (q: object = {}) => ["inference-configs", q] as const,
+  configFits: ["inference-configs", "compatibility"] as const,
   config: (key: string) => ["inference-configs", "detail", key] as const,
   evaluators: ["evaluators"] as const,
   experiments: ["experiments"] as const,
@@ -204,6 +205,8 @@ export const useModel = (slug: string) =>
   useQuery({ queryKey: queryKeys.model(slug), queryFn: () => registryApi.model(slug) });
 export const useInferenceConfigs = (q: { model?: string; provider?: string } = {}) =>
   useQuery({ queryKey: queryKeys.configs(q), queryFn: () => configsApi.list(q) });
+/** Per deployment: the configs it can use, each checked against the model and adapter. */
+export const useConfigFits = () => useQuery({ queryKey: queryKeys.configFits, queryFn: configsApi.compatibility });
 export const useInferenceConfig = (key: string | null) =>
   useQuery({ queryKey: queryKeys.config(key ?? ""), queryFn: () => configsApi.get(key!), enabled: !!key });
 export const useValidateConfig = () => useMutation({ mutationFn: (yaml: string) => configsApi.validate(yaml) });
