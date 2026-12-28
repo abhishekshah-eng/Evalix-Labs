@@ -11,6 +11,8 @@ export const NAV = [
 /** Secondary pages, under "More". */
 export const MORE_NAV = [
   { to: "/datasets", label: "Datasets", hint: "Import and browse benchmark data" },
+  { to: "/sources", label: "Benchmark sources", hint: "Published results from other leaderboards and labs" },
+  { to: "/gpu", label: "Machines", hint: "GPU, TPU and CPU machines you connect over SSH" },
   { to: "/methodology", label: "Methodology", hint: "How scores are produced" },
 ];
 
@@ -23,7 +25,9 @@ export const SECTION_LABELS: Record<string, string> = {
   prompts: "Prompts",
   experiments: "Experiments",
   datasets: "Datasets",
+  gpu: "Machines",
   methodology: "Methodology",
+  sources: "Benchmark sources",
   runs: "Runs",
   imports: "Imports",
 };
