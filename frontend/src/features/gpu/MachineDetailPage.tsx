@@ -11,6 +11,7 @@ import {
 import { useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 
+import { useCrumb } from "@/components/layout/crumbs";
 import { Badge } from "@/components/ui/Badge";
 import { Banner } from "@/components/ui/Banner";
 import { Button } from "@/components/ui/Button";
@@ -52,6 +53,7 @@ export function MachineDetailPage() {
     refetchInterval: (q) =>
       q.state.data?.status === "checking" ? 1500 : false,
   });
+  useCrumb(machine.data?.name);
   const refresh = () => {
     qc.invalidateQueries({ queryKey: ["gpu", "machine", id] });
     qc.invalidateQueries({ queryKey: ["gpu", "machines"] });

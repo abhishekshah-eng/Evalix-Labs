@@ -2,17 +2,27 @@ import { ChevronRight } from "lucide-react";
 import { Fragment } from "react";
 import { Link, useLocation } from "react-router-dom";
 
+import { useCrumbLabels } from "./crumbs";
 import { SECTION_LABELS } from "./nav";
+
+// Path segments that only group sub-pages and have no page of their own.
+const GROUPS = new Set(["samples"]);
+const WORDS: Record<string, string> = { new: "New", edit: "Edit", import: "Import" };
 
 export function Breadcrumbs() {
   const { pathname } = useLocation();
+  const named = useCrumbLabels();
   const parts = pathname.split("/").filter(Boolean);
   const crumbs: { label: string; to?: string }[] = [{ label: "Home", to: "/" }];
   if (!parts.length) crumbs.push({ label: "Leaderboard" });
   parts.forEach((p, i) => {
+    if (i > 0 && GROUPS.has(p)) return;
     const to = "/" + parts.slice(0, i + 1).join("/");
     const label =
-      i === 0 ? (SECTION_LABELS[p] ?? p) : p === "new" ? "New" : p === "import" && parts[0] === "datasets" ? "Import" : /^[0-9a-f-]{36}$/.test(p) ? p.slice(0, 8) : p;
+      named.get(to) ??
+      (i === 0
+        ? (SECTION_LABELS[p] ?? p)
+        : (WORDS[p] ?? (/^[0-9a-f-]{36}$/.test(p) ? p.slice(0, 8) : decodeURIComponent(p))));
     const link = parts[0] === "collections" && i === 0 ? "/datasets" : to; // collections are listed with datasets
     crumbs.push({ label, to: i < parts.length - 1 && !(parts[0] === "runs" && i === 0) ? link : undefined });
   });
