@@ -133,11 +133,7 @@ export function RunProgressCard({
           label="Tokens in / out"
           value={`${fmtCompact(progress?.input_tokens)} / ${fmtCompact((progress?.output_tokens ?? 0) + (progress?.reasoning_tokens ?? 0))}`}
         />
-        <Stat
-          label="Cost so far"
-          value={progress?.cost_usd === null ? "—" : fmtUsd(progress?.cost_usd, 4)}
-          hint={progress?.cost_usd === null ? "model has no prices set" : undefined}
-        />
+        <Stat label="Cost so far" value={fmtUsd(progress?.cost_usd ?? 0, 4)} />
         <Stat label="Avg latency" value={fmtMs(progress?.avg_latency_ms)} />
         <Stat label="p95 latency" value={fmtMs(progress?.p95_latency_ms)} />
       </dl>
