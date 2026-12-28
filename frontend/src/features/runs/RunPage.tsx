@@ -121,6 +121,7 @@ export function RunPage() {
             run={d.run}
             progress={progress.data?.runs.find((p) => p.run_id === d.run.id)}
             entry={d.manifest_entry}
+            className="max-w-3xl"
           />
         </div>
       )}

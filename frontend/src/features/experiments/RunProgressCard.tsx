@@ -2,30 +2,66 @@ import { Link } from "react-router-dom";
 
 import { Badge } from "@/components/ui/Badge";
 import { Card } from "@/components/ui/Card";
-import { ProgressBar } from "@/components/ui/ProgressBar";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import type { ManifestRunEntry, Run, RunProgress } from "@/lib/api/types";
 import { fmtCompact, fmtInt, fmtMs, fmtUsd } from "@/lib/format";
 
-export function RunProgressCard({ run, progress, entry }: { run: Run; progress?: RunProgress; entry?: ManifestRunEntry }) {
+const fmtLeft = (s: number) =>
+  s < 60
+    ? "under a minute"
+    : s < 3600
+      ? `${Math.round(s / 60)} min`
+      : `${Math.floor(s / 3600)} h ${Math.round((s % 3600) / 60)} min`;
+
+/** Time left at the pace so far; null until there's a pace to go on. */
+function timeLeft(run: Run, done: number, total: number): string | null {
+  if (!run.started_at || run.status !== "running" || done < 3 || done >= total)
+    return null;
+  const elapsed = (Date.now() - new Date(run.started_at).getTime()) / 1000;
+  return elapsed > 0
+    ? `~${fmtLeft(((total - done) * elapsed) / done)} left`
+    : null;
+}
+
+export function RunProgressCard({
+  run,
+  progress,
+  entry,
+  className = "",
+}: {
+  run: Run;
+  progress?: RunProgress;
+  entry?: ManifestRunEntry;
+  className?: string;
+}) {
   const total = progress?.total || run.total_jobs;
-  const done = (progress?.completed ?? 0) + (progress?.failed ?? 0);
+  const succeeded = progress?.completed ?? 0;
+  const failed = progress?.failed ?? 0;
   const running = progress?.by_status.running ?? 0;
+  const done = succeeded + failed;
+  const queued = Math.max(0, total - done - running);
+  const pct = total ? Math.round((done / total) * 100) : 0;
+  const left = timeLeft(run, done, total);
   const errors = Object.entries(progress?.errors_by_code ?? {});
   const retries = Object.entries(progress?.failed_attempts_by_code ?? {});
+  const w = (n: number) => `${total ? Math.min(100, (n / total) * 100) : 0}%`;
 
   return (
-    <Card className="p-5">
+    <Card className={`p-5 ${className}`}>
       <div className="flex flex-wrap items-start justify-between gap-3">
-        <div>
+        <div className="min-w-0">
           <div className="flex items-center gap-2">
-            <h3 className="text-base font-semibold text-stone-900">{run.model.display_name}</h3>
+            <h3 className="truncate text-base font-semibold text-stone-900">
+              {run.model.display_name}
+            </h3>
             <StatusBadge status={run.status} />
           </div>
-          <div className="mt-0.5 text-xs text-stone-500">
+          <div className="mt-0.5 truncate text-xs text-stone-500">
             {entry?.deployment.name} ·{" "}
             <span className="font-mono">
-              {entry?.inference_config.config_key ? `${entry.inference_config.config_key}@v${entry.inference_config.version}` : entry?.inference_config.name}
+              {entry?.inference_config.config_key
+                ? `${entry.inference_config.config_key}@v${entry.inference_config.version}`
+                : entry?.inference_config.name}
             </span>
           </div>
         </div>
@@ -42,35 +78,115 @@ export function RunProgressCard({ run, progress, entry }: { run: Run; progress?:
           {run.paused_reason}
         </div>
       )}
-      {run.error && <div className="mt-3 rounded-lg bg-rose-50 px-3 py-2 text-xs text-rose-800">{run.error}</div>}
-
-      <div className="mt-4">
-        <div className="mb-1.5 flex justify-between text-xs text-stone-600">
-          <span>
-            {fmtInt(done)} / {fmtInt(total)} jobs
-            {progress?.failed ? <span className="ml-1 text-rose-600">({progress.failed} failed)</span> : null}
-          </span>
-          <span className="tabular-nums">{total ? Math.round((done / total) * 100) : 0}%</span>
+      {run.error && (
+        <div className="mt-3 rounded-lg bg-rose-50 px-3 py-2 text-xs text-rose-800">
+          {run.error}
         </div>
-        <ProgressBar total={total} succeeded={progress?.completed ?? 0} failed={progress?.failed ?? 0} running={running} />
+      )}
+
+      <div className="mt-5 flex items-end justify-between gap-4">
+        <div className="flex items-baseline gap-2">
+          <span className="text-3xl font-bold tabular-nums tracking-tight text-stone-900">
+            {pct}%
+          </span>
+          <span className="text-sm tabular-nums text-stone-500">
+            {fmtInt(done)} of {fmtInt(total)} jobs
+          </span>
+        </div>
+        {left && (
+          <span className="text-xs font-medium text-stone-500">{left}</span>
+        )}
       </div>
 
-      <dl className="mt-4 grid grid-cols-2 gap-3 text-xs sm:grid-cols-4">
-        <div><dt className="text-stone-500">Tokens in / out</dt><dd className="font-medium tabular-nums">{fmtCompact(progress?.input_tokens)} / {fmtCompact((progress?.output_tokens ?? 0) + (progress?.reasoning_tokens ?? 0))}</dd></div>
-        <div><dt className="text-stone-500">Cost so far</dt><dd className="font-medium tabular-nums">{fmtUsd(progress?.cost_usd, 4)}</dd></div>
-        <div><dt className="text-stone-500">Avg latency</dt><dd className="font-medium tabular-nums">{fmtMs(progress?.avg_latency_ms)}</dd></div>
-        <div><dt className="text-stone-500">p95 latency</dt><dd className="font-medium tabular-nums">{fmtMs(progress?.p95_latency_ms)}</dd></div>
+      <div
+        className="mt-2.5 flex h-3 w-full overflow-hidden rounded-full bg-stone-100 ring-1 ring-inset ring-stone-200/60"
+        role="progressbar"
+        aria-valuenow={done}
+        aria-valuemax={total}
+      >
+        <div
+          className="rounded-l-full bg-gradient-to-r from-emerald-600 to-emerald-400 transition-[width] duration-700 ease-out"
+          style={{ width: w(succeeded) }}
+        />
+        <div
+          className="bg-rose-500 transition-[width] duration-700 ease-out"
+          style={{ width: w(failed) }}
+        />
+        <div
+          className="progress-stripes bg-brand-500 transition-[width] duration-700 ease-out"
+          style={{ width: w(running) }}
+        />
+      </div>
+
+      <ul className="mt-2.5 flex flex-wrap gap-x-4 gap-y-1 text-xs text-stone-600">
+        <Legend color="bg-emerald-500" label="Done" n={succeeded} />
+        {running > 0 && (
+          <Legend color="bg-brand-500" label="In flight" n={running} />
+        )}
+        {failed > 0 && <Legend color="bg-rose-500" label="Failed" n={failed} />}
+        <Legend color="bg-stone-300" label="Queued" n={queued} />
+      </ul>
+
+      <dl className="mt-5 grid grid-cols-2 divide-line rounded-lg border border-line sm:grid-cols-4 sm:divide-x">
+        <Stat
+          label="Tokens in / out"
+          value={`${fmtCompact(progress?.input_tokens)} / ${fmtCompact((progress?.output_tokens ?? 0) + (progress?.reasoning_tokens ?? 0))}`}
+        />
+        <Stat label="Cost so far" value={fmtUsd(progress?.cost_usd, 4)} />
+        <Stat label="Avg latency" value={fmtMs(progress?.avg_latency_ms)} />
+        <Stat label="p95 latency" value={fmtMs(progress?.p95_latency_ms)} />
       </dl>
 
       {(errors.length > 0 || retries.length > 0) && (
         <div className="mt-4 border-t border-stone-100 pt-3 text-xs">
-          <div className="mb-1.5 font-semibold text-stone-700">Failure analysis</div>
+          <div className="mb-1.5 font-semibold text-stone-700">
+            Failure analysis
+          </div>
           <div className="flex flex-wrap gap-1.5">
-            {errors.map(([code, n]) => <Badge key={`f-${code}`} tone="red">{code} · {n} failed</Badge>)}
-            {retries.map(([code, n]) => <Badge key={`r-${code}`} tone="amber">{code} · {n} attempts</Badge>)}
+            {errors.map(([code, n]) => (
+              <Badge key={`f-${code}`} tone="red">
+                {code} · {n} failed
+              </Badge>
+            ))}
+            {retries.map(([code, n]) => (
+              <Badge key={`r-${code}`} tone="amber">
+                {code} · {n} attempts
+              </Badge>
+            ))}
           </div>
         </div>
       )}
     </Card>
+  );
+}
+
+function Legend({
+  color,
+  label,
+  n,
+}: {
+  color: string;
+  label: string;
+  n: number;
+}) {
+  return (
+    <li className="flex items-center gap-1.5">
+      <span className={`h-2 w-2 rounded-full ${color}`} />
+      {label}{" "}
+      <span className="font-medium tabular-nums text-stone-900">
+        {fmtInt(n)}
+      </span>
+    </li>
+  );
+}
+
+function Stat({ label, value }: { label: string; value: string }) {
+  return (
+    <div className="px-3.5 py-2.5">
+      <dt className="text-xs text-stone-500">{label}</dt>
+      <dd className="mt-0.5 text-sm font-semibold tabular-nums text-stone-900">
+        {value}
+      </dd>
+    </div>
   );
 }
