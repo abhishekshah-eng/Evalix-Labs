@@ -1,3 +1,4 @@
+import { Copy, Pencil, Plus } from "lucide-react";
 import { useState } from "react";
 import { Link, useParams } from "react-router-dom";
 
@@ -69,10 +70,25 @@ export function ConfigDetailPage() {
           <>
             <DeleteButton kind="configs" id={key} name={shown.name} back="/configs" />
             <Link
-              className={buttonClass("primary", "md")}
-              to={`/configs/${encodeURIComponent(key)}/edit`}
+              className={buttonClass("secondary", "md")}
+              to={`/configs/new?from=${encodeURIComponent(key)}&v=${shown.version}`}
+              title="A separate config, starting from a copy of this one"
             >
-              New version
+              <Copy className="h-4 w-4" /> Duplicate
+            </Link>
+            <Link
+              className={buttonClass("secondary", "md")}
+              to={`/configs/${encodeURIComponent(key)}/edit?v=${shown.version}`}
+              title="Update this version, or save your changes as a new version"
+            >
+              <Pencil className="h-4 w-4" /> Edit
+            </Link>
+            <Link
+              className={buttonClass("primary", "md")}
+              to={`/configs/${encodeURIComponent(key)}/edit?v=${shown.version}&as=new`}
+              title="A copy of this version that saves as the next version"
+            >
+              <Plus className="h-4 w-4" /> New version
             </Link>
           </>
         }
@@ -86,13 +102,15 @@ export function ConfigDetailPage() {
               <label className="flex items-center gap-2 text-xs text-stone-600">
                 Version
                 <Select
-                  className="rounded-md border border-stone-300 px-2 py-1 text-xs"
+                  size="sm"
+                  className="w-72"
                   value={shown.version}
                   onChange={(e) => setVersion(Number(e.target.value))}
                 >
                   {data!.versions.map((v) => (
                     <option key={v.id} value={v.version}>
-                      v{v.version} · {fmtDateTime(v.created_at)} · {v.source}
+                      v{v.version} · {fmtDateTime(v.created_at)}
+                      {v.experiments ? ` · used by ${v.experiments}` : ""}
                     </option>
                   ))}
                 </Select>
