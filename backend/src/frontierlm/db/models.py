@@ -5,6 +5,15 @@ from frontierlm.modules.dataset_imports.models import DatasetAsset, DatasetImpor
 from frontierlm.modules.datasets.models import Dataset, DatasetSample, DatasetVersion
 from frontierlm.modules.evaluation.models import EvaluationRun, SampleScore
 from frontierlm.modules.experiments.models import Experiment, Run
+from frontierlm.modules.external_scores.models import (
+    ExternalBenchmark,
+    ExternalCategory,
+    ExternalLab,
+    ExternalModel,
+    ExternalScore,
+    ExternalSource,
+    ExternalSyncRun,
+)
 from frontierlm.modules.gpu.models import GpuMachine, MachineCheckRun, MachineModel, VllmInstall
 from frontierlm.modules.inference.models import InferenceAttempt, InferenceJob, InferenceResult
 from frontierlm.modules.inference_configs.models import InferenceConfig
@@ -23,6 +32,13 @@ __all__ = [
     "Deployment",
     "EvaluationRun",
     "Experiment",
+    "ExternalBenchmark",
+    "ExternalCategory",
+    "ExternalLab",
+    "ExternalModel",
+    "ExternalScore",
+    "ExternalSource",
+    "ExternalSyncRun",
     "GpuMachine",
     "InferenceAttempt",
     "InferenceConfig",
