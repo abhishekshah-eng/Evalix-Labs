@@ -1,4 +1,5 @@
 import { X } from "lucide-react";
+import { createPortal } from "react-dom";
 import { useEffect, type ReactNode } from "react";
 
 /** Modal centred on the page; the page behind stays undimmed. Escape or a click outside closes it. */
@@ -23,9 +24,10 @@ export function Dialog({
   }, [open, onClose]);
 
   if (!open) return null;
-  return (
+  // In a portal so a table cell's no-wrap or a parent's overflow can't reach the dialog.
+  return createPortal(
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto p-4"
+      className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto whitespace-normal p-4 text-left"
       role="dialog"
       aria-modal="true"
     >
@@ -46,6 +48,7 @@ export function Dialog({
         </div>
         <div className="px-6 py-5">{children}</div>
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }
