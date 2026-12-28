@@ -270,10 +270,6 @@ def dataset_import(
     asyncio.run(_run())
 
 
-if __name__ == "__main__":
-    app()
-
-
 @users_app.command("create")
 def users_create(
     email: str = typer.Option(..., help="Their email address"),
@@ -316,3 +312,7 @@ def users_list() -> None:
     configure_logging()
     for email, role, active in asyncio.run(_run()):
         typer.echo(f"{email:40s} {role:7s} {'active' if active else 'disabled'}")
+
+
+if __name__ == "__main__":
+    app()
