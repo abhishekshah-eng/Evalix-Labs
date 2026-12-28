@@ -11,7 +11,7 @@ import { LeaderboardTable } from "@/features/leaderboard/LeaderboardTable";
 import { useDatasets, useLeaderboard } from "@/hooks/queries";
 import { fmtInt, fmtScore, humanize, matchesQuery } from "@/lib/format";
 
-export function BenchmarkDetailPage() {
+export function BoardPage() {
   const { slug = "" } = useParams();
   const [allRuns, setAllRuns] = useState(false);
   const [q, setQ] = useState("");
@@ -27,7 +27,7 @@ export function BenchmarkDetailPage() {
   return (
     <>
       <PageHeader
-        back={{ to: "/benchmarks", label: "Back to benchmarks" }}
+        back={{ to: "/", label: "Back to the leaderboard" }}
         title={b.name}
         description={b.description}
         actions={

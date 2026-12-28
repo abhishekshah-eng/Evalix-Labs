@@ -21,6 +21,7 @@ export const MORE_NAV = [
 export const SECTION_LABELS: Record<string, string> = {
   models: "Models",
   benchmarks: "Benchmarks",
+  leaderboard: "Leaderboard",
   compare: "Compare",
   configs: "Configs",
   prompts: "Prompts",

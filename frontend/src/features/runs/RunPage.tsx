@@ -62,7 +62,7 @@ export function RunPage() {
           <span className="flex flex-wrap items-center gap-3">
             <Link to={`/models/${d.manifest_entry.model.slug}`} className="hover:text-brand-700">{d.run.model.display_name}</Link>
             <span className="text-stone-300">on</span>
-            <Link to={`/benchmarks/${d.dataset.slug}`} className="hover:text-brand-700">{d.dataset.name}</Link>
+            <Link to={`/leaderboard/${d.dataset.slug}`} className="hover:text-brand-700">{d.dataset.name}</Link>
           </span>
         }
         actions={

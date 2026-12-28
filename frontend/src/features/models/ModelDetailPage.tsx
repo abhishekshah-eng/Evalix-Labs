@@ -107,7 +107,7 @@ export function ModelDetailPage() {
                     .map((s) => (
                     <tr key={s.run_id}>
                       <td>
-                        <Link to={`/benchmarks/${s.benchmark}`} className="font-medium text-stone-900 hover:text-brand-700">
+                        <Link to={`/leaderboard/${s.benchmark}`} className="font-medium text-stone-900 hover:text-brand-700">
                           {s.benchmark_name}
                         </Link>
                         <div className="text-xs text-stone-500">{s.experiment_name}</div>

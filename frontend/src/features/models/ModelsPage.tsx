@@ -149,8 +149,8 @@ export function ModelsPage() {
         }
       >
         <div className="mt-5 flex items-center gap-4">
-          <Link to="/benchmarks" className="text-sm font-medium text-brand-700 hover:underline">
-            Browse benchmarks →
+          <Link to="/" className="text-sm font-medium text-brand-700 hover:underline">
+            See the leaderboard →
           </Link>
           <Button
             variant="secondary"
