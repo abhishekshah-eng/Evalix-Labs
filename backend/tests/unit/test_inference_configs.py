@@ -112,3 +112,20 @@ def test_file_name_must_match_id() -> None:
     spec = _spec()
     assert validate_file_name("gemini-2.5-flash--thinking-low.yaml", spec) == []
     assert validate_file_name("flash-thinking.yaml", spec)
+
+
+def test_commented_out_blocks_parse_as_defaults():
+    from frontierlm.modules.inference_configs.parser import parse_spec
+
+    src = """id: m--a
+model: m
+name: A
+generation:
+  # temperature: 0
+provider_options:
+  gemini:
+    # thinking_budget: 0
+"""
+    spec = parse_spec(src)
+    assert spec.generation.max_output_tokens == 1024
+    assert spec.provider_options == {}

@@ -48,6 +48,20 @@ class InferenceConfigSpec(BaseModel):
         default_factory=dict, description="Per-adapter options, e.g. {gemini: {thinking_budget: 1024}}"
     )
 
+    @model_validator(mode="before")
+    @classmethod
+    def _empty_blocks_mean_defaults(cls, data: Any) -> Any:
+        # A block whose lines are all commented out parses as null.
+        if isinstance(data, dict):
+            data = {
+                k: v for k, v in data.items() if not (k in ("generation", "provider_options") and v is None)
+            }
+            if isinstance(data.get("provider_options"), dict):
+                data["provider_options"] = {
+                    k: v for k, v in data["provider_options"].items() if v is not None
+                }
+        return data
+
     @model_validator(mode="after")
     def _key_follows_convention(self) -> InferenceConfigSpec:
         prefix = f"{self.model}{KEY_SEPARATOR}"
