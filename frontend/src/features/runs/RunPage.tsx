@@ -16,7 +16,8 @@ import { StatusBadge } from "@/components/ui/StatusBadge";
 import { ConfigSummary } from "@/features/configs/ConfigSummary";
 import { useMutation } from "@tanstack/react-query";
 
-import { useDatasets, useEvaluations, useRun } from "@/hooks/queries";
+import { RunProgressCard } from "@/features/experiments/RunProgressCard";
+import { useDatasets, useEvaluations, useExperimentProgress, useRun } from "@/hooks/queries";
 import { runsApi } from "@/lib/api/endpoints";
 import type { EvaluationMetrics, EvaluationRun } from "@/lib/api/types";
 import { fmtCompact, fmtMs, fmtPct, fmtScore, fmtUsd } from "@/lib/format";
@@ -32,6 +33,8 @@ export function RunPage() {
   const run = useRun(id);
   const datasets = useDatasets();
   const evaluations = useEvaluations(id);
+  const active = !!run.data && LIVE_RUN.includes(run.data.run.status);
+  const progress = useExperimentProgress(run.data?.run.experiment_id ?? "", active);
   const [scoring, setScoring] = useState(false);
   const [params, setParams] = useSearchParams();
   const subset = params.get("subset") ?? "";
@@ -112,10 +115,19 @@ export function RunPage() {
         onClose={() => setScoring(false)}
         onStarted={() => void evaluations.refetch()}
       />
+      {active && (
+        <div className="mb-6">
+          <RunProgressCard
+            run={d.run}
+            progress={progress.data?.runs.find((p) => p.run_id === d.run.id)}
+            entry={d.manifest_entry}
+          />
+        </div>
+      )}
       {latest && <EvaluationStatusPanel evaluation={latest} onChange={() => void evaluations.refetch()} />}
 
       {!metrics ? (
-        <Card>
+        !active && <Card>
           <EmptyState title={d.run.status === "evaluating" ? "Scoring in progress…" : "No evaluation yet"} description="Scores appear when all inference jobs have finished and the evaluator has run." />
         </Card>
       ) : (
@@ -198,6 +210,8 @@ export function RunPage() {
 }
 
 const ACTIVE = ["pending", "running"];
+// Inference still going (or waiting): show the live progress card, as the experiment page does.
+const LIVE_RUN = ["pending", "running", "paused"];
 
 /** Judge progress while scoring, and what went wrong when it didn't finish. */
 function EvaluationStatusPanel({ evaluation: e, onChange }: { evaluation: EvaluationRun; onChange: () => void }) {
