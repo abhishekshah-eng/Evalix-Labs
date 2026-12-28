@@ -35,7 +35,12 @@ async def list_configs(
     rows = await InferenceConfigService(session).repo.list_latest(
         model_slug=model, provider=provider, include_legacy=include_legacy
     )
-    return [_out(cfg, n) for cfg, n in rows]
+    outs = []
+    for cfg, n, first in rows:
+        out = _out(cfg, n)
+        out.first_created_at = first
+        outs.append(out)
+    return outs
 
 
 @router.post("", response_model=InferenceConfigOut, status_code=status.HTTP_201_CREATED)

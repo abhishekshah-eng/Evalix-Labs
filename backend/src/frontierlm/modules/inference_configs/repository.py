@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import uuid
 from collections.abc import Sequence
+from datetime import datetime
 
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -47,17 +48,18 @@ class InferenceConfigRepository:
         model_slug: str | None = None,
         provider: str | None = None,
         include_legacy: bool = False,
-    ) -> list[tuple[InferenceConfig, int]]:
-        """Latest version of every config, with its version count."""
+    ) -> list[tuple[InferenceConfig, int, datetime]]:
+        """Latest version of every config, with its version count and when v1 was created."""
         ranked = select(
             InferenceConfig.id,
             func.row_number()
             .over(partition_by=InferenceConfig.config_key, order_by=InferenceConfig.version.desc())
             .label("rn"),
             func.count().over(partition_by=InferenceConfig.config_key).label("n"),
+            func.min(InferenceConfig.created_at).over(partition_by=InferenceConfig.config_key).label("first"),
         ).subquery()
         stmt = (
-            select(InferenceConfig, ranked.c.n)
+            select(InferenceConfig, ranked.c.n, ranked.c.first)
             .join(ranked, (ranked.c.id == InferenceConfig.id) & (ranked.c.rn == 1))
             .outerjoin(Model, Model.id == InferenceConfig.model_id)
             .options(selectinload(InferenceConfig.model))
@@ -70,4 +72,4 @@ class InferenceConfigRepository:
             stmt = stmt.where(Model.slug == model_slug)
         if provider:
             stmt = stmt.where(func.lower(Model.provider) == provider.lower())
-        return [(cfg, int(n)) for cfg, n in (await self.session.execute(stmt)).all()]
+        return [(cfg, int(n), first) for cfg, n, first in (await self.session.execute(stmt)).all()]
