@@ -17,7 +17,7 @@ export function HollowProgress({
       aria-valuemax={total}
     >
       <div
-        className="bg-black transition-all"
+        className="bg-stone-900 transition-all"
         style={{ width: `${pct(done)}%` }}
       />
       <div
