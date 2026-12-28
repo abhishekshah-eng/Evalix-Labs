@@ -11,11 +11,12 @@ import { SortSelect } from "@/components/ui/SortSelect";
 import { EmptyState, ErrorState, Spinner } from "@/components/ui/States";
 import { taskLabel } from "@/features/datasets/taskTypes";
 import { usePrompts } from "@/hooks/queries";
-import { fmtAgo, matchesQuery } from "@/lib/format";
+import { matchesQuery } from "@/lib/format";
 import type { PromptTemplate } from "@/lib/api/types";
 import { RowCheck, SelectAll, usePruneSelection } from "@/components/ui/Selection";
 import { IdCell } from "@/components/ui/IdCell";
 import { TrashBulkBar } from "@/features/trash/TrashActions";
+import { StampCell } from "@/components/ui/StampCell";
 
 type Sort = "updated" | "name" | "used";
 const NO_MODEL = "none";
@@ -213,6 +214,7 @@ export function PromptsPage() {
                     <th className="text-right">Version</th>
                     <th className="text-right">Experiments</th>
                     <th>Updated</th>
+                    <th>Created</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -273,7 +275,8 @@ export function PromptsPage() {
                             <span className="text-stone-400">—</span>
                           )}
                         </td>
-                        <td className="text-stone-600">{fmtAgo(updated(p))}</td>
+                        <StampCell iso={updated(p)} />
+                        <StampCell iso={p.created_at} />
                       </tr>
                     );
                   })}

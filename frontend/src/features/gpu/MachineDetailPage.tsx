@@ -27,6 +27,7 @@ import type { CheckStep, GpuMachine } from "@/lib/api/types";
 
 import { ago, bytes, familySummary, familyVendor } from "./format";
 import { MachineTile } from "./GpuMachinesPage";
+import { fmtStamp } from "@/lib/format";
 
 const STEP_ICON = {
   pass: <CheckCircle2 className="h-4 w-4 text-emerald-600" />,
@@ -391,7 +392,7 @@ function ConnectionCard({
         .filter(Boolean)
         .join(" · ") || "—",
     ],
-    ["Added", new Date(m.created_at).toLocaleString()],
+    ["Added", fmtStamp(m.created_at)],
   ];
   return (
     <Card>

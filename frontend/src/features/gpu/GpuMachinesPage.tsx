@@ -35,6 +35,7 @@ import {
   familyVendor,
   machineVendor,
 } from "./format";
+import { StampCell } from "@/components/ui/StampCell";
 
 type Sort = "name" | "memory" | "checked";
 type View = "table" | "cards";
@@ -586,6 +587,7 @@ function MachineTable({
             <th>Runtime</th>
             <th>Status</th>
             <th>Last checked</th>
+            <th>Created</th>
           </tr>
         </thead>
         <tbody>
@@ -639,7 +641,8 @@ function MachineTable({
                 <td>
                   <StatusBadge status={m.status} />
                 </td>
-                <td className="text-stone-500">{ago(m.last_checked_at)}</td>
+                <StampCell iso={m.last_checked_at} empty="Never" />
+                <StampCell iso={m.created_at} />
               </tr>
             );
           })}

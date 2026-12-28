@@ -8,10 +8,11 @@ import { SelectControl, TableToolbar } from "@/components/ui/TableToolbar";
 import { IdCell } from "@/components/ui/IdCell";
 import { useImports } from "@/hooks/queries";
 import { useDebounced } from "@/hooks/useDebounced";
-import { fmtAgo, fmtInt } from "@/lib/format";
+import { fmtInt } from "@/lib/format";
 
 import { SOURCE_LABEL, SourceLogo } from "../datasets/SourceLogo";
 import { STAGE_LABEL, importPercent } from "./importStatus";
+import { StampCell } from "@/components/ui/StampCell";
 
 const STATUSES = ["", "configuring", "queued", "processing", "completed", "failed", "cancelled", "uploading", "inspecting"];
 
@@ -60,7 +61,8 @@ export function ImportHistory() {
                   <th>Status</th>
                   <th className="text-right">Rows</th>
                   <th>Result</th>
-                  <th>Started</th>
+                  <th>Finished</th>
+                  <th>Created</th>
                 </tr>
               </thead>
               <tbody>
@@ -116,13 +118,14 @@ export function ImportHistory() {
                           <span className="text-stone-400">—</span>
                         )}
                       </td>
-                      <td className="text-xs text-stone-500">{fmtAgo(i.created_at)}</td>
+                      <StampCell iso={i.finished_at} />
+                      <StampCell iso={i.created_at} />
                     </tr>
                   );
                 })}
                 {!imports.data!.items.length && (
                   <tr>
-                    <td colSpan={6} className="py-12 text-center text-sm text-stone-500">
+                    <td colSpan={7} className="py-12 text-center text-sm text-stone-500">
                       {q || status ? "No imports match." : "No imports yet."}
                     </td>
                   </tr>

@@ -152,9 +152,9 @@ function SourceRow({
               <Badge tone={STATUS_TONE[s.last_status]}>{s.last_status}</Badge>
               <div
                 className="mt-1 text-xs text-stone-500"
-                title={fmtDateTime(s.last_sync_at)}
+                title={fmtAgo(s.last_sync_at)}
               >
-                {fmtAgo(s.last_sync_at)}
+                {fmtDateTime(s.last_sync_at)}
               </div>
               {s.last_status === "failed" && s.last_error && (
                 <div className="mt-1 max-w-xs text-xs text-rose-700">

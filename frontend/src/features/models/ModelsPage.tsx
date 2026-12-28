@@ -23,6 +23,7 @@ import { TrashBulkBar } from "@/features/trash/TrashActions";
 
 import { FamilyCell } from "./FamilyCell";
 import { ModelCell } from "./ModelCell";
+import { StampCell } from "@/components/ui/StampCell";
 
 type License = "proprietary" | "open_weight";
 type ModeFilter = "all" | "reasoning" | "standard";
@@ -296,6 +297,7 @@ export function ModelsPage() {
                     </th>
                     <th>Model family</th>
                     <th>Configs</th>
+                    <th>Created</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -340,12 +342,13 @@ export function ModelsPage() {
                             {n ? `${n} config${n === 1 ? "" : "s"}` : "Add config"}
                           </Link>
                         </td>
+                        <StampCell iso={d?.created_at ?? m.created_at} />
                       </tr>
                     );
                   })}
                   {!sorted.length && (
                     <tr>
-                      <td colSpan={10} className="py-12 text-center text-sm text-stone-500">
+                      <td colSpan={11} className="py-12 text-center text-sm text-stone-500">
                         No models match these filters.{" "}
                         <button className="link" onClick={reset}>
                           Reset filters

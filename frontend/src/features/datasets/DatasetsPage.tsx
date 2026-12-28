@@ -14,7 +14,7 @@ import { StatusBadge } from "@/components/ui/StatusBadge";
 import { Tabs } from "@/components/ui/Tabs";
 import { useCollections, useDatasets, useImportDataset, useLoaders } from "@/hooks/queries";
 import type { Dataset } from "@/lib/api/types";
-import { fmtAgo, fmtInt, matchesQuery } from "@/lib/format";
+import { fmtInt, matchesQuery } from "@/lib/format";
 import { RowCheck, SelectAll, usePruneSelection } from "@/components/ui/Selection";
 import { IdCell } from "@/components/ui/IdCell";
 import { TrashBulkBar } from "@/features/trash/TrashActions";
@@ -22,6 +22,7 @@ import { TrashBulkBar } from "@/features/trash/TrashActions";
 import { ImportHistory } from "../imports/ImportHistory";
 import { SOURCE_LABEL, SourceLogo, sourceDetail, sourceKind, type SourceKind } from "./SourceLogo";
 import { MODALITY_LABEL, taskLabel } from "./taskTypes";
+import { StampCell } from "@/components/ui/StampCell";
 
 type Sort = "updated" | "samples" | "name";
 type Tab = "datasets" | "imports";
@@ -227,6 +228,7 @@ export function DatasetsPage() {
                         <th>Splits</th>
                         <th>Latest</th>
                         <th>Updated</th>
+                        <th>Created</th>
                       </tr>
                     </thead>
                     <tbody>
@@ -281,13 +283,14 @@ export function DatasetsPage() {
                                 </span>
                               )}
                             </td>
-                            <td className="text-xs text-stone-500">{fmtAgo(updatedAt(d))}</td>
+                            <StampCell iso={updatedAt(d)} />
+                            <StampCell iso={d.created_at} />
                           </tr>
                         );
                       })}
                       {!rows.length && (
                         <tr>
-                          <td colSpan={9} className="py-14 text-center text-sm text-stone-500">
+                          <td colSpan={10} className="py-14 text-center text-sm text-stone-500">
                             <Database className="mx-auto mb-2 h-5 w-5 text-stone-400" />
                             {all.length ? (
                               <>

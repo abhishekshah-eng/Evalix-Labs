@@ -9,6 +9,7 @@ import { ProviderLogo } from "@/components/ui/ProviderLogo";
 import type { Deployment, Model, ProviderInfo } from "@/lib/api/types";
 import { fmtContext, fmtUsd } from "@/lib/format";
 import { blendedPrice, listingsOf, modeLabel } from "@/lib/models";
+import { StampCell } from "@/components/ui/StampCell";
 
 /**
  * This model on every provider that serves it (its SKUs), then the other versions in its family,
@@ -64,6 +65,7 @@ export function VersionsTable({
               <th>Blended $ / 1M</th>
               <th>Rate limit</th>
               <th>Credential</th>
+              <th>Created</th>
               <th />
             </tr>
           </thead>
@@ -159,6 +161,7 @@ export function VersionsTable({
                       </div>
                     )}
                   </td>
+                  <StampCell iso={d?.created_at} />
                   <td className="text-right">
                     {!self && (
                       <ArrowRight className="ml-auto h-4 w-4 text-stone-400" />

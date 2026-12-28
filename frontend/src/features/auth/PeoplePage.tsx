@@ -18,7 +18,6 @@ import { Field, inputClass } from "@/components/ui/Field";
 import { Select } from "@/components/ui/Select";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { ErrorState, Spinner } from "@/components/ui/States";
-import { fmtAgo } from "@/lib/format";
 
 import {
   authApi,
@@ -29,6 +28,7 @@ import {
   type User,
 } from "./api";
 import { initials } from "./UserMenu";
+import { StampCell } from "@/components/ui/StampCell";
 
 /** Admins choose who can sign in. */
 export function PeoplePage() {
@@ -77,6 +77,7 @@ export function PeoplePage() {
                 <th>Role</th>
                 <th>Status</th>
                 <th>Last signed in</th>
+                <th>Created</th>
                 <th className="text-right">Actions</th>
               </tr>
             </thead>
@@ -141,9 +142,8 @@ export function PeoplePage() {
                         <Badge>Disabled</Badge>
                       )}
                     </td>
-                    <td className="text-sm text-stone-600">
-                      {u.last_login_at ? fmtAgo(u.last_login_at) : "Never"}
-                    </td>
+                    <StampCell iso={u.last_login_at} empty="Never" />
+                    <StampCell iso={u.created_at} />
                     <td>
                       <div className="flex justify-end gap-1">
                         <IconButton

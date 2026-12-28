@@ -8,10 +8,11 @@ import { EmptyState, ErrorState, Spinner } from "@/components/ui/States";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { SelectControl, TableToolbar } from "@/components/ui/TableToolbar";
 import { useExperiments } from "@/hooks/queries";
-import { fmtAgo, fmtDateTime, matchesQuery } from "@/lib/format";
+import { matchesQuery } from "@/lib/format";
 import { RowCheck, SelectAll, usePruneSelection } from "@/components/ui/Selection";
 import { IdCell } from "@/components/ui/IdCell";
 import { TrashBulkBar } from "@/features/trash/TrashActions";
+import { StampCell } from "@/components/ui/StampCell";
 
 export function ExperimentsPage() {
   const navigate = useNavigate();
@@ -96,10 +97,8 @@ export function ExperimentsPage() {
                     <td className="max-w-xs truncate" title={e.models.join(", ")}>
                       {e.models.join(", ")}
                     </td>
-                    <td className="text-xs text-stone-500" title={fmtDateTime(e.created_at)}>
-                      {fmtAgo(e.created_at)}
-                    </td>
-                    <td className="text-xs text-stone-500">{fmtDateTime(e.finished_at)}</td>
+                    <StampCell iso={e.created_at} />
+                    <StampCell iso={e.finished_at} />
                   </tr>
                 ))}
                 {!rows.length && (
