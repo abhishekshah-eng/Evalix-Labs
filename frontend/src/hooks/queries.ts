@@ -48,6 +48,7 @@ export const queryKeys = {
   providers: ["providers"] as const,
   model: (slug: string) => ["models", slug] as const,
   configs: (q: object = {}) => ["inference-configs", q] as const,
+  configFits: ["inference-configs", "compatibility"] as const,
   config: (key: string) => ["inference-configs", "detail", key] as const,
   evaluators: ["evaluators"] as const,
   experiments: ["experiments"] as const,
@@ -90,6 +91,8 @@ export const useLeaderboards = (slugs: string[], allRuns = false) =>
     })),
     combine: (results) => ({
       isLoading: results.some((r) => r.isLoading),
+      isFetching: results.some((r) => r.isFetching),
+      refetch: () => Promise.all(results.map((r) => r.refetch())),
       error: results.find((r) => r.error)?.error ?? null,
       rows: results.flatMap((r) =>
         (r.data?.rows ?? []).map((row) => ({ ...row, benchmark: { slug: r.data!.benchmark.slug, name: r.data!.benchmark.name } })),
@@ -204,6 +207,8 @@ export const useModel = (slug: string) =>
   useQuery({ queryKey: queryKeys.model(slug), queryFn: () => registryApi.model(slug) });
 export const useInferenceConfigs = (q: { model?: string; provider?: string } = {}) =>
   useQuery({ queryKey: queryKeys.configs(q), queryFn: () => configsApi.list(q) });
+/** Per deployment: the configs it can use, each checked against the model and adapter. */
+export const useConfigFits = () => useQuery({ queryKey: queryKeys.configFits, queryFn: configsApi.compatibility });
 export const useInferenceConfig = (key: string | null) =>
   useQuery({ queryKey: queryKeys.config(key ?? ""), queryFn: () => configsApi.get(key!), enabled: !!key });
 export const useValidateConfig = () => useMutation({ mutationFn: (yaml: string) => configsApi.validate(yaml) });

@@ -7,6 +7,7 @@ import { Button, buttonClass } from "@/components/ui/Button";
 import { CheckRow, FilterPanel, FilterSection } from "@/components/ui/Filters";
 import { MetaLine, PageHeader } from "@/components/ui/PageHeader";
 import { Pagination } from "@/components/ui/Pagination";
+import { ReloadButton } from "@/components/ui/ReloadButton";
 import { SearchInput } from "@/components/ui/SearchInput";
 import { SortSelect } from "@/components/ui/SortSelect";
 import { ErrorState, Spinner } from "@/components/ui/States";
@@ -180,6 +181,7 @@ export function DatasetsPage() {
           <div className="overflow-hidden rounded-lg border border-line bg-white">
             <div className="flex flex-wrap gap-3 p-5 pb-4">
               <SearchInput className="min-w-[16rem] flex-1" value={q} onChange={setQ} placeholder="Search datasets, sources or task types" />
+              <ReloadButton size="lg" onReload={() => datasets.refetch()} busy={datasets.isFetching} />
               <SortSelect<Sort>
                 value={sort}
                 onChange={setSort}

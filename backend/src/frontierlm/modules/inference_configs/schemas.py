@@ -62,3 +62,15 @@ class SyncItemOut(BaseModel):
     status: str
     version: int | None
     errors: list[str] | None
+
+
+class ConfigFit(BaseModel):
+    """A config offered for one deployment; ``errors`` says why it can't run there."""
+
+    config: InferenceConfigOut
+    errors: list[str]
+
+
+class DeploymentConfigs(BaseModel):
+    deployment_id: uuid.UUID
+    configs: list[ConfigFit]

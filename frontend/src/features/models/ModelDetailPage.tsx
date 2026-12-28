@@ -3,6 +3,7 @@ import { Link, useParams, useSearchParams } from "react-router-dom";
 
 import { useCrumb } from "@/components/layout/crumbs";
 import { Badge } from "@/components/ui/Badge";
+import { ReloadButton } from "@/components/ui/ReloadButton";
 import { Card, CardHeader } from "@/components/ui/Card";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { ScoreBar } from "@/components/ui/ScoreBar";
@@ -83,7 +84,13 @@ export function ModelDetailPage() {
       <div className="mt-6">
         <Card>
           <CardHeader title="Benchmark scores" subtitle="Latest completed evaluation per run. Hover the evidence label for exact conditions." />
-          {!!scores.data?.length && <TableToolbar q={scoreQ} onQ={setScoreQ} placeholder="Search benchmarks or experiments" />}
+          {!!scores.data?.length && <TableToolbar
+              q={scoreQ}
+              onQ={setScoreQ}
+              placeholder="Search benchmarks or experiments"
+              onReload={() => scores.refetch()}
+              reloading={scores.isFetching}
+            />}
           {scores.isLoading ? (
             <Spinner />
           ) : !scores.data?.length ? (
@@ -181,6 +188,7 @@ export function ModelDetailPage() {
                 <Link className="link text-sm" to={`/prompts?model=${m.slug}`}>
                   Manage →
                 </Link>
+                <ReloadButton size="sm" onReload={() => prompts.refetch()} busy={prompts.isFetching} />
               </>
             }
           />

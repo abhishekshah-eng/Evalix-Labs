@@ -1691,3 +1691,13 @@ export interface RunRow {
   created_at: string;
   finished_at: string | null;
 }
+
+/** A config offered for one deployment; ``errors`` says why it can't run there (empty = fits). */
+export interface ConfigFit {
+  config: InferenceConfig;
+  errors: string[];
+}
+export interface DeploymentConfigs {
+  deployment_id: UUID;
+  configs: ConfigFit[];
+}

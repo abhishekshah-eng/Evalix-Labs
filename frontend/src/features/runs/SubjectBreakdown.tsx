@@ -13,10 +13,14 @@ export function SubjectBreakdown({
   bySubset,
   subsetCategory,
   onSelect,
+  onReload,
+  reloading,
 }: {
   bySubset: Record<string, GroupMetrics>;
   subsetCategory: Record<string, string>;
   onSelect: (subset: string) => void;
+  onReload?: () => unknown;
+  reloading?: boolean;
 }) {
   const [sort, setSort] = useState<Sort>("score");
   const [q, setQ] = useState("");
@@ -29,7 +33,7 @@ export function SubjectBreakdown({
 
   return (
     <div>
-      <TableToolbar q={q} onQ={setQ} placeholder="Search subjects or categories">
+      <TableToolbar q={q} onQ={setQ} placeholder="Search subjects or categories" onReload={onReload} reloading={reloading}>
         <Tabs<Sort> tabs={[{ value: "score", label: "By score" }, { value: "name", label: "A–Z" }]} value={sort} onChange={setSort} />
       </TableToolbar>
       <div className="max-h-[30rem] overflow-y-auto">

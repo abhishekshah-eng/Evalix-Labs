@@ -19,6 +19,7 @@ import { Card } from "@/components/ui/Card";
 import { Dialog } from "@/components/ui/Dialog";
 import { CheckRow, FilterPanel, FilterSection } from "@/components/ui/Filters";
 import { MetaLine, PageHeader } from "@/components/ui/PageHeader";
+import { ReloadButton } from "@/components/ui/ReloadButton";
 import { SearchInput } from "@/components/ui/SearchInput";
 import { SortSelect } from "@/components/ui/SortSelect";
 import { EmptyState, ErrorState, Spinner } from "@/components/ui/States";
@@ -358,6 +359,7 @@ export function GpuMachinesPage() {
                 onChange={setQ}
                 placeholder="Search machines, hosts or accelerators"
               />
+              <ReloadButton size="lg" onReload={() => machines.refetch()} busy={machines.isFetching} />
               <SortSelect<Sort>
                 value={sort}
                 onChange={setSort}

@@ -5,6 +5,7 @@ import { Link } from "react-router-dom";
 
 import { buttonClass } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
+import { ReloadButton } from "@/components/ui/ReloadButton";
 import { EmptyState, ErrorState, Spinner } from "@/components/ui/States";
 import { useDeleteExternalScore, useLedger } from "@/hooks/queries";
 import type { Ledger, LedgerGroup, LedgerRow } from "@/lib/api/types";
@@ -40,6 +41,7 @@ export function BenchmarkLedger({ slug }: { slug: string }) {
           </p>
         </div>
         <div className="flex items-center gap-2">
+          <ReloadButton size="sm" onReload={() => ledger.refetch()} busy={ledger.isFetching} />
           <input
             value={q}
             onChange={(e) => setQ(e.target.value)}

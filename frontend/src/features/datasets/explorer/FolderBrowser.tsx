@@ -52,6 +52,7 @@ export function FolderBrowser({
   onOffset,
   detailLabel,
   loading,
+  onReload,
 }: {
   root: string;
   dir: string;
@@ -66,6 +67,7 @@ export function FolderBrowser({
   onOffset: (n: number) => void;
   detailLabel?: string;
   loading?: boolean;
+  onReload?: () => unknown;
 }) {
   const rel =
     root && dir.startsWith(root)
@@ -82,6 +84,8 @@ export function FolderBrowser({
         q={q}
         onQ={onQ}
         placeholder="Search file paths in every folder"
+        onReload={onReload}
+        reloading={loading}
       >
         <Tabs<"table" | "grid">
           tabs={[

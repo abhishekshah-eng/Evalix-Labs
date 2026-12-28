@@ -47,7 +47,13 @@ export function AssetMapTab({ slug, version, initialStatus }: { slug: string; ve
           onChange={setStatus}
         />
       </div>
-      <TableToolbar q={q} onQ={setQ} placeholder="Search references or stored paths" />
+      <TableToolbar
+        q={q}
+        onQ={setQ}
+        placeholder="Search references or stored paths"
+        onReload={() => refs.refetch()}
+        reloading={refs.isFetching}
+      />
       {refs.isLoading ? (
         <Spinner />
       ) : refs.error ? (

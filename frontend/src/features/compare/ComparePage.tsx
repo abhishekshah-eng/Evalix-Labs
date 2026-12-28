@@ -130,7 +130,13 @@ export function ComparePage() {
 
               <Card>
                 <CardHeader title="Per subject" subtitle="Largest spread first" />
-                <TableToolbar q={subjectQ} onQ={setSubjectQ} placeholder="Search subjects" />
+                <TableToolbar
+                  q={subjectQ}
+                  onQ={setSubjectQ}
+                  placeholder="Search subjects"
+                  onReload={() => runs.forEach((r) => r.refetch())}
+                  reloading={runs.some((r) => r.isFetching)}
+                />
                 <div className="max-h-[36rem] overflow-auto">
                   <table className="table-base">
                     <thead className="sticky top-0">

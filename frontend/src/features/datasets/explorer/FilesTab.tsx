@@ -65,7 +65,13 @@ export function FilesTab({ slug, root }: { slug: string; root: string | null | u
           onChange={setView}
         />
       </div>
-      <TableToolbar q={q} onQ={setQ} placeholder="Search file paths in every folder">
+      <TableToolbar
+        q={q}
+        onQ={setQ}
+        placeholder="Search file paths in every folder"
+        onReload={() => files.refetch()}
+        reloading={files.isFetching}
+      >
         <SelectControl
           label="Type"
           value={role}

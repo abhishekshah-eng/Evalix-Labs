@@ -6,6 +6,7 @@ import { buttonClass } from "@/components/ui/Button";
 import { CheckRow, FilterPanel, FilterSection } from "@/components/ui/Filters";
 import { ModelLogo } from "@/components/ui/ModelLogo";
 import { MetaLine, PageHeader } from "@/components/ui/PageHeader";
+import { ReloadButton } from "@/components/ui/ReloadButton";
 import { SearchInput } from "@/components/ui/SearchInput";
 import { SortSelect } from "@/components/ui/SortSelect";
 import { EmptyState, ErrorState, Spinner } from "@/components/ui/States";
@@ -163,6 +164,7 @@ export function PromptsPage() {
               onChange={setQ}
               placeholder="Search names, models or prompt text"
             />
+            <ReloadButton size="lg" onReload={() => prompts.refetch()} busy={prompts.isFetching} />
             <SortSelect<Sort>
               value={sort}
               onChange={setSort}

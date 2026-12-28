@@ -142,7 +142,7 @@ export function SampleInspector({ runId, subset, onSubsetChange, subsets }: {
       { replace: true },
     );
   const limit = 25;
-  const { data, isLoading, error, isFetching } = useRunSamples(runId, { subset, outcome, search, limit, offset });
+  const { data, isLoading, error, isFetching, refetch } = useRunSamples(runId, { subset, outcome, search, limit, offset });
 
   return (
     <div>
@@ -153,6 +153,8 @@ export function SampleInspector({ runId, subset, onSubsetChange, subsets }: {
         }}
         placeholder="Search question text or sample ID"
         summary={isFetching ? "updating…" : undefined}
+        onReload={() => refetch()}
+        reloading={isFetching}
       >
         {subsets.length > 0 && (
           <SelectControl

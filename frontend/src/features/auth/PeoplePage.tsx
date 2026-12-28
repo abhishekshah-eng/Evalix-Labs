@@ -16,6 +16,7 @@ import { Card } from "@/components/ui/Card";
 import { Dialog } from "@/components/ui/Dialog";
 import { Field, inputClass } from "@/components/ui/Field";
 import { Select } from "@/components/ui/Select";
+import { ReloadButton } from "@/components/ui/ReloadButton";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { ErrorState, Spinner } from "@/components/ui/States";
 
@@ -57,9 +58,12 @@ export function PeoplePage() {
         title="People"
         description="Only people listed here can sign in, with a password or with the Google account for their email. Admins can also manage this list."
         actions={
-          <Button onClick={() => setAdding(true)}>
-            <Plus className="h-4 w-4" /> Add person
-          </Button>
+          <div className="flex items-center gap-2">
+            <ReloadButton onReload={() => users.refetch()} busy={users.isFetching} />
+            <Button onClick={() => setAdding(true)}>
+              <Plus className="h-4 w-4" /> Add person
+            </Button>
+          </div>
         }
       />
       {error && (

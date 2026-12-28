@@ -21,6 +21,7 @@ import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { Dialog } from "@/components/ui/Dialog";
 import { PageHeader } from "@/components/ui/PageHeader";
+import { ReloadButton } from "@/components/ui/ReloadButton";
 import { SearchInput } from "@/components/ui/SearchInput";
 import {
   BulkBar,
@@ -207,12 +208,15 @@ export function TrashPage() {
               >
                 <Trash2 className="h-3.5 w-3.5" /> Delete forever
               </Button>
-              <div className="ml-auto w-64">
-                <SearchInput
-                  value={q}
-                  onChange={setQ}
-                  placeholder="Search the Trash"
-                />
+              <div className="ml-auto flex items-center gap-3">
+                <div className="w-64">
+                  <SearchInput
+                    value={q}
+                    onChange={setQ}
+                    placeholder="Search the Trash"
+                  />
+                </div>
+                <ReloadButton size="lg" onReload={() => trash.refetch()} busy={trash.isFetching} />
               </div>
             </div>
             <BulkBar

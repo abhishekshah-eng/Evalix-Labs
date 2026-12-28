@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from abc import ABC, abstractmethod
-from typing import ClassVar
+from typing import Any, ClassVar
 
 import httpx
 from pydantic import BaseModel, ConfigDict
@@ -39,6 +39,18 @@ class InferenceAdapter(ABC):
     name: ClassVar[str]
     requires_api_key: ClassVar[bool] = True
     options_model: ClassVar[type[ProviderOptions]] = NoOptions
+    # provider_options block this adapter reads when it has none of its own (Vertex reads `gemini`)
+    options_key: ClassVar[str | None] = None
+
+    @classmethod
+    def option_keys(cls) -> tuple[str, ...]:
+        return (cls.name, cls.options_key) if cls.options_key else (cls.name,)
+
+    @classmethod
+    def options_from(cls, provider_options: dict[str, Any] | None) -> dict[str, Any]:
+        """This adapter's settings from a config's provider_options."""
+        po = provider_options or {}
+        return next((po[k] or {} for k in cls.option_keys() if k in po), {})
 
     def __init__(self, deployment: DeploymentSpec, *, api_key: str | None, http: httpx.AsyncClient) -> None:
         if self.requires_api_key and not api_key:

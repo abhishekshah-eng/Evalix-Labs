@@ -191,6 +191,7 @@ export function CollectionPage() {
             q={q}
             onQ={setQ}
             loading={tree.isFetching}
+            onReload={() => tree.refetch()}
             folders={(tree.data?.folders ?? []).map((f) => ({
               path: f.path,
               name: f.name,
