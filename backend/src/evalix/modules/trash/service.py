@@ -22,17 +22,21 @@ from evalix.modules.benchmarks.models import Benchmark
 from evalix.modules.datasets.models import Dataset, DatasetCollection, DatasetVersion
 from evalix.modules.experiments.models import Experiment, Run
 from evalix.modules.inference_configs.models import InferenceConfig
+from evalix.modules.judges.models import Judge
 from evalix.modules.prompts.models import PromptTemplate, PromptVersion
 from evalix.modules.registry.models import Model
 
 log = get_logger(__name__)
 
-Kind = Literal["models", "datasets", "collections", "prompts", "configs", "benchmarks", "experiments", "runs"]
+Kind = Literal[
+    "models", "datasets", "collections", "prompts", "judges", "configs", "benchmarks", "experiments", "runs"
+]
 KINDS: tuple[Kind, ...] = (
     "models",
     "datasets",
     "collections",
     "prompts",
+    "judges",
     "configs",
     "benchmarks",
     "experiments",
@@ -48,6 +52,7 @@ _TABLE: dict[str, Any] = {
     "datasets": (Dataset, Dataset.slug, Dataset.name),
     "collections": (DatasetCollection, DatasetCollection.slug, DatasetCollection.name),
     "prompts": (PromptTemplate, PromptTemplate.slug, PromptTemplate.name),
+    "judges": (Judge, Judge.slug, Judge.name),
     "configs": (InferenceConfig, InferenceConfig.config_key, InferenceConfig.name),
     "benchmarks": (Benchmark, Benchmark.benchmark_key, Benchmark.name),
     "experiments": (Experiment, Experiment.id, Experiment.name),
@@ -127,7 +132,7 @@ class TrashService:
 
     async def _in_use(self, kind: str, keys: list[Any]) -> dict[Any, str]:
         """Why each item can't be purged yet: what still points at it."""
-        if not keys or kind in ("experiments", "collections", "benchmarks", "runs"):
+        if not keys or kind in ("experiments", "collections", "benchmarks", "runs", "judges"):
             return {}
         if kind == "prompts":
             rows = await self.session.execute(
@@ -225,6 +230,7 @@ class TrashService:
             "benchmarks",
             "collections",
             "prompts",
+            "judges",
             "configs",
             "datasets",
             "models",

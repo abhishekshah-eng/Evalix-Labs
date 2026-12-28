@@ -7,6 +7,7 @@ export type TrashKind =
   | "datasets"
   | "collections"
   | "prompts"
+  | "judges"
   | "configs"
   | "benchmarks"
   | "experiments"
@@ -41,6 +42,12 @@ export const KINDS: {
     label: "Prompts",
     one: "prompt",
     path: (id) => `/prompts/${id}`,
+  },
+  {
+    kind: "judges",
+    label: "Judges",
+    one: "judge",
+    path: (id) => `/evaluators/judges/${id}`,
   },
   {
     kind: "configs",

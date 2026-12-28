@@ -2,6 +2,11 @@
 
 import { API_BASE, apiFetch } from "./client";
 import type {
+  Judge,
+  JudgeDetails,
+  JudgeRenderOut,
+  JudgeText,
+  JudgeVersion,
   ExternalBenchmark,
   ExternalBenchmarkPatch,
   ExternalCategory,
@@ -185,6 +190,17 @@ export const promptsApi = {
   render: (body: { system_prompt: string | null; user_template: string; sample_id?: UUID; num_shots?: number }) =>
     apiFetch<PromptDraft>("/prompts/render", { method: "POST", body }),
   extract: (file: File) => apiFetch<PromptFileText>("/prompts/extract", { method: "POST", body: file, query: { name: file.name } }),
+};
+
+export const judgesApi = {
+  list: () => apiFetch<Judge[]>("/judges"),
+  get: (slug: string) => apiFetch<Judge>(`/judges/${slug}`),
+  create: (body: JudgeDetails & JudgeText) => apiFetch<Judge>("/judges", { method: "POST", body }),
+  update: (slug: string, body: JudgeDetails) => apiFetch<Judge>(`/judges/${slug}`, { method: "PATCH", body }),
+  addVersion: (slug: string, body: JudgeText) =>
+    apiFetch<JudgeVersion>(`/judges/${slug}/versions`, { method: "POST", body }),
+  render: (body: { system_prompt: string | null; user_template: string; sample_id?: UUID; output?: string }) =>
+    apiFetch<JudgeRenderOut>("/judges/render", { method: "POST", body }),
 };
 
 export const registryApi = {
