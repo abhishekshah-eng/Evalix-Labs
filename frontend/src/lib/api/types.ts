@@ -752,7 +752,12 @@ export interface SampleRow {
   output_text: string | null;
   finish_reason: string | null;
   latency_ms: number | null;
+  input_tokens?: number | null;
   output_tokens: number | null;
+  reasoning_tokens?: number | null;
+  judge_input_tokens?: number | null;
+  judge_output_tokens?: number | null;
+  judge_latency_ms?: number | null;
   error_code: string | null;
 }
 

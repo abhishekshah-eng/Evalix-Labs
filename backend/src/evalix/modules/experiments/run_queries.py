@@ -31,7 +31,12 @@ class SampleRow(BaseModel):
     output_text: str | None
     finish_reason: str | None
     latency_ms: int | None
+    input_tokens: int | None = None
     output_tokens: int | None
+    reasoning_tokens: int | None = None
+    judge_input_tokens: int | None = None
+    judge_output_tokens: int | None = None
+    judge_latency_ms: int | None = None
     error_code: str | None
 
 
@@ -56,6 +61,11 @@ def _band(band: ScoreBand) -> Any:
     if band == "half_up":
         return graded & (SampleScore.score >= 0.5) & (SampleScore.score < 1)
     return graded & (SampleScore.score < 0.5)
+
+
+def _detail_int(score: SampleScore | None, key: str) -> int | None:
+    v = (score.details or {}).get(key) if score else None
+    return int(v) if isinstance(v, (int, float)) and not isinstance(v, bool) else None
 
 
 def _judge_score(score: SampleScore | None) -> float | None:
@@ -127,7 +137,12 @@ def _row(
         output_text=result.output_text if result else None,
         finish_reason=result.finish_reason if result else None,
         latency_ms=result.latency_ms if result else None,
+        input_tokens=result.input_tokens if result else None,
         output_tokens=result.output_tokens if result else None,
+        reasoning_tokens=result.reasoning_tokens if result else None,
+        judge_input_tokens=_detail_int(score, "judge_input_tokens"),
+        judge_output_tokens=_detail_int(score, "judge_output_tokens"),
+        judge_latency_ms=_detail_int(score, "judge_latency_ms"),
         error_code=job.error_code,
     )
 
