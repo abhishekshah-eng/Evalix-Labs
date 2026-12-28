@@ -8,7 +8,8 @@ from collections import defaultdict
 from typing import Any
 
 import httpx
-from sqlalchemy import insert, select
+from sqlalchemy import func, select
+from sqlalchemy.dialects.postgresql import insert as pg_insert
 
 from evalix.core.logging import get_logger
 from evalix.core.time import utcnow
@@ -41,6 +42,18 @@ class JudgeEvaluation:
         self.run_id = run_id
 
     async def run(self) -> None:
+        # A long evaluation can be handed to a second consumer (stream reclaim); only one may grade.
+        async with session_scope() as lock:
+            key = self.id.int & 0x7FFF_FFFF_FFFF_FFFF
+            if not await lock.scalar(select(func.pg_try_advisory_lock(key))):
+                log.info("judge_evaluation.already_running", evaluation_run_id=str(self.id))
+                return
+            try:
+                await self._run()
+            finally:
+                await lock.execute(select(func.pg_advisory_unlock(key)))
+
+    async def _run(self) -> None:
         try:
             await self._grade_all()
             await self._finish()
@@ -101,7 +114,9 @@ class JudgeEvaluation:
                 graded = await asyncio.gather(*(self._grade_row(runner, r) for r in part))
                 async with session_scope() as session:
                     await session.execute(
-                        insert(SampleScore.__table__),
+                        pg_insert(SampleScore.__table__).on_conflict_do_nothing(
+                            index_elements=["evaluation_run_id", "job_id"]
+                        ),
                         [self._record(r, g) for r, g in zip(part, graded, strict=True)],
                     )
                 finished += len(part)

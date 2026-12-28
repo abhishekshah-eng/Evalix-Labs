@@ -251,3 +251,20 @@ async def test_a_bad_key_fails_the_evaluation_but_keeps_graded_rows(maker, monke
         assert er.status == EvaluationStatus.FAILED and "AUTH_FAILED" in er.error and "resume" in er.error
         run = await s.get(Run, run_id)
         assert run.status == RunStatus.COMPLETED
+
+
+async def test_a_second_copy_of_the_same_evaluation_does_not_grade_twice(maker) -> None:  # type: ignore[no-untyped-def]
+    # The stream can hand a long evaluation to a second consumer while the first is still grading.
+    import asyncio
+
+    run_id, name = await _setup(maker)
+    eid = await _evaluate(maker, run_id, name)
+    await asyncio.gather(*(judge_eval.JudgeEvaluation(eid, run_id).run() for _ in range(2)))
+    async with maker() as s:
+        er = await s.get(EvaluationRun, eid)
+        assert er.status == EvaluationStatus.COMPLETED, er.error
+        n = await s.scalar(
+            text("SELECT count(*) FROM sample_scores WHERE evaluation_run_id = :e"), {"e": eid}
+        )
+        assert n == 4
+    assert sorted(CALLS) == ["A", "B", "X"]  # each answer graded once
