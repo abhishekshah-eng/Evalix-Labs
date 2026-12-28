@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useParams } from "react-router-dom";
 
+import { useCrumb } from "@/components/layout/crumbs";
 import { Button } from "@/components/ui/Button";
 import { Card, CardHeader } from "@/components/ui/Card";
 import { PageHeader } from "@/components/ui/PageHeader";
@@ -14,6 +15,7 @@ import { RunProgressCard } from "./RunProgressCard";
 export function ExperimentDetailPage() {
   const { id = "" } = useParams();
   const experiment = useExperiment(id);
+  useCrumb(experiment.data?.name);
   const live = !!experiment.data?.runs.some((r) => ["pending", "running", "evaluating"].includes(r.status));
   const progress = useExperimentProgress(id, live);
   const action = useExperimentAction(id);

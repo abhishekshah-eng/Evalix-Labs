@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Link, useParams, useSearchParams } from "react-router-dom";
 
+import { useCrumb } from "@/components/layout/crumbs";
 import { Badge } from "@/components/ui/Badge";
 import { Card, CardHeader } from "@/components/ui/Card";
 import { PageHeader } from "@/components/ui/PageHeader";
@@ -23,6 +24,7 @@ import { VersionsTable } from "./VersionsTable";
 export function ModelDetailPage() {
   const { slug = "" } = useParams();
   const model = useModel(slug);
+  useCrumb(model.data?.display_name);
   const scores = useModelScores(slug);
   const configs = useInferenceConfigs({ model: slug });
   const prompts = usePrompts();

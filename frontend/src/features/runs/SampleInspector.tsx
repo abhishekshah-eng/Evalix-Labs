@@ -1,5 +1,5 @@
 import clsx from "clsx";
-import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
+import { Link, useLocation, useNavigate, useParams, useSearchParams } from "react-router-dom";
 
 import { useCrumb } from "@/components/layout/crumbs";
 
@@ -30,6 +30,7 @@ export function SamplePage() {
   const { id: runId = "", jobId = "" } = useParams();
   const run = useRun(runId);
   const { data, isLoading, error } = useRunSample(runId, jobId);
+  const listQuery = (useLocation().state as { from?: string } | null)?.from ?? "";
   const runName = run.data && `${run.data.run.model.display_name} on ${run.data.dataset.name}`;
   useCrumb(runName, `/runs/${runId}`);
   useCrumb(data && `Sample ${data.external_id}`);
@@ -41,7 +42,7 @@ export function SamplePage() {
     <>
     <PageHeader
       title={`Sample ${s.external_id}`}
-      meta={<Link className="link" to={`/runs/${runId}`}>← {runName ?? "Back to run"}</Link>}
+      meta={<Link className="link" to={`/runs/${runId}${listQuery}`}>← {runName ?? "Back to run"}</Link>}
     />
     <div className="space-y-6 rounded-lg border border-line bg-white p-6 text-sm">
       <div className="flex flex-wrap items-center gap-2">
@@ -193,7 +194,7 @@ export function SampleInspector({ runId, subset, onSubsetChange, subsets }: {
               </thead>
               <tbody className="divide-y divide-stone-100">
                 {data!.items.map((r) => (
-                  <tr key={r.job_id} className="cursor-pointer" onClick={() => navigate(`/runs/${runId}/samples/${r.job_id}`)}>
+                  <tr key={r.job_id} className="cursor-pointer" onClick={() => navigate(`/runs/${runId}/samples/${r.job_id}`, { state: { from: window.location.search } })}>
                     <td className="max-w-md truncate !whitespace-nowrap" title={r.question ?? ""}>{r.question}</td>
                     <td className="text-xs text-stone-500">{humanize(r.subset ?? "")}</td>
                     <td className="text-center font-semibold">{r.expected_answer}</td>
