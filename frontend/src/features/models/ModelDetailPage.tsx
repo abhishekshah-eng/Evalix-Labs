@@ -147,6 +147,10 @@ export function ModelDetailPage() {
             <dd className="font-medium">{m.capabilities.thinking_budget_range?.join("–") ?? "—"}</dd>
             <dt className="text-stone-500">Max output</dt>
             <dd className="font-medium">{m.capabilities.max_output_tokens?.toLocaleString() ?? "—"}</dd>
+            <dt className="text-stone-500">Images</dt>
+            <dd className="font-medium">
+              {m.capabilities.vision == null ? "not known" : m.capabilities.vision ? "accepted" : "not accepted"}
+            </dd>
           </dl>
         </Card>
         <Card className="lg:col-span-2">

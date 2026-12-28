@@ -74,7 +74,7 @@ const text = (f: Form): PromptText => ({
 });
 
 const ACCEPT = ".txt,.md,.pdf,text/plain,text/markdown,application/pdf";
-const BUILT_IN = new Set(["letters", "examples", "input"]);
+const BUILT_IN = new Set(["letters", "examples", "input", "images"]);
 
 export function PromptEditorPage() {
   const { slug } = useParams();
@@ -494,7 +494,9 @@ export function PromptEditorPage() {
                         "{% for c in choices %}{{ letters[loop.index0] }}. {{ c }}{% endfor %}"
                       }
                     </code>
-                    , few-shot <code>{"{{ examples }}"}</code>.
+                    , few-shot <code>{"{{ examples }}"}</code>. Images are sent
+                    with the request; use <code>{"{{ images }}"}</code> only to put
+                    them in the text as base64.
                   </>
                 }
                 value={form.user}

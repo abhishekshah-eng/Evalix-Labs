@@ -437,6 +437,7 @@ export interface ModelCapabilities {
   max_output_tokens?: number | null;
   supports_temperature?: boolean;
   supports_seed?: boolean;
+  vision?: boolean | null;
 }
 
 export interface Model {
@@ -740,7 +741,10 @@ export interface SampleRow {
 export interface SampleDetail extends SampleRow {
   input: DatasetSample["input"];
   reference: DatasetSample["reference"];
-  request: { messages: { role: string; content: string }[]; params: GenerationParams } | null;
+  request: {
+    messages: { role: string; content: string; attachments?: { sha256: string; mime: string; asset_id: string | null }[] }[];
+    params: GenerationParams;
+  } | null;
   raw_response: Record<string, unknown> | null;
   attempts: { attempt: number; error_code: string; error_message: string; status_code: number | null; created_at: string }[];
   score_details: Record<string, unknown> | null;

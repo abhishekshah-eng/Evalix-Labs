@@ -10,6 +10,7 @@ import { PageHeader } from "@/components/ui/PageHeader";
 import { Pagination } from "@/components/ui/Pagination";
 import { ErrorState, Spinner } from "@/components/ui/States";
 import { useRun, useRunSample, useRunSamples } from "@/hooks/queries";
+import { assetThumbUrl, assetUrl } from "@/lib/api/endpoints";
 import type { ScoreOutcome } from "@/lib/api/types";
 import { fmtMs, humanize } from "@/lib/format";
 
@@ -92,6 +93,19 @@ export function SamplePage() {
             {s.request.messages.map((m, i) => (
               <div key={i}>
                 <div className="mb-0.5 text-[11px] font-semibold uppercase text-stone-400">{m.role}</div>
+                {!!m.attachments?.length && (
+                  <div className="mb-1.5 flex flex-wrap gap-2">
+                    {m.attachments.map((a) =>
+                      a.asset_id ? (
+                        <a key={a.sha256} href={assetUrl(a.asset_id)} target="_blank" rel="noreferrer" title={`${a.mime} · ${a.sha256.slice(0, 12)}`}>
+                          <img src={assetThumbUrl(a.asset_id, 240)} alt="Attached image" className="h-28 rounded-md border border-line object-cover" />
+                        </a>
+                      ) : (
+                        <span key={a.sha256} className="font-mono text-xs text-stone-500">{a.sha256.slice(0, 12)}</span>
+                      ),
+                    )}
+                  </div>
+                )}
                 <pre className="code-block max-h-64 overflow-auto">{m.content}</pre>
               </div>
             ))}
