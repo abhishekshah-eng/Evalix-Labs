@@ -36,9 +36,10 @@ async def list_configs(
         model_slug=model, provider=provider, include_legacy=include_legacy
     )
     outs = []
-    for cfg, n, first in rows:
+    for cfg, n, first, uid in rows:
         out = _out(cfg, n)
         out.first_created_at = first
+        out.config_uid = uid
         outs.append(out)
     return outs
 
@@ -94,6 +95,7 @@ async def get_config(config_key: str, session: AsyncSession = Depends(get_sessio
     outs = [_out(v, len(versions)) for v in versions]
     for o in outs:
         o.experiments = used.get(o.id, 0)
+        o.config_uid = versions[-1].id
     return InferenceConfigDetail(latest=outs[0], versions=outs)
 
 

@@ -31,6 +31,7 @@ class InferenceConfigOut(ORMModel):
     checksum: str
     created_at: datetime
     deleted_at: datetime | None = None
+    config_uid: uuid.UUID | None = Field(None, description="Stable id of the config: its v1's id")
     first_created_at: datetime | None = Field(None, description="When v1 was created (in lists)")
     experiments: int = Field(0, description="Experiments that ran this version; used versions are frozen")
     num_versions: int = 1

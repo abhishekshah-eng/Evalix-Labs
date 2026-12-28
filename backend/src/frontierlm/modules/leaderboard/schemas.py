@@ -4,7 +4,7 @@ import uuid
 from datetime import datetime
 from typing import Any
 
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 
 class LeaderboardModel(BaseModel):
@@ -51,6 +51,7 @@ class LeaderboardRow(BaseModel):
 
 
 class BenchmarkInfo(BaseModel):
+    id: uuid.UUID = Field(..., description="The benchmark's dataset id")
     slug: str
     name: str
     description: str

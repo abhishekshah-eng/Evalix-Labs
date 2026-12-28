@@ -157,6 +157,7 @@ class LeaderboardService:
         top = out_rows[0] if out_rows else None
         return Leaderboard(
             benchmark=BenchmarkInfo(
+                id=ds.id,
                 slug=ds.slug,
                 name=ds.name,
                 description=ds.description,

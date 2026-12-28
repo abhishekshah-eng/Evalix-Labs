@@ -48,8 +48,8 @@ class InferenceConfigRepository:
         model_slug: str | None = None,
         provider: str | None = None,
         include_legacy: bool = False,
-    ) -> list[tuple[InferenceConfig, int, datetime]]:
-        """Latest version of every config, with its version count and when v1 was created."""
+    ) -> list[tuple[InferenceConfig, int, datetime, uuid.UUID]]:
+        """Latest version of every config, with its version count, and v1's creation time and id."""
         ranked = select(
             InferenceConfig.id,
             func.row_number()
@@ -57,9 +57,12 @@ class InferenceConfigRepository:
             .label("rn"),
             func.count().over(partition_by=InferenceConfig.config_key).label("n"),
             func.min(InferenceConfig.created_at).over(partition_by=InferenceConfig.config_key).label("first"),
+            func.first_value(InferenceConfig.id)
+            .over(partition_by=InferenceConfig.config_key, order_by=InferenceConfig.version)
+            .label("uid"),
         ).subquery()
         stmt = (
-            select(InferenceConfig, ranked.c.n, ranked.c.first)
+            select(InferenceConfig, ranked.c.n, ranked.c.first, ranked.c.uid)
             .join(ranked, (ranked.c.id == InferenceConfig.id) & (ranked.c.rn == 1))
             .outerjoin(Model, Model.id == InferenceConfig.model_id)
             .options(selectinload(InferenceConfig.model))
@@ -72,4 +75,5 @@ class InferenceConfigRepository:
             stmt = stmt.where(Model.slug == model_slug)
         if provider:
             stmt = stmt.where(func.lower(Model.provider) == provider.lower())
-        return [(cfg, int(n), first) for cfg, n, first in (await self.session.execute(stmt)).all()]
+        rows = (await self.session.execute(stmt)).all()
+        return [(cfg, int(n), first, uid) for cfg, n, first, uid in rows]
