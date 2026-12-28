@@ -3,6 +3,7 @@ import { BookOpen, ChevronDown, FlaskConical, Menu, Moon, Search, Sun } from "lu
 import { useEffect, useRef, useState } from "react";
 import { Link, NavLink, Outlet, useLocation } from "react-router-dom";
 
+import { FlashBar } from "@/components/ui/Flash";
 import { CompareTray } from "@/features/compare/CompareTray";
 import { useTheme } from "@/hooks/useTheme";
 
@@ -127,6 +128,7 @@ export function AppLayout() {
       </header>
 
       <main className="mx-auto w-full max-w-[1240px] flex-1 px-5 py-10">
+        <FlashBar />
         <Outlet />
       </main>
 

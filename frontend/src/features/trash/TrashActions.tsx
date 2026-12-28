@@ -6,6 +6,7 @@ import { Banner } from "@/components/ui/Banner";
 import { Button } from "@/components/ui/Button";
 import { BulkBar } from "@/components/ui/Selection";
 import { Dialog } from "@/components/ui/Dialog";
+import { flash } from "@/components/ui/Flash";
 import { ErrorState } from "@/components/ui/States";
 import { fmtDate } from "@/lib/format";
 
@@ -24,12 +25,15 @@ export function MoveToTrashDialog({
   kind,
   items,
   onDone,
+  flashPath,
 }: {
   open: boolean;
   onClose: () => void;
   kind: TrashKind;
   items: { id: string; name: string }[];
   onDone?: () => void;
+  /** Page the confirmation banner shows on (default: this one). */
+  flashPath?: string;
 }) {
   const move = useMoveToTrash();
   const days = useTrash().data?.retention_days ?? 14;
@@ -82,6 +86,16 @@ export function MoveToTrashDialog({
                 { kind, ids: items.map((i) => i.id) },
                 {
                   onSuccess: () => {
+                    const what =
+                      items.length === 1
+                        ? `“${items[0]!.name}”`
+                        : `${items.length} ${kindInfo(kind).label.toLowerCase()}`;
+                    flash({
+                      title: `Moved ${what} to Trash`,
+                      body: "Items in the Trash are deleted for good after 14 days.",
+                      action: <UndoTrash kind={kind} ids={items.map((i) => i.id)} />,
+                      path: flashPath,
+                    });
                     close();
                     onDone?.();
                   },
@@ -94,6 +108,38 @@ export function MoveToTrashDialog({
         </div>
       </div>
     </Dialog>
+  );
+}
+
+/** Puts items back from the Trash, from the banner shown after deleting. */
+function UndoTrash({ kind, ids }: { kind: TrashKind; ids: string[] }) {
+  const restore = useRestore();
+  const navigate = useNavigate();
+  const info = kindInfo(kind);
+  return (
+    <span className="flex items-center gap-3">
+      <button
+        className="underline underline-offset-2 hover:no-underline disabled:opacity-60"
+        disabled={restore.isPending}
+        onClick={() =>
+          restore.mutate(
+            { kind, ids },
+            {
+              onSuccess: () => {
+                const to = ids.length === 1 ? info.path(ids[0]!) : window.location.pathname;
+                flash({ title: "Restored from Trash", path: to.split("?")[0] });
+                if (ids.length === 1) navigate(to);
+              },
+            },
+          )
+        }
+      >
+        Undo
+      </button>
+      <Link to="/trash" className="underline underline-offset-2 hover:no-underline">
+        View Trash
+      </Link>
+    </span>
   );
 }
 
@@ -121,6 +167,7 @@ export function DeleteButton({
         onClose={() => setOpen(false)}
         kind={kind}
         items={[{ id, name }]}
+        flashPath={back.split("?")[0]}
         onDone={() => navigate(back)}
       />
     </>

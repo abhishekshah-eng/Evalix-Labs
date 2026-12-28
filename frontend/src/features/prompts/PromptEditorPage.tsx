@@ -16,6 +16,7 @@ import { Field, inputClass } from "@/components/ui/Field";
 import { ModelLogo } from "@/components/ui/ModelLogo";
 import { MetaLine, PageHeader } from "@/components/ui/PageHeader";
 import { EmptyState, ErrorState, Spinner } from "@/components/ui/States";
+import { flash } from "@/components/ui/Flash";
 import { TASK_LABEL, taskLabel } from "@/features/datasets/taskTypes";
 import { queryKeys, useModels, usePrompt } from "@/hooks/queries";
 import { useDebounced } from "@/hooks/useDebounced";
@@ -90,7 +91,6 @@ export function PromptEditorPage() {
   const [base, setBase] = useState<Form>(EMPTY);
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [saved, setSaved] = useState<string | null>(null);
   const [importInfo, setImportInfo] = useState<string | null>(null);
 
   // Load the prompt / version into the form (and for a new prompt, take ?model= from the link).
@@ -109,7 +109,6 @@ export function PromptEditorPage() {
 
   const set = <K extends keyof Form>(k: K, v: Form[K]) => {
     setForm((f) => ({ ...f, [k]: v }));
-    setSaved(null);
     setError(null);
   };
   const detailsDirty =
@@ -179,7 +178,6 @@ export function PromptEditorPage() {
   const run = async (label: string, fn: () => Promise<void>) => {
     setBusy(label);
     setError(null);
-    setSaved(null);
     try {
       await fn();
     } catch (e) {
@@ -204,6 +202,7 @@ export function PromptEditorPage() {
       });
       setBase(form); // so the unsaved-changes guard lets us navigate
       await refresh();
+      flash({ title: `Created prompt “${created.name}”`, path: `/prompts/${created.slug}` });
       navigate(`/prompts/${created.slug}`, { replace: true });
     });
 
@@ -223,7 +222,7 @@ export function PromptEditorPage() {
         model_id: form.model_id,
       }));
       await refresh();
-      setSaved("Details saved.");
+      flash({ title: "Details saved" });
     });
 
   const saveNewVersion = () =>
@@ -234,10 +233,10 @@ export function PromptEditorPage() {
       setBase(form);
       await refresh();
       setParams({ v: String(v.version) }, { replace: true });
-      setSaved(
+      flash(
         before.has(v.version)
-          ? `Nothing new: this text is already v${v.version}.`
-          : `Saved as v${v.version}.`,
+          ? { tone: "info", title: `Nothing new: this text is already v${v.version}` }
+          : { title: `Saved as v${v.version}` },
       );
     });
 
@@ -247,7 +246,7 @@ export function PromptEditorPage() {
       await promptsApi.editVersion(slug!, version!.version, text(form));
       setBase(form);
       await refresh();
-      setSaved(`Updated v${version!.version}.`);
+      flash({ title: `Updated v${version!.version}` });
     });
 
   const saveDetailsSilently = () =>
@@ -265,7 +264,6 @@ export function PromptEditorPage() {
     )
       return;
     setParams({ v: String(n) }, { replace: true });
-    setSaved(null);
     setError(null);
   };
 
@@ -542,8 +540,6 @@ export function PromptEditorPage() {
               <div className="min-w-0 text-sm">
                 {error ? (
                   <span className="text-rose-700">{error}</span>
-                ) : saved ? (
-                  <span className="text-emerald-700">{saved}</span>
                 ) : !isNew && used > 0 ? (
                   <span className="flex items-center gap-1.5 text-stone-600">
                     <Lock className="h-3.5 w-3.5" />v{version!.version} was used

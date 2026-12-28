@@ -27,6 +27,7 @@ import {
   usePruneSelection,
 } from "@/components/ui/Selection";
 import { ErrorState, Spinner } from "@/components/ui/States";
+import { flash } from "@/components/ui/Flash";
 import { fmtAgo, fmtDate, matchesQuery } from "@/lib/format";
 
 import {
@@ -186,9 +187,11 @@ export function TrashPage() {
                 variant="secondary"
                 disabled={!selected.length}
                 loading={busy && restore.isPending}
-                onClick={() =>
-                  run((k, l) => restore.mutateAsync({ kind: k, ids: l }))
-                }
+                onClick={async () => {
+                  const n = selected.length;
+                  await run((k, l) => restore.mutateAsync({ kind: k, ids: l }));
+                  flash({ title: `Restored ${n} item${n === 1 ? "" : "s"}` });
+                }}
               >
                 <RotateCcw className="h-3.5 w-3.5" /> Restore
               </Button>
@@ -287,7 +290,20 @@ export function TrashPage() {
                         title="Restore"
                         aria-label={`Restore ${i.name}`}
                         onClick={() =>
-                          restore.mutate({ kind: i.kind, ids: [i.ident] })
+                          restore.mutate(
+                            { kind: i.kind, ids: [i.ident] },
+                            {
+                              onSuccess: () =>
+                                flash({
+                                  title: `Restored “${i.name}”`,
+                                  action: (
+                                    <Link to={kindInfo(i.kind).path(i.ident)} className="underline underline-offset-2 hover:no-underline">
+                                      Open
+                                    </Link>
+                                  ),
+                                }),
+                            },
+                          )
                         }
                       >
                         <RotateCcw className="h-4 w-4" />
@@ -327,8 +343,11 @@ export function TrashPage() {
                 if (confirm === "empty") {
                   const r = await empty.mutateAsync();
                   setKept(Object.keys(r.kept).length ? r.kept : null);
-                } else
+                  flash({ title: "Trash emptied" });
+                } else {
                   await run((k, l) => purge.mutateAsync({ kind: k, ids: l }));
+                  flash({ title: "Deleted forever" });
+                }
                 setConfirm(null);
               }}
             >

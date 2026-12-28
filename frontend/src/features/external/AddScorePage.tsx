@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { Field, inputClass } from "@/components/ui/Field";
+import { flash } from "@/components/ui/Flash";
 import {
   useAddExternalScore,
   useExternalBenchmarks,
@@ -64,7 +65,10 @@ export function AddScorePage() {
         notes: form.notes.trim() || undefined,
       },
       {
-        onSuccess: onClose,
+        onSuccess: () => {
+          flash({ title: "Score added", path: `/models/${modelSlug}` });
+          onClose();
+        },
       },
     );
   };

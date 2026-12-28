@@ -12,6 +12,7 @@ import { PageHeader } from "@/components/ui/PageHeader";
 import { ErrorState, Spinner } from "@/components/ui/States";
 import { VendorLogo } from "@/components/ui/VendorLogo";
 import { Tabs } from "@/components/ui/Tabs";
+import { flash } from "@/components/ui/Flash";
 import { gpuApi } from "@/lib/api/endpoints";
 import type { GpuSettings, HostKey } from "@/lib/api/types";
 
@@ -97,6 +98,7 @@ function AddMachineForm({ settings }: { settings: GpuSettings }) {
       }),
     onSuccess: (m) => {
       qc.invalidateQueries({ queryKey: ["gpu", "machines"] });
+      flash({ title: `Added machine ${m.name}`, path: `/gpu/${m.id}` });
       navigate(`/gpu/${m.id}`);
     },
   });

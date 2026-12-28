@@ -8,6 +8,7 @@ import { PageHeader } from "@/components/ui/PageHeader";
 import { ErrorState, Spinner } from "@/components/ui/States";
 import { Tabs } from "@/components/ui/Tabs";
 import { ModelLogo } from "@/components/ui/ModelLogo";
+import { flash } from "@/components/ui/Flash";
 import { ConfigSummary } from "@/features/configs/ConfigSummary";
 import { CollectionPicker, latestReady, type Selection } from "@/features/experiments/CollectionPicker";
 import { experimentsApi } from "@/lib/api/endpoints";
@@ -205,7 +206,12 @@ export function NewExperimentPage() {
         targets: Object.entries(targets).map(([deployment_id, inference_config_id]) => ({ deployment_id, inference_config_id })),
         start: true,
       },
-      { onSuccess: (exp) => navigate(`/experiments/${exp.id}`) },
+      {
+        onSuccess: (exp) => {
+          flash({ title: `Started ${exp.name}`, body: "Progress updates live on this page.", path: `/experiments/${exp.id}` });
+          navigate(`/experiments/${exp.id}`);
+        },
+      },
     );
   };
 

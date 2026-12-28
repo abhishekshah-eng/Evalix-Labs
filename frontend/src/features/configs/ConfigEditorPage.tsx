@@ -14,6 +14,7 @@ import { Card, CardHeader } from "@/components/ui/Card";
 import { CodeEditor } from "@/components/ui/CodeEditor";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { ErrorState, Spinner } from "@/components/ui/States";
+import { flash } from "@/components/ui/Flash";
 import {
   useCreateConfig,
   useInferenceConfig,
@@ -67,8 +68,14 @@ export function ConfigEditorPage() {
   const save = () =>
     yaml &&
     create.mutate(yaml, {
-      onSuccess: (cfg) =>
-        navigate(`/configs/${encodeURIComponent(cfg.config_key)}`),
+      onSuccess: (cfg) => {
+        const path = `/configs/${encodeURIComponent(cfg.config_key)}`;
+        flash({
+          title: cfg.version === 1 ? `Created config ${cfg.config_key}` : `Saved ${cfg.config_key} as v${cfg.version}`,
+          path,
+        });
+        navigate(path);
+      },
     });
 
   return (
