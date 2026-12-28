@@ -1,6 +1,7 @@
 import clsx from "clsx";
 import type { ReactNode } from "react";
 
+import { ReloadButton } from "./ReloadButton";
 import { SearchInput } from "./SearchInput";
 import { Select } from "./Select";
 
@@ -13,6 +14,8 @@ export function TableToolbar({
   summary,
   shortcut = false,
   className,
+  onReload,
+  reloading = false,
 }: {
   q: string;
   onQ: (v: string) => void;
@@ -21,12 +24,16 @@ export function TableToolbar({
   summary?: ReactNode;
   shortcut?: boolean;
   className?: string;
+  /** Shows a reload button after the filters. */
+  onReload?: () => unknown;
+  reloading?: boolean;
 }) {
   return (
     <div className={clsx("border-b border-line px-5 py-3", className)}>
       <div className="flex flex-wrap items-center gap-2">
         <SearchInput size="md" className="min-w-[14rem] flex-1" value={q} onChange={onQ} placeholder={placeholder} shortcut={shortcut} />
         {children}
+        {onReload && <ReloadButton onReload={onReload} busy={reloading} />}
       </div>
       {summary && <div className="mt-2 text-xs text-stone-500">{summary}</div>}
     </div>

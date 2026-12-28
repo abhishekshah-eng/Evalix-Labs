@@ -91,6 +91,8 @@ export const useLeaderboards = (slugs: string[], allRuns = false) =>
     })),
     combine: (results) => ({
       isLoading: results.some((r) => r.isLoading),
+      isFetching: results.some((r) => r.isFetching),
+      refetch: () => Promise.all(results.map((r) => r.refetch())),
       error: results.find((r) => r.error)?.error ?? null,
       rows: results.flatMap((r) =>
         (r.data?.rows ?? []).map((row) => ({ ...row, benchmark: { slug: r.data!.benchmark.slug, name: r.data!.benchmark.name } })),
