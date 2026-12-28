@@ -12,7 +12,7 @@ import httpx
 from frontierlm.modules.gpu.config import AcceleratorInstall, VersionSources
 from frontierlm.modules.gpu.parsers import version_tuple
 
-USER_AGENT = "FrontierLM-benchmark-sync/1.0"
+USER_AGENT = "EvalixLabs-benchmark-sync/1.0"
 _RELEASE = re.compile(r"^\d+(\.\d+)+(\.post\d+)?$")
 _cache: dict[str, tuple[float, list[dict[str, Any]]]] = {}
 

@@ -107,7 +107,7 @@ async def finish(
     # rather than its signature (OpenID Connect Core 3.1.3.7).
     c = _claims(res.json().get("id_token", ""))
     if c.get("iss") not in settings.google_issuers or c.get("aud") != settings.google_client_id:
-        raise UnauthorizedError("The sign-in token wasn't meant for FrontierLM")
+        raise UnauthorizedError("The sign-in token wasn't meant for Evalix Labs")
     if float(c.get("exp", 0)) < time.time() or c.get("nonce") != saved["nonce"]:
         raise UnauthorizedError("Sign-in expired. Try again.")
     if not c.get("email") or not c.get("email_verified"):

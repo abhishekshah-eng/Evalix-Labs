@@ -21,7 +21,7 @@ from pydantic import BaseModel, ConfigDict, Field, field_validator
 from frontierlm.core.errors import ValidationError
 from frontierlm.modules.external_scores.models import Provenance
 
-USER_AGENT = "FrontierLM-benchmark-sync/1.0"
+USER_AGENT = "EvalixLabs-benchmark-sync/1.0"
 MAX_DOWNLOAD_BYTES = 200 * 1024 * 1024
 
 

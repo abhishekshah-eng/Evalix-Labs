@@ -12,7 +12,7 @@ import httpx
 from frontierlm.core.errors import ValidationError
 from frontierlm.modules.gpu.config import ModelsSettings
 
-USER_AGENT = "FrontierLM-benchmark-sync/1.0"
+USER_AGENT = "EvalixLabs-benchmark-sync/1.0"
 _REPO = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_.-]*/[A-Za-z0-9][A-Za-z0-9_.-]*$")
 _REVISION = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_.\-/]{0,99}$")
 _FILE = re.compile(r"^[A-Za-z0-9_.\-/ +=@,]+$")

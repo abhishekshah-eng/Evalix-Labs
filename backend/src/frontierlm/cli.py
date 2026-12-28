@@ -1,4 +1,4 @@
-"""FrontierLM command-line interface."""
+"""Evalix Labs command-line interface."""
 
 from __future__ import annotations
 
@@ -11,7 +11,7 @@ import typer
 from frontierlm.core.logging import configure_logging
 from frontierlm.infra.queue import Queue
 
-app = typer.Typer(help="FrontierLM benchmarking platform", no_args_is_help=True)
+app = typer.Typer(help="Evalix Labs benchmarking platform", no_args_is_help=True)
 dataset_app = typer.Typer(help="Dataset management", no_args_is_help=True)
 app.add_typer(dataset_app, name="dataset")
 configs_app = typer.Typer(help="YAML inference configs (<model-id>--<variant>.yaml)", no_args_is_help=True)

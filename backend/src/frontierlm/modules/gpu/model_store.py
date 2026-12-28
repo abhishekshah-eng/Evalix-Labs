@@ -399,7 +399,7 @@ class ModelStore:
         return row
 
     async def remove(self, model_id: uuid.UUID, delete_files: bool) -> MachineModel:
-        """Forgets a model; deletes files only for FrontierLM's own downloads, inside the models folder."""
+        """Forgets a model; deletes files only for Evalix Labs's own downloads, inside the models folder."""
         row = await self.get(model_id)
         if row.status in ACTIVE:
             raise InvalidStateError("cancel the download first")
@@ -408,7 +408,7 @@ class ModelStore:
             folder = models_folder(self.cfg.models, m.workspace)
             if row.source != "huggingface" or not row.path.startswith(folder + "/"):
                 raise ValidationError(
-                    "FrontierLM only deletes models it downloaded; this folder stays on the machine"
+                    "Evalix Labs only deletes models it downloaded; this folder stays on the machine"
                 )
             async with ssh.connect(await _target(m), self.cfg.ssh) as conn:
                 out = await ssh.run(

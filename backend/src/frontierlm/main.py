@@ -45,7 +45,7 @@ def create_app() -> FastAPI:
     configure_logging()
     settings = get_settings()
     app = FastAPI(
-        title="FrontierLM API",
+        title="Evalix Labs API",
         version=__version__,
         description="Benchmarking platform for frontier AI models (API and GPU-hosted).",
         lifespan=lifespan,

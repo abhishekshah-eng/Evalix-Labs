@@ -184,7 +184,7 @@ async def build_manifest(s: AsyncSession, collection_id: uuid.UUID) -> dict[str,
 
 def to_yaml(manifest: dict[str, Any]) -> str:
     header = (
-        "# FrontierLM collection manifest: the collection's datasets, their parents, the JSONL files\n"
+        "# Evalix Labs collection manifest: the collection's datasets, their parents, the JSONL files\n"
         "# each dataset owns and where its assets live. Generated; edit the collection, then regenerate.\n"
     )
     return header + yaml.safe_dump(manifest, sort_keys=False, allow_unicode=True, width=120)

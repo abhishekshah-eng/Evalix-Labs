@@ -178,7 +178,7 @@ PROVIDERS: dict[str, Provider] = {
             "self-hosted",
             "openai_compatible",
             "A model you serve on your own GPUs with vLLM, SGLang, TGI, Ollama or any "
-            "OpenAI-compatible server. Give its URL; FrontierLM benchmarks it like any API.",
+            "OpenAI-compatible server. Give its URL; Evalix Labs benchmarks it like any API.",
             "https://docs.vllm.ai/en/latest/serving/openai_compatible_server.html",
             "https://docs.vllm.ai/en/latest/serving/openai_compatible_server.html#api-key",
             True,

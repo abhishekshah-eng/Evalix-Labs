@@ -42,7 +42,7 @@ def normalize_private_key(text: str, passphrase: str | None = None) -> tuple[str
     except asyncssh.KeyImportError as exc:
         if "passphrase" in str(exc).lower():
             raise ValidationError("the key is encrypted: enter its passphrase") from exc
-        raise ValidationError("that isn't a private key FrontierLM can read (OpenSSH or PEM)") from exc
+        raise ValidationError("that isn't a private key Evalix Labs can read (OpenSSH or PEM)") from exc
     return key.export_private_key("openssh").decode(), key.get_fingerprint("sha256")
 
 

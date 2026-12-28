@@ -1,5 +1,5 @@
 """Self-hosted model servers: anything that speaks the OpenAI Chat Completions API (vLLM, SGLang,
-TGI, Ollama, llama.cpp…), running on GPUs you manage. You give the server's URL; FrontierLM lists
+TGI, Ollama, llama.cpp…), running on GPUs you manage. You give the server's URL; Evalix Labs lists
 the models it serves, checks it is healthy and which engine it is, and benchmarks it like any API.
 """
 
@@ -93,7 +93,7 @@ def unreachable(url: str, exc: Exception) -> str:
     else:
         why = type(exc).__name__
     tip = (
-        " FrontierLM runs in Docker, where 'localhost' is the container itself: use "
+        " Evalix Labs runs in Docker, where 'localhost' is the container itself: use "
         "host.docker.internal for a server on this machine."
         if host in ("localhost", "127.0.0.1", "0.0.0.0", "::1")
         else " Check the server is running, the port is open and the URL is right."

@@ -106,7 +106,7 @@ class AuthService:
         """With AUTH_ALLOWED_DOMAINS set, only those domains can sign in or be added."""
         if self.domains and email.rsplit("@", 1)[-1] not in self.domains:
             allowed = " or ".join(f"@{d}" for d in sorted(self.domains))
-            raise ForbiddenError(f"Only {allowed} accounts can sign in to FrontierLM.")
+            raise ForbiddenError(f"Only {allowed} accounts can sign in to Evalix Labs.")
 
     async def sign_in_password(self, email: str, password: str, ip: str, user_agent: str) -> str:
         e = normalize_email(email)
