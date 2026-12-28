@@ -3,7 +3,8 @@ import { useMutation } from "@tanstack/react-query";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
-import { Legend, ProgressStack } from "@/features/experiments/RunProgressCard";
+import { HollowProgress } from "@/components/ui/HollowProgress";
+import { Legend } from "@/features/experiments/RunProgressCard";
 import { versionName } from "@/features/evaluators/verdict";
 import { runsApi } from "@/lib/api/endpoints";
 import type { EvaluationRun } from "@/lib/api/types";
@@ -54,7 +55,7 @@ export function JudgeProgressCard({
     : { tone: "neutral" as const, label: "waiting" };
 
   return (
-    <Card className="p-5">
+    <Card className="h-full p-5">
       <div className="min-w-0">
         <div className="flex items-center gap-2">
           <h3 className="truncate text-base font-semibold text-stone-900">
@@ -84,13 +85,16 @@ export function JudgeProgressCard({
                 : "Starting…"}
             </span>
           </div>
-          <ProgressStack
-            total={total || 1}
-            done={done}
-            pending={e.status === "running" ? Math.min(20, total - done) : 0}
-          />
+          <div className="mt-2.5">
+            <HollowProgress
+              total={total || 1}
+              done={done}
+              failed={0}
+              tone="blue"
+            />
+          </div>
           <ul className="mt-2.5 flex flex-wrap gap-x-4 gap-y-1 text-xs text-stone-600">
-            <Legend color="bg-emerald-500" label="Graded" n={done} />
+            <Legend color="bg-blue-500" label="Graded" n={done} />
             <Legend
               color="bg-stone-300"
               label="Left"

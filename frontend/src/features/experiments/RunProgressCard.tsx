@@ -1,6 +1,5 @@
 import { Link } from "react-router-dom";
 
-import { Badge } from "@/components/ui/Badge";
 import { Card } from "@/components/ui/Card";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import type { ManifestRunEntry, Run, RunProgress } from "@/lib/api/types";
@@ -45,8 +44,6 @@ export function RunProgressCard({
   const queued = Math.max(0, total - done - running);
   const pct = total ? Math.round((done / total) * 100) : 0;
   const left = timeLeft(run, done, total);
-  const errors = Object.entries(progress?.errors_by_code ?? {});
-  const retries = Object.entries(progress?.failed_attempts_by_code ?? {});
 
   return (
     <Card className={`p-5 ${className}`}>
@@ -67,11 +64,12 @@ export function RunProgressCard({
             </span>
           </div>
         </div>
-        {!hideLink && (run.status === "completed" || run.status === "evaluating") && (
-          <Link to={`/runs/${run.id}`} className="link text-sm">
-            View results →
-          </Link>
-        )}
+        {!hideLink &&
+          (run.status === "completed" || run.status === "evaluating") && (
+            <Link to={`/runs/${run.id}`} className="link text-sm">
+              View results →
+            </Link>
+          )}
       </div>
 
       {run.paused_reason && (
@@ -125,26 +123,6 @@ export function RunProgressCard({
         <Stat label="Avg latency" value={fmtMs(progress?.avg_latency_ms)} />
         <Stat label="p95 latency" value={fmtMs(progress?.p95_latency_ms)} />
       </dl>
-
-      {(errors.length > 0 || retries.length > 0) && (
-        <div className="mt-4 border-t border-stone-100 pt-3 text-xs">
-          <div className="mb-1.5 font-semibold text-stone-700">
-            Failure analysis
-          </div>
-          <div className="flex flex-wrap gap-1.5">
-            {errors.map(([code, n]) => (
-              <Badge key={`f-${code}`} tone="red">
-                {code} · {n} failed
-              </Badge>
-            ))}
-            {retries.map(([code, n]) => (
-              <Badge key={`r-${code}`} tone="amber">
-                {code} · {n} attempts
-              </Badge>
-            ))}
-          </div>
-        </div>
-      )}
     </Card>
   );
 }

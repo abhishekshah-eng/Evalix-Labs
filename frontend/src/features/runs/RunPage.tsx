@@ -122,12 +122,12 @@ export function RunPage() {
         onStarted={() => void evaluations.refetch()}
       />
       {showCards && (
-        <div className={`mb-6 grid items-start gap-6 ${judgeCard ? "lg:grid-cols-2" : ""}`}>
+        <div className={`mb-6 grid gap-6 ${judgeCard ? "lg:grid-cols-2" : "items-start"}`}>
           <RunProgressCard
             run={d.run}
             progress={progress.data?.runs.find((p) => p.run_id === d.run.id)}
             entry={d.manifest_entry}
-            className={judgeCard ? "" : "max-w-3xl"}
+            className={judgeCard ? "h-full" : "max-w-3xl"}
             hideLink
           />
           {judgeCard && (
