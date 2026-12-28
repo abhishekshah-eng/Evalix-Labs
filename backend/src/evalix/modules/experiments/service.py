@@ -18,7 +18,7 @@ from evalix.core.time import utcnow
 from evalix.infra.queue import Queue, get_queue
 from evalix.modules.datasets.models import DatasetSample, DatasetVersion
 from evalix.modules.datasets.service import DatasetService
-from evalix.modules.evaluation.evaluators import get_evaluator
+from evalix.modules.evaluation.judging import resolve_evaluator
 from evalix.modules.experiments.manifest import build_manifest, run_entry
 from evalix.modules.experiments.models import (
     ACTIVE_RUN_STATUSES,
@@ -150,7 +150,7 @@ class ExperimentService:
             unknown = sorted(set(protocol.subsets) - set(dv.subsets))
             if unknown:
                 raise ValidationError(f"Unknown subsets: {unknown}")
-        get_evaluator(protocol.evaluator)  # validates the name
+        await resolve_evaluator(self.session, protocol.evaluator)  # validates the name (or judge)
 
         prompt_version = await PromptService(self.session).get_version(body.prompt_version_id)
         has_images = await self.session.scalar(
@@ -178,6 +178,14 @@ class ExperimentService:
                 )
             targets.append((deployment, config))
         return dv, prompt_version, targets
+
+    async def _evaluator(self, name: str) -> dict[str, Any]:
+        ev = await resolve_evaluator(self.session, name)
+        return (
+            ev
+            if ev.get("config") and ev["name"].startswith("judge:")
+            else {"name": ev["name"], "version": ev["version"]}
+        )
 
     async def create(self, body: ExperimentCreate, benchmark_id: uuid.UUID | None = None) -> Experiment:
         dv, prompt_version, targets = await self.check(body)
@@ -214,6 +222,7 @@ class ExperimentService:
             prompt_version=prompt_version,
             protocol=exp.protocol,
             runs=run_entries,
+            evaluator=await self._evaluator(exp.protocol["evaluator"]),
         )
         exp.manifest_checksum = checksum(exp.manifest)
         await self.session.flush()
