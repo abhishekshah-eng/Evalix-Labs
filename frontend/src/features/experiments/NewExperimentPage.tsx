@@ -1,5 +1,5 @@
 import { useQueryClient } from "@tanstack/react-query";
-import { BookmarkPlus, RefreshCw } from "lucide-react";
+import { BookmarkPlus, Plus, RefreshCw, X } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 
@@ -12,7 +12,6 @@ import { ErrorState, Spinner } from "@/components/ui/States";
 import { Tabs } from "@/components/ui/Tabs";
 import { ModelLogo } from "@/components/ui/ModelLogo";
 import { flash } from "@/components/ui/Flash";
-import { InfoTip } from "@/components/ui/InfoTip";
 import { Select } from "@/components/ui/Select";
 import { ConfigSummary } from "@/features/configs/ConfigSummary";
 import { CollectionPicker, latestReady, type Selection } from "@/features/experiments/CollectionPicker";
@@ -34,6 +33,7 @@ import type { BenchmarkSave, InferenceConfig, SavedBenchmark } from "@/lib/api/t
 import { fmtInt, humanize } from "@/lib/format";
 
 type Scope = "smoke" | "per_subject" | "full";
+type Target = { deployment_id: string; inference_config_id: string };
 
 // Default scoring per canonical task type (mirrors backend dataset_imports.domain.TASKS).
 const EVALUATOR_FOR_TASK: Record<string, string> = {
@@ -81,8 +81,7 @@ export function NewExperimentPage() {
   const [perSubject, setPerSubject] = useState(10);
   const [seed, setSeed] = useState(0);
   const [evaluator, setEvaluator] = useState("mcq_letter");
-  const [targets, setTargets] = useState<Record<string, string>>({}); // deployment_id → config_id
-  const [provider, setProvider] = useState("all");
+  const [targets, setTargets] = useState<Target[]>([]); // each pair becomes one run
   const collections = useCollections();
   const usableCollections = useMemo(
     () => (collections.data ?? []).filter((c) => c.datasets.some((d) => (latestReady(d)?.num_samples ?? 0) > 0)),
@@ -152,7 +151,7 @@ export function NewExperimentPage() {
     setSeed(proto.sample_seed ?? 0);
     setScope(f.scope ?? (proto.max_samples || proto.max_samples_per_subset ? "per_subject" : "full"));
     setPerSubject(f.perSubject ?? 10);
-    setTargets(Object.fromEntries(fromB.spec.targets.map((t) => [t.deployment_id, t.inference_config_id])));
+    setTargets(fromB.spec.targets.map((t) => ({ deployment_id: t.deployment_id, inference_config_id: t.inference_config_id })));
     setName(f.name ?? "");
     setFilled({ id: fromB.id, done: true });
   }, [dataset?.slug, filled]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -168,7 +167,6 @@ export function NewExperimentPage() {
     () => (models.data ?? []).flatMap((m) => m.deployments.filter((d) => d.is_active).map((d) => ({ model: m, d }))),
     [models.data],
   );
-  const providers = useMemo(() => [...new Set(deployments.map(({ model }) => model.provider))].sort(), [deployments]);
   // Per deployment: its model's configs, then configs for any model, each checked server-side.
   const fitsBy = useMemo(() => new Map((fits.data ?? []).map((d) => [d.deployment_id, d.configs])), [fits.data]);
   const configById = useMemo(
@@ -178,77 +176,90 @@ export function NewExperimentPage() {
       ),
     [configs.data, fits.data],
   );
-  const [configFirst, setConfigFirst] = useState("");
+  const [pickDep, setPickDep] = useState("");
+  const [pickCfg, setPickCfg] = useState("");
   const reloadConfigs = () => {
     void fits.refetch();
     void configs.refetch();
   };
-  const reloadButton = (
-    <button
-      type="button"
-      onClick={reloadConfigs}
-      disabled={fits.isFetching}
-      title="Reload configs"
-      aria-label="Reload configs"
-      className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-md border border-stone-300 bg-white text-stone-600 hover:border-stone-400 hover:text-stone-900 disabled:opacity-50"
-    >
-      <RefreshCw className={`h-4 w-4 ${fits.isFetching ? "animate-spin" : ""}`} />
-    </button>
-  );
   const usable = (depId: string) => (fitsBy.get(depId) ?? []).filter((f) => !f.errors.length).map((f) => f.config);
-  /** Why a deployment can't use the config picked first; null when it can. */
+  /** Why a deployment can't use a config; null when it can. */
   const whyNot = (depId: string, configId: string) => {
     const fit = (fitsBy.get(depId) ?? []).find((f) => f.config.id === configId);
     if (fit) return fit.errors.length ? fit.errors.join("; ") : null;
-    const c = configById.get(configId);
-    return `made for ${c?.model?.display_name ?? "another model"}`;
+    return `made for ${configById.get(configId)?.model?.display_name ?? "another model"}`;
   };
-  const pickConfig = (id: string) => {
-    setConfigFirst(id);
+  const depById = useMemo(() => new Map(deployments.map((x) => [x.d.id, x])), [deployments]);
+  const logo = (provider: string, slug: string, name: string) => (
+    <ModelLogo bare size="sm" provider={provider} model={`${slug} ${name}`} />
+  );
+
+  const choosePickDep = (id: string) => {
+    setPickDep(id);
     if (!id) return;
-    setTargets((t) => {
-      const next = { ...t };
-      deployments.forEach(({ d }) => {
-        if (!whyNot(d.id, id)) next[d.id] = id;
-      });
-      return next;
-    });
+    const options = usable(id);
+    if (pickCfg && options.some((c) => c.id === pickCfg)) return;
+    const preferred = options.find((c) => c.model && c.config_key.endsWith("--default")) ?? options[0];
+    setPickCfg(preferred?.id ?? "");
   };
-  const configChoices = useMemo(() => {
-    const seen = new Map<string, InferenceConfig>();
-    configById.forEach((c) => !seen.has(c.id) && seen.set(c.id, c));
-    return [...seen.values()]
-      .sort((a, b) => (a.model?.display_name ?? "~").localeCompare(b.model?.display_name ?? "~") || a.name.localeCompare(b.name))
+  const isAdded = (t: Target) =>
+    targets.some((x) => x.deployment_id === t.deployment_id && x.inference_config_id === t.inference_config_id);
+  const pickProblem = !pickDep
+    ? "Pick a model"
+    : !pickCfg
+      ? "Pick a config"
+      : (whyNot(pickDep, pickCfg) ?? (isAdded({ deployment_id: pickDep, inference_config_id: pickCfg }) ? "Already added" : null));
+  const addPick = () => {
+    if (pickProblem) return;
+    setTargets((t) => [...t, { deployment_id: pickDep, inference_config_id: pickCfg }]);
+    setPickDep("");
+    setPickCfg("");
+  };
+
+  const modelOptions = deployments.map(({ model, d }) => {
+    const why = pickCfg ? whyNot(d.id, pickCfg) : null;
+    return {
+      value: d.id,
+      label: model.display_name,
+      hint: `${d.adapter}${d.credential_configured ? "" : ` · ${d.credential_ref} not set`}`,
+      group: model.provider,
+      icon: logo(model.provider, model.slug, model.display_name),
+      disabled: !!why,
+      info: why ? `Can't use ${configById.get(pickCfg)?.name}: ${why}` : undefined,
+    };
+  });
+  const configOptions = useMemo(() => {
+    const dep = depById.get(pickDep);
+    if (dep) {
+      return (fitsBy.get(pickDep) ?? []).map((f) => ({
+        value: f.config.id,
+        label: `${f.config.name} · v${f.config.version}`,
+        hint: f.config.config_key,
+        group: f.config.model ? `For ${dep.model.display_name}` : "Any model",
+        disabled: f.errors.length > 0,
+        info: f.errors.length ? `Can't run on ${dep.model.display_name}: ${f.errors.join("; ")}` : undefined,
+      }));
+    }
+    return [...configById.values()]
+      .sort(
+        (x, y) =>
+          (x.model?.display_name ?? "~").localeCompare(y.model?.display_name ?? "~") || x.name.localeCompare(y.name),
+      )
       .map((c) => ({
         value: c.id,
         label: `${c.name} · v${c.version}`,
         hint: c.config_key,
         group: c.model?.display_name ?? "Any model",
       }));
-  }, [configById]);
-  const visible = deployments.filter(({ model }) => provider === "all" || model.provider === provider);
-
-  const toggleTarget = (depId: string) =>
-    setTargets((t) => {
-      const next = { ...t };
-      if (next[depId]) delete next[depId];
-      else {
-        const options = usable(depId);
-        const preferred =
-          options.find((c) => c.id === configFirst) ??
-          options.find((c) => c.model && c.config_key.endsWith("--default")) ??
-          options[0];
-        if (preferred) next[depId] = preferred.id;
-      }
-      return next;
-    });
+  }, [pickDep, depById, fitsBy, configById]);
 
   const promptFor = (taskType: string, slug: string) => {
     const list = (prompts.data ?? []).filter((p) => p.task_type === taskType);
     const chosen = list.find((p) => p.slug.startsWith(`${slug}-`)) ?? list.find((p) => p.slug.startsWith("generic-")) ?? list[0];
     return chosen;
   };
-  const targetList = () => Object.entries(targets).map(([deployment_id, inference_config_id]) => ({ deployment_id, inference_config_id }));
+  const targetList = () => targets;
+  const chosenDep = (id: string) => targets.some((t) => t.deployment_id === id);
 
   /** One experiment per selected dataset, each on the JSONL files (splits) picked for it. */
   const submitCollection = async () => {
@@ -363,7 +374,7 @@ export function NewExperimentPage() {
 
   // The chosen models' own prompts first, then prompts for any model, then other models' prompts.
   const promptGroups = useMemo(() => {
-    const chosen = new Set(deployments.filter(({ d }) => targets[d.id] !== undefined).map(({ model }) => model.id));
+    const chosen = new Set(deployments.filter(({ d }) => chosenDep(d.id)).map(({ model }) => model.id));
     const list = matchingPrompts.length ? matchingPrompts : (prompts.data ?? []);
     const groups: [string, typeof list][] = [
       ["For the selected models", list.filter((p) => p.model && chosen.has(p.model.id))],
@@ -382,8 +393,8 @@ export function NewExperimentPage() {
     );
   }
 
-  const selectedTargets = Object.keys(targets).length;
-  const missingCreds = deployments.filter(({ d }) => targets[d.id] && !d.credential_configured);
+  const selectedTargets = targets.length;
+  const missingCreds = deployments.filter(({ d }) => chosenDep(d.id) && !d.credential_configured);
 
   return (
     <>
@@ -536,16 +547,7 @@ export function NewExperimentPage() {
           <Card>
             <CardHeader
               title="3 · Models & inference configs"
-              subtitle="Each selected deployment becomes one run. Pick a model to see the configs it can use, or pick a config first."
-              actions={
-                providers.length > 1 && (
-                  <Tabs
-                    tabs={[{ value: "all", label: "All" }, ...providers.map((p) => ({ value: p, label: p }))]}
-                    value={provider}
-                    onChange={setProvider}
-                  />
-                )
-              }
+              subtitle="Pick a model and one of its configs, then Add. Each row below becomes one run; add the same model again with another config to compare them."
             />
             {fits.error && (
               <div className="flex flex-wrap items-center gap-3 border-b border-line bg-rose-50 px-5 py-3 text-sm text-rose-800">
@@ -555,93 +557,125 @@ export function NewExperimentPage() {
                 </Button>
               </div>
             )}
-            <div className="flex flex-wrap items-center gap-3 border-b border-line px-5 py-3">
-              <span className="text-sm text-stone-600">Start from a config</span>
-              <Select
-                className="w-80"
-                value={configFirst}
-                onChange={(e) => pickConfig(e.target.value)}
-                options={[{ value: "", label: "None: pick per model" }, ...configChoices]}
-              />
-              {configFirst && (
-                <span className="text-xs text-stone-500">Selected on every model it fits. The ⓘ next to a model says why it doesn't.</span>
+            <div className="grid gap-3 p-5 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto]">
+              <Field label="Model">
+                <Select
+                  className="w-full"
+                  value={pickDep}
+                  onChange={(e) => choosePickDep(e.target.value)}
+                  placeholder={deployments.length ? "Select a model…" : "No models yet"}
+                  options={modelOptions}
+                />
+              </Field>
+              <Field label="Inference config">
+                <div className="flex gap-2">
+                  <Select
+                    className="min-w-0 flex-1"
+                    value={pickCfg}
+                    onChange={(e) => setPickCfg(e.target.value)}
+                    placeholder={pickDep && !configOptions.length ? "No configs for this model" : "Select a config…"}
+                    options={configOptions}
+                  />
+                  <button
+                    type="button"
+                    onClick={reloadConfigs}
+                    disabled={fits.isFetching}
+                    title="Reload configs"
+                    aria-label="Reload configs"
+                    className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-md border border-stone-300 bg-white text-stone-600 hover:border-stone-400 hover:text-stone-900 disabled:opacity-50"
+                  >
+                    <RefreshCw className={`h-4 w-4 ${fits.isFetching ? "animate-spin" : ""}`} />
+                  </button>
+                </div>
+              </Field>
+              <div className="flex items-end">
+                <Button onClick={addPick} disabled={!!pickProblem} title={pickProblem ?? undefined}>
+                  <Plus className="h-4 w-4" /> Add
+                </Button>
+              </div>
+              {pickDep && (
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-stone-500 sm:col-span-3">
+                  {pickCfg && configById.get(pickCfg) && !whyNot(pickDep, pickCfg) && (
+                    <ConfigSummary params={configById.get(pickCfg)!.params} options={configById.get(pickCfg)!.provider_options} />
+                  )}
+                  {!usable(pickDep).length && (
+                    <span>
+                      No config fits this model.{" "}
+                      <Link to={`/configs/new?model=${depById.get(pickDep)?.model.slug ?? ""}`} className="link">
+                        Add one →
+                      </Link>
+                    </span>
+                  )}
+                </div>
               )}
             </div>
-            <div className="divide-y divide-stone-100">
-              {visible.map(({ model, d }) => {
-                const offered = fitsBy.get(d.id) ?? [];
-                const options = usable(d.id);
-                const selected = targets[d.id] ? configById.get(targets[d.id]) : undefined;
-                const blocked = configFirst && !targets[d.id] ? whyNot(d.id, configFirst) : null;
-                return (
-                  <div key={d.id} className="px-5 py-3">
-                    <div className="flex flex-wrap items-center gap-3">
-                      <label className={`flex min-w-[14rem] flex-1 items-center gap-3 ${options.length ? "cursor-pointer" : "opacity-60"}`}>
-                        <input type="checkbox" disabled={!options.length} checked={!!targets[d.id]} onChange={() => toggleTarget(d.id)} />
-                        <ModelLogo provider={model.provider} model={`${model.slug} ${model.display_name}`} />
-                        <div>
-                          <div className="text-sm font-medium text-stone-900">{model.display_name}</div>
-                          <div className="text-xs text-stone-500">
-                            {model.provider} · {d.adapter} · {d.rate_limit_rpm ? `${d.rate_limit_rpm} RPM` : "no rate limit"}
-                            {!d.credential_configured && <span className="ml-1 text-amber-700">· {d.credential_ref} not set</span>}
-                          </div>
-                        </div>
-                      </label>
-                      {blocked && (
-                        <InfoTip label={`Why ${model.display_name} can't use this config`}>
-                          {configById.get(configFirst)?.name} can't run on {model.display_name}: {blocked}.
-                        </InfoTip>
-                      )}
-                      {!offered.length ? (
-                        <span className="flex items-center gap-2 text-xs">
-                          <Link to={`/configs/new?model=${model.slug}`} className="link">No configs — add one →</Link>
-                          {reloadButton}
-                        </span>
-                      ) : !options.length ? (
-                        <span className="flex items-center gap-1 text-xs text-stone-500">
-                          No config fits this model
-                          <InfoTip label="Why no config fits">
-                            <ul className="space-y-1.5">
-                              {offered.map((f) => (
-                                <li key={f.config.id}>
-                                  <span className="font-medium text-stone-900">{f.config.name}</span>: {f.errors.join("; ")}
-                                </li>
-                              ))}
-                            </ul>
-                          </InfoTip>
-                          <Link to={`/configs/new?model=${model.slug}`} className="link ml-2">Add one →</Link>
-                          {reloadButton}
-                        </span>
-                      ) : (
-                        targets[d.id] !== undefined && (
-                          <span className="flex items-center gap-2">
-                          <Select
-                            className="w-80"
-                            value={targets[d.id]}
-                            onChange={(e) => setTargets((t) => ({ ...t, [d.id]: e.target.value }))}
-                            options={offered.map((f) => ({
-                              value: f.config.id,
-                              label: `${f.config.name} · v${f.config.version}`,
-                              hint: f.config.config_key,
-                              group: f.config.model ? `For ${model.display_name}` : "Any model",
-                              disabled: f.errors.length > 0,
-                              info: f.errors.length ? `Can't run on ${model.display_name}: ${f.errors.join("; ")}` : undefined,
-                            }))}
-                          />
-                          {reloadButton}
-                          </span>
-                        )
-                      )}
-                    </div>
-                    {selected && (
-                      <div className="mt-2 pl-7">
-                        <ConfigSummary params={selected.params} options={selected.provider_options} />
-                      </div>
-                    )}
-                  </div>
-                );
-              })}
-            </div>
+            {targets.length ? (
+              <div className="overflow-x-auto border-t border-line">
+                <table className="table-base">
+                  <thead>
+                    <tr>
+                      <th>Model</th>
+                      <th>Config</th>
+                      <th>Settings</th>
+                      <th className="w-10" aria-label="Remove" />
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {targets.map((t) => {
+                      const dep = depById.get(t.deployment_id);
+                      const c = configById.get(t.inference_config_id);
+                      return (
+                        <tr key={`${t.deployment_id}:${t.inference_config_id}`}>
+                          <td className="whitespace-nowrap">
+                            <span className="flex items-center gap-2.5">
+                              {dep && logo(dep.model.provider, dep.model.slug, dep.model.display_name)}
+                              <span>
+                                <span className="block font-medium text-stone-900">{dep?.model.display_name ?? "Unavailable model"}</span>
+                                <span className="block text-xs text-stone-500">
+                                  {dep?.d.adapter}
+                                  {dep && !dep.d.credential_configured && (
+                                    <span className="text-amber-700"> · {dep.d.credential_ref} not set</span>
+                                  )}
+                                </span>
+                              </span>
+                            </span>
+                          </td>
+                          <td className="whitespace-nowrap">
+                            {c ? (
+                              <>
+                                <Link to={`/configs/${encodeURIComponent(c.config_key)}`} className="text-sm text-stone-900 hover:text-brand-700">
+                                  {c.name}
+                                </Link>{" "}
+                                <span className="text-xs text-stone-500">v{c.version}</span>
+                                <span className="block text-xs text-stone-500">{c.config_key}</span>
+                              </>
+                            ) : (
+                              <span className="text-stone-500">Unavailable config</span>
+                            )}
+                          </td>
+                          <td>{c && <ConfigSummary params={c.params} options={c.provider_options} />}</td>
+                          <td className="w-10">
+                            <button
+                              type="button"
+                              onClick={() => setTargets((x) => x.filter((y) => y !== t))}
+                              aria-label="Remove"
+                              title="Remove"
+                              className="rounded p-1 text-stone-500 hover:bg-stone-100 hover:text-rose-700"
+                            >
+                              <X className="h-4 w-4" />
+                            </button>
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            ) : (
+              <p className="border-t border-line px-5 py-6 text-center text-sm text-stone-500">
+                No models added yet. Each model and config you add becomes one run.
+              </p>
+            )}
           </Card>
         </div>
 
@@ -670,7 +704,7 @@ export function NewExperimentPage() {
               <div className="flex justify-between"><dt className="text-stone-500">Questions / run</dt><dd className="font-medium tabular-nums">{fmtInt(samplesPerRun)}</dd></div>
               <div className="flex justify-between"><dt className="text-stone-500">Runs</dt><dd className="font-medium">{selectedTargets * (source === "collection" ? picked.length : 1)}</dd></div>
               <div className="flex justify-between border-t border-stone-100 pt-2"><dt className="text-stone-500">Total API calls</dt><dd className="font-semibold tabular-nums">{fmtInt(samplesPerRun * selectedTargets)}</dd></div>
-              {deployments.filter(({ d }) => targets[d.id] && d.rate_limit_rpm).map(({ model, d }) => (
+              {deployments.filter(({ d }) => chosenDep(d.id) && d.rate_limit_rpm).map(({ model, d }) => (
                 <div key={d.id} className="flex justify-between text-xs text-stone-500">
                   <dt>~time for {model.display_name}</dt>
                   <dd>{Math.ceil(samplesPerRun / d.rate_limit_rpm!)} min</dd>
