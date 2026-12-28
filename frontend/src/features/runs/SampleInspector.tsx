@@ -1,13 +1,15 @@
 import clsx from "clsx";
-import { useState } from "react";
+import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
+
+import { useCrumb } from "@/components/layout/crumbs";
 
 import { SelectControl, TableToolbar } from "@/components/ui/TableToolbar";
 
 import { Badge, type Tone } from "@/components/ui/Badge";
-import { Drawer } from "@/components/ui/Drawer";
+import { PageHeader } from "@/components/ui/PageHeader";
 import { Pagination } from "@/components/ui/Pagination";
 import { ErrorState, Spinner } from "@/components/ui/States";
-import { useRunSample, useRunSamples } from "@/hooks/queries";
+import { useRun, useRunSample, useRunSamples } from "@/hooks/queries";
 import type { ScoreOutcome } from "@/lib/api/types";
 import { fmtMs, humanize } from "@/lib/format";
 
@@ -23,14 +25,25 @@ export function OutcomeBadge({ outcome }: { outcome: ScoreOutcome | null }) {
   return <Badge tone={OUTCOME[outcome].tone}>{OUTCOME[outcome].label}</Badge>;
 }
 
-function SampleDetailView({ runId, jobId }: { runId: string; jobId: string }) {
+/** One sample of a run at /runs/:id/samples/:jobId. */
+export function SamplePage() {
+  const { id: runId = "", jobId = "" } = useParams();
+  const run = useRun(runId);
   const { data, isLoading, error } = useRunSample(runId, jobId);
+  const runName = run.data && `${run.data.run.model.display_name} on ${run.data.dataset.name}`;
+  useCrumb(runName, `/runs/${runId}`);
+  useCrumb(data && `Sample ${data.external_id}`);
   if (isLoading) return <Spinner />;
   if (error) return <ErrorState error={error} />;
   const s = data!;
   const choices = s.input.choices ?? [];
   return (
-    <div className="space-y-5 text-sm">
+    <>
+    <PageHeader
+      title={`Sample ${s.external_id}`}
+      meta={<Link className="link" to={`/runs/${runId}`}>← {runName ?? "Back to run"}</Link>}
+    />
+    <div className="space-y-6 rounded-lg border border-line bg-white p-6 text-sm">
       <div className="flex flex-wrap items-center gap-2">
         <OutcomeBadge outcome={s.outcome} />
         <Badge>{humanize(s.subset ?? "")}</Badge>
@@ -100,6 +113,7 @@ function SampleDetailView({ runId, jobId }: { runId: string; jobId: string }) {
         </section>
       )}
     </div>
+    </>
   );
 }
 
@@ -109,10 +123,23 @@ export function SampleInspector({ runId, subset, onSubsetChange, subsets }: {
   onSubsetChange: (s: string) => void;
   subsets: string[];
 }) {
-  const [outcome, setOutcome] = useState<ScoreOutcome | "">("");
-  const [search, setSearch] = useState("");
-  const [offset, setOffset] = useState(0);
-  const [open, setOpen] = useState<string | null>(null);
+  // Filters live in the URL so coming back from a sample restores the same list.
+  const [params, setParams] = useSearchParams();
+  const navigate = useNavigate();
+  const outcome = (params.get("outcome") ?? "") as ScoreOutcome | "";
+  const search = params.get("q") ?? "";
+  const offset = Number(params.get("offset") ?? 0) || 0;
+  const setParam = (key: string, value: string | number) =>
+    setParams(
+      (p) => {
+        const next = new URLSearchParams(p);
+        if (value) next.set(key, String(value));
+        else next.delete(key);
+        if (key !== "offset") next.delete("offset");
+        return next;
+      },
+      { replace: true },
+    );
   const limit = 25;
   const { data, isLoading, error, isFetching } = useRunSamples(runId, { subset, outcome, search, limit, offset });
 
@@ -121,8 +148,7 @@ export function SampleInspector({ runId, subset, onSubsetChange, subsets }: {
       <TableToolbar
         q={search}
         onQ={(v) => {
-          setSearch(v);
-          setOffset(0);
+          setParam("q", v);
         }}
         placeholder="Search question text or sample ID"
         summary={isFetching ? "updating…" : undefined}
@@ -134,7 +160,6 @@ export function SampleInspector({ runId, subset, onSubsetChange, subsets }: {
             value={subset}
             onChange={(v) => {
               onSubsetChange(v);
-              setOffset(0);
             }}
             options={[{ value: "", label: "All subjects" }, ...subsets.map((x) => ({ value: x, label: humanize(x) }))]}
           />
@@ -143,8 +168,7 @@ export function SampleInspector({ runId, subset, onSubsetChange, subsets }: {
           label="Outcome"
           value={outcome}
           onChange={(v) => {
-            setOutcome(v);
-            setOffset(0);
+            setParam("outcome", v);
           }}
           options={[{ value: "", label: "All outcomes" }, ...Object.entries(OUTCOME).map(([k, v]) => ({ value: k as ScoreOutcome, label: v.label }))]}
         />
@@ -169,7 +193,7 @@ export function SampleInspector({ runId, subset, onSubsetChange, subsets }: {
               </thead>
               <tbody className="divide-y divide-stone-100">
                 {data!.items.map((r) => (
-                  <tr key={r.job_id} className="cursor-pointer" onClick={() => setOpen(r.job_id)}>
+                  <tr key={r.job_id} className="cursor-pointer" onClick={() => navigate(`/runs/${runId}/samples/${r.job_id}`)}>
                     <td className="max-w-md truncate !whitespace-nowrap" title={r.question ?? ""}>{r.question}</td>
                     <td className="text-xs text-stone-500">{humanize(r.subset ?? "")}</td>
                     <td className="text-center font-semibold">{r.expected_answer}</td>
@@ -184,12 +208,9 @@ export function SampleInspector({ runId, subset, onSubsetChange, subsets }: {
               </tbody>
             </table>
           </div>
-          <Pagination total={data!.total} limit={limit} offset={offset} onChange={setOffset} />
+          <Pagination total={data!.total} limit={limit} offset={offset} onChange={(o) => setParam("offset", o)} />
         </>
       )}
-      <Drawer open={!!open} onClose={() => setOpen(null)} title="Sample detail">
-        {open && <SampleDetailView runId={runId} jobId={open} />}
-      </Drawer>
     </div>
   );
 }

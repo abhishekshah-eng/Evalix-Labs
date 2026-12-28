@@ -1,5 +1,7 @@
-import { useRef, useState } from "react";
-import { Link, useParams } from "react-router-dom";
+import { useRef } from "react";
+import { Link, useParams, useSearchParams } from "react-router-dom";
+
+import { useCrumb } from "@/components/layout/crumbs";
 
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
@@ -23,7 +25,20 @@ export function RunPage() {
   const run = useRun(id);
   const datasets = useDatasets();
   const rescore = useRescore(id);
-  const [subset, setSubset] = useState("");
+  const [params, setParams] = useSearchParams();
+  const subset = params.get("subset") ?? "";
+  const setSubset = (s: string) =>
+    setParams(
+      (p) => {
+        const next = new URLSearchParams(p);
+        if (s) next.set("subset", s);
+        else next.delete("subset");
+        next.delete("offset");
+        return next;
+      },
+      { replace: true },
+    );
+  useCrumb(run.data && `${run.data.run.model.display_name} on ${run.data.dataset.name}`);
   const inspectorRef = useRef<HTMLDivElement>(null);
 
   if (run.isLoading) return <Spinner />;

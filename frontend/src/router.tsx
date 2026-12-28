@@ -28,6 +28,7 @@ import { ModelDetailPage } from "@/features/models/ModelDetailPage";
 import { AddModelPage } from "@/features/models/AddModelPage";
 import { ModelsPage } from "@/features/models/ModelsPage";
 import { RunPage } from "@/features/runs/RunPage";
+import { SamplePage } from "@/features/runs/SampleInspector";
 
 export const router = createBrowserRouter([
   {
@@ -51,6 +52,7 @@ export const router = createBrowserRouter([
       { path: "/experiments/new", element: <NewExperimentPage /> },
       { path: "/experiments/:id", element: <ExperimentDetailPage /> },
       { path: "/runs/:id", element: <RunPage /> },
+      { path: "/runs/:id/samples/:jobId", element: <SamplePage /> },
       { path: "/datasets", element: <DatasetsPage /> },
       { path: "/datasets/import", element: <NewImportPage /> },
       { path: "/datasets/:slug", element: <DatasetDetailPage /> },
