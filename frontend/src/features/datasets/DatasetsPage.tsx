@@ -1,17 +1,18 @@
 import { Database, Plus } from "lucide-react";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 
 import { Badge } from "@/components/ui/Badge";
 import { Button, buttonClass } from "@/components/ui/Button";
 import { CheckRow, FilterPanel, FilterSection } from "@/components/ui/Filters";
 import { MetaLine, PageHeader } from "@/components/ui/PageHeader";
+import { Pagination } from "@/components/ui/Pagination";
 import { SearchInput } from "@/components/ui/SearchInput";
 import { SortSelect } from "@/components/ui/SortSelect";
 import { ErrorState, Spinner } from "@/components/ui/States";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { Tabs } from "@/components/ui/Tabs";
-import { useDatasets, useImportDataset, useLoaders } from "@/hooks/queries";
+import { useCollections, useDatasets, useImportDataset, useLoaders } from "@/hooks/queries";
 import type { Dataset } from "@/lib/api/types";
 import { fmtAgo, fmtInt, matchesQuery } from "@/lib/format";
 
@@ -21,6 +22,8 @@ import { MODALITY_LABEL, taskLabel } from "./taskTypes";
 
 type Sort = "updated" | "samples" | "name";
 type Tab = "datasets" | "imports";
+
+const PAGE_SIZE = 25;
 
 const latestReady = (d: Dataset) => [...d.versions].filter((v) => v.status === "ready").sort((a, b) => b.version - a.version)[0];
 const updatedAt = (d: Dataset) => d.versions.reduce((m, v) => (v.created_at > m ? v.created_at : m), d.created_at);
@@ -32,12 +35,17 @@ export function DatasetsPage() {
   const datasets = useDatasets();
   const loaders = useLoaders();
   const importer = useImportDataset();
+  const collections = useCollections();
+  const collectionById = useMemo(() => new Map((collections.data ?? []).map((c) => [c.id, c])), [collections.data]);
+  const inCollection = params.get("collection");
+  const filterCollection = inCollection ? collections.data?.find((c) => c.slug === inCollection) : undefined;
 
   const [q, setQ] = useState("");
   const [sources, setSources] = useState<SourceKind[]>([]);
   const [tasks, setTasks] = useState<string[]>([]);
   const [modalities, setModalities] = useState<string[]>([]);
   const [sort, setSort] = useState<Sort>("updated");
+  const [offset, setOffset] = useState(0);
 
   const all = useMemo(() => datasets.data ?? [], [datasets.data]);
   const count = <T extends string>(fn: (d: Dataset) => T) => {
@@ -54,7 +62,16 @@ export function DatasetsPage() {
     setTasks([]);
     setModalities([]);
     setQ("");
+    clearCollection();
   };
+  const clearCollection = () =>
+    setParams(
+      (p) => {
+        p.delete("collection");
+        return p;
+      },
+      { replace: true },
+    );
 
   const rows = useMemo(() => {
     const list = all.filter(
@@ -62,6 +79,7 @@ export function DatasetsPage() {
         (!sources.length || sources.includes(sourceKind(d.source))) &&
         (!tasks.length || tasks.includes(d.task_type)) &&
         (!modalities.length || modalities.includes(d.modality)) &&
+        (!filterCollection || d.collection_id === filterCollection.id) &&
         matchesQuery(q, d.name, d.slug, d.description, sourceDetail(d.source), d.task_type, d.category),
     );
     const by: Record<Sort, (a: Dataset, b: Dataset) => number> = {
@@ -70,7 +88,11 @@ export function DatasetsPage() {
       name: (a, b) => a.name.localeCompare(b.name),
     };
     return list.sort(by[sort]);
-  }, [all, sources, tasks, modalities, q, sort]);
+  }, [all, sources, tasks, modalities, q, sort, filterCollection]);
+
+  // back to the first page whenever the filters or sort change
+  useEffect(() => setOffset(0), [sources, tasks, modalities, q, sort, filterCollection]);
+  const page = rows.slice(offset, offset + PAGE_SIZE);
 
   const totalSamples = all.reduce((n, d) => n + (latestReady(d)?.num_samples ?? 0), 0);
   const imported = new Set(all.map((d) => d.slug));
@@ -79,7 +101,7 @@ export function DatasetsPage() {
     <>
       <PageHeader
         title="Datasets"
-        meta={<MetaLine items={[[all.length, "datasets"], [fmtInt(totalSamples), "samples"], [sourceCounts.length, "sources"]]} />}
+        meta={<MetaLine items={[[all.length, "datasets"], [fmtInt(totalSamples), "records"], [sourceCounts.length, "sources"]]} />}
         description="Upload files (CSV, JSON, JSONL, Parquet, Excel, ZIP), pull from Hugging Face or a URL, or sample an existing dataset. Every import is normalized to one canonical format and saved as an immutable, checksummed version."
         actions={
           <Link to="/datasets/import" className={buttonClass("primary")}>
@@ -155,7 +177,7 @@ export function DatasetsPage() {
                 onChange={setSort}
                 options={[
                   { value: "updated", label: "Recently updated" },
-                  { value: "samples", label: "Samples" },
+                  { value: "samples", label: "Records" },
                   { value: "name", label: "Name" },
                 ]}
               />
@@ -163,88 +185,115 @@ export function DatasetsPage() {
             <div className="px-5 pb-3 text-sm text-stone-600">
               <span className="font-semibold text-stone-900">{rows.length}</span> of{" "}
               <span className="font-semibold text-stone-900">{all.length}</span> datasets
+              {filterCollection && (
+                <>
+                  {" "}
+                  in{" "}
+                  <Link className="link" to={`/collections/${filterCollection.slug}`}>
+                    {filterCollection.name}
+                  </Link>{" "}
+                  <button className="text-xs text-stone-500 hover:text-stone-800 hover:underline" onClick={clearCollection}>
+                    (show all)
+                  </button>
+                </>
+              )}
             </div>
             {datasets.isLoading ? (
               <Spinner />
             ) : datasets.error ? (
               <ErrorState error={datasets.error} />
             ) : (
-              <div className="overflow-x-auto">
-                <table className="table-base">
-                  <thead>
-                    <tr>
-                      <th>Dataset</th>
-                      <th>Task</th>
-                      <th>Modality</th>
-                      <th className="text-right">Samples</th>
-                      <th>Splits</th>
-                      <th>Latest</th>
-                      <th>Updated</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {rows.map((d) => {
-                      const v = latestReady(d);
-                      const newest = [...d.versions].sort((a, b) => b.version - a.version)[0];
-                      const kind = sourceKind(d.source);
-                      return (
-                        <tr key={d.id} className="cursor-pointer" onClick={() => navigate(`/datasets/${d.slug}`)}>
-                          <td>
-                            <div className="flex items-center gap-3">
-                              <SourceLogo kind={kind} />
-                              <div className="min-w-0">
-                                <div className="truncate font-medium text-stone-900">{d.name}</div>
-                                <div className="truncate text-xs text-stone-500">{sourceDetail(d.source)}</div>
+              <>
+                <div className="overflow-x-auto">
+                  <table className="table-base">
+                    <thead>
+                      <tr>
+                        <th>Dataset</th>
+                        <th>Task</th>
+                        <th>Modality</th>
+                        <th className="text-right">Records</th>
+                        <th>Splits</th>
+                        <th>Latest</th>
+                        <th>Updated</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {page.map((d) => {
+                        const v = latestReady(d);
+                        const newest = [...d.versions].sort((a, b) => b.version - a.version)[0];
+                        const kind = sourceKind(d.source);
+                        return (
+                          <tr key={d.id} className="cursor-pointer" onClick={() => navigate(`/datasets/${d.slug}`)}>
+                            <td>
+                              <div className="flex items-center gap-3">
+                                <SourceLogo kind={kind} />
+                                <div className="min-w-0">
+                                  <div className="truncate font-medium text-stone-900">{d.name}</div>
+                                  <div className="truncate text-xs text-stone-500">
+                                    {d.collection_id && collectionById.get(d.collection_id) ? (
+                                      <Link
+                                        to={`/collections/${collectionById.get(d.collection_id)!.slug}`}
+                                        onClick={(e) => e.stopPropagation()}
+                                        className="hover:text-brand-700 hover:underline"
+                                      >
+                                        Collection · {collectionById.get(d.collection_id)!.name}
+                                      </Link>
+                                    ) : (
+                                      sourceDetail(d.source)
+                                    )}
+                                  </div>
+                                </div>
                               </div>
-                            </div>
-                          </td>
-                          <td>
-                            <Badge tone="brand">{taskLabel(d.task_type)}</Badge>
-                          </td>
-                          <td className="text-stone-600">{MODALITY_LABEL[d.modality] ?? d.modality}</td>
-                          <td className="text-right tabular-nums">{fmtInt(v?.num_samples)}</td>
-                          <td className="text-xs text-stone-600">
-                            {v ? Object.entries(v.splits).map(([k, n]) => `${k} ${fmtInt(n)}`).join(" · ") : "—"}
-                          </td>
-                          <td>
-                            {newest && newest.status !== "ready" ? (
-                              <StatusBadge status={newest.status} />
+                            </td>
+                            <td>
+                              {d.task_type === "none" ? <span className="text-xs text-stone-500">Folder only</span> : <Badge tone="brand">{taskLabel(d.task_type)}</Badge>}
+                            </td>
+                            <td className="text-stone-600">{MODALITY_LABEL[d.modality] ?? d.modality}</td>
+                            <td className="text-right tabular-nums">{fmtInt(v?.num_samples)}</td>
+                            <td className="text-xs text-stone-600">
+                              {v ? Object.entries(v.splits).map(([k, n]) => `${k} ${fmtInt(n)}`).join(" · ") : "—"}
+                            </td>
+                            <td>
+                              {newest && newest.status !== "ready" ? (
+                                <StatusBadge status={newest.status} />
+                              ) : (
+                                <span className="text-stone-700">
+                                  v{v?.version ?? "—"}
+                                  {d.versions.length > 1 && <span className="text-xs text-stone-500"> · {d.versions.length} versions</span>}
+                                </span>
+                              )}
+                            </td>
+                            <td className="text-xs text-stone-500">{fmtAgo(updatedAt(d))}</td>
+                          </tr>
+                        );
+                      })}
+                      {!rows.length && (
+                        <tr>
+                          <td colSpan={7} className="py-14 text-center text-sm text-stone-500">
+                            <Database className="mx-auto mb-2 h-5 w-5 text-stone-400" />
+                            {all.length ? (
+                              <>
+                                No datasets match.{" "}
+                                <button className="link" onClick={reset}>
+                                  Reset filters
+                                </button>
+                              </>
                             ) : (
-                              <span className="text-stone-700">
-                                v{v?.version ?? "—"}
-                                {d.versions.length > 1 && <span className="text-xs text-stone-500"> · {d.versions.length} versions</span>}
-                              </span>
+                              <>
+                                No datasets yet.{" "}
+                                <Link to="/datasets/import" className="link">
+                                  Import your first dataset
+                                </Link>
+                              </>
                             )}
                           </td>
-                          <td className="text-xs text-stone-500">{fmtAgo(updatedAt(d))}</td>
                         </tr>
-                      );
-                    })}
-                    {!rows.length && (
-                      <tr>
-                        <td colSpan={7} className="py-14 text-center text-sm text-stone-500">
-                          <Database className="mx-auto mb-2 h-5 w-5 text-stone-400" />
-                          {all.length ? (
-                            <>
-                              No datasets match.{" "}
-                              <button className="link" onClick={reset}>
-                                Reset filters
-                              </button>
-                            </>
-                          ) : (
-                            <>
-                              No datasets yet.{" "}
-                              <Link to="/datasets/import" className="link">
-                                Import your first dataset
-                              </Link>
-                            </>
-                          )}
-                        </td>
-                      </tr>
-                    )}
-                  </tbody>
-                </table>
-              </div>
+                      )}
+                    </tbody>
+                  </table>
+                </div>
+                <Pagination total={rows.length} limit={PAGE_SIZE} offset={offset} onChange={setOffset} />
+              </>
             )}
           </div>
         </div>
