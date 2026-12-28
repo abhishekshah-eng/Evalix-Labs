@@ -677,6 +677,10 @@ export interface EvaluationMetrics extends GroupMetrics {
   invalid_rate: number | null;
   by_category: Record<string, GroupMetrics>;
   by_subset: Record<string, GroupMetrics>;
+  /** LLM-judge evaluations: per-field accuracy when the judge returns "fields". */
+  by_field?: Record<string, { correct: number; total: number; accuracy: number | null }>;
+  judge?: { calls: number; failed: number; input_tokens: number; output_tokens: number; cost_usd: number | null };
+  progress?: { done: number; total: number };
   usage?: {
     results: number;
     input_tokens: number;
@@ -695,6 +699,7 @@ export interface EvaluationRun {
   evaluator: string;
   evaluator_version: string;
   status: "pending" | "running" | "completed" | "failed";
+  config: Record<string, unknown>;
   metrics: EvaluationMetrics;
   error: string | null;
   created_at: string;
@@ -1716,6 +1721,7 @@ export interface JudgeVersion {
   verdict: JudgeVerdict;
   deployment_id: UUID | null;
   inference_config_id: UUID | null;
+  send_images: boolean;
   variables: string[];
   notes: string;
   checksum: string;
@@ -1738,6 +1744,7 @@ export interface JudgeText {
   verdict: JudgeVerdict;
   deployment_id: UUID | null;
   inference_config_id: UUID | null;
+  send_images: boolean;
   notes: string;
 }
 export interface JudgeDetails {
@@ -1749,4 +1756,33 @@ export interface JudgeRenderOut {
   variables: string[];
   error: string | null;
   messages: { role: string; content: string }[];
+}
+export interface JudgeEstimate {
+  evaluator: string;
+  version: string;
+  calls: number;
+  input_tokens: number;
+  output_tokens: number;
+  cost_usd: number | null;
+  judge_model: string;
+}
+export interface JudgeTrialRow {
+  sample_id: UUID;
+  external_id: string;
+  output: string | null;
+  expected: string | null;
+  correct: boolean | null;
+  verdict: unknown;
+  reasoning: string | null;
+  fields: Record<string, boolean> | null;
+  error: string | null;
+  reply: string | null;
+  input_tokens: number;
+  output_tokens: number;
+  cost_usd: number | null;
+}
+export interface JudgeTrial {
+  evaluator: string;
+  version: string;
+  rows: JudgeTrialRow[];
 }

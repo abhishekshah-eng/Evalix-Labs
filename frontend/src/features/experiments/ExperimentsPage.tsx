@@ -15,6 +15,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { Button, buttonClass } from "@/components/ui/Button";
 import { CheckRow, FilterPanel, FilterSection } from "@/components/ui/Filters";
 import { flash } from "@/components/ui/Flash";
+import { HollowProgress } from "@/components/ui/HollowProgress";
 import { IdCell } from "@/components/ui/IdCell";
 import { MetaLine, PageHeader } from "@/components/ui/PageHeader";
 import { SearchInput } from "@/components/ui/SearchInput";
@@ -562,17 +563,3 @@ function RunTableRow({
 }
 
 /** Green outline with a black fill; failed items in red. */
-function HollowProgress({ total, done, failed }: { total: number; done: number; failed: number }) {
-  const pct = (n: number) => (total ? Math.min(100, (n / total) * 100) : 0);
-  return (
-    <div
-      className="flex h-2.5 w-full overflow-hidden rounded-full border-2 border-emerald-500"
-      role="progressbar"
-      aria-valuenow={done + failed}
-      aria-valuemax={total}
-    >
-      <div className="bg-black transition-all" style={{ width: `${pct(done)}%` }} />
-      <div className="bg-rose-500 transition-all" style={{ width: `${pct(failed)}%` }} />
-    </div>
-  );
-}

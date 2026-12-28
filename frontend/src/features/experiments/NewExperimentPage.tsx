@@ -23,6 +23,7 @@ import {
   useCreateExperiment,
   useDatasets,
   useEvaluators,
+  useJudges,
   useInferenceConfigs,
   useModels,
   usePrompts,
@@ -57,6 +58,7 @@ export function NewExperimentPage() {
   const models = useModels();
   const configs = useInferenceConfigs();
   const evaluators = useEvaluators();
+  const judges = useJudges();
   const create = useCreateExperiment();
   const fits = useConfigFits();
   const qc = useQueryClient();
@@ -509,7 +511,16 @@ export function NewExperimentPage() {
               </Field>
               <Field label="Evaluator">
                 <Select className={`${inputClass} w-full`} value={evaluator} onChange={(e) => setEvaluator(e.target.value)}>
-                  {evaluators.data?.map((ev) => <option key={ev.name} value={ev.name}>{ev.name} v{ev.version}</option>)}
+                  <optgroup label="Built-in">
+                    {evaluators.data?.map((ev) => <option key={ev.name} value={ev.name}>{ev.name} v{ev.version}</option>)}
+                  </optgroup>
+                  {!!judges.data?.length && (
+                    <optgroup label="LLM judges">
+                      {judges.data.map((j) => (
+                        <option key={j.id} value={`judge:${j.slug}`}>{j.name} v{j.versions[0]?.version ?? 1}</option>
+                      ))}
+                    </optgroup>
+                  )}
                 </Select>
               </Field>
             </div>

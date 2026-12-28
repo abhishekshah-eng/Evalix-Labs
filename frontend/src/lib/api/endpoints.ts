@@ -2,6 +2,8 @@
 
 import { API_BASE, apiFetch } from "./client";
 import type {
+  JudgeEstimate,
+  JudgeTrial,
   Judge,
   JudgeDetails,
   JudgeRenderOut,
@@ -286,6 +288,12 @@ export const runsApi = {
   evaluations: (id: UUID) => apiFetch<EvaluationRun[]>(`/runs/${id}/evaluations`),
   rescore: (id: UUID, evaluator?: string) =>
     apiFetch<EvaluationRun>(`/runs/${id}/evaluations`, { method: "POST", body: { evaluator } }),
+  estimateJudge: (id: UUID, evaluator: string) =>
+    apiFetch<JudgeEstimate>(`/runs/${id}/evaluations/estimate`, { query: { evaluator } }),
+  tryJudge: (id: UUID, evaluator: string, limit = 5) =>
+    apiFetch<JudgeTrial>(`/runs/${id}/evaluations/try`, { method: "POST", body: { evaluator, limit } }),
+  resumeEvaluation: (evaluationId: UUID) =>
+    apiFetch<EvaluationRun>(`/evaluations/${evaluationId}/resume`, { method: "POST" }),
 };
 
 export const evaluationApi = {

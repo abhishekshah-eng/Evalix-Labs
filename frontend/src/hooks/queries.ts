@@ -291,6 +291,13 @@ export function useRescore(runId: UUID) {
     onSuccess: () => qc.invalidateQueries({ queryKey: ["runs", runId] }),
   });
 }
+/** The run's evaluations, newest first; polls while one is scoring. */
+export const useEvaluations = (runId: UUID) =>
+  useQuery({
+    queryKey: ["runs", runId, "evaluations"],
+    queryFn: () => runsApi.evaluations(runId),
+    refetchInterval: (q) => (q.state.data?.some((e) => e.status === "pending" || e.status === "running") ? 2500 : false),
+  });
 
 // ---- external benchmark scores ---------------------------------------------------------------
 const ext = {

@@ -20,6 +20,7 @@ import { ReloadButton } from "@/components/ui/ReloadButton";
 import { Select } from "@/components/ui/Select";
 import { EmptyState, ErrorState, Spinner } from "@/components/ui/States";
 import { Tabs } from "@/components/ui/Tabs";
+import { Toggle } from "@/components/ui/Toggle";
 import { ConfigSummary } from "@/features/configs/ConfigSummary";
 import { TASK_LABEL, taskLabel } from "@/features/datasets/taskTypes";
 import { DeleteButton, InTrashBanner } from "@/features/trash/TrashActions";
@@ -51,6 +52,7 @@ type Form = {
   verdict: JudgeVerdict;
   deployment_id: string;
   inference_config_id: string;
+  send_images: boolean;
   notes: string;
 };
 
@@ -65,6 +67,7 @@ const EMPTY: Form = {
   verdict: PASS_FAIL,
   deployment_id: "",
   inference_config_id: "",
+  send_images: false,
   notes: "",
 };
 // Variables every judge prompt gets, besides the record's own input fields.
@@ -79,6 +82,7 @@ const fromJudge = (j: Judge, v: JudgeVersion | undefined): Form => ({
   verdict: v?.verdict ?? PASS_FAIL,
   deployment_id: v?.deployment_id ?? "",
   inference_config_id: v?.inference_config_id ?? "",
+  send_images: v?.send_images ?? false,
   notes: "",
 });
 
@@ -88,6 +92,7 @@ const text = (f: Form): JudgeText => ({
   verdict: f.verdict,
   deployment_id: f.deployment_id || null,
   inference_config_id: f.inference_config_id || null,
+  send_images: f.send_images,
   notes: f.notes,
 });
 
@@ -469,6 +474,20 @@ export function JudgeEditorPage() {
                   />
                 </div>
               )}
+              <div className="sm:col-span-2">
+                <Toggle
+                  checked={form.send_images}
+                  onChange={(v) => set("send_images", v)}
+                  label={
+                    <span>
+                      Show the judge the record's images
+                      <span className="ml-1.5 text-xs text-stone-500">
+                        Off by default: comparing an answer with its reference rarely needs them, and images add cost.
+                      </span>
+                    </span>
+                  }
+                />
+              </div>
               {dep && !dep.d.credential_configured && (
                 <p className="text-xs text-amber-700 sm:col-span-2">
                   {dep.model.display_name} has no API key yet: add it on the{" "}
