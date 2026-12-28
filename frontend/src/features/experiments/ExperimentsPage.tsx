@@ -561,32 +561,27 @@ function RunTableRow({
   );
 }
 
-/** Outlined track with a green fill, red for failed items after it. */
-function HollowProgress({
-  total,
-  done,
-  failed,
-}: {
-  total: number;
-  done: number;
-  failed: number;
-}) {
+/** Thin light outline with a black fill and an upright tick where the fill ends; failed items in red. */
+function HollowProgress({ total, done, failed }: { total: number; done: number; failed: number }) {
   const pct = (n: number) => (total ? Math.min(100, (n / total) * 100) : 0);
+  const end = pct(done + failed);
   return (
     <div
-      className="flex h-3.5 w-full overflow-hidden rounded-full border-2 border-emerald-500 bg-black p-[3px]"
+      className="relative py-1"
       role="progressbar"
       aria-valuenow={done + failed}
       aria-valuemax={total}
     >
-      <div
-        className="rounded-full bg-emerald-500 transition-all"
-        style={{ width: `${pct(done)}%` }}
-      />
-      <div
-        className="rounded-full bg-rose-500 transition-all"
-        style={{ width: `${pct(failed)}%` }}
-      />
+      <div className="flex h-2.5 w-full overflow-hidden rounded-full border-2 border-[#b6c2cc]">
+        <div className="bg-black transition-all" style={{ width: `${pct(done)}%` }} />
+        <div className="bg-rose-500 transition-all" style={{ width: `${pct(failed)}%` }} />
+      </div>
+      {end > 0 && (
+        <span
+          className="absolute top-0 h-[1.125rem] w-0.5 -translate-x-1/2 bg-stone-900 transition-all"
+          style={{ left: `${end}%` }}
+        />
+      )}
     </div>
   );
 }
