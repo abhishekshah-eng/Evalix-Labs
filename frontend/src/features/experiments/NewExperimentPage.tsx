@@ -14,6 +14,7 @@ import { ModelLogo } from "@/components/ui/ModelLogo";
 import { ProviderLogo, adapterName } from "@/components/ui/ProviderLogo";
 import { flash } from "@/components/ui/Flash";
 import { Select } from "@/components/ui/Select";
+import { versionName } from "@/features/evaluators/verdict";
 import { ConfigSummary } from "@/features/configs/ConfigSummary";
 import { CollectionPicker, latestReady, type Selection } from "@/features/experiments/CollectionPicker";
 import { benchmarksApi, experimentsApi } from "@/lib/api/endpoints";
@@ -517,7 +518,7 @@ export function NewExperimentPage() {
                   {!!judges.data?.length && (
                     <optgroup label="LLM judges">
                       {judges.data.map((j) => (
-                        <option key={j.id} value={`judge:${j.slug}`}>{j.name} v{j.versions[0]?.version ?? 1}</option>
+                        <option key={j.id} value={`judge:${j.slug}`}>{versionName(j.name, j.versions[0]?.version ?? 1)}</option>
                       ))}
                     </optgroup>
                   )}

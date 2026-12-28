@@ -9,6 +9,7 @@ import { Dialog } from "@/components/ui/Dialog";
 import { Field, inputClass } from "@/components/ui/Field";
 import { Select } from "@/components/ui/Select";
 import { Spinner } from "@/components/ui/States";
+import { versionName } from "@/features/evaluators/verdict";
 import { useEvaluators, useJudges, useRescore } from "@/hooks/queries";
 import { runsApi } from "@/lib/api/endpoints";
 import type { JudgeTrialRow, UUID } from "@/lib/api/types";
@@ -90,7 +91,7 @@ export function ScoreDialog({
                     value={`judge:${j.slug}`}
                     data-hint={`v${j.versions[0]?.version ?? 1}`}
                   >
-                    {j.name}
+                    {versionName(j.name, j.versions[0]?.version ?? 1)}
                   </option>
                 ))}
               </optgroup>

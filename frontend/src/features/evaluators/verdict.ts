@@ -25,3 +25,7 @@ export const defaultTemplate = (v: JudgeVerdict) => `## Task given to the model
 
 Compare the model's answer with the reference. Reply with only this JSON object:
 ${replyFormat(v)}`;
+
+/** "POD field judge" for v1, "POD field judge [v2]" after that. */
+export const versionName = (name: string, version: number) =>
+  version > 1 ? `${name} [v${version}]` : name;
