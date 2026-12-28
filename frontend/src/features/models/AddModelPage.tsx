@@ -1,9 +1,10 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import clsx from "clsx";
-import { ArrowUpRight, Check, CircleAlert, Eye, EyeOff, KeyRound, Lock, PlugZap, RefreshCw } from "lucide-react";
+import { ArrowUpRight, Check, Eye, EyeOff, KeyRound, Lock, PlugZap, RefreshCw } from "lucide-react";
 import { type ReactNode, useEffect, useMemo, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 
+import { Banner } from "@/components/ui/Banner";
 import { Button } from "@/components/ui/Button";
 import { Card, CardHeader } from "@/components/ui/Card";
 import { Field, inputClass } from "@/components/ui/Field";
@@ -11,6 +12,7 @@ import { PageHeader } from "@/components/ui/PageHeader";
 import { ProviderLogo } from "@/components/ui/ProviderLogo";
 import { ErrorState, Spinner } from "@/components/ui/States";
 import { Tabs } from "@/components/ui/Tabs";
+import { flash } from "@/components/ui/Flash";
 import { queryKeys, useProviders } from "@/hooks/queries";
 import { ApiError } from "@/lib/api/client";
 import { registryApi } from "@/lib/api/endpoints";
@@ -212,6 +214,7 @@ function ConfigureForm({ provider }: { provider: ProviderInfo }) {
       }),
     onSuccess: (m) => {
       void qc.invalidateQueries({ queryKey: queryKeys.models });
+      flash({ title: `Added ${m.display_name}`, body: "Next: create a config for it, then run a benchmark.", path: `/models/${m.slug}` });
       navigate(`/models/${m.slug}`);
     },
   });
@@ -453,7 +456,16 @@ function ConfigureForm({ provider }: { provider: ProviderInfo }) {
               )}
             </div>
             {(tested || testConn.error) && (
-              <TestResult result={tested} error={testConn.error ? errorText(testConn.error) : null} />
+              <div className="border-t border-line px-5 py-4">
+                <TestResult
+                  result={tested}
+                  error={testConn.error ? errorText(testConn.error) : null}
+                  onDismiss={() => {
+                    setTest(null);
+                    testConn.reset();
+                  }}
+                />
+              </div>
             )}
           </Card>
         </section>
@@ -584,56 +596,50 @@ function Row({ label, value, mono }: { label: string; value: ReactNode; mono?: b
   );
 }
 
-function TestResult({ result, error }: { result: ConnectionTest | null; error: string | null }) {
+function TestResult({
+  result,
+  error,
+  onDismiss,
+}: {
+  result: ConnectionTest | null;
+  error: string | null;
+  onDismiss: () => void;
+}) {
   if (error || (result && !result.ok)) {
     return (
-      <div className="flex gap-3 border-t border-rose-200 bg-rose-50/70 px-5 py-4 text-sm">
-        <CircleAlert className="mt-0.5 h-4 w-4 shrink-0 text-rose-600" />
-        <div className="min-w-0">
-          <div className="font-medium text-rose-800">
+      <Banner
+        tone="error"
+        title={
+          <>
             Connection failed
             {result?.code && <span className="ml-2 font-mono text-xs font-normal">{result.code}</span>}
-          </div>
-          <p className="mt-0.5 break-words text-rose-700">{error ?? result?.message}</p>
-        </div>
-      </div>
+          </>
+        }
+        onDismiss={onDismiss}
+      >
+        <span className="break-words">{error ?? result?.message}</span>
+      </Banner>
     );
   }
   if (!result) return null;
+  const facts = [
+    result.model_version && <span className="font-mono">{result.model_version}</span>,
+    result.server?.engine &&
+      `${result.server.engine}${result.server.version ? ` ${result.server.version}` : ""}${result.server.healthy ? " · healthy" : ""}`,
+    result.reply ? `replied “${result.reply}”` : `empty reply (${result.finish_reason})`,
+    (result.input_tokens != null || result.output_tokens != null) &&
+      `${result.input_tokens ?? "—"} in · ${result.output_tokens ?? "—"} out tokens`,
+  ].filter(Boolean);
   return (
-    <div className="flex gap-3 border-t border-emerald-200 bg-emerald-50/70 px-5 py-4 text-sm">
-      <Check className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" />
-      <div className="min-w-0 flex-1">
-        <div className="font-medium text-emerald-800">Connected · {result.latency_ms.toLocaleString()} ms</div>
-        <dl className="mt-1 grid grid-cols-[auto_1fr] gap-x-4 gap-y-0.5 text-xs text-emerald-900/80">
-          {result.model_version && (
-            <>
-              <dt>Model</dt>
-              <dd className="font-mono">{result.model_version}</dd>
-            </>
-          )}
-          {result.server?.engine && (
-            <>
-              <dt>Server</dt>
-              <dd>
-                {result.server.engine}
-                {result.server.version ? ` ${result.server.version}` : ""}
-                {result.server.healthy ? " · healthy" : ""}
-              </dd>
-            </>
-          )}
-          <dt>Reply</dt>
-          <dd className="truncate font-mono">{result.reply ? `“${result.reply}”` : `(empty · ${result.finish_reason})`}</dd>
-          {(result.input_tokens != null || result.output_tokens != null) && (
-            <>
-              <dt>Tokens</dt>
-              <dd className="tabular-nums">
-                {result.input_tokens ?? "—"} in · {result.output_tokens ?? "—"} out
-              </dd>
-            </>
-          )}
-        </dl>
-      </div>
-    </div>
+    <Banner tone="success" title={`Connected in ${result.latency_ms.toLocaleString()} ms`} onDismiss={onDismiss}>
+      <span className="flex flex-wrap gap-x-2">
+        {facts.map((f, k) => (
+          <span key={k}>
+            {k > 0 && <span className="mr-2 opacity-50">·</span>}
+            {f}
+          </span>
+        ))}
+      </span>
+    </Banner>
   );
 }
