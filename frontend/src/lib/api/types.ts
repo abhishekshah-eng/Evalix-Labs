@@ -973,3 +973,264 @@ export interface ManualScoreIn {
   as_of?: string;
   notes?: string;
 }
+
+// ---- GPU machines ----
+
+export type CheckStepStatus = "pass" | "warn" | "fail" | "skip";
+
+export interface CheckStep {
+  id: string;
+  label: string;
+  severity: "required" | "warning" | "info";
+  status: CheckStepStatus;
+  summary: string;
+  fix: string;
+  data: Record<string, unknown>;
+}
+
+export interface MachineCheck {
+  id: UUID;
+  machine_id: UUID;
+  status: "queued" | "running" | "completed" | "failed";
+  result: "ready" | "warning" | "unusable" | null;
+  steps: CheckStep[];
+  error: string | null;
+  created_at: string;
+  started_at: string | null;
+  finished_at: string | null;
+}
+
+export interface AcceleratorDevice {
+  index: number;
+  name: string;
+  uuid?: string;
+  memory_total?: number | null;
+  memory_used?: number | null;
+  memory_free?: number | null;
+  driver?: string;
+  compute_capability?: number | null;
+  arch?: string | null;
+  utilization?: number | null;
+  features: string[];
+}
+
+export interface AcceleratorFamily {
+  id: string;
+  label: string;
+  fallback: boolean;
+  devices: AcceleratorDevice[];
+}
+
+export interface VllmInstall {
+  method: "docker" | "python";
+  version: string;
+  tag?: string;
+  image?: string;
+  python?: string;
+  size?: string | null;
+}
+
+export interface VllmServer {
+  kind: "docker" | "process";
+  id: string;
+  image?: string;
+  command?: string;
+  ports: string;
+  name?: string;
+}
+
+export interface InstallMethodFact {
+  id: string;
+  label: string;
+  available: boolean;
+  missing: string[];
+}
+
+export interface MachineFacts {
+  accelerators?: AcceleratorFamily[];
+  runtimes?: { accelerator: string; label: string; version: string | null; ok: boolean; text: string }[];
+  device_count?: number;
+  memory_per_device?: number | null;
+  accelerator_memory_total?: number | null;
+  accelerator_memory_free?: number | null;
+  os?: string;
+  kernel?: string;
+  cpu_model?: string | null;
+  cpu_threads?: number | null;
+  memory_total?: number;
+  memory_free?: number;
+  disk_total?: number;
+  disk_free?: number;
+  disk_mount?: string;
+  python?: string | null;
+  uv?: string | null;
+  version?: string;
+  vllm_installs?: VllmInstall[];
+  servers?: VllmServer[];
+  install_methods?: InstallMethodFact[];
+  recommended_install?: string | null;
+}
+
+export type MachineStatus = "new" | "checking" | "ready" | "warning" | "unusable" | "unreachable";
+
+export interface GpuMachine {
+  id: UUID;
+  name: string;
+  host: string;
+  port: number;
+  username: string;
+  auth_method: "key" | "password";
+  credential_hint: string | null;
+  key_fingerprint: string | null;
+  host_key_fingerprint: string;
+  workspace: string;
+  status: MachineStatus;
+  facts: MachineFacts;
+  last_checked_at: string | null;
+  created_at: string;
+  latest_check: MachineCheck | null;
+}
+
+export interface HostKey {
+  public_key: string;
+  fingerprint: string;
+  algorithm: string;
+}
+
+export interface MachineCreate {
+  name: string;
+  host: string;
+  port: number;
+  username: string;
+  auth_method: "key" | "password";
+  private_key?: string;
+  passphrase?: string;
+  password?: string;
+  host_key: string;
+  workspace?: string;
+}
+
+export interface GpuSettings {
+  ssh_port: number;
+  username: string;
+  workspace: string;
+  auth_methods: ("key" | "password")[];
+  accelerators: { id: string; label: string; fallback: boolean; vendor: string }[];
+  install_methods: { id: string; label: string; requires: string[] }[];
+  checks: { id: string; label: string; section: "machine" | "serving" }[];
+  cpu_vendors: Record<string, string>;
+}
+
+export type InstallStatus = "queued" | "running" | "completed" | "failed" | "cancelling" | "cancelled" | "removed";
+
+export interface VllmInstallJob {
+  id: UUID;
+  machine_id: UUID;
+  method: "docker" | "python";
+  accelerator: string;
+  version: string;
+  target: string;
+  status: InstallStatus;
+  error: string | null;
+  created_at: string;
+  started_at: string | null;
+  finished_at: string | null;
+}
+
+export interface VllmInstallDetail extends VllmInstallJob {
+  log: string;
+}
+
+export interface InstallMethodOption {
+  id: "docker" | "python";
+  label: string;
+  available: boolean;
+  missing: string[];
+  recommended: boolean;
+  target: string | null;
+  versions: { version: string; tag: string; published: string | null }[];
+  versions_error: string | null;
+}
+
+export interface InstallOptions {
+  accelerator: { id: string; label: string };
+  methods: InstallMethodOption[];
+}
+
+export type ModelFileStatus = "queued" | "downloading" | "verifying" | "ready" | "failed" | "cancelling" | "cancelled" | "removed";
+
+export interface MachineModel {
+  id: UUID;
+  machine_id: UUID;
+  source: "huggingface" | "path";
+  repo_id: string | null;
+  revision: string | null;
+  commit_sha: string | null;
+  path: string;
+  status: ModelFileStatus;
+  total_bytes: number | null;
+  done_bytes: number | null;
+  info: {
+    architectures?: string[];
+    weight_format?: string;
+    license?: string | null;
+    gated?: boolean | string;
+    parameters?: number | null;
+    pipeline_tag?: string | null;
+  };
+  error: string | null;
+  created_at: string;
+  started_at: string | null;
+  finished_at: string | null;
+}
+
+export interface MachineModelDetail extends MachineModel {
+  files: { name: string; size: number; sha256?: string | null }[];
+  config: Record<string, unknown> | null;
+  log: string;
+}
+
+export interface HubSearchResult {
+  repo_id: string;
+  downloads: number | null;
+  pipeline_tag: string | null;
+}
+
+export interface HubLookup {
+  repo_id: string;
+  revision: string;
+  sha: string;
+  gated: boolean | string;
+  access: boolean;
+  private: boolean;
+  license: string | null;
+  pipeline_tag: string | null;
+  architectures: string[];
+  parameters: number | null;
+  files: { name: string; size: number; sha256: string | null }[];
+  total_bytes: number;
+  weight_format: string;
+  warnings: string[];
+  path: string;
+  disk_free: number | null;
+  fits_disk: boolean;
+  already: string | null;
+  last_modified: string | null;
+}
+
+export interface FoundModelFolder {
+  path: string;
+  size: number | null;
+  weight_files: number;
+  architecture: string | null;
+  repo_id: string | null;
+  commit: string | null;
+  by_frontierlm: boolean;
+  added: string | null;
+}
+
+export interface HfTokenStatus {
+  source: "saved" | "environment" | null;
+  hint: string | null;
+  user?: string;
+}

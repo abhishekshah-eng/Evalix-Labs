@@ -14,6 +14,7 @@ from frontierlm.modules.external_scores.models import (
     ExternalSource,
     ExternalSyncRun,
 )
+from frontierlm.modules.gpu.models import GpuMachine, MachineCheckRun, MachineModel, VllmInstall
 from frontierlm.modules.inference.models import InferenceAttempt, InferenceJob, InferenceResult
 from frontierlm.modules.inference_configs.models import InferenceConfig
 from frontierlm.modules.prompts.models import PromptTemplate, PromptVersion
@@ -38,13 +39,17 @@ __all__ = [
     "ExternalScore",
     "ExternalSource",
     "ExternalSyncRun",
+    "GpuMachine",
     "InferenceAttempt",
     "InferenceConfig",
     "InferenceJob",
     "InferenceResult",
+    "MachineCheckRun",
+    "MachineModel",
     "Model",
     "PromptTemplate",
     "PromptVersion",
     "Run",
     "SampleScore",
+    "VllmInstall",
 ]

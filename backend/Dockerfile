@@ -17,6 +17,7 @@ COPY . .
 # Versioned inference configs (build context "configs", see docker-compose.yml).
 COPY --from=configs inference /app/configs/inference
 COPY --from=configs external /app/configs/external
+COPY --from=configs gpu /app/configs/gpu
 RUN pip install --no-deps . \
     && useradd --create-home --uid 1000 app
 USER app
