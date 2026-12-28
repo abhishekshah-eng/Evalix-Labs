@@ -144,6 +144,8 @@ class AzureOpenAIAdapter(OpenAICompatibleAdapter):
     ``provider_model_id`` the Azure deployment name, ``settings.api_version`` the API version.
     """
 
+    options_key = "openai_compatible"
+
     name = "azure_openai"
     requires_api_key = True
 

@@ -117,7 +117,7 @@ class JobExecutor:
                 settings=dep.get("settings") or {},
             ),
             params=entry["inference_config"]["params"],
-            options=(entry["inference_config"].get("provider_options") or {}).get(dep["adapter"], {}),
+            options=ADAPTERS[dep["adapter"]].options_from(entry["inference_config"].get("provider_options")),
             max_attempts=int(manifest["protocol"].get("max_attempts", self.settings.job_max_attempts)),
             input_price_per_mtok=entry["model"].get("input_price_per_mtok"),
             output_price_per_mtok=entry["model"].get("output_price_per_mtok"),
