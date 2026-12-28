@@ -9,6 +9,7 @@ Templates get the sample's ``input`` fields at top level (e.g. ``question``, ``c
 
 from __future__ import annotations
 
+import json
 from dataclasses import dataclass, field
 from typing import Any
 
@@ -22,6 +23,8 @@ LETTERS = "ABCDEFGHIJ"
 _env = SandboxedEnvironment(
     undefined=StrictUndefined, keep_trailing_newline=False, trim_blocks=False, autoescape=False
 )
+# ``{{ x | json }}``: readable JSON (tojson escapes <, > and & for HTML).
+_env.filters["json"] = lambda v, indent=2: json.dumps(v, ensure_ascii=False, indent=indent)
 
 
 @dataclass(frozen=True, slots=True)
