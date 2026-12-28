@@ -269,3 +269,37 @@ async def test_a_second_copy_of_the_same_evaluation_does_not_grade_twice(maker) 
         )
         assert n == 4
     assert sorted(CALLS) == ["A", "B", "X"]  # each answer graded once
+
+
+async def test_setting_prices_fills_in_missing_costs(maker) -> None:  # type: ignore[no-untyped-def]
+    from decimal import Decimal
+
+    from evalix.modules.registry.pricing import PricesUpdate, set_prices
+
+    run_id, name = await _setup(maker)
+    async with maker() as s:  # the model starts without prices, as Gemini did
+        await s.execute(text("UPDATE models SET input_price_per_mtok = NULL, output_price_per_mtok = NULL"))
+        await s.execute(
+            text(
+                "UPDATE inference_results SET input_tokens = 1000, output_tokens = 200,"
+                " reasoning_tokens = 300"
+            )
+        )
+        await s.commit()
+    eid = await _evaluate(maker, run_id, name)
+    await judge_eval.JudgeEvaluation(eid, run_id).run()
+    async with maker() as s:
+        er = await s.get(EvaluationRun, eid)
+        assert er.metrics["judge"]["cost_usd"] is None
+        model = await s.scalar(select(Model).join(Run, Run.model_id == Model.id).where(Run.id == run_id))
+        out = await set_prices(
+            s, model, PricesUpdate(input_price_per_mtok=Decimal("1.25"), output_price_per_mtok=Decimal("10"))
+        )
+        assert out.results_filled == 3 and out.judge_calls_filled == 3
+    async with maker() as s:
+        costs = (
+            await s.scalars(select(InferenceResult.cost_usd).where(InferenceResult.run_id == run_id))
+        ).all()
+        assert all(c == Decimal("0.00625") for c in costs), costs  # 1000 × 1.25 + (200 + 300) × 10, per 1M
+        er = await s.get(EvaluationRun, eid)
+        assert er.metrics["judge"]["cost_usd"] == pytest.approx(3 * (10 * 1.25 + 5 * 10) / 1e6)

@@ -7,6 +7,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from evalix.db.session import get_session
 from evalix.modules.registry import providers
+from evalix.modules.registry.pricing import PricesOut, PricesUpdate, set_prices
 from evalix.modules.registry.schemas import (
     DeploymentCreate,
     DeploymentOut,
@@ -31,6 +32,13 @@ async def create_model(body: ModelCreate, session: AsyncSession = Depends(get_se
 @router.get("/models/{slug}", response_model=ModelOut)
 async def get_model(slug: str, session: AsyncSession = Depends(get_session)):
     return model_out(await RegistryService(session).get_model(slug))
+
+
+@router.put("/models/{slug}/prices", response_model=PricesOut)
+async def update_prices(slug: str, body: PricesUpdate, session: AsyncSession = Depends(get_session)):
+    """Set a model's prices. With backfill, past calls without a cost get one from their stored tokens."""
+    model = await RegistryService(session).get_model(slug)
+    return await set_prices(session, model, body)
 
 
 @router.get("/deployments", response_model=list[DeploymentOut])
