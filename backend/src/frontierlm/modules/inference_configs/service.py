@@ -5,7 +5,7 @@ from __future__ import annotations
 import uuid
 from dataclasses import dataclass
 
-from sqlalchemy import select
+from sqlalchemy import distinct, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from frontierlm.core.errors import ConflictError, NotFoundError
@@ -116,6 +116,55 @@ class InferenceConfigService:
         await self.session.flush()
         log.info("inference_config.registered", config_key=spec.id, version=cfg.version, source=source)
         return RegisterResult(config=await self.get(cfg.id), created=True)
+
+    async def usage(self, config_ids: list[uuid.UUID]) -> dict[uuid.UUID, int]:
+        """How many experiments ran each config version."""
+        from frontierlm.modules.experiments.models import Run  # experiments imports this module
+
+        rows = await self.session.execute(
+            select(Run.inference_config_id, func.count(distinct(Run.experiment_id)))
+            .where(Run.inference_config_id.in_(config_ids))
+            .group_by(Run.inference_config_id)
+        )
+        return {cid: n for cid, n in rows.all()}
+
+    async def edit_version(self, config_key: str, version: int, yaml_text: str) -> InferenceConfig:
+        """Overwrite a version in place, allowed only while no experiment has used it."""
+        rows = await self.versions(config_key)
+        cfg = next((v for v in rows if v.version == version), None)
+        if cfg is None:
+            raise NotFoundError(f"{config_key} has no version {version}")
+        if cfg.deleted_at is not None:
+            raise ConflictError(f"Config '{config_key}' is in the Trash. Restore it first.")
+        used = (await self.usage([cfg.id])).get(cfg.id, 0)
+        if used:
+            raise ConflictError(
+                f"v{version} was used by {used} experiment{'s' if used != 1 else ''}, so it can't change; "
+                "save as a new version instead"
+            )
+        if cfg.source.startswith("repo:"):
+            raise ConflictError(
+                f"v{version} comes from configs/inference/{cfg.source[5:]}; "
+                "edit that file or save as a new version"
+            )
+        validated = await self.validate(yaml_text)
+        spec = validated.spec
+        if spec.id != config_key:
+            raise ConflictError(f"id must stay '{config_key}' when updating; to rename, create a new config")
+        clash = next((v for v in rows if v.checksum == validated.checksum and v.id != cfg.id), None)
+        if clash:
+            raise ConflictError(f"v{clash.version} already has exactly these settings")
+        cfg.model_id = validated.model.id
+        cfg.name = spec.name
+        cfg.description = spec.description
+        cfg.tags = spec.tags
+        cfg.params = spec.generation.model_dump(mode="json")
+        cfg.provider_options = spec.provider_options
+        cfg.yaml_source = yaml_text
+        cfg.checksum = validated.checksum
+        await self.session.flush()
+        log.info("inference_config.edited", config_key=config_key, version=version)
+        return await self.get(cfg.id)
 
     async def sync_documents(self, documents: list[tuple[str, str]]) -> list[SyncItem]:
         """Register ``(file_name, yaml_text)`` documents. Errors are reported per file."""

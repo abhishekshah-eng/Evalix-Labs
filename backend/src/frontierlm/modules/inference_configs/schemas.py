@@ -31,6 +31,7 @@ class InferenceConfigOut(ORMModel):
     checksum: str
     created_at: datetime
     deleted_at: datetime | None = None
+    experiments: int = Field(0, description="Experiments that ran this version; used versions are frozen")
     num_versions: int = 1
 
 

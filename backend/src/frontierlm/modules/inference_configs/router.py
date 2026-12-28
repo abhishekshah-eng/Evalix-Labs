@@ -83,6 +83,20 @@ async def editor_schema() -> dict:
 
 @router.get("/{config_key}", response_model=InferenceConfigDetail)
 async def get_config(config_key: str, session: AsyncSession = Depends(get_session)):
-    versions = await InferenceConfigService(session).versions(config_key)
+    svc = InferenceConfigService(session)
+    versions = await svc.versions(config_key)
+    used = await svc.usage([v.id for v in versions])
     outs = [_out(v, len(versions)) for v in versions]
+    for o in outs:
+        o.experiments = used.get(o.id, 0)
     return InferenceConfigDetail(latest=outs[0], versions=outs)
+
+
+@router.put("/{config_key}/versions/{version}", response_model=InferenceConfigOut)
+async def edit_version(
+    config_key: str, version: int, body: ConfigYaml, session: AsyncSession = Depends(get_session)
+):
+    """Change a version in place while no experiment has used it."""
+    svc = InferenceConfigService(session)
+    cfg = await svc.edit_version(config_key, version, body.yaml)
+    return _out(cfg, len(await svc.versions(config_key)))
