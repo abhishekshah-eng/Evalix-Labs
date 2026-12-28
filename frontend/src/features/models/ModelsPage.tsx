@@ -309,7 +309,7 @@ export function ModelsPage() {
                         </td>
                         <td className="rownum">{i + 1}</td>
                         <td>
-                          <IdCell id={m.id} />
+                          <IdCell id={d?.id ?? m.id} />
                         </td>
                         <td>
                           <ModelCell to={to} slug={m.slug} name={m.display_name} provider={m.provider} detail={m.model_type === "open_weight" ? "Open weight" : "Proprietary"} />
