@@ -14,6 +14,8 @@ import { ConfigEditorPage } from "@/features/configs/ConfigEditorPage";
 import { AddScorePage } from "@/features/external/AddScorePage";
 import { ConfigsPage } from "@/features/configs/ConfigsPage";
 import { CollectionPage } from "@/features/datasets/CollectionPage";
+import { EvaluatorsPage } from "@/features/evaluators/EvaluatorsPage";
+import { JudgeEditorPage } from "@/features/evaluators/JudgeEditorPage";
 import { PromptEditorPage } from "@/features/prompts/PromptEditorPage";
 import { PromptsPage } from "@/features/prompts/PromptsPage";
 import { DatasetDetailPage } from "@/features/datasets/DatasetDetailPage";
@@ -61,6 +63,9 @@ export const router = createBrowserRouter([
       { path: "/configs/new", element: <ConfigEditorPage /> },
       { path: "/configs/:key", element: <ConfigDetailPage /> },
       { path: "/configs/:key/edit", element: <ConfigEditorPage /> },
+      { path: "/evaluators", element: <EvaluatorsPage /> },
+      { path: "/evaluators/judges/new", element: <JudgeEditorPage key="new" /> },
+      { path: "/evaluators/judges/:slug", element: <JudgeEditorPage key="edit" /> },
       { path: "/prompts", element: <PromptsPage /> },
       { path: "/prompts/new", element: <PromptEditorPage key="new" /> },
       { path: "/prompts/:slug", element: <PromptEditorPage key="edit" /> },
