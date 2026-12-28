@@ -209,6 +209,10 @@ export const judgesApi = {
 export const registryApi = {
   models: () => apiFetch<Model[]>("/models"),
   model: (slug: string) => apiFetch<Model>(`/models/${slug}`),
+  setPrices: (
+    slug: string,
+    body: { input_price_per_mtok: number | null; output_price_per_mtok: number | null; backfill: boolean },
+  ) => apiFetch<{ results_filled: number; judge_calls_filled: number }>(`/models/${slug}/prices`, { method: "PUT", body }),
   providers: () => apiFetch<ProviderInfo[]>("/providers"),
   providerModels: (body: ProviderConnection) =>
     apiFetch<ProviderModel[]>("/providers/models", { method: "POST", body }),
