@@ -125,7 +125,13 @@ export function RunPage() {
             </Card>
             <Card className="lg:col-span-2">
               <CardHeader title="By subject" subtitle="Click a subject to inspect its samples" />
-              <SubjectBreakdown bySubset={metrics.by_subset} subsetCategory={subsetCategory} onSelect={selectSubset} />
+              <SubjectBreakdown
+                bySubset={metrics.by_subset}
+                subsetCategory={subsetCategory}
+                onSelect={selectSubset}
+                onReload={() => run.refetch()}
+                reloading={run.isFetching}
+              />
             </Card>
           </div>
         </>

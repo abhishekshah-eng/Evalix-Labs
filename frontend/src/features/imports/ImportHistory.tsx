@@ -34,6 +34,8 @@ export function ImportHistory() {
           setOffset(0);
         }}
         placeholder="Search imports by name or source"
+        onReload={() => imports.refetch()}
+        reloading={imports.isFetching}
         shortcut
       >
         <SelectControl

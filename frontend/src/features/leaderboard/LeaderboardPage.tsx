@@ -8,6 +8,7 @@ import { ModelLogo } from "@/components/ui/ModelLogo";
 import { Notice } from "@/components/ui/Notice";
 import { MetaLine, PageHeader } from "@/components/ui/PageHeader";
 import { ScoreValue } from "@/components/ui/ScoreValue";
+import { ReloadButton } from "@/components/ui/ReloadButton";
 import { SearchInput } from "@/components/ui/SearchInput";
 import { SortSelect } from "@/components/ui/SortSelect";
 import { ErrorState, Spinner } from "@/components/ui/States";
@@ -207,6 +208,7 @@ export function LeaderboardPage() {
         <div className="overflow-hidden rounded-lg border border-line bg-white">
           <div className="flex flex-wrap gap-3 p-5 pb-4">
             <SearchInput className="min-w-[16rem] flex-1" value={q} onChange={setQ} placeholder="Search models or providers" />
+            <ReloadButton size="lg" onReload={() => board.refetch()} busy={board.isFetching} />
             <SortSelect<Sort>
               value={sort}
               onChange={setSort}

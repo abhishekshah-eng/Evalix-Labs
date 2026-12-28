@@ -254,7 +254,14 @@ export function DatasetDetailPage() {
                 />
               )}
             </div>
-            <TableToolbar q={q} onQ={setQ} placeholder="Search question, text, reference or ID" shortcut>
+            <TableToolbar
+              q={q}
+              onQ={setQ}
+              placeholder="Search question, text, reference or ID"
+              shortcut
+              onReload={() => samples.refetch()}
+              reloading={samples.isFetching}
+            >
               {current && Object.keys(current.splits).length > 1 && (
                 <SelectControl
                   label="Split"
@@ -354,7 +361,13 @@ export function DatasetDetailPage() {
               <h2 className="text-base font-semibold tracking-tight">Versions</h2>
               <p className="mt-0.5 text-xs text-stone-500">Versions are immutable; identical content is never stored twice.</p>
             </div>
-            <TableToolbar q={versionQ} onQ={setVersionQ} placeholder="Search versions by number, checksum or revision" />
+            <TableToolbar
+              q={versionQ}
+              onQ={setVersionQ}
+              placeholder="Search versions by number, checksum or revision"
+              onReload={() => dataset.refetch()}
+              reloading={dataset.isFetching}
+            />
             <div className="overflow-x-auto">
               <table className="table-base">
                 <thead>

@@ -11,6 +11,7 @@ import { Button } from "@/components/ui/Button";
 import { Card, CardHeader } from "@/components/ui/Card";
 import { IdCell } from "@/components/ui/IdCell";
 import { PageHeader } from "@/components/ui/PageHeader";
+import { ReloadButton } from "@/components/ui/ReloadButton";
 import { StampCell } from "@/components/ui/StampCell";
 import { EmptyState, ErrorState, Spinner } from "@/components/ui/States";
 import { StatusBadge } from "@/components/ui/StatusBadge";
@@ -161,6 +162,7 @@ export function BenchmarkDetailPage() {
         <CardHeader
           title="Experiments"
           subtitle="Every time this benchmark was run, newest first."
+          actions={<ReloadButton size="sm" onReload={() => detail.refetch()} busy={detail.isFetching} />}
         />
         {experiments.length ? (
           <div className="overflow-x-auto">

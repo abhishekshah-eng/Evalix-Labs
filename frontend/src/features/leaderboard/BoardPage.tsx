@@ -62,7 +62,13 @@ export function BoardPage() {
             </label>
           }
         />
-        <TableToolbar q={q} onQ={setQ} placeholder="Search models, providers or experiments" />
+        <TableToolbar
+          q={q}
+          onQ={setQ}
+          placeholder="Search models, providers or experiments"
+          onReload={() => board.refetch()}
+          reloading={board.isFetching}
+        />
         <LeaderboardTable
           rows={board.data!.rows.filter((r) => matchesQuery(q, r.model.display_name, r.model.provider, r.model.slug, r.experiment_name))}
         />

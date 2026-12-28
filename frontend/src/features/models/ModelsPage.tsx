@@ -7,6 +7,7 @@ import { CheckRow, FilterPanel, FilterSection } from "@/components/ui/Filters";
 import { ModelLogo } from "@/components/ui/ModelLogo";
 import { ProviderLogo } from "@/components/ui/ProviderLogo";
 import { MetaLine, PageHeader } from "@/components/ui/PageHeader";
+import { ReloadButton } from "@/components/ui/ReloadButton";
 import { SearchInput } from "@/components/ui/SearchInput";
 import { SortSelect } from "@/components/ui/SortSelect";
 import { ErrorState, Spinner } from "@/components/ui/States";
@@ -254,6 +255,7 @@ export function ModelsPage() {
         <div className="overflow-hidden rounded-lg border border-line bg-white">
           <div className="flex flex-wrap gap-3 p-5 pb-4">
             <SearchInput className="min-w-[16rem] flex-1" value={q} onChange={setQ} placeholder="Search models, providers or families" />
+            <ReloadButton size="lg" onReload={() => models.refetch()} busy={models.isFetching} />
             <SortSelect<Sort>
               value={sort}
               onChange={setSort}

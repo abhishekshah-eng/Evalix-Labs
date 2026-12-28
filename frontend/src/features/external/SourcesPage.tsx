@@ -1,10 +1,12 @@
 import { ArrowUpRight, RefreshCw } from "lucide-react";
+import { useIsFetching, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
+import { ReloadButton } from "@/components/ui/ReloadButton";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { Pagination } from "@/components/ui/Pagination";
 import { EmptyState, ErrorState, Spinner } from "@/components/ui/States";
@@ -32,6 +34,8 @@ import { SourceKey } from "./SourceKey";
 type Tab = "sources" | "matching" | "benchmarks";
 
 export function SourcesPage() {
+  const qc = useQueryClient();
+  const fetchingExternal = useIsFetching({ queryKey: ["external"] }) > 0;
   const [params, setParams] = useSearchParams();
   const tab = (params.get("tab") as Tab) || "sources";
   const setTab = (t: Tab) => setParams(t === "sources" ? {} : { tab: t });
@@ -41,7 +45,7 @@ export function SourcesPage() {
         title="Benchmark sources"
         description="Where published benchmark results come from. Each source is a config file in configs/external/sources; the catalog of benchmarks and labs is configs/external/catalog.yaml."
       />
-      <div className="mb-4">
+      <div className="mb-4 flex items-center justify-between gap-3">
         <Tabs<Tab>
           value={tab}
           onChange={setTab}
@@ -50,6 +54,10 @@ export function SourcesPage() {
             { value: "matching", label: "Model matching" },
             { value: "benchmarks", label: "Benchmarks" },
           ]}
+        />
+        <ReloadButton
+          onReload={() => qc.invalidateQueries({ queryKey: ["external"] })}
+          busy={fetchingExternal}
         />
       </div>
       {tab === "sources" && <SourcesTab />}
