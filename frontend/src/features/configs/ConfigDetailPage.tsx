@@ -1,6 +1,6 @@
 import { Copy, Pencil, Plus } from "lucide-react";
 import { useState } from "react";
-import { Link, useParams } from "react-router-dom";
+import { Link, useParams, useSearchParams } from "react-router-dom";
 
 import { useCrumb } from "@/components/layout/crumbs";
 import { Badge } from "@/components/ui/Badge";
@@ -20,7 +20,8 @@ import { ConfigSummary } from "./ConfigSummary";
 export function ConfigDetailPage() {
   const { key = "" } = useParams();
   const { data, isLoading, error } = useInferenceConfig(key);
-  const [version, setVersion] = useState<number | null>(null);
+  const [params] = useSearchParams();
+  const [version, setVersion] = useState<number | null>(Number(params.get("v")) || null);
   useCrumb(key);
 
   if (isLoading) return <Spinner />;
