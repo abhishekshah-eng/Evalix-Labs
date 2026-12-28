@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from "react";
 import { Navigate, useNavigate, useSearchParams } from "react-router-dom";
 
+import { BrandLockup } from "@/components/brand/Brand";
 import { Banner } from "@/components/ui/Banner";
 import { Button } from "@/components/ui/Button";
 import { Field, inputClass } from "@/components/ui/Field";
@@ -46,7 +47,7 @@ export function LoginPage() {
     dismiss();
     const domain = email.trim().toLowerCase().split("@")[1] ?? "";
     if (domains.length && !domains.includes(domain)) {
-      setLocalError(`Only ${allowed} accounts can sign in to FrontierLM.`);
+      setLocalError(`Only ${allowed} accounts can sign in to Evalix Labs.`);
       return;
     }
     signIn.mutate(
@@ -56,17 +57,14 @@ export function LoginPage() {
   };
 
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center bg-canvas px-4 py-12">
-      <div className="mb-8 flex items-center gap-2.5">
-        <span className="flex h-9 w-9 items-center justify-center rounded-md border border-stone-300 bg-white font-mono text-sm font-semibold text-brand-700">
-          [f]
-        </span>
-        <span className="text-xl font-semibold tracking-tight text-stone-900">
-          FrontierLM
-        </span>
-      </div>
+    <div className="relative flex min-h-screen flex-col items-center justify-center overflow-hidden bg-canvas px-4 py-12">
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 bg-[url('/brand/evalix-bg.svg')] bg-cover bg-center dark:opacity-70"
+      />
+      <BrandLockup size="lg" className="relative mb-10" />
 
-      <div className="w-full max-w-sm space-y-4">
+      <div className="relative w-full max-w-sm space-y-4">
         {error && (
           <Banner tone="error" title="Couldn't sign in" onDismiss={dismiss}>
             {error}

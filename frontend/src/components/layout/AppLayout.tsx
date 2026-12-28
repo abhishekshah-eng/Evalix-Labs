@@ -3,6 +3,7 @@ import { BookOpen, ChevronDown, FlaskConical, Menu, Moon, Search, Sun } from "lu
 import { useEffect, useRef, useState } from "react";
 import { Link, NavLink, Outlet, useLocation } from "react-router-dom";
 
+import { BrandLockup } from "@/components/brand/Brand";
 import { FlashBar } from "@/components/ui/Flash";
 import { CompareTray } from "@/features/compare/CompareTray";
 import { useTheme } from "@/hooks/useTheme";
@@ -14,11 +15,8 @@ import { MORE_NAV, NAV } from "./nav";
 
 function Logo() {
   return (
-    <Link to="/" className="flex items-center gap-2.5">
-      <span className="flex h-7 w-7 items-center justify-center rounded border border-stone-300 bg-white font-mono text-[11px] font-semibold text-brand-700">
-        [f]
-      </span>
-      <span className="text-[15px] font-semibold tracking-tight text-stone-900">FrontierLM</span>
+    <Link to="/" aria-label="Evalix Labs home">
+      <BrandLockup />
     </Link>
   );
 }
@@ -91,11 +89,12 @@ export function AppLayout() {
           <div className="ml-auto flex items-center gap-2">
             <button
               onClick={() => setPaletteOpen(true)}
-              className="hidden h-10 w-44 items-center gap-2 rounded-md border border-stone-300 bg-white px-3 text-sm text-stone-600 hover:border-stone-400 sm:flex"
+              aria-label="Search"
+              className="hidden h-10 w-10 items-center justify-center gap-2 rounded-md border border-stone-300 bg-white text-sm text-stone-600 hover:border-stone-400 sm:flex min-[1400px]:w-44 min-[1400px]:justify-start min-[1400px]:px-3"
             >
               <Search className="h-4 w-4" />
-              <span className="flex-1 text-left">Search</span>
-              <span className="kbd">Ctrl K</span>
+              <span className="hidden flex-1 text-left min-[1400px]:inline">Search</span>
+              <span className="kbd hidden min-[1400px]:inline">Ctrl K</span>
             </button>
             <ThemeToggle />
             <Link
@@ -136,7 +135,7 @@ export function AppLayout() {
 
       <footer className="border-t border-line">
         <div className="mx-auto flex max-w-[1240px] flex-wrap items-center justify-between gap-3 px-5 py-6 text-xs text-stone-500">
-          <span>FrontierLM · reproducible benchmarks for API and GPU-hosted models</span>
+          <span>Evalix Labs · reproducible benchmarks for API and GPU-hosted models</span>
           <span>Scores are never interpolated · every result links to its frozen manifest</span>
         </div>
       </footer>
