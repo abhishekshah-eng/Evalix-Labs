@@ -485,6 +485,8 @@ export interface InferenceConfig {
   created_at: string;
   num_versions: number;
   deleted_at?: string | null;
+  /** Stable id of the config: its v1's id. */
+  config_uid?: UUID | null;
   /** When v1 was created (list responses only). */
   first_created_at?: string | null;
   /** Experiments that ran this version; a used version can't change. */
@@ -783,6 +785,7 @@ export interface LeaderboardRow {
 }
 
 export interface BenchmarkInfo {
+  id: UUID;
   slug: string;
   name: string;
   description: string;

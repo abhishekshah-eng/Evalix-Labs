@@ -6,6 +6,7 @@ import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { Badge } from "@/components/ui/Badge";
 import { buttonClass } from "@/components/ui/Button";
 import { Dialog } from "@/components/ui/Dialog";
+import { IdCell } from "@/components/ui/IdCell";
 import { CheckRow, FilterPanel, FilterSection } from "@/components/ui/Filters";
 import { ModelLogo } from "@/components/ui/ModelLogo";
 import { PageHeader } from "@/components/ui/PageHeader";
@@ -21,20 +22,9 @@ import { ErrorState, Spinner } from "@/components/ui/States";
 import { MoveToTrashDialog } from "@/features/trash/TrashActions";
 import { useInferenceConfig, useInferenceConfigs } from "@/hooks/queries";
 import type { InferenceConfig } from "@/lib/api/types";
-import { fmtAgo, fmtDateTime, matchesQuery } from "@/lib/format";
+import { fmtAgo, fmtDateTime, fmtStamp, matchesQuery } from "@/lib/format";
 
 type Sort = "updated" | "name" | "model" | "tokens";
-
-/** "Dec 23", with the year only when it isn't this year. */
-const shortDate = (iso: string) => {
-  const d = new Date(iso);
-  const sameYear = d.getFullYear() === new Date().getFullYear();
-  return d.toLocaleDateString("en-US", {
-    month: "short",
-    day: "numeric",
-    ...(sameYear ? {} : { year: "numeric" }),
-  });
-};
 
 const configPath = (key: string, v?: number) =>
   `/configs/${encodeURIComponent(key)}${v ? `?v=${v}` : ""}`;
@@ -130,6 +120,7 @@ export function ConfigsPage() {
         matchesQuery(
           q,
           c.config_key,
+          c.config_uid,
           c.name,
           c.description,
           c.tags.join(" "),
@@ -271,7 +262,7 @@ export function ConfigsPage() {
               className="min-w-[16rem] flex-1"
               value={q}
               onChange={setQ}
-              placeholder="Search configs, models or tags"
+              placeholder="Search configs, ids, models or tags"
             />
             <SortSelect<Sort>
               value={sort}
@@ -350,14 +341,16 @@ export function ConfigsPage() {
                         onChange={setSelected}
                       />
                     </th>
+                    <th>ID</th>
                     <th>Config</th>
+                    <th>Config ID</th>
                     <th>Model</th>
                     <th>Description</th>
                     <th>Version</th>
-                    <th className="w-16 whitespace-normal text-right leading-tight">Max tokens</th>
+                    <th className="text-right">Max tokens</th>
                     <th>Thinking</th>
-                    <th>Tags</th>
                     <th>Updated</th>
+                    <th>Created</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -375,7 +368,10 @@ export function ConfigsPage() {
                           label={c.name}
                         />
                       </td>
-                      <td className="min-w-[9.5rem] whitespace-normal">
+                      <td>
+                        <IdCell id={c.config_uid ?? c.id} />
+                      </td>
+                      <td>
                         <Link
                           to={configPath(c.config_key)}
                           className="font-medium text-stone-900 hover:text-brand-700"
@@ -383,11 +379,9 @@ export function ConfigsPage() {
                         >
                           {c.name}
                         </Link>
-                        <div className="text-xs text-stone-500">
-                          {c.config_key}
-                        </div>
                       </td>
-                      <td className="min-w-[7.5rem] whitespace-normal">
+                      <td className="text-sm text-stone-600">{c.config_key}</td>
+                      <td>
                         {c.model ? (
                           <span className="flex items-center gap-2.5">
                             <ModelLogo
@@ -403,7 +397,7 @@ export function ConfigsPage() {
                           <span className="text-stone-400">—</span>
                         )}
                       </td>
-                      <td className="w-[9rem] min-w-[8rem] whitespace-normal">
+                      <td className="min-w-[22rem] max-w-[28rem] whitespace-normal">
                         <span
                           className="line-clamp-2 text-sm text-stone-600"
                           title={c.description}
@@ -411,47 +405,30 @@ export function ConfigsPage() {
                           {c.description || "—"}
                         </span>
                       </td>
-                      <td className="whitespace-nowrap">
+                      <td>
                         <VersionsCell config={c} />
                       </td>
                       <td className="text-right tabular-nums">
                         {c.params.max_output_tokens?.toLocaleString() ?? "—"}
                       </td>
-                      <td className="whitespace-nowrap text-sm text-stone-700">
+                      <td className="text-sm text-stone-700">
                         {thinking(c).label}
                       </td>
-                      <td>
-                        <span className="flex w-[5.5rem] flex-wrap gap-1">
-                          {c.tags.length ? (
-                            c.tags.map((t) => <Badge key={t}>{t}</Badge>)
-                          ) : (
-                            <span className="text-stone-400">—</span>
-                          )}
-                        </span>
+                      <td
+                        className="text-sm text-stone-600"
+                        title={fmtAgo(c.created_at)}
+                      >
+                        {fmtStamp(c.created_at)}
                       </td>
-                      <td className="whitespace-nowrap">
-                        <div
-                          className="text-sm text-stone-700"
-                          title={fmtDateTime(c.created_at)}
-                        >
-                          {fmtAgo(c.created_at)}
-                        </div>
-                        <div
-                          className="text-xs text-stone-500"
-                          title={fmtDateTime(
-                            c.first_created_at ?? c.created_at,
-                          )}
-                        >
-                          Created{" "}
-                          {shortDate(c.first_created_at ?? c.created_at)}
-                        </div>
+                      <td className="text-sm text-stone-600">
+                        {fmtStamp(c.first_created_at ?? c.created_at)}
                       </td>
                     </tr>
                   ))}
                   {!rows.length && (
                     <tr>
                       <td
-                        colSpan={9}
+                        colSpan={11}
                         className="py-12 text-center text-sm text-stone-500"
                       >
                         {all.length ? (
@@ -492,14 +469,14 @@ function VersionsCell({ config: c }: { config: InferenceConfig }) {
   const others = c.num_versions - 1;
   return (
     <div onClick={(e) => e.stopPropagation()}>
-      <div className="text-sm font-medium text-stone-900">v{c.version}</div>
+      <span className="text-sm font-medium text-stone-900">v{c.version}</span>
       {others > 0 && (
         <button
           type="button"
-          className="inline-flex items-center gap-1 text-xs font-medium text-brand-700 hover:underline"
+          className="ml-2 inline-flex items-center gap-1 text-sm font-medium text-brand-700 hover:underline"
           onClick={() => setOpen(true)}
         >
-          {others} older
+          {others} other version{others === 1 ? "" : "s"}{" "}
           <ChevronDown className="h-3.5 w-3.5" />
         </button>
       )}

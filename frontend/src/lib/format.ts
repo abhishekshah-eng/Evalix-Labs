@@ -37,6 +37,20 @@ export const fmtDateTime = (iso: string | null | undefined) =>
     ? new Date(iso).toLocaleString("en-US", { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" })
     : "—";
 
+/** Date and time in IST, e.g. "23 Dec 2026, 13:54 IST". */
+export const fmtStamp = (iso: string | null | undefined) =>
+  iso
+    ? `${new Date(iso).toLocaleString("en-GB", {
+        timeZone: "Asia/Kolkata",
+        day: "numeric",
+        month: "short",
+        year: "numeric",
+        hour: "2-digit",
+        minute: "2-digit",
+        hour12: false,
+      })} IST`
+    : "—";
+
 export const humanize = (s: string) => s.replace(/[_-]+/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
 
 /** Score → colour band, used consistently for bars and chips. */
