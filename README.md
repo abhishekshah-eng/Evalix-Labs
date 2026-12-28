@@ -38,8 +38,9 @@ password or with the Google account for their email. Create the first admin with
 
 To offer **Continue with Google**, create an OAuth client (Google Cloud Console → APIs & Services → Credentials →
 *OAuth client ID* → *Web application*), add the redirect URI `<PUBLIC_URL>/api/v1/auth/google/callback`, and set
-`GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` and `PUBLIC_URL` in `.env`. `AUTH_ALLOWED_DOMAINS` (e.g. `["example.com"]`)
-lets everyone with a Google account at those domains in as a member without being added first.
+`GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` and `PUBLIC_URL` in `.env`. With `AUTH_ALLOWED_DOMAINS` set
+(e.g. `["example.com"]`), only emails at those domains can sign in or be added, and anyone with a Google account
+there gets in as a member without being added first.
 
 ## Local development
 
