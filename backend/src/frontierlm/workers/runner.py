@@ -30,6 +30,10 @@ from frontierlm.modules.dataset_imports.pipeline import ImportPipeline
 from frontierlm.modules.dataset_imports.reconcile import reconcile_imports
 from frontierlm.modules.datasets.service import DatasetService
 from frontierlm.modules.evaluation.service import run_evaluation
+from frontierlm.modules.external_scores.sync import run_sync, schedule_due
+from frontierlm.modules.gpu.installs import run_install
+from frontierlm.modules.gpu.model_store import run_download
+from frontierlm.modules.gpu.service import run_machine_check
 from frontierlm.modules.inference.executor import JobExecutor
 from frontierlm.modules.inference.orchestrator import plan_run, reconcile
 
@@ -62,6 +66,8 @@ class Worker:
         if kind == "import_dataset":
             async with session_scope() as session:
                 await DatasetService(session).run_import(uuid.UUID(payload["dataset_version_id"]))
+        elif kind == "sync_external_source":
+            await run_sync(uuid.UUID(payload["run_id"]))
         elif kind == "plan_run":
             run_id = uuid.UUID(payload["run_id"])
             self.executor.forget_run(run_id)
@@ -89,12 +95,23 @@ class Worker:
         else:
             log.warning("worker.unknown_ingest_message", payload=payload)
 
+    async def _handle_gpu(self, payload: dict[str, Any]) -> None:
+        if payload.get("type") == "machine_check":
+            await run_machine_check(uuid.UUID(payload["check_id"]))
+        elif payload.get("type") == "install_vllm":
+            await run_install(uuid.UUID(payload["install_id"]))
+        elif payload.get("type") == "download_model":
+            await run_download(uuid.UUID(payload["model_id"]))
+        else:
+            log.warning("worker.unknown_gpu_message", payload=payload)
+
     def _handler(self, queue: Queue) -> Handler:
         return {
             Queue.CONTROL: self._handle_control,
             Queue.INFERENCE: self._handle_inference,
             Queue.EVALUATION: self._handle_evaluation,
             Queue.INGEST: self._handle_ingest,
+            Queue.GPU: self._handle_gpu,
         }[queue]
 
     # ---- loops ---------------------------------------------------------------------------
@@ -158,6 +175,10 @@ class Worker:
                     await reconcile()
                 except Exception:
                     log.exception("worker.reconcile_failed")
+                try:
+                    await schedule_due()
+                except Exception:
+                    log.exception("worker.external_schedule_failed")
             if Queue.INGEST in self.queues:
                 try:
                     await reconcile_imports()
