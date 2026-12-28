@@ -19,6 +19,7 @@ from evalix.modules.external_scores.models import (
 from evalix.modules.gpu.models import GpuMachine, MachineCheckRun, MachineModel, VllmInstall
 from evalix.modules.inference.models import InferenceAttempt, InferenceJob, InferenceResult
 from evalix.modules.inference_configs.models import InferenceConfig
+from evalix.modules.judges.models import Judge, JudgeVersion
 from evalix.modules.prompts.models import PromptTemplate, PromptVersion
 from evalix.modules.registry.models import AppSetting, Credential, Deployment, Model
 
@@ -47,6 +48,8 @@ __all__ = [
     "InferenceConfig",
     "InferenceJob",
     "InferenceResult",
+    "Judge",
+    "JudgeVersion",
     "MachineCheckRun",
     "MachineModel",
     "Model",

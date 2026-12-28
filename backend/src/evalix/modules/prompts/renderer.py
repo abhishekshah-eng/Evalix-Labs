@@ -74,6 +74,16 @@ def render_messages(
         "letters": LETTERS,
         "images": ImageList(images or []),
     }
+    return render_context(system_prompt, user_template, context, attachments)
+
+
+def render_context(
+    system_prompt: str | None,
+    user_template: str,
+    context: dict[str, Any],
+    attachments: list[dict[str, Any]] | None = None,
+) -> list[ChatMessage]:
+    """System and user messages from templates rendered with ``context``."""
     try:
         user = _env.from_string(user_template).render(context).strip()
         system = _env.from_string(system_prompt).render(context).strip() if system_prompt else ""
