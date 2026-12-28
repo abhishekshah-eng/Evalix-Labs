@@ -12,6 +12,8 @@ import { Tabs } from "@/components/ui/Tabs";
 import { ModelLogo } from "@/components/ui/ModelLogo";
 import { useInferenceConfigs } from "@/hooks/queries";
 import type { InferenceConfig } from "@/lib/api/types";
+import { RowCheck, usePruneSelection } from "@/components/ui/Selection";
+import { TrashBulkBar } from "@/features/trash/TrashActions";
 
 import { ConfigSummary } from "./ConfigSummary";
 
@@ -54,6 +56,11 @@ export function ConfigsPage() {
 
   const newConfig = (slug?: string) => `/configs/new${slug ? `?model=${encodeURIComponent(slug)}` : ""}`;
 
+  const visible = grouped.flatMap(([, items]) => items);
+  const [selected, setSelected] = useState<string[]>([]);
+  usePruneSelection(visible.map((c) => c.config_key), selected, setSelected);
+  const chosen = visible.filter((c) => selected.includes(c.config_key)).map((c) => ({ id: c.config_key, name: c.name }));
+
   return (
     <>
       <PageHeader
@@ -87,6 +94,7 @@ export function ConfigsPage() {
         )}
       </div>
 
+      <TrashBulkBar kind="configs" items={chosen} onClear={() => setSelected([])} className="mb-4" />
       {configs.isLoading ? (
         <Spinner />
       ) : configs.error ? (
@@ -118,6 +126,10 @@ export function ConfigsPage() {
               <ul className="divide-y divide-stone-100">
                 {items.map((c) => (
                   <li key={c.id} className="flex cursor-pointer flex-wrap items-start justify-between gap-3 px-5 py-3 hover:bg-stone-50" onClick={() => navigate(`/configs/${encodeURIComponent(c.config_key)}`)}>
+                    <div className="flex min-w-0 items-start gap-3">
+                    <span className="pt-0.5" onClick={(e) => e.stopPropagation()}>
+                      <RowCheck id={c.config_key} selected={selected} onChange={setSelected} label={c.name} />
+                    </span>
                     <div className="min-w-0">
                       <div className="flex flex-wrap items-center gap-2">
                         <span className="font-medium text-stone-900">{c.name}</span>
@@ -127,6 +139,7 @@ export function ConfigsPage() {
                       </div>
                       <div className="mt-0.5 font-mono text-xs text-stone-500">{c.config_key}</div>
                       {c.description && <div className="mt-0.5 text-xs text-stone-500">{c.description}</div>}
+                    </div>
                     </div>
                     <div className="max-w-md">
                       <ConfigSummary params={c.params} options={c.provider_options} />

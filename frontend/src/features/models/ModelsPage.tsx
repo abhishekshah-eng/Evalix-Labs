@@ -17,6 +17,8 @@ import { fmtContext, fmtUsd } from "@/lib/format";
 import { blendedPrice, listingsOf, modeLabel, modeOf, type Listing } from "@/lib/models";
 
 import { SelfHostPanel } from "@/features/gpu/SelfHostPanel";
+import { RowCheck, SelectAll, usePruneSelection } from "@/components/ui/Selection";
+import { TrashBulkBar } from "@/features/trash/TrashActions";
 
 import { FamilyCell } from "./FamilyCell";
 import { ModelCell } from "./ModelCell";
@@ -120,6 +122,10 @@ export function ModelsPage() {
   }, [all]);
   const families = byFamily.size;
   const month = new Date().toLocaleDateString(undefined, { month: "long", year: "numeric" });
+
+  const [selected, setSelected] = useState<string[]>([]);
+  usePruneSelection(sorted.map((x) => x.model.slug), selected, setSelected);
+  const chosen = [...new Map(sorted.filter((x) => selected.includes(x.model.slug)).map((x) => [x.model.slug, { id: x.model.slug, name: x.model.display_name }])).values()];
 
   return (
     <>
@@ -263,6 +269,7 @@ export function ModelsPage() {
             </span>
           </div>
 
+          <TrashBulkBar kind="models" items={chosen} onClear={() => setSelected([])} className="mx-5 mb-3" />
           {models.isLoading ? (
             <Spinner />
           ) : models.error ? (
@@ -272,6 +279,9 @@ export function ModelsPage() {
               <table className="table-base">
                 <thead>
                   <tr>
+                    <th className="w-10">
+                      <SelectAll ids={[...new Set(sorted.map((r) => r.model.slug))]} selected={selected} onChange={setSelected} />
+                    </th>
                     <th className="rownum">#</th>
                     <th>Model</th>
                     <th>Provider</th>
@@ -292,6 +302,9 @@ export function ModelsPage() {
                     const to = d ? `/models/${m.slug}?via=${d.id}` : `/models/${m.slug}`;
                     return (
                       <tr key={key} className="cursor-pointer" onClick={() => navigate(to)}>
+                        <td className="w-10" onClick={(e) => e.stopPropagation()}>
+                          <RowCheck id={m.slug} selected={selected} onChange={setSelected} label={m.display_name} />
+                        </td>
                         <td className="rownum">{i + 1}</td>
                         <td>
                           <ModelCell to={to} slug={m.slug} name={m.display_name} provider={m.provider} detail={m.model_type === "open_weight" ? "Open weight" : "Proprietary"} />

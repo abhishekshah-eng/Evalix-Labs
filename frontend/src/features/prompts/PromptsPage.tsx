@@ -13,6 +13,8 @@ import { taskLabel } from "@/features/datasets/taskTypes";
 import { usePrompts } from "@/hooks/queries";
 import { fmtAgo, matchesQuery } from "@/lib/format";
 import type { PromptTemplate } from "@/lib/api/types";
+import { RowCheck, SelectAll, usePruneSelection } from "@/components/ui/Selection";
+import { TrashBulkBar } from "@/features/trash/TrashActions";
 
 type Sort = "updated" | "name" | "used";
 const NO_MODEL = "none";
@@ -82,6 +84,10 @@ export function PromptsPage() {
           : updated(b).localeCompare(updated(a)),
     );
   }, [all, models, tasks, q, sort]);
+
+  const [selected, setSelected] = useState<string[]>([]);
+  usePruneSelection(rows.map((x) => x.slug), selected, setSelected);
+  const chosen = [...new Map(rows.filter((x) => selected.includes(x.slug)).map((x) => [x.slug, { id: x.slug, name: x.name }])).values()];
 
   return (
     <>
@@ -171,6 +177,7 @@ export function PromptsPage() {
             <span className="font-semibold text-stone-900">{all.length}</span>{" "}
             prompts
           </div>
+          <TrashBulkBar kind="prompts" items={chosen} onClear={() => setSelected([])} className="mx-5 mb-3" />
           {prompts.isLoading ? (
             <Spinner />
           ) : prompts.error ? (
@@ -194,6 +201,9 @@ export function PromptsPage() {
               <table className="table-base">
                 <thead>
                   <tr>
+                    <th className="w-10">
+                      <SelectAll ids={rows.map((r) => r.slug)} selected={selected} onChange={setSelected} />
+                    </th>
                     <th className="w-10">#</th>
                     <th>Prompt</th>
                     <th>Model</th>
@@ -212,6 +222,9 @@ export function PromptsPage() {
                         className="cursor-pointer"
                         onClick={() => navigate(`/prompts/${p.slug}`)}
                       >
+                        <td className="w-10" onClick={(e) => e.stopPropagation()}>
+                          <RowCheck id={p.slug} selected={selected} onChange={setSelected} label={p.name} />
+                        </td>
                         <td className="text-stone-500 tabular-nums">{i + 1}</td>
                         <td className="max-w-[20rem]">
                           <Link

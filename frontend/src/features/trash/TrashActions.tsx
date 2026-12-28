@@ -4,6 +4,7 @@ import { Link, useNavigate } from "react-router-dom";
 
 import { Banner } from "@/components/ui/Banner";
 import { Button } from "@/components/ui/Button";
+import { BulkBar } from "@/components/ui/Selection";
 import { Dialog } from "@/components/ui/Dialog";
 import { ErrorState } from "@/components/ui/States";
 import { fmtDate } from "@/lib/format";
@@ -161,5 +162,36 @@ export function InTrashBanner({
       It's hidden from lists and will be deleted for good on {fmtDate(purge)},
       unless a past experiment still uses it.
     </Banner>
+  );
+}
+
+/** "3 selected · Delete · Clear" over a list; Delete confirms and moves them to the Trash. */
+export function TrashBulkBar({
+  kind,
+  items,
+  onClear,
+  className,
+}: {
+  kind: TrashKind;
+  items: { id: string; name: string }[];
+  onClear: () => void;
+  className?: string;
+}) {
+  const [open, setOpen] = useState(false);
+  return (
+    <>
+      <BulkBar count={items.length} onClear={onClear} className={className}>
+        <Button size="sm" variant="danger" onClick={() => setOpen(true)}>
+          <Trash2 className="h-3.5 w-3.5" /> Delete
+        </Button>
+      </BulkBar>
+      <MoveToTrashDialog
+        open={open}
+        onClose={() => setOpen(false)}
+        kind={kind}
+        items={items}
+        onDone={onClear}
+      />
+    </>
   );
 }

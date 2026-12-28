@@ -9,6 +9,8 @@ import { StatusBadge } from "@/components/ui/StatusBadge";
 import { SelectControl, TableToolbar } from "@/components/ui/TableToolbar";
 import { useExperiments } from "@/hooks/queries";
 import { fmtAgo, fmtDateTime, matchesQuery } from "@/lib/format";
+import { RowCheck, SelectAll, usePruneSelection } from "@/components/ui/Selection";
+import { TrashBulkBar } from "@/features/trash/TrashActions";
 
 export function ExperimentsPage() {
   const navigate = useNavigate();
@@ -18,6 +20,10 @@ export function ExperimentsPage() {
   const all = useMemo(() => data ?? [], [data]);
   const rows = all.filter((e) => (!status || e.status === status) && matchesQuery(q, e.name, e.dataset, e.models.join(" "), e.status));
   const statuses = [...new Set(all.map((e) => e.status))].sort();
+
+  const [selected, setSelected] = useState<string[]>([]);
+  usePruneSelection(rows.map((x) => x.id), selected, setSelected);
+  const chosen = [...new Map(rows.filter((x) => selected.includes(x.id)).map((x) => [x.id, { id: x.id, name: x.name }])).values()];
 
   return (
     <>
@@ -48,6 +54,7 @@ export function ExperimentsPage() {
             options={[{ value: "", label: "All statuses" }, ...statuses.map((s) => ({ value: s, label: s[0].toUpperCase() + s.slice(1) }))]}
           />
         </TableToolbar>
+        <TrashBulkBar kind="experiments" items={chosen} onClear={() => setSelected([])} className="mb-3" />
         {isLoading ? (
           <Spinner />
         ) : error ? (
@@ -59,6 +66,9 @@ export function ExperimentsPage() {
             <table className="table-base">
               <thead>
                 <tr>
+                  <th className="w-10">
+                    <SelectAll ids={rows.map((r) => r.id)} selected={selected} onChange={setSelected} />
+                  </th>
                   <th>Name</th>
                   <th>Status</th>
                   <th>Dataset</th>
@@ -70,6 +80,9 @@ export function ExperimentsPage() {
               <tbody>
                 {rows.map((e) => (
                   <tr key={e.id} className="cursor-pointer" onClick={() => navigate(`/experiments/${e.id}`)}>
+                    <td className="w-10" onClick={(e) => e.stopPropagation()}>
+                      <RowCheck id={e.id} selected={selected} onChange={setSelected} label={e.name} />
+                    </td>
                     <td className="font-medium text-stone-900">{e.name}</td>
                     <td>
                       <StatusBadge status={e.status} />

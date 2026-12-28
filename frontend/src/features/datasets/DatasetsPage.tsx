@@ -15,6 +15,8 @@ import { Tabs } from "@/components/ui/Tabs";
 import { useCollections, useDatasets, useImportDataset, useLoaders } from "@/hooks/queries";
 import type { Dataset } from "@/lib/api/types";
 import { fmtAgo, fmtInt, matchesQuery } from "@/lib/format";
+import { RowCheck, SelectAll, usePruneSelection } from "@/components/ui/Selection";
+import { TrashBulkBar } from "@/features/trash/TrashActions";
 
 import { ImportHistory } from "../imports/ImportHistory";
 import { SOURCE_LABEL, SourceLogo, sourceDetail, sourceKind, type SourceKind } from "./SourceLogo";
@@ -96,6 +98,10 @@ export function DatasetsPage() {
 
   const totalSamples = all.reduce((n, d) => n + (latestReady(d)?.num_samples ?? 0), 0);
   const imported = new Set(all.map((d) => d.slug));
+
+  const [selected, setSelected] = useState<string[]>([]);
+  usePruneSelection(rows.map((x) => x.slug), selected, setSelected);
+  const chosen = [...new Map(rows.filter((x) => selected.includes(x.slug)).map((x) => [x.slug, { id: x.slug, name: x.name }])).values()];
 
   return (
     <>
@@ -198,6 +204,7 @@ export function DatasetsPage() {
                 </>
               )}
             </div>
+            <TrashBulkBar kind="datasets" items={chosen} onClear={() => setSelected([])} className="mx-5 mb-3" />
             {datasets.isLoading ? (
               <Spinner />
             ) : datasets.error ? (
@@ -208,6 +215,9 @@ export function DatasetsPage() {
                   <table className="table-base">
                     <thead>
                       <tr>
+                        <th className="w-10">
+                          <SelectAll ids={page.map((r) => r.slug)} selected={selected} onChange={setSelected} />
+                        </th>
                         <th>Dataset</th>
                         <th>Task</th>
                         <th>Modality</th>
@@ -224,6 +234,9 @@ export function DatasetsPage() {
                         const kind = sourceKind(d.source);
                         return (
                           <tr key={d.id} className="cursor-pointer" onClick={() => navigate(`/datasets/${d.slug}`)}>
+                            <td className="w-10" onClick={(e) => e.stopPropagation()}>
+                              <RowCheck id={d.slug} selected={selected} onChange={setSelected} label={d.name} />
+                            </td>
                             <td>
                               <div className="flex items-center gap-3">
                                 <SourceLogo kind={kind} />
