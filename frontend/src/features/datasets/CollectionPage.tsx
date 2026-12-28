@@ -92,7 +92,7 @@ export function CollectionPage() {
               <Download className="h-4 w-4" /> collection.yaml
             </a>
             <Link to={`/experiments/new?collection=${slug}`} className={buttonClass("primary")}>
-              <FlaskConical className="h-4 w-4" /> Run benchmark
+              <FlaskConical className="h-4 w-4" /> Run experiment
             </Link>
           </>
         }
