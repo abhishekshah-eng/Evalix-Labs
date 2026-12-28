@@ -17,7 +17,6 @@ import { CheckRow, FilterPanel, FilterSection } from "@/components/ui/Filters";
 import { flash } from "@/components/ui/Flash";
 import { IdCell } from "@/components/ui/IdCell";
 import { MetaLine, PageHeader } from "@/components/ui/PageHeader";
-import { ProgressBar } from "@/components/ui/ProgressBar";
 import { SearchInput } from "@/components/ui/SearchInput";
 import { Select } from "@/components/ui/Select";
 import {
@@ -29,7 +28,6 @@ import {
 } from "@/components/ui/Selection";
 import { StampCell } from "@/components/ui/StampCell";
 import { EmptyState, ErrorState, Spinner } from "@/components/ui/States";
-import { StatusBadge } from "@/components/ui/StatusBadge";
 import { Toggle } from "@/components/ui/Toggle";
 import { MoveToTrashDialog } from "@/features/trash/TrashActions";
 import { queryKeys, useRuns } from "@/hooks/queries";
@@ -145,7 +143,7 @@ export function ExperimentsPage() {
           .values(),
       ]
     : [rows];
-  const cols = grouped ? 12 : 13;
+  const cols = grouped ? 12 : 14;
 
   return (
     <>
@@ -356,9 +354,10 @@ export function ExperimentsPage() {
                     <th>Run ID</th>
                     <th>Model</th>
                     <th>Status</th>
-                    <th className="min-w-[10rem]">Progress</th>
+                    <th className="min-w-[15rem]">Progress</th>
                     <th className="text-right">Score</th>
                     {!grouped && <th>Experiment</th>}
+                    {!grouped && <th>Experiment ID</th>}
                     <th>Config</th>
                     <th>Dataset</th>
                     <th>Prompt</th>
@@ -476,7 +475,7 @@ function RunTableRow({
         <div className="text-xs text-stone-500">{r.deployment}</div>
       </td>
       <td>
-        <StatusBadge status={r.status} />
+        <span className="text-sm text-stone-800">{cap(r.status)}</span>
         {r.paused_reason && (
           <div
             className="mt-1 max-w-[12rem] truncate text-xs text-amber-700"
@@ -487,7 +486,7 @@ function RunTableRow({
         )}
       </td>
       <td>
-        <ProgressBar total={r.total} succeeded={r.done} failed={r.failed} />
+        <HollowProgress total={r.total} done={r.done} failed={r.failed} />
         <div className="mt-1 text-xs tabular-nums text-stone-500">
           {fmtInt(r.done + r.failed)} / {fmtInt(r.total)}
           {r.failed > 0 && (
@@ -511,7 +510,11 @@ function RunTableRow({
           >
             {r.experiment_name}
           </Link>
-          <IdCell id={r.experiment_id} className="text-xs" />
+        </td>
+      )}
+      {!grouped && (
+        <td>
+          <IdCell id={r.experiment_id} />
         </td>
       )}
       <td className="whitespace-nowrap text-sm">
@@ -555,5 +558,35 @@ function RunTableRow({
       <StampCell iso={r.created_at} />
       <StampCell iso={r.finished_at} empty="—" />
     </tr>
+  );
+}
+
+/** Outlined track with a green fill, red for failed items after it. */
+function HollowProgress({
+  total,
+  done,
+  failed,
+}: {
+  total: number;
+  done: number;
+  failed: number;
+}) {
+  const pct = (n: number) => (total ? Math.min(100, (n / total) * 100) : 0);
+  return (
+    <div
+      className="flex h-3.5 w-full overflow-hidden rounded-full border-2 border-stone-400 p-[3px]"
+      role="progressbar"
+      aria-valuenow={done + failed}
+      aria-valuemax={total}
+    >
+      <div
+        className="rounded-full bg-emerald-500 transition-all"
+        style={{ width: `${pct(done)}%` }}
+      />
+      <div
+        className="rounded-full bg-rose-500 transition-all"
+        style={{ width: `${pct(failed)}%` }}
+      />
+    </div>
   );
 }
