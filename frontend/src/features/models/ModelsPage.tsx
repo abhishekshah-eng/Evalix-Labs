@@ -18,6 +18,7 @@ import { blendedPrice, listingsOf, modeLabel, modeOf, type Listing } from "@/lib
 
 import { SelfHostPanel } from "@/features/gpu/SelfHostPanel";
 import { RowCheck, SelectAll, usePruneSelection } from "@/components/ui/Selection";
+import { IdCell } from "@/components/ui/IdCell";
 import { TrashBulkBar } from "@/features/trash/TrashActions";
 
 import { FamilyCell } from "./FamilyCell";
@@ -283,6 +284,7 @@ export function ModelsPage() {
                       <SelectAll ids={[...new Set(sorted.map((r) => r.model.slug))]} selected={selected} onChange={setSelected} />
                     </th>
                     <th className="rownum">#</th>
+                    <th>ID</th>
                     <th>Model</th>
                     <th>Provider</th>
                     <th>Model ID</th>
@@ -306,6 +308,9 @@ export function ModelsPage() {
                           <RowCheck id={m.slug} selected={selected} onChange={setSelected} label={m.display_name} />
                         </td>
                         <td className="rownum">{i + 1}</td>
+                        <td>
+                          <IdCell id={m.id} />
+                        </td>
                         <td>
                           <ModelCell to={to} slug={m.slug} name={m.display_name} provider={m.provider} detail={m.model_type === "open_weight" ? "Open weight" : "Proprietary"} />
                         </td>
@@ -340,7 +345,7 @@ export function ModelsPage() {
                   })}
                   {!sorted.length && (
                     <tr>
-                      <td colSpan={9} className="py-12 text-center text-sm text-stone-500">
+                      <td colSpan={10} className="py-12 text-center text-sm text-stone-500">
                         No models match these filters.{" "}
                         <button className="link" onClick={reset}>
                           Reset filters

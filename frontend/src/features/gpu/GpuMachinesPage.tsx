@@ -24,6 +24,7 @@ import { SortSelect } from "@/components/ui/SortSelect";
 import { EmptyState, ErrorState, Spinner } from "@/components/ui/States";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { VendorLogo } from "@/components/ui/VendorLogo";
+import { IdCell } from "@/components/ui/IdCell";
 import { gpuApi } from "@/lib/api/endpoints";
 import type { GpuMachine, GpuSettings } from "@/lib/api/types";
 
@@ -577,6 +578,7 @@ function MachineTable({
                 onSelected={onSelected}
               />
             </th>
+            <th>ID</th>
             <th>Machine</th>
             <th>Accelerators</th>
             <th className="text-right">Memory</th>
@@ -603,6 +605,9 @@ function MachineTable({
                     checked={on}
                     onChange={() => onSelected(toggle(selected, m.id))}
                   />
+                </td>
+                <td>
+                  <IdCell id={m.id} />
                 </td>
                 <td>
                   <div className="flex items-center gap-3">

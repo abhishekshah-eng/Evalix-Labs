@@ -16,6 +16,7 @@ import { useCollections, useDatasets, useImportDataset, useLoaders } from "@/hoo
 import type { Dataset } from "@/lib/api/types";
 import { fmtAgo, fmtInt, matchesQuery } from "@/lib/format";
 import { RowCheck, SelectAll, usePruneSelection } from "@/components/ui/Selection";
+import { IdCell } from "@/components/ui/IdCell";
 import { TrashBulkBar } from "@/features/trash/TrashActions";
 
 import { ImportHistory } from "../imports/ImportHistory";
@@ -218,6 +219,7 @@ export function DatasetsPage() {
                         <th className="w-10">
                           <SelectAll ids={page.map((r) => r.slug)} selected={selected} onChange={setSelected} />
                         </th>
+                        <th>ID</th>
                         <th>Dataset</th>
                         <th>Task</th>
                         <th>Modality</th>
@@ -236,6 +238,9 @@ export function DatasetsPage() {
                           <tr key={d.id} className="cursor-pointer" onClick={() => navigate(`/datasets/${d.slug}`)}>
                             <td className="w-10" onClick={(e) => e.stopPropagation()}>
                               <RowCheck id={d.slug} selected={selected} onChange={setSelected} label={d.name} />
+                            </td>
+                            <td>
+                              <IdCell id={d.id} />
                             </td>
                             <td>
                               <div className="flex items-center gap-3">
@@ -282,7 +287,7 @@ export function DatasetsPage() {
                       })}
                       {!rows.length && (
                         <tr>
-                          <td colSpan={7} className="py-14 text-center text-sm text-stone-500">
+                          <td colSpan={9} className="py-14 text-center text-sm text-stone-500">
                             <Database className="mx-auto mb-2 h-5 w-5 text-stone-400" />
                             {all.length ? (
                               <>

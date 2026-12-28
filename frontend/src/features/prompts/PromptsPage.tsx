@@ -14,6 +14,7 @@ import { usePrompts } from "@/hooks/queries";
 import { fmtAgo, matchesQuery } from "@/lib/format";
 import type { PromptTemplate } from "@/lib/api/types";
 import { RowCheck, SelectAll, usePruneSelection } from "@/components/ui/Selection";
+import { IdCell } from "@/components/ui/IdCell";
 import { TrashBulkBar } from "@/features/trash/TrashActions";
 
 type Sort = "updated" | "name" | "used";
@@ -205,6 +206,7 @@ export function PromptsPage() {
                       <SelectAll ids={rows.map((r) => r.slug)} selected={selected} onChange={setSelected} />
                     </th>
                     <th className="w-10">#</th>
+                    <th>ID</th>
                     <th>Prompt</th>
                     <th>Model</th>
                     <th>Task</th>
@@ -226,6 +228,9 @@ export function PromptsPage() {
                           <RowCheck id={p.slug} selected={selected} onChange={setSelected} label={p.name} />
                         </td>
                         <td className="text-stone-500 tabular-nums">{i + 1}</td>
+                        <td>
+                          <IdCell id={p.id} />
+                        </td>
                         <td className="max-w-[20rem]">
                           <Link
                             to={`/prompts/${p.slug}`}

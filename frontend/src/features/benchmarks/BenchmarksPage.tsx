@@ -6,6 +6,7 @@ import { PageHeader } from "@/components/ui/PageHeader";
 import { ScoreBar } from "@/components/ui/ScoreBar";
 import { SearchInput } from "@/components/ui/SearchInput";
 import { EmptyState, ErrorState, Spinner } from "@/components/ui/States";
+import { IdCell } from "@/components/ui/IdCell";
 import { useBenchmarks } from "@/hooks/queries";
 import { humanize, matchesQuery } from "@/lib/format";
 
@@ -42,8 +43,11 @@ export function BenchmarksPage() {
               </div>
               <p className="mt-2 line-clamp-3 flex-1 text-sm text-stone-600">{b.description}</p>
               <div className="mt-4 border-t border-stone-100 pt-3">
-                <div className="text-xs text-stone-500">
-                  {b.num_models} model{b.num_models === 1 ? "" : "s"} evaluated · {humanize(b.task_type)}
+                <div className="flex items-center justify-between gap-2 text-xs text-stone-500">
+                  <span>
+                    {b.num_models} model{b.num_models === 1 ? "" : "s"} evaluated · {humanize(b.task_type)}
+                  </span>
+                  <IdCell id={b.id} />
                 </div>
                 {b.top_model && (
                   <div className="mt-2 flex items-center justify-between gap-2">

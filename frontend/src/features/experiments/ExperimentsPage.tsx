@@ -10,6 +10,7 @@ import { SelectControl, TableToolbar } from "@/components/ui/TableToolbar";
 import { useExperiments } from "@/hooks/queries";
 import { fmtAgo, fmtDateTime, matchesQuery } from "@/lib/format";
 import { RowCheck, SelectAll, usePruneSelection } from "@/components/ui/Selection";
+import { IdCell } from "@/components/ui/IdCell";
 import { TrashBulkBar } from "@/features/trash/TrashActions";
 
 export function ExperimentsPage() {
@@ -69,6 +70,7 @@ export function ExperimentsPage() {
                   <th className="w-10">
                     <SelectAll ids={rows.map((r) => r.id)} selected={selected} onChange={setSelected} />
                   </th>
+                  <th>ID</th>
                   <th>Name</th>
                   <th>Status</th>
                   <th>Dataset</th>
@@ -82,6 +84,9 @@ export function ExperimentsPage() {
                   <tr key={e.id} className="cursor-pointer" onClick={() => navigate(`/experiments/${e.id}`)}>
                     <td className="w-10" onClick={(e) => e.stopPropagation()}>
                       <RowCheck id={e.id} selected={selected} onChange={setSelected} label={e.name} />
+                    </td>
+                    <td>
+                      <IdCell id={e.id} />
                     </td>
                     <td className="font-medium text-stone-900">{e.name}</td>
                     <td>
@@ -99,7 +104,7 @@ export function ExperimentsPage() {
                 ))}
                 {!rows.length && (
                   <tr>
-                    <td colSpan={6} className="py-12 text-center text-sm text-stone-500">
+                    <td colSpan={8} className="py-12 text-center text-sm text-stone-500">
                       No experiments match.
                     </td>
                   </tr>

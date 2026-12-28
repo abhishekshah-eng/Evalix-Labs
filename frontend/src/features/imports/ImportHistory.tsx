@@ -5,6 +5,7 @@ import { Pagination } from "@/components/ui/Pagination";
 import { ErrorState, Spinner } from "@/components/ui/States";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { SelectControl, TableToolbar } from "@/components/ui/TableToolbar";
+import { IdCell } from "@/components/ui/IdCell";
 import { useImports } from "@/hooks/queries";
 import { useDebounced } from "@/hooks/useDebounced";
 import { fmtAgo, fmtInt } from "@/lib/format";
@@ -54,6 +55,7 @@ export function ImportHistory() {
             <table className="table-base">
               <thead>
                 <tr>
+                  <th>ID</th>
                   <th>Import</th>
                   <th>Status</th>
                   <th className="text-right">Rows</th>
@@ -67,6 +69,9 @@ export function ImportHistory() {
                   const kind = i.source_type === "upload" ? "upload" : i.source_type === "url" ? "url" : i.source_type;
                   return (
                     <tr key={i.id} className="cursor-pointer" onClick={() => navigate(`/imports/${i.id}`)}>
+                      <td>
+                        <IdCell id={i.id} />
+                      </td>
                       <td>
                         <div className="flex items-center gap-3">
                           <SourceLogo kind={kind} size="sm" />
@@ -117,7 +122,7 @@ export function ImportHistory() {
                 })}
                 {!imports.data!.items.length && (
                   <tr>
-                    <td colSpan={5} className="py-12 text-center text-sm text-stone-500">
+                    <td colSpan={6} className="py-12 text-center text-sm text-stone-500">
                       {q || status ? "No imports match." : "No imports yet."}
                     </td>
                   </tr>
