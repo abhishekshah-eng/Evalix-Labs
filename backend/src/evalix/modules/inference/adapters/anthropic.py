@@ -14,6 +14,7 @@ from evalix.modules.inference.adapters.base import (
     classify_http_error,
     parse_retry_after,
 )
+from evalix.modules.inference.media import b64, parts
 from evalix.modules.inference.types import (
     ErrorCode,
     FinishReason,
@@ -49,6 +50,19 @@ _FINISH = {
 }
 
 
+def _content(m: dict[str, Any], media: dict[str, bytes]) -> str | list[dict[str, Any]]:
+    images = parts(m, media)
+    if not images:
+        return m["content"]
+    blocks: list[dict[str, Any]] = [
+        {"type": "image", "source": {"type": "base64", "media_type": mime, "data": b64(data)}}
+        for mime, _, data in images
+    ]
+    if m["content"]:
+        blocks.append({"type": "text", "text": m["content"]})
+    return blocks
+
+
 def build_payload(model: str, request: InferenceRequest) -> dict[str, Any]:
     system = [m["content"] for m in request.messages if m["role"] == "system"]
     p = request.params
@@ -56,7 +70,10 @@ def build_payload(model: str, request: InferenceRequest) -> dict[str, Any]:
         "model": model,
         "max_tokens": p.get("max_output_tokens", 1024),
         "messages": [
-            {"role": "assistant" if m["role"] == "assistant" else "user", "content": m["content"]}
+            {
+                "role": "assistant" if m["role"] == "assistant" else "user",
+                "content": _content(m, request.media),
+            }
             for m in request.messages
             if m["role"] != "system"
         ],

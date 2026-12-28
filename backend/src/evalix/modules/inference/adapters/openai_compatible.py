@@ -18,6 +18,7 @@ from evalix.modules.inference.adapters.base import (
     classify_http_error,
     parse_retry_after,
 )
+from evalix.modules.inference.media import data_url, parts
 from evalix.modules.inference.types import (
     ErrorCode,
     FinishReason,
@@ -27,6 +28,18 @@ from evalix.modules.inference.types import (
     Usage,
 )
 from evalix.modules.registry.capabilities import ModelCapabilities
+
+
+def _message(m: dict[str, Any], media: dict[str, bytes]) -> dict[str, Any]:
+    images = parts(m, media)
+    if not images:
+        return {"role": m["role"], "content": m["content"]}
+    content: list[dict[str, Any]] = [
+        {"type": "image_url", "image_url": {"url": data_url(mime, data)}} for mime, _, data in images
+    ]
+    if m["content"]:
+        content.append({"type": "text", "text": m["content"]})
+    return {"role": m["role"], "content": content}
 
 
 class OpenAICompatibleOptions(ProviderOptions):
@@ -83,7 +96,7 @@ class OpenAICompatibleAdapter(InferenceAdapter):
         p = request.params
         payload: dict[str, Any] = {
             "model": self.deployment.provider_model_id,
-            "messages": request.messages,
+            "messages": [_message(m, request.media) for m in request.messages],
             self.token_param: p.get("max_output_tokens", 1024),
             "n": 1,
         }
