@@ -1,19 +1,25 @@
 from __future__ import annotations
 
 from fastapi import APIRouter, Depends, Query, Response, status
+from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.orm import selectinload
 
 from frontierlm.db.session import get_session
 from frontierlm.modules.inference.adapters import ADAPTERS
 from frontierlm.modules.inference_configs.domain import GenerationSettings
 from frontierlm.modules.inference_configs.parser import ConfigError
 from frontierlm.modules.inference_configs.schemas import (
+    ConfigFit,
     ConfigValidation,
     ConfigYaml,
+    DeploymentConfigs,
     InferenceConfigDetail,
     InferenceConfigOut,
 )
 from frontierlm.modules.inference_configs.service import InferenceConfigService
+from frontierlm.modules.inference_configs.validation import compat_errors
+from frontierlm.modules.registry.models import Deployment, Model
 
 router = APIRouter(prefix="/inference-configs", tags=["inference-configs"])
 
@@ -42,6 +48,33 @@ async def list_configs(
         out.config_uid = uid
         outs.append(out)
     return outs
+
+
+@router.get("/compatibility", response_model=list[DeploymentConfigs])
+async def compatibility(session: AsyncSession = Depends(get_session)):
+    """For each active deployment: its model's configs, then configs for any model, each checked
+    against the model's capabilities and the deployment's adapter."""
+    rows = await InferenceConfigService(session).repo.list_latest(
+        model_slug=None, provider=None, include_legacy=True
+    )
+    deployments = (
+        await session.scalars(
+            select(Deployment)
+            .join(Model, Model.id == Deployment.model_id)
+            .where(Deployment.is_active.is_(True), Model.deleted_at.is_(None))
+            .options(selectinload(Deployment.model))
+        )
+    ).all()
+    out = []
+    for d in deployments:
+        own = [(cfg, n) for cfg, n, _, _ in rows if cfg.model_id == d.model_id]
+        anyone = [(cfg, n) for cfg, n, _, _ in rows if cfg.model_id is None]
+        fits = [
+            ConfigFit(config=_out(cfg, n), errors=compat_errors(cfg, d.model, d.adapter))
+            for cfg, n in own + anyone
+        ]
+        out.append(DeploymentConfigs(deployment_id=d.id, configs=fits))
+    return out
 
 
 @router.post("", response_model=InferenceConfigOut, status_code=status.HTTP_201_CREATED)

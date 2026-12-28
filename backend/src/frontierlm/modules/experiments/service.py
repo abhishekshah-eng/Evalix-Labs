@@ -42,6 +42,7 @@ from frontierlm.modules.inference.models import (
     JobStatus,
 )
 from frontierlm.modules.inference_configs.service import InferenceConfigService
+from frontierlm.modules.inference_configs.validation import compat_errors
 from frontierlm.modules.prompts.service import PromptService
 from frontierlm.modules.registry.service import RegistryService
 
@@ -159,11 +160,11 @@ class ExperimentService:
             if not deployment.is_active:
                 raise ValidationError(f"Deployment '{deployment.name}' is inactive")
             config = await InferenceConfigService(self.session).get(target.inference_config_id)
-            if config.model_id is not None and config.model_id != deployment.model_id:
-                config_model = config.model.slug if config.model else "?"
+            problems = compat_errors(config, deployment.model, deployment.adapter)
+            if problems:
                 raise ValidationError(
-                    f"Config '{config.config_key}' is for model '{config_model}', "
-                    f"not '{deployment.model.slug}'"
+                    f"Config '{config.config_key}' can't run on {deployment.model.display_name} "
+                    f"({deployment.name}): {'; '.join(problems)}"
                 )
             targets.append((deployment, config))
         return dv, prompt_version, targets

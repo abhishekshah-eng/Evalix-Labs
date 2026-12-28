@@ -8,7 +8,7 @@ import pytest
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
 
-from frontierlm.core.errors import ConflictError
+from frontierlm.core.errors import ConflictError, ValidationError
 from frontierlm.modules.benchmarks.schemas import BenchmarkSave
 from frontierlm.modules.benchmarks.service import BenchmarkService
 from frontierlm.modules.datasets.models import Dataset, DatasetVersion
@@ -53,7 +53,7 @@ async def _setup(s: AsyncSession) -> BenchmarkSave:
     s.add(model)
     await s.flush()
     dep = Deployment(
-        model_id=model.id, name="api", pathway="api", adapter="x", provider_model_id="x", settings={}
+        model_id=model.id, name="api", pathway="api", adapter="gemini", provider_model_id="x", settings={}
     )
     cfg = InferenceConfig(
         config_key=f"m-{tag}--d", model_id=model.id, name="Default", params={}, checksum="c"
@@ -124,3 +124,12 @@ async def test_runs_are_rows_with_their_own_actions_and_trash(session: AsyncSess
     assert [(i.ident, i.name) for i in items] == [(str(run_id), "Model A")]
     await trash.restore("runs", [str(run_id)])
     assert len(await list_runs(session)) == 1
+
+
+async def test_refuses_a_config_the_model_cannot_run(session: AsyncSession) -> None:
+    body = await _setup(session)
+    cfg = await session.get(InferenceConfig, body.targets[0].inference_config_id)
+    cfg.provider_options = {"anthropic": {}}
+    await session.commit()
+    with pytest.raises(ValidationError, match="doesn't read"):
+        await BenchmarkService(session).create(body)
