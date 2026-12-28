@@ -1,8 +1,9 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import clsx from "clsx";
-import { FileUp, Lock } from "lucide-react";
+import { Copy, FileUp, Lock } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
+  Link,
   useBlocker,
   useNavigate,
   useParams,
@@ -10,7 +11,7 @@ import {
 } from "react-router-dom";
 
 import { Badge } from "@/components/ui/Badge";
-import { Button } from "@/components/ui/Button";
+import { Button, buttonClass } from "@/components/ui/Button";
 import { Card, CardHeader } from "@/components/ui/Card";
 import { Field, inputClass } from "@/components/ui/Field";
 import { ModelLogo } from "@/components/ui/ModelLogo";
@@ -82,6 +83,8 @@ export function PromptEditorPage() {
   const navigate = useNavigate();
   const qc = useQueryClient();
   const prompt = usePrompt(slug);
+  // Duplicate: /prompts/new?from=<slug>&v=<n> starts from a copy of that version.
+  const source = usePrompt(isNew ? (params.get("from") ?? undefined) : undefined);
   const models = useModels();
 
   const p = prompt.data;
@@ -96,7 +99,12 @@ export function PromptEditorPage() {
 
   // Load the prompt / version into the form (and for a new prompt, take ?model= from the link).
   useEffect(() => {
-    if (isNew) {
+    if (isNew && source.data) {
+      const src = source.data;
+      const sv = src.versions.find((v) => v.version === Number(params.get("v"))) ?? src.versions[0];
+      setForm({ ...fromPrompt(src, sv), name: `${src.name} [Copy]` });
+      setBase(EMPTY);
+    } else if (isNew) {
       const m = models.data?.find((x) => x.slug === params.get("model"));
       const f = { ...EMPTY, model_id: m?.id ?? "" };
       setForm(f);
@@ -106,7 +114,7 @@ export function PromptEditorPage() {
       setForm(f);
       setBase(f);
     }
-  }, [isNew, p, version?.id, models.data]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [isNew, p, version?.id, models.data, source.data]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const set = <K extends keyof Form>(k: K, v: Form[K]) => {
     setForm((f) => ({ ...f, [k]: v }));
@@ -301,8 +309,21 @@ export function PromptEditorPage() {
       <InTrashBanner kind="prompts" id={p?.slug ?? ""} deletedAt={p?.deleted_at} />
       <PageHeader
         back={{ to: "/prompts", label: "Back to prompts" }}
-        actions={!isNew && <DeleteButton kind="prompts" id={p?.slug ?? ""} name={p?.name ?? ""} back="/prompts" />}
-        title={isNew ? "New prompt" : p!.name}
+        actions={
+          !isNew && (
+            <>
+              <DeleteButton kind="prompts" id={p?.slug ?? ""} name={p?.name ?? ""} back="/prompts" />
+              <Link
+                className={buttonClass("secondary", "md")}
+                to={`/prompts/new?from=${p?.slug}&v=${version?.version ?? ""}`}
+                title="A separate prompt, starting from a copy of this version"
+              >
+                <Copy className="h-4 w-4" /> Duplicate
+              </Link>
+            </>
+          )
+        }
+        title={isNew ? (source.data ? `${source.data.name} [Copy]` : "New prompt") : p!.name}
         meta={
           isNew ? undefined : (
             <MetaLine
