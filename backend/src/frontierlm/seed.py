@@ -17,7 +17,7 @@ from frontierlm.modules.prompts.models import PromptTemplate
 from frontierlm.modules.prompts.schemas import PromptTemplateCreate
 from frontierlm.modules.prompts.service import PromptService
 from frontierlm.modules.registry.capabilities import ModelCapabilities
-from frontierlm.modules.registry.models import Deployment, Model, ModelType, Pathway
+from frontierlm.modules.registry.models import Model, ModelType
 
 log = get_logger(__name__)
 
@@ -175,11 +175,6 @@ async def _upsert_model(session: AsyncSession, slug: str, **fields) -> Model:
     return model
 
 
-async def _ensure_deployment(session: AsyncSession, model: Model, name: str, **fields) -> None:
-    if not await session.scalar(select(Deployment).where(Deployment.name == name)):
-        session.add(Deployment(model_id=model.id, name=name, **fields))
-
-
 async def seed(session: AsyncSession) -> None:
     prompts = PromptService(session)
     for body in (MMLU_ZERO_SHOT, MMLU_FIVE_SHOT, *GENERIC_TEMPLATES):
@@ -187,8 +182,9 @@ async def seed(session: AsyncSession) -> None:
             await prompts.create_template(body)
             log.info("seed.prompt", slug=body.slug)
 
-    for slug, display, family, pin, pout, rpm, caps in GEMINI_MODELS:
-        model = await _upsert_model(
+    # Models only: how each one is reached (API key, Vertex, self-hosted) is added in the UI.
+    for slug, display, family, pin, pout, _rpm, caps in GEMINI_MODELS:
+        await _upsert_model(
             session,
             slug,
             display_name=display,
@@ -199,17 +195,6 @@ async def seed(session: AsyncSession) -> None:
             input_price_per_mtok=Decimal(pin),
             output_price_per_mtok=Decimal(pout),
             capabilities=caps.model_dump(mode="json"),
-        )
-        await _ensure_deployment(
-            session,
-            model,
-            f"{slug} (Gemini API)",
-            pathway=Pathway.API,
-            adapter="gemini",
-            provider_model_id=slug,
-            credential_ref="GEMINI_API_KEY",
-            rate_limit_rpm=rpm,
-            max_concurrency=4,
         )
 
     await session.flush()

@@ -20,12 +20,12 @@ Dataset version ─► Prompt version ─► Experiment (frozen manifest) ─►
 ## Quick start (Docker)
 
 ```bash
-cp .env.example .env          # then set GEMINI_API_KEY=... in .env (never commit it)
+cp .env.example .env          # no model API keys go here; add them in the app
 make up                       # postgres, redis, object store, migrations+seed, api, workers, web
 docker compose exec api frontierlm dataset import mmlu    # or use the Datasets page
 ```
 
-Open **http://localhost:3000** → *Run benchmark* → pick MMLU, a sample scope (start with the smoke test or 10 per
+Open **http://localhost:3000**, add a key for a model under *Models*, then *Run benchmark* → pick MMLU, a sample scope (start with the smoke test or 10 per
 subject — the Gemini free tier allows only 5–15 requests/minute) and Gemini 2.5 Flash → *Start*.
 
 API docs: http://localhost:8000/api/v1/docs · Health: `/ready` · Queues: `/queues` · Prometheus: `/metrics`
@@ -78,7 +78,7 @@ frontend/src/
 | Failures | Standard error codes. Transient → retry. Run-fatal (bad key, daily quota, unknown model) → **auto-pause** the run, keep jobs queued, resume later. Every failed attempt is recorded. |
 | Evaluation | Independent of inference: outputs are stored once and can be re-scored with a newer evaluator at zero API cost. |
 | Honest metrics | Accuracy over answered questions, coverage shown separately, Wilson 95% CI, conditions badge when rows are not apples-to-apples, no interpolation. |
-| Secrets | Deployments store the *name* of an env var (`GEMINI_API_KEY`), never the key. `.env` is git-ignored. |
+| Secrets | Model API keys are entered in the app and stored encrypted; the browser only ever sees the last 4 characters. No model keys live in `.env`. |
 | Object storage | Any S3 API. Docker uses SeaweedFS (MinIO no longer publishes images); point `S3_*` at AWS S3 in production. |
 
 ## Adding things
