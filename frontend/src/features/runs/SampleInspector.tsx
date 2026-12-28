@@ -1,4 +1,5 @@
 import clsx from "clsx";
+import { Check, X } from "lucide-react";
 import { useLocation, useNavigate, useParams, useSearchParams } from "react-router-dom";
 
 import { useCrumb } from "@/components/layout/crumbs";
@@ -12,7 +13,7 @@ import { ErrorState, Spinner } from "@/components/ui/States";
 import { useRun, useRunSample, useRunSamples } from "@/hooks/queries";
 import { assetThumbUrl, assetUrl } from "@/lib/api/endpoints";
 import type { ScoreOutcome } from "@/lib/api/types";
-import { fmtMs, humanize } from "@/lib/format";
+import { fmtCompact, fmtMs, fmtUsd, humanize } from "@/lib/format";
 
 const OUTCOME: Record<ScoreOutcome, { tone: Tone; label: string }> = {
   correct: { tone: "green", label: "Correct" },
@@ -83,8 +84,19 @@ export function SamplePage() {
       <section>
         <h3 className="mb-1.5 text-xs font-semibold uppercase tracking-wide text-stone-500">Model output</h3>
         <pre className="code-block">{s.output_text ?? "— no output —"}</pre>
-        {s.score_details && <p className="mt-1 text-xs text-stone-500">Extraction method: {String(s.score_details.method ?? "—")}</p>}
+        {s.score_details && !isJudged(s.score_details) && (
+          <p className="mt-1 text-xs text-stone-500">Extraction method: {String(s.score_details.method ?? "—")}</p>
+        )}
       </section>
+
+      {!choices.length && s.reference?.answer !== undefined && (
+        <section>
+          <h3 className="mb-1.5 text-xs font-semibold uppercase tracking-wide text-stone-500">Reference</h3>
+          <pre className="code-block max-h-64 overflow-auto">{String(s.reference.answer)}</pre>
+        </section>
+      )}
+
+      {s.score_details && isJudged(s.score_details) && <JudgeVerdict details={s.score_details} />}
 
       {s.request && (
         <section>
@@ -229,5 +241,53 @@ export function SampleInspector({ runId, subset, onSubsetChange, subsets }: {
         </>
       )}
     </div>
+  );
+}
+
+const isJudged = (d: Record<string, unknown>) => "judge_reply" in d || "judge_error" in d;
+
+/** What the LLM judge decided for this row, and its raw reply. */
+function JudgeVerdict({ details: d }: { details: Record<string, unknown> }) {
+  const fields = (d.fields ?? null) as Record<string, boolean> | null;
+  const error = d.judge_error as string | undefined;
+  const meta = [
+    d.verdict !== undefined && d.verdict !== null && `verdict ${JSON.stringify(d.verdict)}`,
+    d.judge_input_tokens !== undefined && `${fmtCompact(Number(d.judge_input_tokens))} in · ${fmtCompact(Number(d.judge_output_tokens ?? 0))} out`,
+    typeof d.judge_cost_usd === "number" && fmtUsd(d.judge_cost_usd, 4),
+    typeof d.judge_latency_ms === "number" && fmtMs(d.judge_latency_ms),
+    Number(d.judge_attempts ?? 1) > 1 && `${d.judge_attempts} attempts`,
+  ].filter(Boolean);
+  return (
+    <section>
+      <h3 className="mb-1.5 text-xs font-semibold uppercase tracking-wide text-stone-500">Judge</h3>
+      {error ? (
+        <p className="rounded-lg bg-amber-50 px-3 py-2 text-xs text-amber-900">The judge couldn't grade this row: {error}</p>
+      ) : (
+        d.reasoning ? <p className="whitespace-pre-wrap text-stone-800">{String(d.reasoning)}</p> : null
+      )}
+      {fields && Object.keys(fields).length > 0 && (
+        <ul className="mt-3 flex flex-wrap gap-1.5">
+          {Object.entries(fields).map(([k, ok]) => (
+            <li
+              key={k}
+              className={clsx(
+                "inline-flex items-center gap-1 rounded-md border px-2 py-1 font-mono text-xs",
+                ok ? "border-emerald-200 bg-emerald-50 text-emerald-800" : "border-rose-200 bg-rose-50 text-rose-800",
+              )}
+            >
+              {ok ? <Check className="h-3 w-3" /> : <X className="h-3 w-3" />}
+              {k}
+            </li>
+          ))}
+        </ul>
+      )}
+      {meta.length > 0 && <p className="mt-2 text-xs text-stone-500">{meta.join(" · ")}</p>}
+      {typeof d.judge_reply === "string" && d.judge_reply && (
+        <details className="mt-2">
+          <summary className="cursor-pointer text-xs font-medium text-stone-600 hover:text-stone-900">Raw judge reply</summary>
+          <pre className="code-block mt-1.5 max-h-64 overflow-auto">{d.judge_reply}</pre>
+        </details>
+      )}
+    </section>
   );
 }

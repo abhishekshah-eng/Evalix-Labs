@@ -1,21 +1,28 @@
-import { useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link, useParams, useSearchParams } from "react-router-dom";
 
 import { useCrumb } from "@/components/layout/crumbs";
 
 import { Badge } from "@/components/ui/Badge";
+import { Banner } from "@/components/ui/Banner";
 import { Button } from "@/components/ui/Button";
 import { Card, CardHeader } from "@/components/ui/Card";
+import { HollowProgress } from "@/components/ui/HollowProgress";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { ScoreBar } from "@/components/ui/ScoreBar";
 import { StatTile } from "@/components/ui/StatTile";
 import { EmptyState, ErrorState, Spinner } from "@/components/ui/States";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { ConfigSummary } from "@/features/configs/ConfigSummary";
-import { useDatasets, useRescore, useRun } from "@/hooks/queries";
+import { useMutation } from "@tanstack/react-query";
+
+import { useDatasets, useEvaluations, useRun } from "@/hooks/queries";
+import { runsApi } from "@/lib/api/endpoints";
+import type { EvaluationMetrics, EvaluationRun } from "@/lib/api/types";
 import { fmtCompact, fmtMs, fmtPct, fmtScore, fmtUsd } from "@/lib/format";
 
 import { SampleInspector } from "./SampleInspector";
+import { ScoreDialog } from "./ScoreDialog";
 import { SubjectBreakdown } from "./SubjectBreakdown";
 
 const pct = (v: number | null | undefined) => (v === null || v === undefined ? null : v * 100);
@@ -24,7 +31,8 @@ export function RunPage() {
   const { id = "" } = useParams();
   const run = useRun(id);
   const datasets = useDatasets();
-  const rescore = useRescore(id);
+  const evaluations = useEvaluations(id);
+  const [scoring, setScoring] = useState(false);
   const [params, setParams] = useSearchParams();
   const subset = params.get("subset") ?? "";
   const setSubset = (s: string) =>
@@ -40,6 +48,12 @@ export function RunPage() {
     );
   useCrumb(run.data && `${run.data.run.model.display_name} on ${run.data.dataset.name}`);
   const inspectorRef = useRef<HTMLDivElement>(null);
+  const latest = evaluations.data?.[0];
+  const { refetch } = run;
+  // A re-score doesn't change the run's status, so reload the scores when it finishes.
+  useEffect(() => {
+    if (latest?.status === "completed" && run.data && latest.id !== run.data.evaluation?.id) void refetch();
+  }, [latest?.status, latest?.id, run.data, refetch]);
 
   if (run.isLoading) return <Spinner />;
   if (run.error) return <ErrorState error={run.error} />;
@@ -67,8 +81,13 @@ export function RunPage() {
         }
         actions={
           d.run.status === "completed" && (
-            <Button variant="secondary" loading={rescore.isPending} onClick={() => rescore.mutate(undefined)} title="Re-run the evaluator on stored outputs — no new API calls">
-              Re-score
+            <Button
+              variant="secondary"
+              disabled={latest?.status === "pending" || latest?.status === "running"}
+              onClick={() => setScoring(true)}
+              title="Score the stored outputs with a built-in evaluator or an LLM judge"
+            >
+              Score with…
             </Button>
           )
         }
@@ -85,6 +104,15 @@ export function RunPage() {
         </div>
       </PageHeader>
 
+      <ScoreDialog
+        runId={id}
+        current={d.evaluation?.evaluator ?? latest?.evaluator ?? "exact_match"}
+        open={scoring}
+        onClose={() => setScoring(false)}
+        onStarted={() => void evaluations.refetch()}
+      />
+      {latest && <EvaluationStatusPanel evaluation={latest} onChange={() => void evaluations.refetch()} />}
+
       {!metrics ? (
         <Card>
           <EmptyState title={d.run.status === "evaluating" ? "Scoring in progress…" : "No evaluation yet"} description="Scores appear when all inference jobs have finished and the evaluator has run." />
@@ -99,11 +127,25 @@ export function RunPage() {
                 95% CI {fmtScore(pct(metrics.ci95?.[0]))}–{fmtScore(pct(metrics.ci95?.[1]))} · {metrics.correct}/{metrics.answered} correct
               </div>
             </div>
-            <StatTile label="Macro (subject mean)" value={fmtScore(pct(metrics.macro_accuracy))} />
+            {metrics.judge ? (
+              <StatTile
+                label="Judge cost"
+                value={fmtUsd(metrics.judge.cost_usd, 4)}
+                hint={`${fmtCompact(metrics.judge.calls)} calls · ${fmtCompact(metrics.judge.input_tokens)} in · ${fmtCompact(metrics.judge.output_tokens)} out`}
+              />
+            ) : (
+              <StatTile label="Macro (subject mean)" value={fmtScore(pct(metrics.macro_accuracy))} />
+            )}
             <StatTile label="Coverage" value={fmtPct(metrics.coverage, 1)} hint={metrics.inference_failed ? `${metrics.inference_failed} without output` : "all answered"} />
-            <StatTile label="Unparsable" value={fmtPct(metrics.invalid_rate, 1)} hint={`${metrics.invalid} outputs`} />
+            {metrics.judge ? (
+              <StatTile label="Judge failed" value={fmtCompact(metrics.judge.failed)} hint="rows left out of accuracy" />
+            ) : (
+              <StatTile label="Unparsable" value={fmtPct(metrics.invalid_rate, 1)} hint={`${metrics.invalid} outputs`} />
+            )}
             <StatTile label="Cost" value={fmtUsd(metrics.usage?.cost_usd, 4)} hint={`${fmtCompact(metrics.usage?.input_tokens)} in · ${fmtCompact((metrics.usage?.output_tokens ?? 0) + (metrics.usage?.reasoning_tokens ?? 0))} out`} />
           </div>
+
+          {!!Object.keys(metrics.by_field ?? {}).length && <FieldBreakdown byField={metrics.by_field!} />}
 
           <div className="mb-6 grid gap-6 lg:grid-cols-3">
             <Card>
@@ -144,5 +186,84 @@ export function RunPage() {
         </Card>
       </div>
     </>
+  );
+}
+
+const ACTIVE = ["pending", "running"];
+
+/** Judge progress while scoring, and what went wrong when it didn't finish. */
+function EvaluationStatusPanel({ evaluation: e, onChange }: { evaluation: EvaluationRun; onChange: () => void }) {
+  const resume = useMutation({ mutationFn: () => runsApi.resumeEvaluation(e.id), onSuccess: onChange });
+  const judge = e.evaluator.startsWith("judge:");
+  const name = `${e.evaluator}@${e.evaluator_version}`;
+  if (ACTIVE.includes(e.status)) {
+    const p = e.metrics?.progress;
+    return (
+      <Card className="mb-6">
+        <div className="px-5 py-4">
+          <div className="mb-2 flex items-center justify-between text-sm">
+            <span className="font-medium text-stone-900">
+              Scoring with <span className="font-mono">{name}</span>
+            </span>
+            <span className="tabular-nums text-stone-500">
+              {p ? `${fmtCompact(p.done)} / ${fmtCompact(p.total)}` : "Starting…"}
+            </span>
+          </div>
+          <HollowProgress total={p?.total ?? 1} done={p?.done ?? 0} failed={0} />
+          {judge && <p className="mt-2 text-xs text-stone-500">Rows are saved as they're graded. The scores below update when it finishes.</p>}
+        </div>
+      </Card>
+    );
+  }
+  const retry = judge && (
+    <Button size="sm" variant="secondary" loading={resume.isPending} onClick={() => resume.mutate()}>
+      {e.status === "failed" ? "Resume" : "Retry these rows"}
+    </Button>
+  );
+  if (e.status === "failed")
+    return (
+      <Banner tone="error" className="mb-6" title={`Scoring with ${name} failed`} action={retry}>
+        {e.error}
+      </Banner>
+    );
+  const failed = e.metrics?.judge?.failed ?? 0;
+  if (failed > 0)
+    return (
+      <Banner tone="warning" className="mb-6" title={`The judge couldn't grade ${fmtCompact(failed)} rows`} action={retry}>
+        They're left out of accuracy. Filter the sample inspector by Unparsable to see why.
+      </Banner>
+    );
+  return null;
+}
+
+/** Per-field accuracy from judges that report which fields matched. */
+function FieldBreakdown({ byField }: { byField: NonNullable<EvaluationMetrics["by_field"]> }) {
+  const rows = Object.entries(byField).sort(([, a], [, b]) => (a.accuracy ?? 0) - (b.accuracy ?? 0));
+  return (
+    <Card className="mb-6">
+      <CardHeader title="By field" subtitle="How often each field matched the reference, as judged. Weakest first." />
+      <table className="w-full text-sm">
+        <thead>
+          <tr className="border-b border-line text-left text-xs font-medium text-stone-500">
+            <th className="px-5 py-2">Field</th>
+            <th className="px-2 py-2">Accuracy</th>
+            <th className="px-5 py-2 text-right">Matched</th>
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map(([k, f]) => (
+            <tr key={k} className="border-b border-stone-100 last:border-0">
+              <td className="px-5 py-2.5 font-mono text-xs text-stone-800">{k}</td>
+              <td className="px-2 py-2.5">
+                <ScoreBar score={pct(f.accuracy)} width="w-full max-w-md" />
+              </td>
+              <td className="px-5 py-2.5 text-right tabular-nums text-stone-600">
+                {fmtCompact(f.correct)} / {fmtCompact(f.total)}
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </Card>
   );
 }
