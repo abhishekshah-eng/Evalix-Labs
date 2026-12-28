@@ -1,5 +1,5 @@
 import clsx from "clsx";
-import { Check, ChevronDown, Search } from "lucide-react";
+import { Check, ChevronDown, Info, Search } from "lucide-react";
 import {
   Children,
   isValidElement,
@@ -21,6 +21,8 @@ export interface SelectOption {
   hint?: string;
   group?: string;
   disabled?: boolean;
+  /** Shown behind an info icon, e.g. why the option is disabled. */
+  info?: string;
 }
 
 /** Same shape as a native change event, so `onChange={(e) => set(e.target.value)}` keeps working. */
@@ -120,6 +122,8 @@ export function OptionRow({
   onHover: () => void;
   id: string;
 }) {
+  const [hoverInfo, setHoverInfo] = useState(false);
+  const [pinInfo, setPinInfo] = useState(false);
   return (
     <li
       id={id}
@@ -132,24 +136,51 @@ export function OptionRow({
       className={clsx(
         "flex cursor-pointer items-start gap-2 rounded-md px-2.5 py-2",
         active && "bg-stone-100",
-        option.disabled && "cursor-not-allowed opacity-50",
+        option.disabled && "cursor-not-allowed",
       )}
     >
       <span className="min-w-0 flex-1">
-        <span
-          className={clsx(
-            "block truncate",
-            selected ? "font-medium text-stone-900" : "text-stone-800",
+        <span className={clsx("block", option.disabled && "opacity-50")}>
+          <span
+            className={clsx(
+              "block truncate",
+              selected ? "font-medium text-stone-900" : "text-stone-800",
+            )}
+          >
+            {option.label}
+          </span>
+          {option.hint && (
+            <span className="block truncate text-xs text-stone-500">
+              {option.hint}
+            </span>
           )}
-        >
-          {option.label}
         </span>
-        {option.hint && (
-          <span className="block truncate text-xs text-stone-500">
-            {option.hint}
+        {option.info && (hoverInfo || pinInfo) && (
+          <span className="mt-1 block whitespace-normal text-xs text-stone-700">
+            {option.info}
           </span>
         )}
       </span>
+      {option.info && (
+        <button
+          type="button"
+          aria-label="Why is this unavailable?"
+          aria-expanded={pinInfo}
+          onMouseDown={(e) => e.preventDefault()}
+          onMouseEnter={() => setHoverInfo(true)}
+          onMouseLeave={() => setHoverInfo(false)}
+          onClick={(e) => {
+            e.stopPropagation();
+            setPinInfo((p) => !p);
+          }}
+          className={clsx(
+            "shrink-0 rounded-full p-0.5 hover:text-stone-900",
+            pinInfo ? "text-stone-900" : "text-stone-500",
+          )}
+        >
+          <Info className="h-4 w-4" />
+        </button>
+      )}
       {selected && <Check className="mt-0.5 h-4 w-4 shrink-0 text-brand-700" />}
     </li>
   );
