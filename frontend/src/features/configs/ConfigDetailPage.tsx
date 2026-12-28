@@ -10,6 +10,7 @@ import { MetaLine, PageHeader } from "@/components/ui/PageHeader";
 import { ErrorState, Spinner } from "@/components/ui/States";
 import { useInferenceConfig } from "@/hooks/queries";
 import { fmtDateTime } from "@/lib/format";
+import { DeleteButton, InTrashBanner } from "@/features/trash/TrashActions";
 
 import { ConfigSummary } from "./ConfigSummary";
 
@@ -27,6 +28,7 @@ export function ConfigDetailPage() {
 
   return (
     <>
+      <InTrashBanner kind="configs" id={key} deletedAt={data!.latest.deleted_at} />
       <PageHeader
         back={{ to: "/configs", label: "Back to configs" }}
         title={
@@ -62,12 +64,15 @@ export function ConfigDetailPage() {
         }
         description={shown.description || undefined}
         actions={
-          <Link
-            className={buttonClass("primary", "md")}
-            to={`/configs/${encodeURIComponent(key)}/edit`}
-          >
-            New version
-          </Link>
+          <>
+            <DeleteButton kind="configs" id={key} name={shown.name} back="/configs" />
+            <Link
+              className={buttonClass("primary", "md")}
+              to={`/configs/${encodeURIComponent(key)}/edit`}
+            >
+              New version
+            </Link>
+          </>
         }
       />
 

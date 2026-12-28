@@ -9,6 +9,7 @@ import { ErrorState, Spinner } from "@/components/ui/States";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { useExperiment, useExperimentAction, useExperimentProgress } from "@/hooks/queries";
 import { fmtDateTime } from "@/lib/format";
+import { DeleteButton, InTrashBanner } from "@/features/trash/TrashActions";
 
 import { RunProgressCard } from "./RunProgressCard";
 
@@ -34,6 +35,7 @@ export function ExperimentDetailPage() {
 
   return (
     <>
+      <InTrashBanner kind="experiments" id={e.id} deletedAt={e.deleted_at} />
       <PageHeader
         back={{ to: "/experiments", label: "Back to experiments" }}
         title={e.name}
@@ -43,6 +45,7 @@ export function ExperimentDetailPage() {
             {canPause && <Button variant="secondary" onClick={() => run("pause")} loading={action.isPending}>Pause</Button>}
             {hasPaused && <Button onClick={() => run("resume")} loading={action.isPending}>Resume</Button>}
             {!terminal && <Button variant="danger" onClick={() => run("cancel")} loading={action.isPending}>Cancel</Button>}
+            <DeleteButton kind="experiments" id={e.id} name={e.name} back="/experiments" />
           </>
         }
       >

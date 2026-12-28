@@ -15,6 +15,7 @@ import { useDebounced } from "@/hooks/useDebounced";
 import { exportUrl, importsApi } from "@/lib/api/endpoints";
 import type { DatasetVersion } from "@/lib/api/types";
 import { fmtDateTime, fmtInt, humanize, matchesQuery } from "@/lib/format";
+import { DeleteButton, InTrashBanner } from "@/features/trash/TrashActions";
 
 import { AssetMapTab } from "./explorer/AssetMapTab";
 import { FilesTab } from "./explorer/FilesTab";
@@ -164,6 +165,7 @@ export function DatasetDetailPage() {
 
   return (
     <>
+      <InTrashBanner kind="datasets" id={d.slug} deletedAt={d.deleted_at} />
       <PageHeader
         back={{ to: "/datasets", label: "Back to datasets" }}
         title={
@@ -200,6 +202,7 @@ export function DatasetDetailPage() {
         description={d.description || undefined}
         actions={
           <>
+            <DeleteButton kind="datasets" id={d.slug} name={d.name} back="/datasets" />
             {current?.status === "ready" && (
               <a href={exportUrl(d.slug, current.version)} className={buttonClass("secondary")} download>
                 <Download className="h-4 w-4" /> Export JSONL

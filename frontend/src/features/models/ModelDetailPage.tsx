@@ -18,6 +18,7 @@ import { taskLabel } from "@/features/datasets/taskTypes";
 import { useInferenceConfigs, useModel, useModels, useModelScores, usePrompts, useProviders } from "@/hooks/queries";
 import { providerOf } from "@/lib/models";
 import { fmtContext, fmtDate, fmtPct, fmtUsd, matchesQuery } from "@/lib/format";
+import { DeleteButton, InTrashBanner } from "@/features/trash/TrashActions";
 
 import { VersionsTable } from "./VersionsTable";
 
@@ -45,8 +46,10 @@ export function ModelDetailPage() {
 
   return (
     <>
+      <InTrashBanner kind="models" id={m.slug} deletedAt={m.deleted_at} />
       <PageHeader
         back={{ to: "/models", label: "Back to models" }}
+        actions={<DeleteButton kind="models" id={m.slug} name={m.display_name} back="/models" />}
         title={
           <span className="flex items-center gap-3">
             <ModelLogo provider={m.provider} model={`${m.slug} ${m.display_name}`} />

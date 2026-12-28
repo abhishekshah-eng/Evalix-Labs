@@ -26,6 +26,7 @@ import type {
   PromptVersion,
 } from "@/lib/api/types";
 import { fmtDateTime } from "@/lib/format";
+import { DeleteButton, InTrashBanner } from "@/features/trash/TrashActions";
 
 import { PromptPreview } from "./PromptPreview";
 
@@ -298,8 +299,10 @@ export function PromptEditorPage() {
 
   return (
     <>
+      <InTrashBanner kind="prompts" id={p?.slug ?? ""} deletedAt={p?.deleted_at} />
       <PageHeader
         back={{ to: "/prompts", label: "Back to prompts" }}
+        actions={!isNew && <DeleteButton kind="prompts" id={p?.slug ?? ""} name={p?.name ?? ""} back="/prompts" />}
         title={isNew ? "New prompt" : p!.name}
         meta={
           isNew ? undefined : (

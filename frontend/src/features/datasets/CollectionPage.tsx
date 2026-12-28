@@ -15,6 +15,7 @@ import { queryKeys, useCollection, useCollectionTree } from "@/hooks/queries";
 import { assetUrl, collectionsApi, manifestUrl } from "@/lib/api/endpoints";
 import type { CollectionDataset } from "@/lib/api/types";
 import { fmtBytes, fmtDate, fmtInt } from "@/lib/format";
+import { DeleteButton, InTrashBanner } from "@/features/trash/TrashActions";
 
 /** Collection datasets in tree order (parents first) with their depth. */
 export function collectionTree(datasets: CollectionDataset[]): { d: CollectionDataset; depth: number }[] {
@@ -68,6 +69,7 @@ export function CollectionPage() {
 
   return (
     <>
+      <InTrashBanner kind="collections" id={c.slug} deletedAt={c.deleted_at} />
       <PageHeader
         back={{ to: "/datasets", label: "Back to datasets" }}
         title={c.name}
@@ -85,6 +87,7 @@ export function CollectionPage() {
         description="A collection keeps the uploaded ZIP's folders as they were. Every folder holding JSONL files is a dataset; assets are stored once and any dataset may use them."
         actions={
           <>
+            <DeleteButton kind="collections" id={c.slug} name={c.name} back="/datasets" />
             <a href={manifestUrl(slug, true)} className={buttonClass("secondary")}>
               <Download className="h-4 w-4" /> collection.yaml
             </a>

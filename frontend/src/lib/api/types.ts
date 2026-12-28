@@ -51,6 +51,7 @@ export interface Dataset {
   collection_id?: UUID | null;
   collection_path?: string | null;
   parent_id?: UUID | null;
+  deleted_at?: string | null;
 }
 
 export interface DatasetLoader {
@@ -369,6 +370,7 @@ export interface PromptTemplate {
   updated_at: string | null;
   model: PromptModel | null;
   versions: PromptVersion[];
+  deleted_at?: string | null;
 }
 
 export interface PromptText {
@@ -450,6 +452,7 @@ export interface Model {
   description: string;
   capabilities: ModelCapabilities;
   deployments: Deployment[];
+  deleted_at?: string | null;
 }
 
 /** Common generation settings of a YAML inference config (`generation:` block). */
@@ -481,6 +484,7 @@ export interface InferenceConfig {
   checksum: string;
   created_at: string;
   num_versions: number;
+  deleted_at?: string | null;
 }
 
 export interface InferenceConfigDetail {
@@ -588,6 +592,7 @@ export interface Experiment {
   started_at: string | null;
   finished_at: string | null;
   runs: Run[];
+  deleted_at?: string | null;
 }
 
 export interface ExperimentSummary {
@@ -952,6 +957,7 @@ export interface Collection {
   root_path: string | null;
   manifest_uri: string | null;
   datasets: CollectionDataset[];
+  deleted_at?: string | null;
 }
 export interface CollectionDataset {
   id: UUID;
