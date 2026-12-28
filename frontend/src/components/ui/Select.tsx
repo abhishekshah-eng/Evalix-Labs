@@ -23,6 +23,8 @@ export interface SelectOption {
   disabled?: boolean;
   /** Shown behind an info icon, e.g. why the option is disabled. */
   info?: string;
+  /** Shown before the label, e.g. a logo. */
+  icon?: ReactNode;
 }
 
 /** Same shape as a native change event, so `onChange={(e) => set(e.target.value)}` keeps working. */
@@ -114,6 +116,8 @@ export function OptionRow({
   onPick,
   onHover,
   id,
+  onInfo,
+  infoPinned,
 }: {
   option: SelectOption;
   active: boolean;
@@ -121,9 +125,10 @@ export function OptionRow({
   onPick: () => void;
   onHover: () => void;
   id: string;
+  /** Info icon hovered (show), left (hide) or clicked (pin). */
+  onInfo?: (e: "show" | "hide" | "pin", row: HTMLElement) => void;
+  infoPinned?: boolean;
 }) {
-  const [hoverInfo, setHoverInfo] = useState(false);
-  const [pinInfo, setPinInfo] = useState(false);
   return (
     <li
       id={id}
@@ -139,6 +144,16 @@ export function OptionRow({
         option.disabled && "cursor-not-allowed",
       )}
     >
+      {option.icon && (
+        <span
+          className={clsx(
+            "mt-0.5 flex shrink-0",
+            option.disabled && "opacity-50",
+          )}
+        >
+          {option.icon}
+        </span>
+      )}
       <span className="min-w-0 flex-1">
         <span className={clsx("block", option.disabled && "opacity-50")}>
           <span
@@ -155,27 +170,26 @@ export function OptionRow({
             </span>
           )}
         </span>
-        {option.info && (hoverInfo || pinInfo) && (
-          <span className="mt-1 block whitespace-normal text-xs text-stone-700">
-            {option.info}
-          </span>
-        )}
       </span>
       {option.info && (
         <button
           type="button"
           aria-label="Why is this unavailable?"
-          aria-expanded={pinInfo}
-          onMouseDown={(e) => e.preventDefault()}
-          onMouseEnter={() => setHoverInfo(true)}
-          onMouseLeave={() => setHoverInfo(false)}
-          onClick={(e) => {
+          aria-expanded={infoPinned}
+          onMouseDown={(e) => {
+            e.preventDefault();
             e.stopPropagation();
-            setPinInfo((p) => !p);
+          }}
+          onMouseEnter={(e) => onInfo?.("show", e.currentTarget.closest("li")!)}
+          onMouseLeave={(e) => onInfo?.("hide", e.currentTarget.closest("li")!)}
+          onClick={(e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            onInfo?.("pin", e.currentTarget.closest("li")!);
           }}
           className={clsx(
             "shrink-0 rounded-full p-0.5 hover:text-stone-900",
-            pinInfo ? "text-stone-900" : "text-stone-500",
+            infoPinned ? "text-stone-900" : "text-stone-500",
           )}
         >
           <Info className="h-4 w-4" />
@@ -230,7 +244,37 @@ export function Select({
   const [active, setActive] = useState(0);
   const button = useRef<HTMLButtonElement>(null);
   const panel = useRef<HTMLDivElement>(null);
+  const tipRef = useRef<HTMLDivElement>(null);
   const listId = useId();
+  // Why-text for an option, shown in a box beside the open list rather than inside it.
+  const [tip, setTip] = useState<{
+    value: string;
+    text: string;
+    style: CSSProperties;
+    pinned: boolean;
+  } | null>(null);
+  const onInfo =
+    (o: SelectOption) => (e: "show" | "hide" | "pin", row: HTMLElement) => {
+      if (e === "hide") return setTip((t) => (t?.pinned ? t : null));
+      if (e === "pin" && tip?.value === o.value && tip.pinned)
+        return setTip(null);
+      const p = panel.current?.getBoundingClientRect();
+      const r = row.getBoundingClientRect();
+      if (!p) return;
+      const width = 288;
+      const right = p.right + 8 + width <= window.innerWidth;
+      setTip({
+        value: o.value,
+        text: o.info ?? "",
+        pinned: e === "pin" || (tip?.value === o.value && tip.pinned),
+        style: {
+          position: "fixed",
+          top: Math.min(r.top, window.innerHeight - 120),
+          left: right ? p.right + 8 : Math.max(8, p.left - 8 - width),
+          width,
+        },
+      });
+    };
   const style = useFloating(open, button, 200);
   const withSearch = searchable ?? options.length > 10;
 
@@ -246,6 +290,7 @@ export function Select({
   useEffect(() => {
     if (!open) return;
     setQuery("");
+    setTip(null);
     setActive(
       Math.max(
         0,
@@ -255,7 +300,8 @@ export function Select({
     const close = (e: MouseEvent) => {
       if (
         !button.current?.contains(e.target as Node) &&
-        !panel.current?.contains(e.target as Node)
+        !panel.current?.contains(e.target as Node) &&
+        !tipRef.current?.contains(e.target as Node)
       )
         setOpen(false);
     };
@@ -329,8 +375,16 @@ export function Select({
         {display ? (
           display(current)
         ) : (
-          <span className={clsx("truncate", !current && "text-stone-400")}>
-            {current?.label ?? placeholder}
+          <span
+            className={clsx(
+              "flex min-w-0 items-center gap-2",
+              !current && "text-stone-400",
+            )}
+          >
+            {current?.icon && (
+              <span className="flex shrink-0">{current.icon}</span>
+            )}
+            <span className="truncate">{current?.label ?? placeholder}</span>
           </span>
         )}
         <ChevronDown
@@ -385,11 +439,26 @@ export function Select({
                       selected={o.value === String(value ?? "")}
                       onPick={() => pick(o)}
                       onHover={() => setActive(i)}
+                      onInfo={o.info ? onInfo(o) : undefined}
+                      infoPinned={tip?.value === o.value && tip.pinned}
                     />
                   </div>
                 );
               })}
             </ul>
+          </div>,
+          document.body,
+        )}
+      {open &&
+        tip &&
+        createPortal(
+          <div
+            ref={tipRef}
+            role="tooltip"
+            style={tip.style}
+            className="z-[61] rounded-lg border border-line bg-white p-3 text-xs leading-relaxed text-stone-700 shadow-lg ring-1 ring-black/5"
+          >
+            {tip.text}
           </div>,
           document.body,
         )}

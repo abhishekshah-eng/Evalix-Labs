@@ -50,14 +50,27 @@ export function resolveLogo(provider: string, model?: string): SimpleIcon | null
   return hit?.[1] ?? BY_PROVIDER[provider.toLowerCase().replace(/[^a-z]/g, "")] ?? null;
 }
 
-/** Logo tile for a model (falls back to the provider's logo, then to a monogram). */
-export function ModelLogo({ provider, model, size = "md" }: { provider: string; model?: string; size?: "sm" | "md" }) {
+/** Logo tile for a model (falls back to the provider's logo, then to a monogram). ``bare`` drops
+ * the tile and shows just the mark, e.g. inside dropdowns. */
+export function ModelLogo({
+  provider,
+  model,
+  size = "md",
+  bare = false,
+}: {
+  provider: string;
+  model?: string;
+  size?: "sm" | "md";
+  bare?: boolean;
+}) {
   const icon = resolveLogo(provider, model);
   if (!icon && provider.toLowerCase() === "azure") return <ProviderLogo provider="azure" size={size} />;
-  const box = clsx(
-    "inline-flex shrink-0 items-center justify-center rounded-md border border-line bg-tile",
-    size === "md" ? "h-9 w-9" : "h-6 w-6",
-  );
+  const box = bare
+    ? "inline-flex shrink-0 items-center justify-center text-stone-900"
+    : clsx(
+        "inline-flex shrink-0 items-center justify-center rounded-md border border-line bg-tile",
+        size === "md" ? "h-9 w-9" : "h-6 w-6",
+      );
   if (!icon) {
     const initials = provider.replace(/[^A-Za-z0-9 ]/g, "").split(/\s+/).map((w) => w[0]).join("").slice(0, 2).toUpperCase() || "?";
     return (
@@ -75,13 +88,18 @@ export function ModelLogo({ provider, model, size = "md" }: { provider: string; 
   if (icon === siGoogle)
     return (
       <span className={box} title={`${provider}${model ? ` · ${model}` : ""}`}>
-        <GoogleMark className={size === "md" ? "h-[18px] w-[18px]" : "h-3 w-3"} />
+        <GoogleMark className={size === "md" ? "h-[18px] w-[18px]" : bare ? "h-4 w-4" : "h-3 w-3"} />
       </span>
     );
   const dark = ["000000", "191919"].includes(icon.hex);
   return (
     <span className={box} title={`${provider}${model ? ` · ${model}` : ""}`}>
-      <svg role="img" viewBox="0 0 24 24" className={size === "md" ? "h-5 w-5" : "h-3.5 w-3.5"} fill={dark ? "#1c1917" : `#${icon.hex}`}>
+      <svg
+        role="img"
+        viewBox="0 0 24 24"
+        className={size === "md" ? "h-5 w-5" : bare ? "h-4 w-4" : "h-3.5 w-3.5"}
+        fill={dark ? (bare ? "currentColor" : "#1c1917") : `#${icon.hex}`}
+      >
         <title>{icon.title}</title>
         <path d={icon.path} />
       </svg>
