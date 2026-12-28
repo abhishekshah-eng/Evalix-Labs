@@ -11,6 +11,7 @@ import { PageHeader } from "@/components/ui/PageHeader";
 import { ErrorState, Spinner } from "@/components/ui/States";
 import { Tabs } from "@/components/ui/Tabs";
 import { ModelLogo } from "@/components/ui/ModelLogo";
+import { ProviderLogo, adapterName } from "@/components/ui/ProviderLogo";
 import { flash } from "@/components/ui/Flash";
 import { Select } from "@/components/ui/Select";
 import { ConfigSummary } from "@/features/configs/ConfigSummary";
@@ -221,7 +222,7 @@ export function NewExperimentPage() {
     return {
       value: d.id,
       label: model.display_name,
-      hint: `${d.adapter}${d.credential_configured ? "" : ` · ${d.credential_ref} not set`}`,
+      hint: `${adapterName(d.adapter)}${d.credential_configured ? "" : ` · ${d.credential_ref} not set`}`,
       group: model.provider,
       icon: logo(model.provider, model.slug, model.display_name),
       disabled: !!why,
@@ -615,6 +616,7 @@ export function NewExperimentPage() {
                   <thead>
                     <tr>
                       <th>Model</th>
+                      <th>Provider</th>
                       <th>Config</th>
                       <th>Settings</th>
                       <th className="w-10" aria-label="Remove" />
@@ -629,31 +631,41 @@ export function NewExperimentPage() {
                           <td className="whitespace-nowrap">
                             <span className="flex items-center gap-2.5">
                               {dep && logo(dep.model.provider, dep.model.slug, dep.model.display_name)}
-                              <span>
-                                <span className="block font-medium text-stone-900">{dep?.model.display_name ?? "Unavailable model"}</span>
-                                <span className="block text-xs text-stone-500">
-                                  {dep?.d.adapter}
-                                  {dep && !dep.d.credential_configured && (
-                                    <span className="text-amber-700"> · {dep.d.credential_ref} not set</span>
-                                  )}
-                                </span>
+                              <span className="text-sm font-medium text-stone-900">
+                                {dep?.model.display_name ?? "Unavailable model"}
                               </span>
                             </span>
                           </td>
                           <td className="whitespace-nowrap">
+                            {dep && (
+                              <span className="flex items-center gap-2 text-sm text-stone-700">
+                                <ProviderLogo bare provider={dep.d.adapter} />
+                                {adapterName(dep.d.adapter)}
+                                {!dep.d.credential_configured && (
+                                  <span className="text-xs text-amber-700">{dep.d.credential_ref} not set</span>
+                                )}
+                              </span>
+                            )}
+                          </td>
+                          <td className="max-w-[11rem]">
                             {c ? (
-                              <>
-                                <Link to={`/configs/${encodeURIComponent(c.config_key)}`} className="text-sm text-stone-900 hover:text-brand-700">
-                                  {c.name}
-                                </Link>{" "}
-                                <span className="text-xs text-stone-500">v{c.version}</span>
-                                <span className="block text-xs text-stone-500">{c.config_key}</span>
-                              </>
+                              <div title={`${c.name} v${c.version} · ${c.config_key}`}>
+                                <div className="flex items-baseline gap-1 text-sm">
+                                  <Link
+                                    to={`/configs/${encodeURIComponent(c.config_key)}`}
+                                    className="truncate text-stone-900 hover:text-brand-700"
+                                  >
+                                    {c.name}
+                                  </Link>
+                                  <span className="shrink-0 text-xs text-stone-500">v{c.version}</span>
+                                </div>
+                                <div className="truncate text-xs text-stone-500">{c.config_key}</div>
+                              </div>
                             ) : (
                               <span className="text-stone-500">Unavailable config</span>
                             )}
                           </td>
-                          <td>{c && <ConfigSummary params={c.params} options={c.provider_options} />}</td>
+                          <td>{c && <ConfigSummary params={c.params} options={c.provider_options} max={3} />}</td>
                           <td className="w-10">
                             <button
                               type="button"

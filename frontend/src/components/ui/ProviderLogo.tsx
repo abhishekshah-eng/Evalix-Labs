@@ -62,15 +62,36 @@ export function AzureMark({ className }: { className?: string }) {
 
 function Simple({ path, hex, title, className }: { path: string; hex: string; title: string; className?: string }) {
   return (
-    <svg viewBox="0 0 24 24" className={className} role="img" aria-label={title} fill={`#${hex}`}>
+    <svg viewBox="0 0 24 24" className={className} role="img" aria-label={title} fill={hex ? `#${hex}` : undefined}>
       <path d={path} />
     </svg>
   );
 }
 
-/** Brand mark of a provider integration, in a bordered tile like the model logos. */
-export function ProviderLogo({ provider, size = "md" }: { provider: ProviderId | string; size?: "sm" | "md" | "lg" }) {
-  const inner = size === "lg" ? "h-6 w-6" : size === "md" ? "h-5 w-5" : "h-3.5 w-3.5";
+/** Display name of a deployment's adapter. */
+export const ADAPTER_NAMES: Record<string, string> = {
+  vertex_ai: "Vertex AI",
+  gemini: "Google AI Studio",
+  azure_openai: "Azure OpenAI",
+  anthropic: "Anthropic",
+  openai: "OpenAI",
+  openai_compatible: "OpenAI-compatible",
+  self_hosted: "Self-hosted",
+};
+export const adapterName = (a: string) => ADAPTER_NAMES[a] ?? a;
+
+/** Brand mark of a provider integration, in a bordered tile like the model logos; ``bare`` shows
+ * just the mark. */
+export function ProviderLogo({
+  provider,
+  size = "md",
+  bare = false,
+}: {
+  provider: ProviderId | string;
+  size?: "sm" | "md" | "lg";
+  bare?: boolean;
+}) {
+  const inner = bare ? "h-4 w-4" : size === "lg" ? "h-6 w-6" : size === "md" ? "h-5 w-5" : "h-3.5 w-3.5";
   const mark =
     provider === "vertex_ai" ? (
       <VertexMark className={inner} />
@@ -81,12 +102,13 @@ export function ProviderLogo({ provider, size = "md" }: { provider: ProviderId |
     ) : provider === "anthropic" ? (
       <Simple path={siClaude.path} hex={siClaude.hex} title="Claude" className={inner} />
     ) : provider === "openai" ? (
-      <Simple path={siOpenai.path} hex="1c1917" title="OpenAI" className={inner} />
+      <Simple path={siOpenai.path} hex={bare ? "" : "1c1917"} title="OpenAI" className={clsx(inner, bare && "fill-current text-stone-900")} />
     ) : provider === "self_hosted" || provider === "gpu" ? (
       <img src="/logos/providers/vllm.png" alt="vLLM" className={inner} />
     ) : (
       <span className="text-[10px] font-semibold text-stone-600">{monogram(provider)}</span>
     );
+  if (bare) return <span className="inline-flex shrink-0 items-center justify-center">{mark}</span>;
   return (
     <span
       className={clsx(
