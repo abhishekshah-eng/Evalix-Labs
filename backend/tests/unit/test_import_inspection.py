@@ -1,7 +1,7 @@
-from frontierlm.modules.dataset_imports.assets import kind_from_name, sniff
-from frontierlm.modules.dataset_imports.domain import MappingSpec
-from frontierlm.modules.dataset_imports.inspection import describe_schema, suggest_mapping
-from frontierlm.modules.dataset_imports.normalizer import RawRecord, normalize
+from evalix.modules.dataset_imports.assets import kind_from_name, sniff
+from evalix.modules.dataset_imports.domain import MappingSpec
+from evalix.modules.dataset_imports.inspection import describe_schema, suggest_mapping
+from evalix.modules.dataset_imports.normalizer import RawRecord, normalize
 
 
 def suggest(rows, hints=(None,)):

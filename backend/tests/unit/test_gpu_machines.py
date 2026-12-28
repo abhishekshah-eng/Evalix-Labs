@@ -7,11 +7,11 @@ import shlex
 import asyncssh
 import pytest
 
-from frontierlm.core.errors import ValidationError
-from frontierlm.modules.gpu import parsers, ssh
-from frontierlm.modules.gpu.checks import MachineCheck, glob_path, render, shell_path, validate_workspace
-from frontierlm.modules.gpu.config import parse_config
-from frontierlm.modules.gpu.parsers import Output
+from evalix.core.errors import ValidationError
+from evalix.modules.gpu import parsers, ssh
+from evalix.modules.gpu.checks import MachineCheck, glob_path, render, shell_path, validate_workspace
+from evalix.modules.gpu.config import parse_config
+from evalix.modules.gpu.parsers import Output
 
 CONFIG = os.path.join(os.path.dirname(__file__), "..", "..", "..", "configs", "gpu", "machines.yaml")
 
@@ -89,9 +89,9 @@ def test_config_loads_every_accelerator(cfg):
 
 
 def test_workspace_validation():
-    assert validate_workspace("~/frontierlm/") == "~/frontierlm"
+    assert validate_workspace("~/evalix/") == "~/evalix"
     assert validate_workspace("/data/fl") == "/data/fl"
-    for bad in ("frontierlm", "~/a b", "/data/$(rm -rf ~)", "~/../etc", "/x;id", "~/a'b"):
+    for bad in ("evalix", "~/a b", "/data/$(rm -rf ~)", "~/../etc", "/x;id", "~/a'b"):
         with pytest.raises(ValidationError):
             validate_workspace(bad)
 
@@ -106,12 +106,12 @@ def test_paths_are_quoted_but_home_expands():
 
 
 def test_render_fills_placeholders(cfg):
-    disk = render(cfg.check("disk").command, cfg, "~/frontierlm")
-    assert 'p="$HOME"/frontierlm;' in disk
-    docker = render(cfg.check("docker").command, cfg, "~/frontierlm")
+    disk = render(cfg.check("disk").command, cfg, "~/evalix")
+    assert 'p="$HOME"/evalix;' in disk
+    docker = render(cfg.check("docker").command, cfg, "~/evalix")
     assert docker == "docker version --format '{{.Server.Version}}'"
-    pythons = render(cfg.check("vllm_python").command, cfg, "~/frontierlm")
-    assert "$HOME/frontierlm/envs/*/bin/python" in pythons and "{" not in pythons.split("import")[0]
+    pythons = render(cfg.check("vllm_python").command, cfg, "~/evalix")
+    assert "$HOME/evalix/envs/*/bin/python" in pythons and "{" not in pythons.split("import")[0]
 
 
 # ---- device parsers ------------------------------------------------------------------------
@@ -185,7 +185,7 @@ def test_generic_parsers():
 
 async def test_nvidia_machine_is_ready(cfg):
     run = machine()
-    report = await MachineCheck(run, cfg, "~/frontierlm").run_all()
+    report = await MachineCheck(run, cfg, "~/evalix").run_all()
     steps = {s.id: s for s in report.steps}
     assert report.status == "ready", [(s.id, s.status, s.summary) for s in report.steps]
     assert steps["accelerators"].summary.startswith("2 × NVIDIA H100 80GB HBM3")
@@ -213,7 +213,7 @@ async def test_amd_machine(cfg):
             "docker images": ("rocm/vllm:latest\tdef456\t30GB", 0),
         }
     )
-    report = await MachineCheck(run, cfg, "~/frontierlm").run_all()
+    report = await MachineCheck(run, cfg, "~/evalix").run_all()
     family = report.facts["accelerators"][0]
     assert family["id"] == "amd" and family["devices"][0]["features"] == ["fp16", "bf16", "fp8"]
     assert report.facts["runtimes"][0]["version"] == "6.2.1"
@@ -222,7 +222,7 @@ async def test_amd_machine(cfg):
 
 async def test_cpu_only_machine_warns(cfg):
     run = machine(**{"--query-gpu": MISSING, "nvidia-smi": MISSING, "json .Runtimes": ("{}", 0)})
-    report = await MachineCheck(run, cfg, "~/frontierlm").run_all()
+    report = await MachineCheck(run, cfg, "~/evalix").run_all()
     steps = {s.id: s for s in report.steps}
     assert steps["accelerators"].status == "warn" and "only small models" in steps["accelerators"].summary
     assert steps["runtime"].status == "skip"
@@ -238,7 +238,7 @@ async def test_old_driver_and_no_docker(cfg):
             "docker images": ("", 0),
         }
     )
-    report = await MachineCheck(run, cfg, "~/frontierlm").run_all()
+    report = await MachineCheck(run, cfg, "~/evalix").run_all()
     steps = {s.id: s for s in report.steps}
     assert steps["runtime"].status == "fail" and "needs 12.0+" in steps["runtime"].summary
     assert steps["docker"].status == "fail" and steps["docker"].fix
@@ -248,7 +248,7 @@ async def test_old_driver_and_no_docker(cfg):
 
 async def test_no_accelerator_at_all_is_unusable(cfg):
     run = machine(**{"--query-gpu": MISSING, "nvidia-smi": MISSING, "/proc/cpuinfo": ("", 1)})
-    report = await MachineCheck(run, cfg, "~/frontierlm").run_all()
+    report = await MachineCheck(run, cfg, "~/evalix").run_all()
     assert report.status == "unusable"
     acc = next(s for s in report.steps if s.id == "accelerators")
     assert acc.fix and acc.data["not_found"]["nvidia"] == "command not found"
@@ -310,7 +310,7 @@ async def test_ssh_pins_host_key_and_runs_the_check(cfg, sshd):
         async def runner(cmd: str) -> Output:
             return await ssh.run(conn, cmd, 10)
 
-        report = await MachineCheck(runner, cfg, "~/frontierlm").run_all()
+        report = await MachineCheck(runner, cfg, "~/evalix").run_all()
     assert report.status == "ready" and report.facts["device_count"] == 2
 
 

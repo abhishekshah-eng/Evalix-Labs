@@ -30,13 +30,13 @@ setup: ## Create the virtualenv and install backend + frontend dependencies
 migrate: ## Apply database migrations
 	cd backend && ../$(BIN)/alembic upgrade head
 seed: ## Seed prompts, Gemini models and inference configs
-	cd backend && ../$(BIN)/frontierlm seed
+	cd backend && ../$(BIN)/evalix seed
 import-mmlu: ## Import MMLU from Hugging Face
-	cd backend && ../$(BIN)/frontierlm dataset import mmlu
+	cd backend && ../$(BIN)/evalix dataset import mmlu
 api: ## Run the API with auto-reload
-	cd backend && ../$(BIN)/frontierlm api --reload
+	cd backend && ../$(BIN)/evalix api --reload
 worker: ## Run a worker consuming all queues
-	cd backend && ../$(BIN)/frontierlm worker
+	cd backend && ../$(BIN)/evalix worker
 web: ## Run the Vite dev server (http://localhost:5173)
 	cd frontend && npm run dev
 

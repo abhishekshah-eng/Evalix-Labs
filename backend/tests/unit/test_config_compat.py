@@ -5,9 +5,9 @@ from __future__ import annotations
 import uuid
 from types import SimpleNamespace
 
-from frontierlm.modules.inference.adapters import ADAPTERS
-from frontierlm.modules.inference_configs.validation import compat_errors
-from frontierlm.modules.registry.capabilities import known_capabilities
+from evalix.modules.inference.adapters import ADAPTERS
+from evalix.modules.inference_configs.validation import compat_errors
+from evalix.modules.registry.capabilities import known_capabilities
 
 PRO = SimpleNamespace(
     id=uuid.uuid4(),

@@ -1,12 +1,12 @@
 import pytest
 
-from frontierlm.modules.inference_configs.parser import ConfigError, parse_spec
-from frontierlm.modules.inference_configs.service import validate_file_name
-from frontierlm.modules.inference_configs.validation import (
+from evalix.modules.inference_configs.parser import ConfigError, parse_spec
+from evalix.modules.inference_configs.service import validate_file_name
+from evalix.modules.inference_configs.validation import (
     validate_against_capabilities,
     validate_provider_options,
 )
-from frontierlm.modules.registry.capabilities import ModelCapabilities
+from evalix.modules.registry.capabilities import ModelCapabilities
 
 VALID = """
 id: gemini-2.5-flash--thinking-low
@@ -115,7 +115,7 @@ def test_file_name_must_match_id() -> None:
 
 
 def test_commented_out_blocks_parse_as_defaults():
-    from frontierlm.modules.inference_configs.parser import parse_spec
+    from evalix.modules.inference_configs.parser import parse_spec
 
     src = """id: m--a
 model: m

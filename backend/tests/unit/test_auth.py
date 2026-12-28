@@ -6,10 +6,10 @@ import json
 import pytest
 from fastapi.testclient import TestClient
 
-from frontierlm.core.errors import ValidationError
-from frontierlm.modules.auth import google
-from frontierlm.modules.auth.passwords import generate_password, hash_password, verify_password
-from frontierlm.modules.auth.service import normalize_email
+from evalix.core.errors import ValidationError
+from evalix.modules.auth import google
+from evalix.modules.auth.passwords import generate_password, hash_password, verify_password
+from evalix.modules.auth.service import normalize_email
 
 
 def test_password_round_trip_and_salting() -> None:
@@ -58,7 +58,7 @@ def test_id_token_claims_are_decoded() -> None:
 
 
 def test_api_needs_a_signed_in_user() -> None:
-    from frontierlm.main import app
+    from evalix.main import app
 
     client = TestClient(app)
     assert client.get("/api/v1/models").status_code == 401
@@ -67,7 +67,7 @@ def test_api_needs_a_signed_in_user() -> None:
 
 
 def test_changes_from_other_sites_are_refused() -> None:
-    from frontierlm.main import app
+    from evalix.main import app
 
     client = TestClient(app)
     r = client.post("/api/v1/auth/logout", headers={"Origin": "https://evil.example"})

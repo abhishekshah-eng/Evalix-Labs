@@ -1,7 +1,7 @@
 import pytest
 
-from frontierlm.modules.evaluation.evaluators import get_evaluator
-from frontierlm.modules.evaluation.evaluators.mcq import extract_choice
+from evalix.modules.evaluation.evaluators import get_evaluator
+from evalix.modules.evaluation.evaluators.mcq import extract_choice
 
 CHOICES = ["Paris", "London", "Berlin", "Madrid"]
 

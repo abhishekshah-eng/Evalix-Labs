@@ -8,14 +8,14 @@ from typing import Any
 import httpx
 import pytest
 
-from frontierlm.modules.inference.adapters.anthropic import AnthropicAdapter, build_payload
-from frontierlm.modules.inference.adapters.openai_compatible import (
+from evalix.modules.inference.adapters.anthropic import AnthropicAdapter, build_payload
+from evalix.modules.inference.adapters.openai_compatible import (
     AzureOpenAIAdapter,
     OpenAICompatibleAdapter,
 )
-from frontierlm.modules.inference.types import DeploymentSpec, ErrorCode, InferenceError, InferenceRequest
-from frontierlm.modules.registry import credentials
-from frontierlm.modules.registry.providers import Connection, IntegrationCreate, catalog
+from evalix.modules.inference.types import DeploymentSpec, ErrorCode, InferenceError, InferenceRequest
+from evalix.modules.registry import credentials
+from evalix.modules.registry.providers import Connection, IntegrationCreate, catalog
 
 REQ = InferenceRequest(
     messages=[{"role": "system", "content": "Be brief."}, {"role": "user", "content": "2+2?"}],

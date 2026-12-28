@@ -4,8 +4,8 @@ from __future__ import annotations
 
 import pytest
 
-from frontierlm.core.errors import ConflictError
-from frontierlm.modules.inference_configs.service import InferenceConfigService
+from evalix.core.errors import ConflictError
+from evalix.modules.inference_configs.service import InferenceConfigService
 
 from .test_trash import URL, _world, session  # noqa: F401  (session is a fixture)
 

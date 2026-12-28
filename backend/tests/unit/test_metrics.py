@@ -1,6 +1,6 @@
 import pytest
 
-from frontierlm.modules.evaluation.metrics import ScoredItem, compute_metrics, wilson_interval
+from evalix.modules.evaluation.metrics import ScoredItem, compute_metrics, wilson_interval
 
 
 def test_wilson_interval_bounds() -> None:

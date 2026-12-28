@@ -9,11 +9,11 @@ from urllib.parse import parse_qs
 import httpx
 import pytest
 
-from frontierlm.modules.inference.adapters import vertex
-from frontierlm.modules.inference.adapters.vertex import VertexAIAdapter, model_url, parse_credentials
-from frontierlm.modules.inference.types import DeploymentSpec, ErrorCode, InferenceError, InferenceRequest
-from frontierlm.modules.registry import credentials
-from frontierlm.modules.registry.providers import Connection, IntegrationCreate
+from evalix.modules.inference.adapters import vertex
+from evalix.modules.inference.adapters.vertex import VertexAIAdapter, model_url, parse_credentials
+from evalix.modules.inference.types import DeploymentSpec, ErrorCode, InferenceError, InferenceRequest
+from evalix.modules.registry import credentials
+from evalix.modules.registry.providers import Connection, IntegrationCreate
 
 CREDS = json.dumps(
     {"client_id": "abc.apps.googleusercontent.com", "client_secret": "s3cret", "refresh_token": "1//r"}
@@ -126,7 +126,7 @@ def test_connection_builds_credentials_and_hides_them() -> None:
     assert "s3cret" not in h and "1//r" not in h and h.startswith("OAuth abc") and len(h) <= 20
     with pytest.raises(ValueError, match="project ID"):
         Connection(provider="vertex_ai", client_id="a")
-    from frontierlm.core.errors import ValidationError
+    from evalix.core.errors import ValidationError
 
     with pytest.raises(ValidationError, match="refresh token"):
         Connection(provider="vertex_ai", client_id="a", client_secret="b", project_id="my-proj").need_secret()

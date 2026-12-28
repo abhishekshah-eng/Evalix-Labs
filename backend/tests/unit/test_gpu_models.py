@@ -12,9 +12,9 @@ from pathlib import Path
 import httpx
 import pytest
 
-from frontierlm.core.errors import ValidationError
-from frontierlm.modules.gpu import hub, model_store
-from frontierlm.modules.gpu.config import parse_config
+from evalix.core.errors import ValidationError
+from evalix.modules.gpu import hub, model_store
+from evalix.modules.gpu.config import parse_config
 
 CONFIG = os.path.join(os.path.dirname(__file__), "..", "..", "..", "configs", "gpu", "machines.yaml")
 needs_tools = pytest.mark.skipif(
@@ -112,8 +112,8 @@ async def test_lookup_not_found(cfg):
 
 
 def test_download_dir_is_pinned_and_safe(cfg):
-    d = model_store.download_dir(cfg.models, "~/frontierlm", "Qwen/Qwen2.5-0.5B-Instruct", "7ae5576")
-    assert d == "~/frontierlm/models/Qwen/Qwen2.5-0.5B-Instruct/7ae5576"
+    d = model_store.download_dir(cfg.models, "~/evalix", "Qwen/Qwen2.5-0.5B-Instruct", "7ae5576")
+    assert d == "~/evalix/models/Qwen/Qwen2.5-0.5B-Instruct/7ae5576"
 
 
 # ---- the download script, run for real against a local "hub" -------------------------------
@@ -225,8 +225,8 @@ def _model_dir(d: Path, arch: str) -> None:
 
 
 def test_scan_finds_downloads_and_hf_cache(cfg, tmp_path):
-    _model_dir(tmp_path / "frontierlm/models/org/mine/abc123", "LlamaForCausalLM")
-    (tmp_path / "frontierlm/models/org/mine/abc123/.frontierlm.json").write_text(
+    _model_dir(tmp_path / "evalix/models/org/mine/abc123", "LlamaForCausalLM")
+    (tmp_path / "evalix/models/org/mine/abc123/.frontierlm.json").write_text(
         json.dumps({"repo_id": "org/mine", "commit": "abc123", "by": "frontierlm"})
     )
     blobs = tmp_path / ".cache/huggingface/hub/models--Qwen--Qwen3-8B/blobs"
@@ -235,13 +235,13 @@ def test_scan_finds_downloads_and_hf_cache(cfg, tmp_path):
     snap.mkdir(parents=True)
     for name in ("config.json", "model.safetensors"):
         (snap / name).symlink_to(blobs / name)
-    (tmp_path / "frontierlm/models/tokenizer-only").mkdir(parents=True)
-    (tmp_path / "frontierlm/models/tokenizer-only/config.json").write_text("{}")
+    (tmp_path / "evalix/models/tokenizer-only").mkdir(parents=True)
+    (tmp_path / "evalix/models/tokenizer-only/config.json").write_text("{}")
 
-    out = _run(model_store.scan_script(cfg, "~/frontierlm"), tmp_path)
+    out = _run(model_store.scan_script(cfg, "~/evalix"), tmp_path)
     assert out.returncode == 0, out.stderr
     found = {f["repo_id"]: f for f in model_store.parse_scan(out.stdout) if f["repo_id"]}
-    assert found["org/mine"]["by_frontierlm"] and found["org/mine"]["architecture"] == "LlamaForCausalLM"
+    assert found["org/mine"]["by_evalix"] and found["org/mine"]["architecture"] == "LlamaForCausalLM"
     assert found["Qwen/Qwen3-8B"]["commit"] == "0123abcd" and found["Qwen/Qwen3-8B"]["size"] >= 100
     assert not any("tokenizer-only" in f["path"] for f in model_store.parse_scan(out.stdout))
 

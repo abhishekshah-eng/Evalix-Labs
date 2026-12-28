@@ -7,8 +7,8 @@ from datetime import UTC, datetime
 
 import pytest
 
-from frontierlm.modules.registry.models import Deployment, Pathway
-from frontierlm.modules.registry.service import deployment_out
+from evalix.modules.registry.models import Deployment, Pathway
+from evalix.modules.registry.service import deployment_out
 
 
 def _deployment(ref: str | None, settings: dict | None = None) -> Deployment:

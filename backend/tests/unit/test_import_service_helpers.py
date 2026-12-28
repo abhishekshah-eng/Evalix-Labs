@@ -1,7 +1,7 @@
-from frontierlm.modules.dataset_imports.domain import MappingSpec
-from frontierlm.modules.dataset_imports.inspector import preview_safe
-from frontierlm.modules.dataset_imports.normalizer import RawRecord, normalize
-from frontierlm.modules.dataset_imports.service import default_name
+from evalix.modules.dataset_imports.domain import MappingSpec
+from evalix.modules.dataset_imports.inspector import preview_safe
+from evalix.modules.dataset_imports.normalizer import RawRecord, normalize
+from evalix.modules.dataset_imports.service import default_name
 
 PNG = b"\x89PNG\r\n\x1a\n" + b"\x00" * 40
 

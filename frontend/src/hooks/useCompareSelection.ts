@@ -1,7 +1,7 @@
 import { useCallback, useSyncExternalStore } from "react";
 
 /** Run ids queued for comparison, shared across pages (localStorage-backed). */
-const KEY = "frontierlm.compare";
+const KEY = "evalix.compare";
 export const MAX_COMPARE = 4;
 const listeners = new Set<() => void>();
 

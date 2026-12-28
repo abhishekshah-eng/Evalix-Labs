@@ -4,10 +4,10 @@ from __future__ import annotations
 
 import pytest
 
-from frontierlm.core.errors import ValidationError
-from frontierlm.modules.prompts.files import extract_text
-from frontierlm.modules.prompts.renderer import template_variables
-from frontierlm.modules.prompts.service import slugify
+from evalix.core.errors import ValidationError
+from evalix.modules.prompts.files import extract_text
+from evalix.modules.prompts.renderer import template_variables
+from evalix.modules.prompts.service import slugify
 
 
 def tiny_pdf(*pages: str) -> bytes:

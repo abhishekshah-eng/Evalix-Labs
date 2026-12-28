@@ -1,6 +1,6 @@
-from frontierlm.modules.evaluation.evaluators import get_evaluator
-from frontierlm.modules.prompts.renderer import render_messages
-from frontierlm.seed import GENERIC_TEMPLATES
+from evalix.modules.evaluation.evaluators import get_evaluator
+from evalix.modules.prompts.renderer import render_messages
+from evalix.seed import GENERIC_TEMPLATES
 
 
 def score(name, output, reference, sample_input=None):

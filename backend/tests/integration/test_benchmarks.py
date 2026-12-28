@@ -8,18 +8,18 @@ import pytest
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
 
-from frontierlm.core.errors import ConflictError, ValidationError
-from frontierlm.modules.benchmarks.schemas import BenchmarkSave
-from frontierlm.modules.benchmarks.service import BenchmarkService
-from frontierlm.modules.datasets.models import Dataset, DatasetVersion
-from frontierlm.modules.experiments import service as exp_service
-from frontierlm.modules.experiments.models import RunStatus
-from frontierlm.modules.experiments.run_list import list_runs
-from frontierlm.modules.experiments.service import ExperimentService
-from frontierlm.modules.inference_configs.models import InferenceConfig
-from frontierlm.modules.prompts.models import PromptTemplate, PromptVersion
-from frontierlm.modules.registry.models import Deployment, Model
-from frontierlm.modules.trash.service import TrashService
+from evalix.core.errors import ConflictError, ValidationError
+from evalix.modules.benchmarks.schemas import BenchmarkSave
+from evalix.modules.benchmarks.service import BenchmarkService
+from evalix.modules.datasets.models import Dataset, DatasetVersion
+from evalix.modules.experiments import service as exp_service
+from evalix.modules.experiments.models import RunStatus
+from evalix.modules.experiments.run_list import list_runs
+from evalix.modules.experiments.service import ExperimentService
+from evalix.modules.inference_configs.models import InferenceConfig
+from evalix.modules.prompts.models import PromptTemplate, PromptVersion
+from evalix.modules.registry.models import Deployment, Model
+from evalix.modules.trash.service import TrashService
 
 from .test_trash import URL
 

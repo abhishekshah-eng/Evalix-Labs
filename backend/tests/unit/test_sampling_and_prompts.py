@@ -2,11 +2,11 @@ from dataclasses import dataclass
 
 import pytest
 
-from frontierlm.core.errors import ValidationError
-from frontierlm.modules.datasets.loaders.mmlu import normalize_rows
-from frontierlm.modules.experiments.sampling import select_samples
-from frontierlm.modules.prompts.renderer import render_messages
-from frontierlm.seed import MMLU_FIVE_SHOT, MMLU_ZERO_SHOT
+from evalix.core.errors import ValidationError
+from evalix.modules.datasets.loaders.mmlu import normalize_rows
+from evalix.modules.experiments.sampling import select_samples
+from evalix.modules.prompts.renderer import render_messages
+from evalix.seed import MMLU_FIVE_SHOT, MMLU_ZERO_SHOT
 
 
 @dataclass

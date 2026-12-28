@@ -8,17 +8,17 @@ from pathlib import Path
 
 import pytest
 
-from frontierlm.modules.dataset_imports.collection import structure as st
-from frontierlm.modules.dataset_imports.collection.index import FileIndex
-from frontierlm.modules.dataset_imports.collection.paths import folder_splits, normalize_ref, split_label
-from frontierlm.modules.dataset_imports.collection.refs import detect_fields, iter_refs
-from frontierlm.modules.dataset_imports.collection.resolver import (
+from evalix.modules.dataset_imports.collection import structure as st
+from evalix.modules.dataset_imports.collection.index import FileIndex
+from evalix.modules.dataset_imports.collection.paths import folder_splits, normalize_ref, split_label
+from evalix.modules.dataset_imports.collection.refs import detect_fields, iter_refs
+from evalix.modules.dataset_imports.collection.resolver import (
     MatchStatus,
     ReferenceResolver,
     detect_prefix_rules,
     make_rules,
 )
-from frontierlm.modules.dataset_imports.collection.zipreader import extract_to, iter_entries, iter_member
+from evalix.modules.dataset_imports.collection.zipreader import extract_to, iter_entries, iter_member
 
 PNG = b"\x89PNG\r\n\x1a\n" + b"0" * 64
 
@@ -293,12 +293,12 @@ def test_duplicate_file_names_need_their_path(tmp_path: Path) -> None:
 
 
 def test_collection_yaml_in_the_zip_renames_datasets_and_splits(tmp_path: Path) -> None:
-    from frontierlm.modules.dataset_imports.collection.manifest import apply_manifest
+    from evalix.modules.dataset_imports.collection.manifest import apply_manifest
 
     idx, local = _index(tmp_path, NESTED)
     det = st.detect(idx, local)
     text = """
-frontierlm_collection: 1
+evalix_collection: 1
 collection: {root: old-top}
 datasets:
   - path: old-top/vqa/data
@@ -314,4 +314,4 @@ datasets:
     assert {f["split"] for f in by_root["bundle/vqa/data"]["files"]} == {"train", "test"}
     assert by_root["bundle/ocr"]["include"] is False
     assert notes and "2 of 2" in notes[0]
-    assert apply_manifest("frontierlm_collection: [unclosed", det)  # unreadable YAML is reported, never fatal
+    assert apply_manifest("evalix_collection: [unclosed", det)  # unreadable YAML is reported, never fatal

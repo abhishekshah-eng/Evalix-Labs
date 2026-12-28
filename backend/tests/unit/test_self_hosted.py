@@ -9,9 +9,9 @@ from typing import Any
 import httpx
 import pytest
 
-from frontierlm.core.errors import ValidationError
-from frontierlm.modules.registry import providers, self_hosted
-from frontierlm.modules.registry.providers import Connection
+from evalix.core.errors import ValidationError
+from evalix.modules.registry import providers, self_hosted
+from evalix.modules.registry.providers import Connection
 
 URL = "http://gpu-box:8000"
 

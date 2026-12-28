@@ -7,8 +7,8 @@ import pyarrow as pa
 import pyarrow.parquet as pq
 import pytest
 
-from frontierlm.modules.dataset_imports.formats import FormatError, count_rows, iter_batches, list_data_files
-from frontierlm.modules.dataset_imports.formats.readers import UNREADABLE
+from evalix.modules.dataset_imports.formats import FormatError, count_rows, iter_batches, list_data_files
+from evalix.modules.dataset_imports.formats.readers import UNREADABLE
 
 
 def rows_of(tmp_path, files):

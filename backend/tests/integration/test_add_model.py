@@ -4,9 +4,9 @@ from __future__ import annotations
 
 import pytest
 
-from frontierlm.core.errors import ConflictError
-from frontierlm.modules.registry import providers
-from frontierlm.modules.registry.models import Deployment
+from evalix.core.errors import ConflictError
+from evalix.modules.registry import providers
+from evalix.modules.registry.models import Deployment
 
 from .test_trash import URL, session  # noqa: F401  (session is a fixture)
 

@@ -9,9 +9,9 @@ WORKDIR /app
 
 # Install dependencies first for better layer caching.
 COPY pyproject.toml ./
-RUN mkdir -p src/frontierlm && touch src/frontierlm/__init__.py \
-    && pip install . && pip uninstall -y frontierlm \
-    && rm -rf build src/frontierlm src/*.egg-info
+RUN mkdir -p src/evalix && touch src/evalix/__init__.py \
+    && pip install . && pip uninstall -y evalix \
+    && rm -rf build src/evalix src/*.egg-info
 
 COPY . .
 # Versioned inference configs (build context "configs", see docker-compose.yml).
@@ -23,4 +23,4 @@ RUN pip install --no-deps . \
 USER app
 
 EXPOSE 8000
-CMD ["frontierlm", "api", "--port", "8000"]
+CMD ["evalix", "api", "--port", "8000"]

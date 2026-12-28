@@ -3,16 +3,16 @@ import random
 import pytest
 from pydantic import ValidationError
 
-from frontierlm.modules.dataset_imports.domain import (
+from evalix.modules.dataset_imports.domain import (
     FieldMapping,
     FieldSource,
     MappingSpec,
     SamplingSpec,
     TransformStep,
 )
-from frontierlm.modules.dataset_imports.normalizer import DuplicateTracker, IssueCode, RawRecord, normalize
-from frontierlm.modules.dataset_imports.paths import MISSING, get_path
-from frontierlm.modules.dataset_imports.sampling import Candidate, allocate, rank, select
+from evalix.modules.dataset_imports.normalizer import DuplicateTracker, IssueCode, RawRecord, normalize
+from evalix.modules.dataset_imports.paths import MISSING, get_path
+from evalix.modules.dataset_imports.sampling import Candidate, allocate, rank, select
 
 
 def fm(target, path=None, *, kind="path", transforms=(), **kw):

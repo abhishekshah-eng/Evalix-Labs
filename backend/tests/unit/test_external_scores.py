@@ -11,14 +11,14 @@ from types import SimpleNamespace
 
 import pytest
 
-from frontierlm.modules.external_scores.config import (
+from evalix.modules.external_scores.config import (
     ConfigError,
     discovered_key,
     humanize,
     parse_catalog,
     parse_source,
 )
-from frontierlm.modules.external_scores.connectors.base import (
+from evalix.modules.external_scores.connectors.base import (
     Columns,
     Record,
     Rule,
@@ -27,21 +27,21 @@ from frontierlm.modules.external_scores.connectors.base import (
     to_date,
     to_float,
 )
-from frontierlm.modules.external_scores.connectors.csv_archive import (
+from evalix.modules.external_scores.connectors.csv_archive import (
     CsvArchiveSettings,
     _files,
     _manifest,
     parse_csv,
 )
-from frontierlm.modules.external_scores.connectors.html_table import (
+from evalix.modules.external_scores.connectors.html_table import (
     HtmlTableSettings,
     records_from_html,
 )
-from frontierlm.modules.external_scores.connectors.json_api import JsonApiSettings, records_from_item
-from frontierlm.modules.external_scores.labs import LabIndex, domain_of
-from frontierlm.modules.external_scores.matching import ModelIndex, normalize
-from frontierlm.modules.external_scores.models import Provenance
-from frontierlm.modules.external_scores.sync import _better, _scale_group
+from evalix.modules.external_scores.connectors.json_api import JsonApiSettings, records_from_item
+from evalix.modules.external_scores.labs import LabIndex, domain_of
+from evalix.modules.external_scores.matching import ModelIndex, normalize
+from evalix.modules.external_scores.models import Provenance
+from evalix.modules.external_scores.sync import _better, _scale_group
 
 REPO = Path(__file__).resolve().parents[3]
 
@@ -313,7 +313,7 @@ def _source(ref: str | None = "AA_TEST_KEY", credential_id: uuid.UUID | None = N
 
 
 def test_a_stored_key_wins_over_the_env_var(monkeypatch: pytest.MonkeyPatch) -> None:
-    from frontierlm.modules.external_scores import keys
+    from evalix.modules.external_scores import keys
 
     monkeypatch.delenv("AA_TEST_KEY", raising=False)
     assert keys.needs_key(_source()) and not keys.has_key(_source())  # type: ignore[arg-type]
@@ -326,8 +326,8 @@ def test_a_stored_key_wins_over_the_env_var(monkeypatch: pytest.MonkeyPatch) -> 
 async def test_stored_key_is_decrypted_and_replacing_one_drops_the_old(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    from frontierlm.modules.external_scores import keys
-    from frontierlm.modules.registry import credentials
+    from evalix.modules.external_scores import keys
+    from evalix.modules.registry import credentials
 
     rows: dict[uuid.UUID, SimpleNamespace] = {}
 
@@ -369,8 +369,8 @@ async def test_stored_key_is_decrypted_and_replacing_one_drops_the_old(
 
 
 async def test_obviously_wrong_keys_are_refused() -> None:
-    from frontierlm.core.errors import ValidationError
-    from frontierlm.modules.external_scores import keys
+    from evalix.core.errors import ValidationError
+    from evalix.modules.external_scores import keys
 
     for bad in ("short", "has a space in it"):
         with pytest.raises(ValidationError):
@@ -381,7 +381,7 @@ async def test_obviously_wrong_keys_are_refused() -> None:
 async def test_downloads_retry_dropped_connections_and_5xx(monkeypatch: pytest.MonkeyPatch) -> None:
     import httpx
 
-    from frontierlm.modules.external_scores.connectors import base
+    from evalix.modules.external_scores.connectors import base
 
     async def no_sleep(_s: float) -> None:
         pass
@@ -407,8 +407,8 @@ async def test_downloads_retry_dropped_connections_and_5xx(monkeypatch: pytest.M
 async def test_downloads_give_up_after_the_last_try(monkeypatch: pytest.MonkeyPatch) -> None:
     import httpx
 
-    from frontierlm.modules.external_scores.connectors import base
-    from frontierlm.modules.external_scores.sync import _failure_message
+    from evalix.modules.external_scores.connectors import base
+    from evalix.modules.external_scores.sync import _failure_message
 
     async def no_sleep(_s: float) -> None:
         pass
@@ -427,7 +427,7 @@ async def test_downloads_give_up_after_the_last_try(monkeypatch: pytest.MonkeyPa
 
 
 def test_feeds_share_an_endpoint_and_keep_their_own_credit() -> None:
-    from frontierlm.modules.external_scores.connectors.json_api import JsonApiSettings
+    from evalix.modules.external_scores.connectors.json_api import JsonApiSettings
 
     s = JsonApiSettings.model_validate(
         {
@@ -465,7 +465,7 @@ def test_feeds_share_an_endpoint_and_keep_their_own_credit() -> None:
 def test_js_literal_reads_script_data() -> None:
     import json
 
-    from frontierlm.modules.external_scores.connectors.json_api import js_literal
+    from evalix.modules.external_scores.connectors.json_api import js_literal
 
     script = """// leaderboard
     const rows = [
@@ -484,7 +484,7 @@ def test_js_literal_reads_script_data() -> None:
 
 
 def test_select_items_flattens_nested_lists_and_objects() -> None:
-    from frontierlm.modules.external_scores.connectors.json_api import select_items
+    from evalix.modules.external_scores.connectors.json_api import select_items
 
     body = {
         "boards": [{"name": "Verified", "results": [{"m": "a"}]}, {"name": "Lite", "results": [{"m": "b"}]}]
@@ -496,7 +496,7 @@ def test_select_items_flattens_nested_lists_and_objects() -> None:
 
 
 def test_model_pattern_moves_variant_into_setting() -> None:
-    from frontierlm.modules.external_scores.connectors.base import ConnectorSettings, split_model
+    from evalix.modules.external_scores.connectors.base import ConnectorSettings, split_model
 
     rec = Record(
         model_key="Gemini-2.5-Flash (FC)", model_name="Gemini-2.5-Flash (FC)", benchmark_key="b", value=1
@@ -510,7 +510,7 @@ def test_model_pattern_moves_variant_into_setting() -> None:
 def test_wide_csv_reads_one_benchmark_per_column(monkeypatch: pytest.MonkeyPatch) -> None:
     import asyncio
 
-    from frontierlm.modules.external_scores.connectors import csv_archive
+    from evalix.modules.external_scores.connectors import csv_archive
 
     async def fake_download(*_: object, **__: object) -> bytes:
         return b"Model,Org,A,B\nM-1 (FC),Lab,77.5%,N/A\n"
@@ -539,7 +539,7 @@ def _is_model(name: str) -> bool:
 
 
 def test_matrix_html_expands_spans_and_splits_parts() -> None:
-    from frontierlm.modules.external_scores.connectors.matrix import (
+    from evalix.modules.external_scores.connectors.matrix import (
         MatrixSettings,
         Page,
         html_grids,
@@ -573,7 +573,7 @@ def test_matrix_html_expands_spans_and_splits_parts() -> None:
 
 
 def test_matrix_markdown_category_rows_prefixes_and_other_tables() -> None:
-    from frontierlm.modules.external_scores.connectors.matrix import (
+    from evalix.modules.external_scores.connectors.matrix import (
         MatrixSettings,
         Page,
         markdown_grids,
@@ -604,7 +604,7 @@ def test_matrix_markdown_category_rows_prefixes_and_other_tables() -> None:
 
 
 def test_matrix_models_in_rows_with_family_headings() -> None:
-    from frontierlm.modules.external_scores.connectors.matrix import (
+    from evalix.modules.external_scores.connectors.matrix import (
         MatrixSettings,
         Page,
         markdown_grids,
@@ -625,7 +625,7 @@ def test_matrix_models_in_rows_with_family_headings() -> None:
 
 
 def test_lab_tables_credit_own_models_and_report_others() -> None:
-    from frontierlm.modules.external_scores.models import ExternalLab
+    from evalix.modules.external_scores.models import ExternalLab
 
     labs = LabIndex(
         [
@@ -651,7 +651,7 @@ def test_lab_tables_credit_own_models_and_report_others() -> None:
 
 
 def test_benchmark_names_match_across_publishers() -> None:
-    from frontierlm.modules.external_scores.sync import name_key
+    from evalix.modules.external_scores.sync import name_key
 
     assert name_key("Terminal-Bench 4.1") == name_key("Terminal Bench 4.1") == name_key("terminal_bench 4.1")
     assert name_key("Terminal-Bench 4.1") != name_key("Terminal-Bench 4.0")
@@ -659,7 +659,7 @@ def test_benchmark_names_match_across_publishers() -> None:
 
 
 def test_benchmark_labels_keep_how_it_was_run_as_the_setting() -> None:
-    from frontierlm.modules.external_scores.connectors.matrix import split_benchmark
+    from evalix.modules.external_scores.connectors.matrix import split_benchmark
 
     assert split_benchmark("GPQA Diamond (Pass@1)") == ("GPQA Diamond", ["Pass@1"])
     assert split_benchmark("HLE w/ tools (Pass@1)") == ("HLE", ["w/ tools", "Pass@1"])

@@ -1,6 +1,6 @@
 # Evalix Labs
 
-<sub>Formerly FrontierLM. The code still uses the `frontierlm` package, CLI and database names.</sub>
+<sub>Formerly FrontierLM. The Python package and CLI are `evalix`; the database, object-store bucket and Docker project keep the old `frontierlm` names so existing data stays in place.</sub>
 
 A benchmarking platform for frontier AI models — **API models** (Gemini today; OpenAI / Anthropic next) and
 **GPU-hosted open-weight models** (vLLM / SGLang through the OpenAI-compatible adapter).
@@ -24,8 +24,8 @@ Dataset version ─► Prompt version ─► Experiment (frozen manifest) ─►
 ```bash
 cp .env.example .env          # no model API keys go here; add them in the app
 make up                       # postgres, redis, object store, migrations+seed, api, workers, web
-docker compose exec api frontierlm dataset import mmlu    # or use the Datasets page
-docker compose exec api frontierlm users create --email you@example.com --admin  # prints a password once
+docker compose exec api evalix dataset import mmlu    # or use the Datasets page
+docker compose exec api evalix users create --email you@example.com --admin  # prints a password once
 ```
 
 Open **http://localhost:3000**, add a key for a model under *Models*, then *Run benchmark* → pick MMLU, a sample scope (start with the smoke test or 10 per
@@ -36,7 +36,7 @@ API docs: http://localhost:8000/api/v1/docs · Health: `/ready` · Queues: `/que
 ## Signing in
 
 Everything except sign-in needs an account. Only people an admin adds can sign in (*avatar → People*), with a
-password or with the Google account for their email. Create the first admin with `frontierlm users create --admin`.
+password or with the Google account for their email. Create the first admin with `evalix users create --admin`.
 
 To offer **Continue with Google**, create an OAuth client (Google Cloud Console → APIs & Services → Credentials →
 *OAuth client ID* → *Web application*), add the redirect URI `<PUBLIC_URL>/api/v1/auth/google/callback`, and set
@@ -59,7 +59,7 @@ make check        # ruff + pytest + tsc
 ## Repository layout
 
 ```
-backend/src/frontierlm/
+backend/src/evalix/
   core/          settings, logging, errors, hashing, shared schemas
   db/            SQLAlchemy base + async sessions          migrations/ (Alembic)
   infra/         object store (S3), Redis Streams queue, GCRA rate limiter, Prometheus metrics
@@ -73,7 +73,7 @@ backend/src/frontierlm/
     evaluation/    evaluators (mcq_letter, exact_match), metrics (Wilson CI), re-scoring
     leaderboard/   rankings, comparable-conditions check, model scores, overview
   workers/       queue consumers (control, inference, evaluation) + reconciler
-  cli.py         frontierlm api | worker | seed | dataset import | configs validate/sync
+  cli.py         evalix api | worker | seed | dataset import | configs validate/sync
 configs/inference/  one YAML per model configuration: <model-id>--<variant>.yaml
 frontend/src/
   lib/api/       typed client, types, endpoints        hooks/  React Query hooks
@@ -111,8 +111,8 @@ frontend/src/
 
 ```bash
 # add or edit configs/inference/<model-id>--<variant>.yaml, then
-frontierlm configs validate          # offline: schema, naming, provider options (CI-friendly)
-frontierlm configs sync              # into Postgres: new/changed → new version, unchanged → skipped
+evalix configs validate          # offline: schema, naming, provider options (CI-friendly)
+evalix configs sync              # into Postgres: new/changed → new version, unchanged → skipped
 ```
 
 `docker compose up` syncs the folder automatically. Configs can also be created from the **Configs** page

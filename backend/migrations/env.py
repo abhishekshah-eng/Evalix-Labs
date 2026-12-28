@@ -9,8 +9,8 @@ from alembic import context
 from sqlalchemy.engine import Connection
 from sqlalchemy.ext.asyncio import create_async_engine
 
-from frontierlm.core.config import get_settings
-from frontierlm.db.models import Base
+from evalix.core.config import get_settings
+from evalix.db.models import Base
 
 config = context.config
 if config.config_file_name is not None:

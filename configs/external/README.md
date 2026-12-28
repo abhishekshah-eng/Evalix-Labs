@@ -28,9 +28,9 @@ or `format: js` (a script that assigns the data, e.g. `const leaderboardData = [
 - `skip_models`: globs over names that aren't one model (`"* + *"`, `"*Human*"`).
 
 ```sh
-frontierlm external validate        # check every file
-frontierlm external load            # write catalog + sources to the database
-frontierlm external sync all        # or a slug; the control worker also syncs on each source's schedule
+evalix external validate        # check every file
+evalix external load            # write catalog + sources to the database
+evalix external sync all        # or a slug; the control worker also syncs on each source's schedule
 ```
 
 Sources that need a key say so with `credential_env` (and `credential_url`, where to get one).

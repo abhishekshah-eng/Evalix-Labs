@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 
 export type Theme = "light" | "dark";
-const KEY = "frontierlm.theme";
+const KEY = "evalix.theme";
 
 /** The theme set on <html> by the inline script in index.html (saved choice, else the system's). */
 const current = (): Theme => (document.documentElement.classList.contains("dark") ? "dark" : "light");

@@ -1,8 +1,8 @@
 import httpx
 import pytest
 
-from frontierlm.modules.inference.adapters.gemini import GeminiAdapter, build_payload, parse_response
-from frontierlm.modules.inference.types import (
+from evalix.modules.inference.adapters.gemini import GeminiAdapter, build_payload, parse_response
+from evalix.modules.inference.types import (
     DeploymentSpec,
     ErrorCode,
     FinishReason,

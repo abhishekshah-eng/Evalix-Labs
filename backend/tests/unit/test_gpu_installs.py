@@ -9,8 +9,8 @@ import asyncssh
 import httpx
 import pytest
 
-from frontierlm.modules.gpu import installs, jobs, ssh, versions
-from frontierlm.modules.gpu.config import parse_config
+from evalix.modules.gpu import installs, jobs, ssh, versions
+from evalix.modules.gpu.config import parse_config
 
 CONFIG = os.path.join(os.path.dirname(__file__), "..", "..", "..", "configs", "gpu", "machines.yaml")
 
@@ -108,7 +108,7 @@ async def test_pypi_skips_prereleases_and_yanked(cfg):
 # ---- methods and commands ----------------------------------------------------------------
 
 
-def _machine(accel: str, *, docker: bool = True, python: bool = True, workspace: str = "~/frontierlm"):
+def _machine(accel: str, *, docker: bool = True, python: bool = True, workspace: str = "~/evalix"):
     methods = [
         {"id": "docker", "available": docker, "missing": [] if docker else ["docker"]},
         {"id": "python", "available": python, "missing": [] if python else ["python"]},
@@ -140,10 +140,10 @@ def test_install_commands_are_quoted(cfg):
     nv = cfg.accelerator("nvidia")
     py = SimpleNamespace(method="python", target=installs.env_path(m.workspace, "0.9.2"), version="0.9.2")
     cmd = installs.render(cfg, cfg.install.python.command, m, py, nv)
-    assert '"$HOME"/frontierlm/envs/vllm-0.9.2' in cmd and "vllm==0.9.2 --torch-backend=auto" in cmd
+    assert '"$HOME"/evalix/envs/vllm-0.9.2' in cmd and "vllm==0.9.2 --torch-backend=auto" in cmd
     assert "--python 3.12" in cmd and "https://astral.sh/uv/install.sh" in cmd
     verify = installs.render(cfg, cfg.install.python.verify, m, py, nv)
-    assert verify.startswith('"$HOME"/frontierlm/envs/vllm-0.9.2/bin/python -c')
+    assert verify.startswith('"$HOME"/evalix/envs/vllm-0.9.2/bin/python -c')
     dk = SimpleNamespace(method="docker", target="vllm/vllm-openai:v0.9.2", version="0.9.2")
     assert (
         installs.render(cfg, cfg.install.docker.command, m, dk, nv) == "docker pull vllm/vllm-openai:v0.9.2"

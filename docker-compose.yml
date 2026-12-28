@@ -69,12 +69,12 @@ services:
 
   migrate:
     <<: *backend
-    command: ["sh", "-c", "alembic upgrade head && frontierlm seed && frontierlm configs sync && frontierlm external load"]
+    command: ["sh", "-c", "alembic upgrade head && evalix seed && evalix configs sync && evalix external load"]
     restart: "no"
 
   api:
     <<: *backend
-    command: ["frontierlm", "api", "--port", "8000"]
+    command: ["evalix", "api", "--port", "8000"]
     ports: ["${API_PORT:-8000}:8000"]
     depends_on:
       migrate: { condition: service_completed_successfully }
@@ -86,13 +86,13 @@ services:
 
   worker-control:
     <<: *backend
-    command: ["frontierlm", "worker", "--queues", "control,evaluation,ingest,gpu"]
+    command: ["evalix", "worker", "--queues", "control,evaluation,ingest,gpu"]
     depends_on:
       migrate: { condition: service_completed_successfully }
 
   worker-inference:
     <<: *backend
-    command: ["frontierlm", "worker", "--queues", "inference", "--metrics-port", "9100"]
+    command: ["evalix", "worker", "--queues", "inference", "--metrics-port", "9100"]
     depends_on:
       migrate: { condition: service_completed_successfully }
 

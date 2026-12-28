@@ -1,4 +1,4 @@
-/** Types mirroring the backend Pydantic schemas (frontierlm/modules/<module>/schemas.py). */
+/** Types mirroring the backend Pydantic schemas (evalix/modules/<module>/schemas.py). */
 
 export type UUID = string;
 
@@ -1598,7 +1598,7 @@ export interface FoundModelFolder {
   architecture: string | null;
   repo_id: string | null;
   commit: string | null;
-  by_frontierlm: boolean;
+  by_evalix: boolean;
   added: string | null;
 }
 

@@ -8,11 +8,11 @@ import pytest
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
 
-from frontierlm.core.config import get_settings
-from frontierlm.core.errors import ForbiddenError, RateLimitedError, UnauthorizedError, ValidationError
-from frontierlm.infra.redis import get_redis
-from frontierlm.modules.auth.models import Role
-from frontierlm.modules.auth.service import AuthService
+from evalix.core.config import get_settings
+from evalix.core.errors import ForbiddenError, RateLimitedError, UnauthorizedError, ValidationError
+from evalix.infra.redis import get_redis
+from evalix.modules.auth.models import Role
+from evalix.modules.auth.service import AuthService
 
 URL = os.environ.get("TEST_DATABASE_URL")
 pytestmark = pytest.mark.skipif(not URL, reason="TEST_DATABASE_URL not set")

@@ -3,9 +3,9 @@ requires = ["setuptools>=69", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "frontierlm"
+name = "evalix"
 version = "0.1.0"
-description = "FrontierLM — benchmarking platform for frontier AI models (API and GPU-hosted)"
+description = "Evalix Labs — benchmarking platform for frontier AI models (API and GPU-hosted)"
 requires-python = ">=3.12"
 dependencies = [
     "fastapi>=0.115",
@@ -43,7 +43,7 @@ dev = [
 ]
 
 [project.scripts]
-frontierlm = "frontierlm.cli:app"
+evalix = "evalix.cli:app"
 
 [tool.setuptools.packages.find]
 where = ["src"]

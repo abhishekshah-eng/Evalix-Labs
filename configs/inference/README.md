@@ -33,7 +33,7 @@ Options per adapter (see `GET /api/v1/inference-configs/options-schema`):
 Options are checked against the model's capabilities — e.g. a model without a thinking mode rejects
 thinking options, and Gemini 2.5 Pro rejects `thinking_budget: 0` because its thinking cannot be disabled.
 
-**Workflow:** edit/add files → `frontierlm configs validate` (CI) → `frontierlm configs sync` (runs on
+**Workflow:** edit/add files → `evalix configs validate` (CI) → `evalix configs sync` (runs on
 every `docker compose up`). Changed content becomes a new version in Postgres; old versions are kept so
 past experiments stay reproducible. Configs can also be added from the UI (Configs page) or
 `POST /api/v1/inference-configs`.

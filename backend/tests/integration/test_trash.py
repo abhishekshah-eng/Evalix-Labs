@@ -10,17 +10,17 @@ import pytest
 from sqlalchemy import select, text
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
 
-from frontierlm.core.errors import ConflictError
-from frontierlm.core.time import utcnow
-from frontierlm.db import models as _all_models  # noqa: F401  (registers every table)
-from frontierlm.modules.datasets.models import Dataset, DatasetVersion
-from frontierlm.modules.experiments.models import Experiment, Run
-from frontierlm.modules.inference_configs.models import InferenceConfig
-from frontierlm.modules.inference_configs.service import InferenceConfigService
-from frontierlm.modules.prompts.models import PromptTemplate, PromptVersion
-from frontierlm.modules.registry.models import Deployment, Model
-from frontierlm.modules.registry.service import RegistryService
-from frontierlm.modules.trash.service import TrashService
+from evalix.core.errors import ConflictError
+from evalix.core.time import utcnow
+from evalix.db import models as _all_models  # noqa: F401  (registers every table)
+from evalix.modules.datasets.models import Dataset, DatasetVersion
+from evalix.modules.experiments.models import Experiment, Run
+from evalix.modules.inference_configs.models import InferenceConfig
+from evalix.modules.inference_configs.service import InferenceConfigService
+from evalix.modules.prompts.models import PromptTemplate, PromptVersion
+from evalix.modules.registry.models import Deployment, Model
+from evalix.modules.registry.service import RegistryService
+from evalix.modules.trash.service import TrashService
 
 URL = os.environ.get("TEST_DATABASE_URL")
 pytestmark = pytest.mark.skipif(not URL, reason="TEST_DATABASE_URL not set")
