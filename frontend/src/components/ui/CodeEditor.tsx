@@ -11,44 +11,27 @@ import {
 import { EditorView } from "@codemirror/view";
 import { tags as t } from "@lezer/highlight";
 import CodeMirror from "@uiw/react-codemirror";
-import { useEffect, useMemo, useState } from "react";
+import { useMemo } from "react";
 
-/** Code-editor colours: GitHub light and VS Code Dark+. */
-const PALETTE = {
-  light: {
-    bg: "#ffffff",
-    fg: "#1f2328",
-    gutter: "#f6f8fa",
-    gutterFg: "#8c959f",
-    line: "#f3f4f6",
-    sel: "#c8ddfb",
-    key: "#0550ae",
-    str: "#0a3069",
-    num: "#0550ae",
-    kw: "#cf222e",
-    comment: "#6e7781",
-    punct: "#57606a",
-    cursor: "#1f2328",
-  },
-  dark: {
-    bg: "#1e1e1e",
-    fg: "#d4d4d4",
-    gutter: "#1e1e1e",
-    gutterFg: "#6e7681",
-    line: "#2a2d2e",
-    sel: "#264f78",
-    key: "#9cdcfe",
-    str: "#ce9178",
-    num: "#b5cea8",
-    kw: "#569cd6",
-    comment: "#6a9955",
-    punct: "#808080",
-    cursor: "#aeafad",
-  },
+/** Black background with BenchLM-style green and white text. */
+const C = {
+  bg: "#0a0a0a",
+  fg: "#ededed",
+  gutter: "#0a0a0a",
+  gutterFg: "#525252",
+  line: "#161616",
+  sel: "#14532d",
+  key: "#4ade80",
+  str: "#f5f5f5",
+  num: "#86efac",
+  kw: "#22c55e",
+  comment: "#737373",
+  punct: "#a3a3a3",
+  cursor: "#4ade80",
 };
 
-function themeFor(mode: "light" | "dark") {
-  const c = PALETTE[mode];
+function themeFor() {
+  const c = C;
   return [
     EditorView.theme(
       {
@@ -85,7 +68,7 @@ function themeFor(mode: "light" | "dark") {
           marginLeft: "1em",
         },
       },
-      { dark: mode === "dark" },
+      { dark: true },
     ),
     syntaxHighlighting(
       HighlightStyle.define([
@@ -107,22 +90,6 @@ function themeFor(mode: "light" | "dark") {
   ];
 }
 
-/** Follows the app's light/dark switch (the `dark` class on <html>). */
-function useDocumentTheme() {
-  const read = () =>
-    document.documentElement.classList.contains("dark") ? "dark" : "light";
-  const [mode, setMode] = useState<"light" | "dark">(read);
-  useEffect(() => {
-    const obs = new MutationObserver(() => setMode(read()));
-    obs.observe(document.documentElement, {
-      attributes: true,
-      attributeFilter: ["class"],
-    });
-    return () => obs.disconnect();
-  }, []);
-  return mode;
-}
-
 export function CodeEditor({
   value,
   onChange,
@@ -136,19 +103,18 @@ export function CodeEditor({
   height?: string;
   completions?: CompletionSource;
 }) {
-  const mode = useDocumentTheme();
   const extensions = useMemo(
     () => [
       yaml(),
       indentUnit.of("  "),
       EditorView.lineWrapping,
-      ...themeFor(mode),
+      ...themeFor(),
       ...(completions ? [autocompletion({ override: [completions] })] : []),
     ],
-    [mode, completions],
+    [completions],
   );
   return (
-    <div className="overflow-hidden rounded-lg border border-line">
+    <div className="overflow-hidden rounded-lg border border-[#262626]">
       <CodeMirror
         value={value}
         onChange={onChange}
