@@ -14,6 +14,7 @@ export const MORE_NAV = [
   { to: "/sources", label: "Benchmark sources", hint: "Published results from other leaderboards and labs" },
   { to: "/gpu", label: "Machines", hint: "GPU, TPU and CPU machines you connect over SSH" },
   { to: "/methodology", label: "Methodology", hint: "How scores are produced" },
+  { to: "/trash", label: "Trash", hint: "Deleted items, restorable for 14 days" },
 ];
 
 /** Breadcrumb label for the first path segment. */
@@ -31,4 +32,5 @@ export const SECTION_LABELS: Record<string, string> = {
   sources: "Benchmark sources",
   runs: "Runs",
   imports: "Imports",
+  trash: "Trash",
 };
