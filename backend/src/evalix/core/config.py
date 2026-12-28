@@ -62,6 +62,7 @@ class Settings(BaseSettings):
     # Dataset imports
     import_max_file_bytes: int = 5 * 1024**3  # per uploaded file
     import_max_archive_bytes: int = 20 * 1024**3  # total uncompressed size of a ZIP
+    inference_max_media_bytes: int = 20 * 1024**2  # images sent with one model request
     import_part_bytes: int = 8 * 1024**2  # upload chunk size (S3 multipart part)
     import_max_asset_bytes: int = 100 * 1024**2
     import_workdir: str = "/tmp/evalix-imports"

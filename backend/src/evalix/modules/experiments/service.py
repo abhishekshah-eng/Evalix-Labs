@@ -16,7 +16,7 @@ from evalix.core.hashing import checksum
 from evalix.core.logging import get_logger
 from evalix.core.time import utcnow
 from evalix.infra.queue import Queue, get_queue
-from evalix.modules.datasets.models import DatasetVersion
+from evalix.modules.datasets.models import DatasetSample, DatasetVersion
 from evalix.modules.datasets.service import DatasetService
 from evalix.modules.evaluation.evaluators import get_evaluator
 from evalix.modules.experiments.manifest import build_manifest, run_entry
@@ -153,6 +153,14 @@ class ExperimentService:
         get_evaluator(protocol.evaluator)  # validates the name
 
         prompt_version = await PromptService(self.session).get_version(body.prompt_version_id)
+        has_images = await self.session.scalar(
+            select(DatasetSample.id)
+            .where(
+                DatasetSample.dataset_version_id == dv.id,
+                DatasetSample.assets.contains([{"kind": "image"}]),
+            )
+            .limit(1)
+        )
         registry = RegistryService(self.session)
         targets = []
         for target in body.targets:
@@ -161,6 +169,8 @@ class ExperimentService:
                 raise ValidationError(f"Deployment '{deployment.name}' is inactive")
             config = await InferenceConfigService(self.session).get(target.inference_config_id)
             problems = compat_errors(config, deployment.model, deployment.adapter)
+            if has_images and (deployment.model.capabilities or {}).get("vision") is False:
+                problems.append("the dataset has images and this model doesn't accept them")
             if problems:
                 raise ValidationError(
                     f"Config '{config.config_key}' can't run on {deployment.model.display_name} "

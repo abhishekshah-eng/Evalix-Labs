@@ -3,15 +3,16 @@ import {
   Database,
   FlaskConical,
   FolderArchive,
+  Gauge,
   Inbox,
   MessageSquareText,
+  Play,
   RotateCcw,
+  Scale,
   SlidersHorizontal,
   Sparkles,
   Trash2,
   type LucideIcon,
-  Gauge,
-  Play,
 } from "lucide-react";
 import { useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
@@ -50,6 +51,7 @@ const ICON: Record<TrashKind, LucideIcon> = {
   datasets: Database,
   collections: FolderArchive,
   prompts: MessageSquareText,
+  judges: Scale,
   configs: SlidersHorizontal,
   benchmarks: Gauge,
   experiments: FlaskConical,

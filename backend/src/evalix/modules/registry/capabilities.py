@@ -19,6 +19,7 @@ class ModelCapabilities(BaseModel):
     max_output_tokens: int | None = None
     supports_temperature: bool = True
     supports_seed: bool = True
+    vision: bool | None = Field(None, description="Accepts images. Unset: not known, runs are allowed")
 
     model_config = {"extra": "forbid"}
 
@@ -30,18 +31,21 @@ KNOWN_CAPABILITIES: dict[str, ModelCapabilities] = {
         thinking_control="budget",
         thinking_budget_range=(128, 32768),
         max_output_tokens=65536,
+        vision=True,
     ),
     "gemini-2.5-flash": ModelCapabilities(
         thinking="optional",
         thinking_control="budget",
         thinking_budget_range=(1, 24576),
         max_output_tokens=65536,
+        vision=True,
     ),
     "gemini-2.5-flash-lite": ModelCapabilities(
         thinking="optional",
         thinking_control="budget",
         thinking_budget_range=(512, 24576),
         max_output_tokens=65536,
+        vision=True,
     ),
 }
 

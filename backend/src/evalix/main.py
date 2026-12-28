@@ -26,6 +26,7 @@ from evalix.modules.experiments.router import router as experiments_router
 from evalix.modules.external_scores.router import router as external_router
 from evalix.modules.gpu.router import router as gpu_router
 from evalix.modules.inference_configs.router import router as inference_configs_router
+from evalix.modules.judges.router import router as judges_router
 from evalix.modules.leaderboard.router import router as leaderboard_router
 from evalix.modules.prompts.router import router as prompts_router
 from evalix.modules.registry.router import router as registry_router
@@ -78,6 +79,7 @@ def create_app() -> FastAPI:
         experiments_router,
         gpu_router,
         evaluation_router,
+        judges_router,
         trash_router,
     ):
         # Everything else needs a signed-in user.

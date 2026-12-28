@@ -15,6 +15,7 @@ from evalix.modules.inference.adapters.base import (
     classify_http_error,
     parse_retry_after,
 )
+from evalix.modules.inference.media import b64, parts
 from evalix.modules.inference.types import (
     ErrorCode,
     FinishReason,
@@ -78,10 +79,20 @@ _FINISH = {
 }
 
 
+def _parts(m: dict[str, Any], media: dict[str, bytes]) -> list[dict[str, Any]]:
+    """Images first, then the text, as Gemini recommends for image prompts."""
+    out: list[dict[str, Any]] = [
+        {"inlineData": {"mimeType": mime, "data": b64(data)}} for mime, _, data in parts(m, media)
+    ]
+    if m["content"] or not out:
+        out.append({"text": m["content"]})
+    return out
+
+
 def build_payload(request: InferenceRequest) -> dict[str, Any]:
     system = [m["content"] for m in request.messages if m["role"] == "system"]
     contents = [
-        {"role": "model" if m["role"] == "assistant" else "user", "parts": [{"text": m["content"]}]}
+        {"role": "model" if m["role"] == "assistant" else "user", "parts": _parts(m, request.media)}
         for m in request.messages
         if m["role"] != "system"
     ]

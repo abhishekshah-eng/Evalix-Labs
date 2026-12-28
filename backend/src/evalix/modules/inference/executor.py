@@ -5,7 +5,7 @@ from __future__ import annotations
 import asyncio
 import random
 import uuid
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from datetime import timedelta
 from decimal import Decimal
 from typing import Any
@@ -20,9 +20,11 @@ from evalix.core.time import utcnow
 from evalix.db.session import session_scope
 from evalix.infra import metrics
 from evalix.infra.rate_limiter import RateLimiter
+from evalix.infra.storage import get_object_store
 from evalix.modules.datasets.models import DatasetSample
 from evalix.modules.experiments.models import Experiment, Run, RunStatus
 from evalix.modules.experiments.service import refresh_experiment_status
+from evalix.modules.inference import media
 from evalix.modules.inference.adapters import ADAPTERS, InferenceAdapter
 from evalix.modules.inference.models import InferenceAttempt, InferenceJob, InferenceResult, JobStatus
 from evalix.modules.inference.orchestrator import try_finalize_run
@@ -33,7 +35,7 @@ from evalix.modules.inference.types import (
     InferenceRequest,
     InferenceResponse,
 )
-from evalix.modules.prompts.renderer import render_messages
+from evalix.modules.prompts.renderer import render_messages, uses_images
 from evalix.modules.registry import credentials
 
 log = get_logger(__name__)
@@ -56,6 +58,7 @@ class RunContext:
     max_attempts: int
     input_price_per_mtok: float | None
     output_price_per_mtok: float | None
+    inline_images: bool = False  # the prompt places images itself via {{ images }}
     fewshot_pool: dict[str | None, list[dict[str, Any]]] = field(default_factory=dict)
 
     def cost(self, resp: InferenceResponse) -> Decimal | None:
@@ -85,6 +88,13 @@ class JobExecutor:
         self._adapters: dict[str, InferenceAdapter] = {}
         self._secrets: dict[str, str | None] = {}  # stored credentials (cred:<id>), decrypted
         self._semaphores: dict[str, asyncio.Semaphore] = {}
+        self._media: media.MediaLoader | None = None
+
+    @property
+    def media(self) -> media.MediaLoader:
+        if self._media is None:
+            self._media = media.MediaLoader(get_object_store(), self.settings.inference_max_media_bytes)
+        return self._media
 
     # ---- context & adapters -------------------------------------------------------------
     async def _context(self, run_id: uuid.UUID) -> RunContext:
@@ -122,6 +132,7 @@ class JobExecutor:
             input_price_per_mtok=entry["model"].get("input_price_per_mtok"),
             output_price_per_mtok=entry["model"].get("output_price_per_mtok"),
         )
+        ctx.inline_images = uses_images(ctx.system_prompt, ctx.user_template)
         ref = ctx.deployment.credential_ref
         if ref and credentials.is_stored(ref) and ref not in self._secrets:
             async with session_scope() as session:
@@ -326,18 +337,26 @@ class JobExecutor:
             async with session_scope() as session:
                 sample = await session.get(DatasetSample, job.sample_id)
                 assert sample is not None
+            images = media.sample_images(sample.assets)
             messages = render_messages(
                 system_prompt=ctx.system_prompt,
                 user_template=ctx.user_template,
                 sample_input=sample.input,
                 examples=await self._examples(ctx, sample),
+                images=[media.token(i["sha256"]) for i in images] if ctx.inline_images else None,
+                attachments=None if ctx.inline_images else images,
             )
             request = InferenceRequest(
                 messages=[m.to_dict() for m in messages],
                 params=ctx.params,
                 options=ctx.options,
                 trace_id=job.trace_id,
+                media=await self.media.load(images) if images else {},
             )
+            send = request
+            if ctx.inline_images and images:
+                mimes = {i["sha256"]: i["mime"] for i in images}
+                send = replace(request, messages=media.inline_tokens(request.messages, request.media, mimes))
             adapter = self._adapter(ctx.deployment)
         except ValidationError as exc:
             err = InferenceError(ErrorCode.PROMPT_RENDER_FAILED, exc.message)
@@ -345,9 +364,13 @@ class JobExecutor:
             await self._fail(job, err, attempt + 1)
             metrics.JOBS_TOTAL.labels(adapter_name, "failed").inc()
             return
-        except InferenceError as err:  # e.g. missing credential → pause the whole run
+        except InferenceError as err:
             await self._record_attempt(job, attempt + 1, err)
-            await self._requeue_and_pause(job, err)
+            if err.run_fatal:  # e.g. missing credential → pause the whole run
+                await self._requeue_and_pause(job, err)
+            else:  # e.g. this sample's image is missing or too large
+                await self._fail(job, err, attempt + 1)
+                metrics.JOBS_TOTAL.labels(adapter_name, "failed").inc()
             return
 
         while True:
@@ -356,7 +379,7 @@ class JobExecutor:
                 await self.limiter.acquire(ctx.deployment.id, ctx.deployment.rate_limit_rpm)
                 async with self._semaphores[ctx.deployment.id]:
                     with metrics.PROVIDER_LATENCY.labels(adapter_name).time():
-                        resp = await adapter.generate(request)
+                        resp = await adapter.generate(send)
             except InferenceError as err:
                 metrics.PROVIDER_ERRORS.labels(adapter_name, err.code.value).inc()
                 await self._record_attempt(job, attempt, err)

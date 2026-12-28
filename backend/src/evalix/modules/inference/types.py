@@ -68,10 +68,12 @@ class FinishReason(StrEnum):
 
 @dataclass(slots=True)
 class InferenceRequest:
-    messages: list[dict[str, str]]  # [{"role": "system"|"user"|"assistant", "content": "..."}]
+    # [{"role": "system"|"user"|"assistant", "content": "...", "attachments"?: [{sha256, mime, asset_id}]}]
+    messages: list[dict[str, Any]]
     params: dict[str, Any]  # common generation settings (temperature, max_output_tokens, ...)
     options: dict[str, Any] = field(default_factory=dict)  # this adapter's provider_options block
     trace_id: str | None = None
+    media: dict[str, bytes] = field(default_factory=dict, repr=False)  # attachment bytes by sha256
 
 
 @dataclass(slots=True)

@@ -437,6 +437,7 @@ export interface ModelCapabilities {
   max_output_tokens?: number | null;
   supports_temperature?: boolean;
   supports_seed?: boolean;
+  vision?: boolean | null;
 }
 
 export interface Model {
@@ -740,7 +741,10 @@ export interface SampleRow {
 export interface SampleDetail extends SampleRow {
   input: DatasetSample["input"];
   reference: DatasetSample["reference"];
-  request: { messages: { role: string; content: string }[]; params: GenerationParams } | null;
+  request: {
+    messages: { role: string; content: string; attachments?: { sha256: string; mime: string; asset_id: string | null }[] }[];
+    params: GenerationParams;
+  } | null;
   raw_response: Record<string, unknown> | null;
   attempts: { attempt: number; error_code: string; error_message: string; status_code: number | null; created_at: string }[];
   score_details: Record<string, unknown> | null;
@@ -1700,4 +1704,49 @@ export interface ConfigFit {
 export interface DeploymentConfigs {
   deployment_id: UUID;
   configs: ConfigFit[];
+}
+
+// ---- LLM-as-judge evaluators ------------------------------------------------------------------
+export type JudgeVerdict = { type: "pass_fail" } | { type: "score"; min: number; max: number; pass_at: number };
+export interface JudgeVersion {
+  id: UUID;
+  version: number;
+  system_prompt: string | null;
+  user_template: string;
+  verdict: JudgeVerdict;
+  deployment_id: UUID | null;
+  inference_config_id: UUID | null;
+  variables: string[];
+  notes: string;
+  checksum: string;
+  created_at: string;
+}
+export interface Judge {
+  id: UUID;
+  slug: string;
+  name: string;
+  description: string;
+  task_type: string | null;
+  created_at: string;
+  updated_at: string | null;
+  deleted_at?: string | null;
+  versions: JudgeVersion[];
+}
+export interface JudgeText {
+  system_prompt: string | null;
+  user_template: string;
+  verdict: JudgeVerdict;
+  deployment_id: UUID | null;
+  inference_config_id: UUID | null;
+  notes: string;
+}
+export interface JudgeDetails {
+  name: string;
+  description: string;
+  task_type: string | null;
+}
+export interface JudgeRenderOut {
+  variables: string[];
+  error: string | null;
+  messages: { role: string; content: string }[];
 }

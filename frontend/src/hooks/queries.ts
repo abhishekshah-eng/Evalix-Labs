@@ -3,6 +3,7 @@
 import { keepPreviousData, useMutation, useQueries, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import {
+  judgesApi,
   collectionsApi,
   configsApi,
   datasetsApi,
@@ -44,6 +45,8 @@ export const queryKeys = {
   hfDescribe: (repo: string) => ["hf", "describe", repo] as const,
   prompts: ["prompts"] as const,
   prompt: (slug: string) => ["prompts", "detail", slug] as const,
+  judges: ["judges"] as const,
+  judge: (slug: string) => ["judges", "detail", slug] as const,
   models: ["models"] as const,
   providers: ["providers"] as const,
   model: (slug: string) => ["models", slug] as const,
@@ -219,6 +222,9 @@ export function useCreateConfig() {
     onSuccess: () => qc.invalidateQueries({ queryKey: ["inference-configs"] }),
   });
 }
+export const useJudges = () => useQuery({ queryKey: queryKeys.judges, queryFn: judgesApi.list });
+export const useJudge = (slug: string | undefined) =>
+  useQuery({ queryKey: queryKeys.judge(slug ?? ""), queryFn: () => judgesApi.get(slug!), enabled: !!slug });
 export const useEvaluators = () => useQuery({ queryKey: queryKeys.evaluators, queryFn: evaluationApi.evaluators });
 
 export const useExperiments = () =>
