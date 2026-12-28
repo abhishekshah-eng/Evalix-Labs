@@ -201,6 +201,7 @@ async def test_judge_scores_a_run_and_resumes_failed_rows(maker) -> None:  # typ
         m = er.metrics
         assert m["primary_metric"] == "mean_score" and m["accuracy"] == 0.5  # mean of 100 and 0; B failed
         assert m["judge"]["calls"] == 3 and m["judge"]["failed"] == 1
+        assert m["judge"]["avg_latency_ms"] is not None and m["judge"]["p95_latency_ms"] is not None
         assert m["judge"]["cost_usd"] == pytest.approx(
             2 * (10 * 1 + 5 * 2) / 1e6
         )  # the failed call cost nothing

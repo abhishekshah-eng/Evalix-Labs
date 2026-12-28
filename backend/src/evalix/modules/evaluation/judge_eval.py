@@ -8,7 +8,7 @@ from collections import defaultdict
 from typing import Any
 
 import httpx
-from sqlalchemy import func, select
+from sqlalchemy import Float, Integer, cast, func, select
 from sqlalchemy.dialects.postgresql import insert as pg_insert
 
 from evalix.core.logging import get_logger
@@ -179,9 +179,14 @@ class JudgeEvaluation:
 
     async def _progress(self, done: int, total: int) -> None:
         async with session_scope() as session:
+            usage = await judge_usage(session, self.id)
             er = await session.get(EvaluationRun, self.id)
             if er is not None:
-                er.metrics = {**(er.metrics or {}), "progress": {"done": done, "total": total}}
+                er.metrics = {
+                    **(er.metrics or {}),
+                    "progress": {"done": done, "total": total},
+                    "judge": usage,
+                }
 
     async def _finish(self) -> None:
         from evalix.modules.evaluation.service import _usage
@@ -200,6 +205,7 @@ class JudgeEvaluation:
                 )
             ).all()
             metrics = judge_metrics(scores)
+            metrics["judge"].update(await judge_latency(session, self.id))
             metrics["usage"] = await _usage(session, self.run_id)
             er = await session.get(EvaluationRun, self.id)
             assert er is not None
@@ -274,3 +280,47 @@ def judge_metrics(scores: list[Any]) -> dict[str, Any]:
         for k, (c, n) in sorted(fields.items())
     }
     return metrics
+
+
+def _num(key: str, kind: Any = Float) -> Any:
+    return cast(SampleScore.details[key].astext, kind)
+
+
+async def judge_latency(session: Any, evaluation_run_id: uuid.UUID) -> dict[str, float | None]:
+    lat = _num("judge_latency_ms")
+    row = (
+        await session.execute(
+            select(func.avg(lat), func.percentile_cont(0.95).within_group(lat)).where(
+                SampleScore.evaluation_run_id == evaluation_run_id,
+                SampleScore.details.has_key("judge_latency_ms"),
+            )
+        )
+    ).one()
+    return {
+        "avg_latency_ms": float(row[0]) if row[0] is not None else None,
+        "p95_latency_ms": float(row[1]) if row[1] is not None else None,
+    }
+
+
+async def judge_usage(session: Any, evaluation_run_id: uuid.UUID) -> dict[str, Any]:
+    """The judge's calls so far: tokens, cost and latency, from the rows already saved."""
+    graded = SampleScore.outcome != ScoreOutcome.INFERENCE_FAILED
+    row = (
+        await session.execute(
+            select(
+                func.count().filter(graded),
+                func.count().filter(SampleScore.details.has_key("judge_error")),
+                func.coalesce(func.sum(_num("judge_input_tokens", Integer)), 0),
+                func.coalesce(func.sum(_num("judge_output_tokens", Integer)), 0),
+                func.sum(_num("judge_cost_usd")),
+            ).where(SampleScore.evaluation_run_id == evaluation_run_id)
+        )
+    ).one()
+    return {
+        "calls": int(row[0]),
+        "failed": int(row[1]),
+        "input_tokens": int(row[2]),
+        "output_tokens": int(row[3]),
+        "cost_usd": float(row[4]) if row[4] is not None else None,
+        **await judge_latency(session, evaluation_run_id),
+    }

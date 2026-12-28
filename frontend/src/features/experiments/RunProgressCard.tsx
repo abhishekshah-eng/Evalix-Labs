@@ -147,7 +147,7 @@ export function Legend({
   );
 }
 
-function Stat({
+export function Stat({
   label,
   value,
   hint,

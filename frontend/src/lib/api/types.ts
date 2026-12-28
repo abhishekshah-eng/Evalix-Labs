@@ -679,7 +679,15 @@ export interface EvaluationMetrics extends GroupMetrics {
   by_subset: Record<string, GroupMetrics>;
   /** LLM-judge evaluations: per-field accuracy when the judge returns "fields". */
   by_field?: Record<string, { correct: number; total: number; accuracy: number | null }>;
-  judge?: { calls: number; failed: number; input_tokens: number; output_tokens: number; cost_usd: number | null };
+  judge?: {
+    calls: number;
+    failed: number;
+    input_tokens: number;
+    output_tokens: number;
+    cost_usd: number | null;
+    avg_latency_ms?: number | null;
+    p95_latency_ms?: number | null;
+  };
   progress?: { done: number; total: number };
   score_bands?: { full: number; half_up: number; below_half: number };
   usage?: {

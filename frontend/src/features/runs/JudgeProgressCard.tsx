@@ -4,11 +4,11 @@ import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { HollowProgress } from "@/components/ui/HollowProgress";
-import { Legend } from "@/features/experiments/RunProgressCard";
+import { Legend, Stat } from "@/features/experiments/RunProgressCard";
 import { versionName } from "@/features/evaluators/verdict";
 import { runsApi } from "@/lib/api/endpoints";
 import type { EvaluationRun } from "@/lib/api/types";
-import { fmtInt } from "@/lib/format";
+import { fmtCompact, fmtInt, fmtMs, fmtUsd } from "@/lib/format";
 
 type Snapshot = {
   judge?: { name?: string };
@@ -47,6 +47,7 @@ export function JudgeProgressCard({
     ? versionName(snap.judge.name, version)
     : evaluator.replace(/^judge:/, "");
   const p = e?.metrics?.progress;
+  const u = e?.metrics?.judge;
   const total = p?.total ?? 0;
   const done = p?.done ?? 0;
   const pct = total ? Math.round((done / total) * 100) : 0;
@@ -101,6 +102,15 @@ export function JudgeProgressCard({
               n={Math.max(0, total - done)}
             />
           </ul>
+          <dl className="mt-5 grid grid-cols-2 divide-line rounded-lg border border-line sm:grid-cols-4 sm:divide-x">
+            <Stat
+              label="Tokens in / out"
+              value={`${fmtCompact(u?.input_tokens ?? 0)} / ${fmtCompact(u?.output_tokens ?? 0)}`}
+            />
+            <Stat label="Cost so far" value={fmtUsd(u?.cost_usd ?? 0, 4)} />
+            <Stat label="Avg latency" value={fmtMs(u?.avg_latency_ms)} />
+            <Stat label="p95 latency" value={fmtMs(u?.p95_latency_ms)} />
+          </dl>
           {e.status === "failed" ? (
             <div className="mt-4 rounded-lg bg-rose-50 px-3 py-2.5 text-xs text-rose-800">
               <div className="line-clamp-3 break-words" title={e.error ?? ""}>
