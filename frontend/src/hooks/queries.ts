@@ -9,6 +9,7 @@ import {
   evaluationApi,
   externalApi,
   importsApi,
+  benchmarksApi,
   experimentsApi,
   leaderboardApi,
   promptsApi,
@@ -20,7 +21,10 @@ import type { ExperimentCreate, ExternalBenchmarkPatch, ManualScoreIn, Experimen
 
 export const queryKeys = {
   overview: ["overview"] as const,
-  benchmarks: ["benchmarks"] as const,
+  boards: ["boards"] as const,
+  savedBenchmarks: ["saved-benchmarks"] as const,
+  savedBenchmark: (key: string, v?: number) => ["saved-benchmarks", key, v ?? null] as const,
+  runs: ["runs"] as const,
   leaderboard: (slug: string, all: boolean) => ["leaderboard", slug, all] as const,
   modelScores: (slug: string) => ["model-scores", slug] as const,
   datasets: ["datasets"] as const,
@@ -58,7 +62,19 @@ const ACTIVE_EXPERIMENT: ExperimentStatus[] = ["running"];
 const ACTIVE_RUN: RunStatus[] = ["pending", "running", "evaluating"];
 
 export const useOverview = () => useQuery({ queryKey: queryKeys.overview, queryFn: leaderboardApi.overview });
-export const useBenchmarks = () => useQuery({ queryKey: queryKeys.benchmarks, queryFn: leaderboardApi.benchmarks });
+export const useBoards = () => useQuery({ queryKey: queryKeys.boards, queryFn: leaderboardApi.boards });
+export const useSavedBenchmarks = () =>
+  useQuery({ queryKey: queryKeys.savedBenchmarks, queryFn: benchmarksApi.list });
+export const useSavedBenchmark = (key: string, v?: number) =>
+  useQuery({ queryKey: queryKeys.savedBenchmark(key, v), queryFn: () => benchmarksApi.get(key, v), enabled: !!key });
+/** Model runs as rows; refreshes while any is still going. */
+export const useRuns = () =>
+  useQuery({
+    queryKey: queryKeys.runs,
+    queryFn: runsApi.list,
+    refetchInterval: (q) =>
+      q.state.data?.some((r) => ["pending", "running", "evaluating"].includes(r.status)) ? 5000 : false,
+  });
 export const useLeaderboard = (slug: string | undefined, allRuns = false) =>
   useQuery({
     queryKey: queryKeys.leaderboard(slug ?? "", allRuns),
@@ -222,7 +238,10 @@ export function useCreateExperiment() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: (body: ExperimentCreate) => experimentsApi.create(body),
-    onSuccess: () => qc.invalidateQueries({ queryKey: queryKeys.experiments }),
+    onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: queryKeys.experiments });
+      void qc.invalidateQueries({ queryKey: queryKeys.runs });
+    },
   });
 }
 export function useExperimentAction(id: UUID) {

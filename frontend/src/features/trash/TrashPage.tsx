@@ -10,6 +10,8 @@ import {
   Sparkles,
   Trash2,
   type LucideIcon,
+  Gauge,
+  Play,
 } from "lucide-react";
 import { useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
@@ -48,7 +50,9 @@ const ICON: Record<TrashKind, LucideIcon> = {
   collections: FolderArchive,
   prompts: MessageSquareText,
   configs: SlidersHorizontal,
+  benchmarks: Gauge,
   experiments: FlaskConical,
+  runs: Play,
 };
 
 const keyOf = (i: TrashItem) => `${i.kind}:${i.ident}`;

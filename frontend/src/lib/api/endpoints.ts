@@ -79,11 +79,15 @@ import type {
   HubSearchResult,
   MachineModel,
   MachineModelDetail,
+  BenchmarkSave,
+  RunRow,
+  SavedBenchmark,
+  SavedBenchmarkDetail,
 } from "./types";
 
 export const leaderboardApi = {
   overview: () => apiFetch<Overview>("/overview"),
-  benchmarks: () => apiFetch<BenchmarkInfo[]>("/benchmarks"),
+  boards: () => apiFetch<BenchmarkInfo[]>("/boards"),
   leaderboard: (slug: string, allRuns = false) =>
     apiFetch<Leaderboard>(`/leaderboard/${slug}`, { query: { all_runs: allRuns } }),
   modelScores: (slug: string) => apiFetch<ModelScore[]>(`/models/${slug}/scores`),
@@ -239,7 +243,22 @@ export const experimentsApi = {
     apiFetch<Experiment>(`/experiments/${id}/${action}`, { method: "POST" }),
 };
 
+export const benchmarksApi = {
+  list: () => apiFetch<SavedBenchmark[]>("/benchmarks"),
+  get: (key: string, v?: number) => apiFetch<SavedBenchmarkDetail>(`/benchmarks/${key}`, { query: { v } }),
+  create: (body: BenchmarkSave) => apiFetch<SavedBenchmark>("/benchmarks", { method: "POST", body }),
+  newVersion: (key: string, body: BenchmarkSave) =>
+    apiFetch<SavedBenchmark>(`/benchmarks/${key}/versions`, { method: "POST", body }),
+  update: (key: string, version: number, body: BenchmarkSave) =>
+    apiFetch<SavedBenchmark>(`/benchmarks/${key}/versions/${version}`, { method: "PUT", body }),
+  run: (key: string, v?: number, name?: string) =>
+    apiFetch<Experiment>(`/benchmarks/${key}/run`, { method: "POST", query: { v }, body: { name: name || null } }),
+};
+
 export const runsApi = {
+  list: () => apiFetch<RunRow[]>("/runs"),
+  act: (action: "pause" | "resume" | "cancel", run_ids: UUID[]) =>
+    apiFetch<{ updated: number }>("/runs/actions", { method: "POST", body: { action, run_ids } }),
   get: (id: UUID) => apiFetch<RunDetail>(`/runs/${id}`),
   samples: (
     id: UUID,

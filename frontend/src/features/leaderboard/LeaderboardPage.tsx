@@ -12,7 +12,7 @@ import { SearchInput } from "@/components/ui/SearchInput";
 import { SortSelect } from "@/components/ui/SortSelect";
 import { ErrorState, Spinner } from "@/components/ui/States";
 import { Toggle } from "@/components/ui/Toggle";
-import { useBenchmarks, useLeaderboards, useOverview } from "@/hooks/queries";
+import { useBoards, useLeaderboards, useOverview } from "@/hooks/queries";
 import type { BoardRow, LeaderboardRow } from "@/lib/api/types";
 import { fmtCompact, fmtDate, fmtUsd } from "@/lib/format";
 import { blendedPrice } from "@/lib/models";
@@ -57,7 +57,7 @@ function Highlights({ rows }: { rows: LeaderboardRow[] }) {
 export function LeaderboardPage() {
   const [params, setParams] = useSearchParams();
   const overview = useOverview();
-  const benchmarks = useBenchmarks();
+  const benchmarks = useBoards();
   const param = params.get("benchmark");
   const selected = useMemo(() => (param ? param.split(",").filter(Boolean) : []), [param]);
   const [allRuns, setAllRuns] = useState(false);
@@ -223,7 +223,7 @@ export function LeaderboardPage() {
               <span className="font-semibold text-stone-900">{rows.length}</span> of{" "}
               <span className="font-semibold text-stone-900">{allRows.length}</span> ranked on{" "}
               {current ? (
-                <Link className="font-medium text-stone-900 hover:text-brand-700" to={`/benchmarks/${current.slug}`}>
+                <Link className="font-medium text-stone-900 hover:text-brand-700" to={`/leaderboard/${current.slug}`}>
                   {current.name}
                 </Link>
               ) : (
