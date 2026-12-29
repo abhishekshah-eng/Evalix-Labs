@@ -44,7 +44,6 @@ export function SamplingStep({
   splits,
   estimate,
   hasSubsets,
-  hasCategories,
 }: {
   sampling: SamplingSpec;
   onChange: (s: SamplingSpec) => void;
@@ -52,7 +51,6 @@ export function SamplingStep({
   splits: string[];
   estimate: { population: number | null; selected: number | null } | undefined;
   hasSubsets: boolean;
-  hasCategories: boolean;
 }) {
   const set = (patch: Partial<SamplingSpec>) => onChange({ ...sampling, ...patch });
   const selectedSplits = sampling.splits ?? splits;
@@ -168,7 +166,6 @@ export function SamplingStep({
                 [
                   ["split", "Split", splits.length > 1],
                   ["subset", "Subset / subject", hasSubsets],
-                  ["category", "Category", hasCategories],
                 ] as const
               ).map(([k, label, available]) => (
                 <label key={k} className={clsx("flex items-center gap-2 text-sm", !available && "opacity-50")}>

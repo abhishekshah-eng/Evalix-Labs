@@ -85,6 +85,7 @@ TASKS: dict[TaskType, TaskSpec] = {
     ),
 }
 
+# "category" is still accepted so saved imports load, but it's ignored
 SCALAR_TARGETS = ("external_id", "split", "subset", "category")
 _TARGET = re.compile(
     r"^(external_id|split|subset|category|(input|reference|metadata)\.[A-Za-z_][A-Za-z0-9_]{0,63})$"

@@ -83,7 +83,6 @@ function Wizard({ imp }: { imp: DatasetImport }) {
     return [...new Set([...fromFiles, ...fromPreview])].sort();
   }, [preview.data, imp.inspection.data_files]);
   const hasSubsets = mapping.fields.some((f) => f.target === "subset");
-  const hasCategories = mapping.fields.some((f) => f.target === "category");
   const passRate = preview.data?.rows ? (preview.data.valid / preview.data.rows) * 100 : null;
   const stepIndex = STEPS.findIndex((s) => s.value === step);
 
@@ -163,7 +162,6 @@ function Wizard({ imp }: { imp: DatasetImport }) {
           splits={splits}
           estimate={estimate.data}
           hasSubsets={hasSubsets}
-          hasCategories={hasCategories}
         />
       )}
       {step === "target" && (
