@@ -15,7 +15,6 @@ import { ModelLogo } from "@/components/ui/ModelLogo";
 import { ProviderLogo } from "@/components/ui/ProviderLogo";
 import { BenchmarkLedger } from "@/features/external/BenchmarkLedger";
 import { ConfigSummary } from "@/features/configs/ConfigSummary";
-import { ConditionsBadge } from "@/features/leaderboard/ConditionsBadge";
 import { taskLabel } from "@/features/datasets/taskTypes";
 import { useInferenceConfigs, useModel, useModels, useModelScores, usePrompts, useProviders } from "@/hooks/queries";
 import { developerName, providerOf } from "@/lib/models";
@@ -88,7 +87,7 @@ export function ModelDetailPage() {
 
       <div className="mt-6">
         <Card>
-          <CardHeader title="Benchmark scores" subtitle="Latest completed evaluation per run. Hover the evidence label for exact conditions." />
+          <CardHeader title="Benchmark scores" subtitle="Latest completed evaluation per run. Open a run for its full setup." />
           {!!scores.data?.length && <TableToolbar
               q={scoreQ}
               onQ={setScoreQ}
@@ -109,7 +108,6 @@ export function ModelDetailPage() {
                     <th>Score</th>
                     <th className="text-right">Coverage</th>
                     <th>Dataset</th>
-                    <th>Conditions</th>
                     <th>Evaluated</th>
                     <th>Run ID</th>
                     <th>Experiment ID</th>
@@ -136,7 +134,6 @@ export function ModelDetailPage() {
                         </Link>
                         {s.dataset_version !== null && <span className="text-stone-500"> v{s.dataset_version}</span>}
                       </td>
-                      <td><ConditionsBadge conditions={s.conditions} comparable /></td>
                       <td className="text-xs">{fmtStamp(s.evaluated_at)}</td>
                       <td><IdCell id={s.run_id} /></td>
                       <td><IdCell id={s.experiment_id} /></td>
