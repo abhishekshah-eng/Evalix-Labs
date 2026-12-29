@@ -95,8 +95,9 @@ export function PricesDialog({
           </Field>
         </div>
         <Toggle
-          checked={backfill && both}
+          checked={backfill}
           onChange={setBackfill}
+          disabled={!both}
           label={
             <span>
               Fill in costs for past runs and judge calls
@@ -107,6 +108,9 @@ export function PricesDialog({
             </span>
           }
         />
+        {!both && (
+          <p className="-mt-3 text-xs text-stone-500">Enter both prices to fill in past costs.</p>
+        )}
         {bad && (
           <p className="text-sm text-rose-700">Prices must be zero or more.</p>
         )}
