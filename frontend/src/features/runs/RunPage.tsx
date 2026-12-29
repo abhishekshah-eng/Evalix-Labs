@@ -8,6 +8,7 @@ import { Banner } from "@/components/ui/Banner";
 import { Button } from "@/components/ui/Button";
 import { Card, CardHeader } from "@/components/ui/Card";
 import { HollowProgress } from "@/components/ui/HollowProgress";
+import { ModelLogo } from "@/components/ui/ModelLogo";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { ScoreBar } from "@/components/ui/ScoreBar";
 import { StatTile } from "@/components/ui/StatTile";
@@ -56,7 +57,7 @@ export function RunPage() {
       },
       { replace: true },
     );
-  useCrumb(run.data && `${run.data.run.model.display_name} on ${run.data.dataset.name}`);
+  useCrumb(run.data?.experiment_name);
   const inspectorRef = useRef<HTMLDivElement>(null);
   const latest = evaluations.data?.[0];
   // Inference and LLM-judge grading side by side.
@@ -87,11 +88,18 @@ export function RunPage() {
     <>
       <PageHeader
         back={{ to: "/experiments", label: "Back to experiment runs" }}
-        title={
-          <span className="flex flex-wrap items-center gap-3">
-            <Link to={`/models/${d.manifest_entry.model.slug}`} className="hover:text-brand-700">{d.run.model.display_name}</Link>
-            <span className="text-stone-300">on</span>
-            <Link to={`/leaderboard/${d.dataset.slug}`} className="hover:text-brand-700">{d.dataset.name}</Link>
+        title={d.experiment_name}
+        meta={
+          <span className="flex flex-wrap items-center gap-2">
+            <ModelLogo provider={d.manifest_entry.model.provider} model={d.manifest_entry.model.slug} size="sm" />
+            <Link to={`/models/${d.manifest_entry.model.slug}`} className="font-medium text-stone-800 hover:text-brand-700">
+              {d.run.model.display_name}
+            </Link>
+            <span className="text-stone-300">·</span>
+            <Link to={`/leaderboard/${d.dataset.slug}`} className="font-medium text-stone-800 hover:text-brand-700">
+              {d.dataset.name}
+            </Link>
+            <span>v{d.dataset.version}</span>
           </span>
         }
         actions={
