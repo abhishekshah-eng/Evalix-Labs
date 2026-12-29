@@ -16,6 +16,7 @@ from evalix.core.hashing import checksum
 from evalix.core.logging import get_logger
 from evalix.core.time import utcnow
 from evalix.infra.queue import Queue, get_queue
+from evalix.modules.benchmarks.models import Benchmark
 from evalix.modules.datasets.models import DatasetSample, DatasetVersion
 from evalix.modules.datasets.service import DatasetService
 from evalix.modules.evaluation.judging import resolve_evaluator
@@ -189,6 +190,9 @@ class ExperimentService:
 
     async def create(self, body: ExperimentCreate, benchmark_id: uuid.UUID | None = None) -> Experiment:
         dv, prompt_version, targets = await self.check(body)
+        benchmark_id = benchmark_id or body.benchmark_id
+        if benchmark_id and not await self.session.get(Benchmark, benchmark_id):
+            raise NotFoundError(f"Benchmark {benchmark_id} not found")
 
         exp = Experiment(
             name=body.name,

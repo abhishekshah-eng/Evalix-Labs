@@ -59,6 +59,7 @@ class ExperimentCreate(BaseModel):
     protocol: BenchmarkProtocol = Field(default_factory=BenchmarkProtocol)
     targets: list[RunTarget] = Field(..., min_length=1, max_length=50)
     start: bool = Field(True, description="Start immediately after creation")
+    benchmark_id: uuid.UUID | None = Field(None, description="The saved benchmark this was started from")
 
     @model_validator(mode="after")
     def _unique_targets(self) -> ExperimentCreate:
