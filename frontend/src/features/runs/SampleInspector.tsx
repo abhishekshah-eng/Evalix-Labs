@@ -258,7 +258,7 @@ export function SampleInspector({ runId, subset, onSubsetChange, subsets, scored
               <thead>
                 <tr>
                   <th>Question</th>
-                  {subsets.length > 0 && <th>Subject</th>}
+                  <th>Subject</th>
                   <th className="text-center">Ref</th>
                   <th className="text-center">Model</th>
                   <th>{scored ? "Score" : "Outcome"}</th>
@@ -275,9 +275,9 @@ export function SampleInspector({ runId, subset, onSubsetChange, subsets, scored
               <tbody className="divide-y divide-stone-100">
                 {data!.items.map((r) => (
                   <tr key={r.job_id} className="cursor-pointer" onClick={() => navigate(`/runs/${runId}/samples/${r.job_id}`, { state: { from: window.location.search } })}>
-                    <td className="max-w-md truncate !whitespace-nowrap" title={r.question ?? ""}>{r.question}</td>
-                    {subsets.length > 0 && <td className="text-xs text-stone-500">{humanize(r.subset ?? "")}</td>}
-                    <td className={answerCell(r.expected_answer)} title={r.expected_answer ?? ""}>{r.expected_answer}</td>
+                    <td className="max-w-md truncate !whitespace-nowrap" title={r.question ?? ""}>{r.question || "—"}</td>
+                    <td className="text-xs text-stone-500">{r.subset ? humanize(r.subset) : "—"}</td>
+                    <td className={answerCell(r.expected_answer)} title={r.expected_answer ?? ""}>{r.expected_answer || "—"}</td>
                     <td className={answerCell(r.extracted_answer)} title={r.extracted_answer ?? ""}>{r.extracted_answer ?? "—"}</td>
                     <td>{scored ? <JudgeScoreBadge outcome={r.outcome} score={r.judge_score} /> : <OutcomeBadge outcome={r.outcome} />}{r.error_code && <span className="ml-1 text-xs text-rose-600">{r.error_code}</span>}</td>
                     <td className="text-right tabular-nums text-xs">{tokens(r.input_tokens, (r.output_tokens ?? 0) + (r.reasoning_tokens ?? 0), r.output_tokens)}</td>
@@ -291,7 +291,7 @@ export function SampleInspector({ runId, subset, onSubsetChange, subsets, scored
                   </tr>
                 ))}
                 {!data!.items.length && (
-                  <tr><td colSpan={(scored ? 9 : 7) - (subsets.length ? 0 : 1)} className="py-8 text-center text-stone-500">No samples match these filters.</td></tr>
+                  <tr><td colSpan={scored ? 9 : 7} className="py-8 text-center text-stone-500">No samples match these filters.</td></tr>
                 )}
               </tbody>
             </table>
