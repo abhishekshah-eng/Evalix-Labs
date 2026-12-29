@@ -85,26 +85,6 @@ export function ModelDetailPage() {
       <PricesDialog model={m} open={editingPrices} onClose={() => setEditingPrices(false)} />
 
       <VersionsTable model={m} siblings={siblings} providers={providers.data ?? []} selected={via?.id ?? null} onSelect={select} />
-      <div className="mt-6 grid items-start gap-6 lg:grid-cols-2">
-        <ConnectionDetails deployments={m.deployments} providers={providers.data ?? []} selected={via?.id ?? null} />
-        <Card>
-          <CardHeader title="Capabilities" subtitle="Configs are validated against these" />
-          <dl className="grid grid-cols-2 gap-x-3 gap-y-2 p-5 text-sm">
-            <dt className="text-stone-500">Thinking</dt>
-            <dd className="font-medium">{m.capabilities.thinking ?? "none"}</dd>
-            <dt className="text-stone-500">Controlled by</dt>
-            <dd className="font-medium">{m.capabilities.thinking_control ?? "—"}</dd>
-            <dt className="text-stone-500">Budget range</dt>
-            <dd className="font-medium">{m.capabilities.thinking_budget_range?.join("–") ?? "—"}</dd>
-            <dt className="text-stone-500">Max output</dt>
-            <dd className="font-medium">{m.capabilities.max_output_tokens?.toLocaleString() ?? "—"}</dd>
-            <dt className="text-stone-500">Images</dt>
-            <dd className="font-medium">
-              {m.capabilities.vision == null ? "not known" : m.capabilities.vision ? "accepted" : "not accepted"}
-            </dd>
-          </dl>
-        </Card>
-      </div>
 
       <div className="mt-6">
         <Card>
@@ -173,30 +153,6 @@ export function ModelDetailPage() {
       <div className="mt-6 grid gap-6 lg:grid-cols-3">
         <Card className="lg:col-span-3">
           <CardHeader
-            title="Inference configs"
-            subtitle={<code>{m.slug}--&lt;variant&gt;.yaml</code>}
-            actions={<Link className="link text-sm" to={`/configs?model=${m.slug}`}>Manage →</Link>}
-          />
-          {!configs.data?.length ? (
-            <EmptyState title="No configs for this model" action={<Link className="link" to={`/configs?model=${m.slug}`}>Add one →</Link>} />
-          ) : (
-            <ul className="divide-y divide-stone-100">
-              {configs.data.map((c) => (
-                <li key={c.id} className="flex flex-wrap items-start justify-between gap-3 px-5 py-3">
-                  <div>
-                    <div className="text-sm font-medium text-stone-900">
-                      {c.name} <Badge tone="brand">v{c.version}</Badge>
-                    </div>
-                    <div className="font-mono text-xs text-stone-500">{c.config_key}</div>
-                  </div>
-                  <div className="max-w-md"><ConfigSummary params={c.params} options={c.provider_options} /></div>
-                </li>
-              ))}
-            </ul>
-          )}
-        </Card>
-        <Card className="lg:col-span-3">
-          <CardHeader
             title="Prompts"
             subtitle="Prompts written for this model"
             actions={
@@ -263,6 +219,34 @@ export function ModelDetailPage() {
             </div>
           )}
         </Card>
+      </div>
+
+      <div className="mt-6 grid items-start gap-6 lg:grid-cols-2">
+        <Card>
+          <CardHeader
+            title="Inference configs"
+            subtitle={<code>{m.slug}--&lt;variant&gt;.yaml</code>}
+            actions={<Link className="link text-sm" to={`/configs?model=${m.slug}`}>Manage →</Link>}
+          />
+          {!configs.data?.length ? (
+            <EmptyState title="No configs for this model" action={<Link className="link" to={`/configs?model=${m.slug}`}>Add one →</Link>} />
+          ) : (
+            <ul className="divide-y divide-stone-100">
+              {configs.data.map((c) => (
+                <li key={c.id} className="flex flex-wrap items-start justify-between gap-3 px-5 py-3">
+                  <div>
+                    <div className="text-sm font-medium text-stone-900">
+                      {c.name} <Badge tone="brand">v{c.version}</Badge>
+                    </div>
+                    <div className="font-mono text-xs text-stone-500">{c.config_key}</div>
+                  </div>
+                  <div className="max-w-md"><ConfigSummary params={c.params} options={c.provider_options} /></div>
+                </li>
+              ))}
+            </ul>
+          )}
+        </Card>
+        <ConnectionDetails deployments={m.deployments} providers={providers.data ?? []} selected={via?.id ?? null} />
       </div>
     </>
   );
