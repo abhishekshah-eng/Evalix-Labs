@@ -85,7 +85,26 @@ export function ModelDetailPage() {
       <PricesDialog model={m} open={editingPrices} onClose={() => setEditingPrices(false)} />
 
       <VersionsTable model={m} siblings={siblings} providers={providers.data ?? []} selected={via?.id ?? null} onSelect={select} />
-      <ConnectionDetails deployments={m.deployments} providers={providers.data ?? []} selected={via?.id ?? null} />
+      <div className="mt-6 grid items-start gap-6 lg:grid-cols-2">
+        <ConnectionDetails deployments={m.deployments} providers={providers.data ?? []} selected={via?.id ?? null} />
+        <Card>
+          <CardHeader title="Capabilities" subtitle="Configs are validated against these" />
+          <dl className="grid grid-cols-2 gap-x-3 gap-y-2 p-5 text-sm">
+            <dt className="text-stone-500">Thinking</dt>
+            <dd className="font-medium">{m.capabilities.thinking ?? "none"}</dd>
+            <dt className="text-stone-500">Controlled by</dt>
+            <dd className="font-medium">{m.capabilities.thinking_control ?? "—"}</dd>
+            <dt className="text-stone-500">Budget range</dt>
+            <dd className="font-medium">{m.capabilities.thinking_budget_range?.join("–") ?? "—"}</dd>
+            <dt className="text-stone-500">Max output</dt>
+            <dd className="font-medium">{m.capabilities.max_output_tokens?.toLocaleString() ?? "—"}</dd>
+            <dt className="text-stone-500">Images</dt>
+            <dd className="font-medium">
+              {m.capabilities.vision == null ? "not known" : m.capabilities.vision ? "accepted" : "not accepted"}
+            </dd>
+          </dl>
+        </Card>
+      </div>
 
       <div className="mt-6">
         <Card>
@@ -152,24 +171,7 @@ export function ModelDetailPage() {
       <BenchmarkLedger slug={m.slug} />
 
       <div className="mt-6 grid gap-6 lg:grid-cols-3">
-        <Card>
-          <CardHeader title="Capabilities" subtitle="Configs are validated against these" />
-          <dl className="grid grid-cols-2 gap-x-3 gap-y-2 p-5 text-sm">
-            <dt className="text-stone-500">Thinking</dt>
-            <dd className="font-medium">{m.capabilities.thinking ?? "none"}</dd>
-            <dt className="text-stone-500">Controlled by</dt>
-            <dd className="font-medium">{m.capabilities.thinking_control ?? "—"}</dd>
-            <dt className="text-stone-500">Budget range</dt>
-            <dd className="font-medium">{m.capabilities.thinking_budget_range?.join("–") ?? "—"}</dd>
-            <dt className="text-stone-500">Max output</dt>
-            <dd className="font-medium">{m.capabilities.max_output_tokens?.toLocaleString() ?? "—"}</dd>
-            <dt className="text-stone-500">Images</dt>
-            <dd className="font-medium">
-              {m.capabilities.vision == null ? "not known" : m.capabilities.vision ? "accepted" : "not accepted"}
-            </dd>
-          </dl>
-        </Card>
-        <Card className="lg:col-span-2">
+        <Card className="lg:col-span-3">
           <CardHeader
             title="Inference configs"
             subtitle={<code>{m.slug}--&lt;variant&gt;.yaml</code>}

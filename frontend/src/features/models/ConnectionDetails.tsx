@@ -26,10 +26,10 @@ export function ConnectionDetails({
     ? deployments.filter((d) => d.id === selected)
     : deployments;
   return (
-    <Card className="mt-6">
+    <Card>
       <CardHeader
         title="Connection details"
-        subtitle="How runs reach this model. Credentials are stored encrypted and never shown."
+        subtitle="How runs reach this model"
       />
       <div className="divide-y divide-line">
         {shown.map((d) => (
@@ -69,7 +69,7 @@ function Connection({
           <span className="text-xs text-amber-700">inactive</span>
         )}
       </div>
-      <dl className="grid gap-x-8 gap-y-3 text-sm sm:grid-cols-2 lg:grid-cols-3">
+      <dl className="grid gap-x-8 gap-y-3 text-sm sm:grid-cols-2">
         <Item label="Connection ID">
           <IdCell id={d.id} className="text-xs" />
         </Item>
@@ -91,13 +91,8 @@ function Connection({
           {!d.credential_ref ? (
             <span className="text-stone-500">Not required</span>
           ) : d.credential_configured ? (
-            <span>
-              {d.credential_hint ?? "••••"}{" "}
-              <span className="text-xs text-stone-500">
-                {d.credential_ref.startsWith("cred:")
-                  ? "· stored encrypted"
-                  : `· from ${d.credential_ref}`}
-              </span>
+            <span className="font-mono text-xs">
+              {masked(d.credential_hint)}
             </span>
           ) : (
             <span className="text-amber-700">Missing ({d.credential_ref})</span>
@@ -106,7 +101,7 @@ function Connection({
         <Item label="Rate limit">
           {d.rate_limit_rpm ? `${d.rate_limit_rpm} requests / min` : "None"}
         </Item>
-        <Item label="Max concurrency">{d.max_concurrency} at a time</Item>
+        <Item label="Max concurrency">{d.max_concurrency}</Item>
         {extra.map(([k, v]) => (
           <Item key={k} label={humanize(k)}>
             {String(v)}
@@ -116,6 +111,13 @@ function Connection({
       </dl>
     </div>
   );
+}
+
+// The visible part of the hint, then dots for the rest.
+function masked(hint: string | null) {
+  if (!hint) return "••••••••";
+  const shown = hint.replace(/[…•]+/g, "");
+  return hint.startsWith("•") ? `••••••••${shown}` : `${shown}••••••••`;
 }
 
 function Item({ label, children }: { label: string; children: ReactNode }) {
