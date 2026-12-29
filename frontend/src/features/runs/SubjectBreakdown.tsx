@@ -63,7 +63,7 @@ export function SubjectBreakdown({
   );
 }
 
-/** Score as an outlined pill on a plain track: white inside in light mode, black in dark. */
+/** Score as an outlined pill on a plain track (white inside in light mode, black in dark); ticks mark the 95% CI. */
 function OutlinedScoreBar({ score, ci }: { score: number | null; ci: [number, number] | null }) {
   return (
     <div className="flex items-center gap-2.5">
@@ -75,13 +75,15 @@ function OutlinedScoreBar({ score, ci }: { score: number | null; ci: [number, nu
             style={{ width: `${Math.max(score, 3)}%` }}
           />
         )}
-        {ci && (
-          <div
-            className="absolute -inset-y-0.5 w-0.5 rounded bg-[#1c1917] dark:bg-[#ffffff]"
-            style={{ left: `calc(${ci[1]}% - 1px)` }}
-            title={`95% CI ${ci[0].toFixed(1)}–${ci[1].toFixed(1)}`}
-          />
-        )}
+        {ci &&
+          ci.map((v, i) => (
+            <div
+              key={i}
+              className="absolute -inset-y-0.5 w-0.5 rounded bg-[#1c1917] dark:bg-[#ffffff]"
+              style={{ left: `calc(${v}% - 1px)` }}
+              title={`95% CI ${ci[0].toFixed(1)}–${ci[1].toFixed(1)}`}
+            />
+          ))}
       </div>
     </div>
   );
