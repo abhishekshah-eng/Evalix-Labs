@@ -21,6 +21,7 @@ import { developerName, providerOf } from "@/lib/models";
 import { fmtContext, fmtPct, fmtStamp, fmtUsd, matchesQuery } from "@/lib/format";
 import { DeleteButton, InTrashBanner } from "@/features/trash/TrashActions";
 
+import { ConnectionDetails } from "./ConnectionDetails";
 import { PricesDialog } from "./PricesDialog";
 import { VersionsTable } from "./VersionsTable";
 
@@ -84,6 +85,7 @@ export function ModelDetailPage() {
       <PricesDialog model={m} open={editingPrices} onClose={() => setEditingPrices(false)} />
 
       <VersionsTable model={m} siblings={siblings} providers={providers.data ?? []} selected={via?.id ?? null} onSelect={select} />
+      <ConnectionDetails deployments={m.deployments} providers={providers.data ?? []} selected={via?.id ?? null} />
 
       <div className="mt-6">
         <Card>
