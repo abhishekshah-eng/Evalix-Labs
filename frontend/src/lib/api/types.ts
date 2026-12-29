@@ -1695,6 +1695,7 @@ export interface RunRow {
   status: RunStatus;
   experiment_id: UUID;
   experiment_name: string;
+  benchmark_id: UUID | null;
   benchmark_key: string | null;
   benchmark_name: string | null;
   benchmark_version: number | null;
