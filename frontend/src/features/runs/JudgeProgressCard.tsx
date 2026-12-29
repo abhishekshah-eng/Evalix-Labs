@@ -1,6 +1,6 @@
 import { useMutation } from "@tanstack/react-query";
 
-import { Badge } from "@/components/ui/Badge";
+import { StatusBadge } from "@/components/ui/StatusBadge";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { HollowProgress } from "@/components/ui/HollowProgress";
@@ -15,15 +15,6 @@ type Snapshot = {
   model?: { display_name?: string };
 };
 
-const STATUS: Record<
-  EvaluationRun["status"],
-  { tone: "brand" | "green" | "red" | "neutral"; label: string }
-> = {
-  pending: { tone: "neutral", label: "queued" },
-  running: { tone: "brand", label: "grading" },
-  completed: { tone: "green", label: "done" },
-  failed: { tone: "red", label: "stopped" },
-};
 
 /** The LLM judge grading a run's outputs: waiting for inference, grading, or stopped. */
 export function JudgeProgressCard({
@@ -52,9 +43,6 @@ export function JudgeProgressCard({
   const total = p?.total ?? finished;
   const done = p?.done ?? finished;
   const pct = total ? Math.round((done / total) * 100) : 0;
-  const status = e
-    ? STATUS[e.status]
-    : { tone: "neutral" as const, label: "waiting" };
 
   return (
     <Card className="h-full p-5">
@@ -63,7 +51,7 @@ export function JudgeProgressCard({
           <h3 className="truncate text-base font-semibold text-stone-900">
             {title}
           </h3>
-          <Badge tone={status.tone}>{status.label}</Badge>
+          <StatusBadge status={e?.status ?? "pending"} />
         </div>
         <div className="mt-0.5 truncate text-xs text-stone-500">
           LLM judge
