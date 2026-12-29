@@ -253,7 +253,8 @@ export function ModelDetailPage() {
                     <th>Config</th>
                     <th>Config ID</th>
                     <th className="text-right">Version</th>
-                    <th>Used by</th>
+                    <th className="text-right">Experiments</th>
+                    <th className="text-right">Runs</th>
                     <th>Created</th>
                     <th>Last updated</th>
                     <th>Settings</th>
@@ -270,7 +271,8 @@ export function ModelDetailPage() {
                       </td>
                       <td><IdCell id={c.config_uid ?? c.id} /></td>
                       <td className="text-right text-sm tabular-nums">v{c.version}</td>
-                      <td className="text-sm">{usedBy(c.experiments ?? 0)}</td>
+                      <td className="text-right text-sm tabular-nums">{c.used_experiments || "—"}</td>
+                      <td className="text-right text-sm tabular-nums">{c.used_runs || "—"}</td>
                       <td className="text-sm">{fmtStamp(c.first_created_at ?? c.created_at)}</td>
                       <td className="text-sm">{fmtStamp(c.created_at)}</td>
                       <td className="min-w-[20rem]"><ConfigSummary params={c.params} options={c.provider_options} max={3} /></td>

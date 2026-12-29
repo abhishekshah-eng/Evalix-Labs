@@ -483,6 +483,9 @@ export interface InferenceConfig {
   first_created_at?: string | null;
   /** Experiments that ran this version; a used version can't change. */
   experiments?: number;
+  /** Experiments and runs that used any version (list responses only). */
+  used_experiments?: number;
+  used_runs?: number;
 }
 
 export interface InferenceConfigDetail {
