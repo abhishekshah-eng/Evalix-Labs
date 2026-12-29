@@ -1,4 +1,4 @@
-import { Copy, Pencil, Plus, SlidersHorizontal } from "lucide-react";
+import { Copy, Pencil, Plus, Settings2 } from "lucide-react";
 import { useState } from "react";
 import { Link, useParams, useSearchParams } from "react-router-dom";
 
@@ -36,8 +36,8 @@ export function ConfigDetailPage() {
         back={{ to: "/configs", label: "Back to configs" }}
         title={
           <span className="flex flex-wrap items-center gap-3">
-            <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-md border border-line bg-tile text-stone-700">
-              <SlidersHorizontal className="h-5 w-5" />
+            <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-md border border-[#c7c4f2] bg-[#eeedfb] text-[#3b3689] dark:border-[#4b4796] dark:bg-[#24224a] dark:text-[#b4b0ff]">
+              <Settings2 className="h-5 w-5" strokeWidth={2.25} />
             </span>
             {shown.name}
             <Badge tone="brand">v{shown.version}</Badge>
