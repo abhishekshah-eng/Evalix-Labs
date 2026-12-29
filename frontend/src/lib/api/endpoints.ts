@@ -28,7 +28,6 @@ import type {
   ReferencesPage,
   DatasetImport,
   DatasetImportSummary,
-  DatasetLoader,
   DatasetTarget,
   HfDescribe,
   HfSearchResult,
@@ -39,7 +38,6 @@ import type {
   SamplingSpec,
   ValidationPolicy,
   DatasetSample,
-  DatasetVersion,
   EvaluationRun,
   Evaluator,
   Experiment,
@@ -105,9 +103,6 @@ export const leaderboardApi = {
 export const datasetsApi = {
   list: () => apiFetch<Dataset[]>("/datasets"),
   get: (slug: string) => apiFetch<Dataset>(`/datasets/${slug}`),
-  loaders: () => apiFetch<DatasetLoader[]>("/datasets/loaders"),
-  import: (loader: string, options: Record<string, unknown> = {}) =>
-    apiFetch<DatasetVersion>("/datasets/import", { method: "POST", body: { loader, options } }),
   samples: (slug: string, version: number, q: { split?: string; subset?: string; q?: string; limit?: number; offset?: number }) =>
     apiFetch<Page<DatasetSample>>(`/datasets/${slug}/versions/${version}/samples`, { query: q }),
   files: (slug: string, q: FilesQuery) => apiFetch<FilesPage>(`/datasets/${slug}/files`, { query: q }),

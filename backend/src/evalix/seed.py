@@ -1,4 +1,4 @@
-"""Idempotent seed data: MMLU prompts, Gemini 2.5 Flash + capabilities.
+"""Idempotent seed data: generic prompts, Gemini 2.5 Flash + capabilities.
 
 Inference configs are NOT seeded here — they live as YAML in ``configs/inference`` and are
 loaded with ``evalix configs sync``. Prices and free-tier rate limits are defaults at time
@@ -23,39 +23,7 @@ log = get_logger(__name__)
 
 _CHOICES = "{% for choice in choices %}{{ letters[loop.index0] }}. {{ choice }}\n{% endfor %}"
 
-MMLU_ZERO_SHOT = PromptTemplateCreate(
-    slug="mmlu-0shot",
-    name="MMLU zero-shot (instruction)",
-    description="Instruction-style zero-shot prompt; the model must reply with 'Answer: <letter>'.",
-    task_type="multiple_choice",
-    system_prompt=None,
-    user_template=(
-        "The following is a multiple choice question about {{ subject_name }}.\n\n"
-        "{{ question }}\n\n" + _CHOICES + "\n"
-        'Answer with only the letter of the correct option, in the format "Answer: X".'
-    ),
-    default_num_shots=0,
-    notes="Default MMLU prompt for chat models.",
-)
-
-MMLU_FIVE_SHOT = PromptTemplateCreate(
-    slug="mmlu-5shot",
-    name="MMLU 5-shot (original format)",
-    description="Original Hendrycks et al. format with 5 dev-set exemplars from the same subject.",
-    task_type="multiple_choice",
-    system_prompt="Answer each question with the letter of the correct option only.",
-    user_template=(
-        "The following are multiple choice questions (with answers) about {{ subject_name }}.\n\n"
-        "{% for ex in examples %}{{ ex.input.question }}\n"
-        "{% for choice in ex.input.choices %}{{ letters[loop.index0] }}. {{ choice }}\n{% endfor %}"
-        "Answer: {{ ex.reference.answer }}\n\n{% endfor %}"
-        "{{ question }}\n" + _CHOICES + "Answer:"
-    ),
-    default_num_shots=5,
-    notes="Use with protocol num_shots=5, fewshot_split=dev.",
-)
-
-# Generic templates for imported (custom) datasets — one per canonical task type. Templates see
+# Generic templates for any dataset — one per canonical task type. Templates see
 # the sample's ``input`` fields at the top level (question, choices, text, prompt, labels…).
 GENERIC_TEMPLATES = [
     PromptTemplateCreate(
@@ -177,7 +145,7 @@ async def _upsert_model(session: AsyncSession, slug: str, **fields) -> Model:
 
 async def seed(session: AsyncSession) -> None:
     prompts = PromptService(session)
-    for body in (MMLU_ZERO_SHOT, MMLU_FIVE_SHOT, *GENERIC_TEMPLATES):
+    for body in GENERIC_TEMPLATES:
         if not await session.scalar(select(PromptTemplate).where(PromptTemplate.slug == body.slug)):
             await prompts.create_template(body)
             log.info("seed.prompt", slug=body.slug)

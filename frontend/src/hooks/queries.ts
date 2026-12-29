@@ -31,7 +31,6 @@ export const queryKeys = {
   modelScores: (slug: string) => ["model-scores", slug] as const,
   datasets: ["datasets"] as const,
   dataset: (slug: string) => ["datasets", slug] as const,
-  loaders: ["loaders"] as const,
   samples: (slug: string, v: number, q: object) => ["samples", slug, v, q] as const,
   collections: ["collections"] as const,
   collection: (slug: string) => ["collections", slug] as const,
@@ -149,7 +148,6 @@ export const useDatasetReferences = (slug: string, version: number | undefined, 
     enabled: version !== undefined,
     placeholderData: keepPreviousData,
   });
-export const useLoaders = () => useQuery({ queryKey: queryKeys.loaders, queryFn: datasetsApi.loaders });
 export const useDatasetSamples = (
   slug: string,
   version: number | undefined,
@@ -161,14 +159,6 @@ export const useDatasetSamples = (
     enabled: version !== undefined,
     placeholderData: keepPreviousData,
   });
-export function useImportDataset() {
-  const qc = useQueryClient();
-  return useMutation({
-    mutationFn: (loader: string) => datasetsApi.import(loader),
-    onSuccess: () => qc.invalidateQueries({ queryKey: queryKeys.datasets }),
-  });
-}
-
 export const useDataset = (slug: string) =>
   useQuery({ queryKey: queryKeys.dataset(slug), queryFn: () => datasetsApi.get(slug) });
 

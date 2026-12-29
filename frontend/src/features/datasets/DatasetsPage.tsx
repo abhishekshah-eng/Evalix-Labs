@@ -3,7 +3,7 @@ import { useEffect, useMemo, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 
 import { Badge } from "@/components/ui/Badge";
-import { Button, buttonClass } from "@/components/ui/Button";
+import { buttonClass } from "@/components/ui/Button";
 import { CheckRow, FilterPanel, FilterSection } from "@/components/ui/Filters";
 import { MetaLine, PageHeader } from "@/components/ui/PageHeader";
 import { Pagination } from "@/components/ui/Pagination";
@@ -13,7 +13,7 @@ import { SortSelect } from "@/components/ui/SortSelect";
 import { ErrorState, Spinner } from "@/components/ui/States";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { Tabs } from "@/components/ui/Tabs";
-import { useCollections, useDatasets, useImportDataset, useLoaders } from "@/hooks/queries";
+import { useCollections, useDatasets } from "@/hooks/queries";
 import type { Dataset } from "@/lib/api/types";
 import { fmtInt, matchesQuery } from "@/lib/format";
 import { RowCheck, SelectAll, usePruneSelection } from "@/components/ui/Selection";
@@ -38,8 +38,6 @@ export function DatasetsPage() {
   const [params, setParams] = useSearchParams();
   const tab = (params.get("tab") as Tab) ?? "datasets";
   const datasets = useDatasets();
-  const loaders = useLoaders();
-  const importer = useImportDataset();
   const collections = useCollections();
   const collectionById = useMemo(() => new Map((collections.data ?? []).map((c) => [c.id, c])), [collections.data]);
   const inCollection = params.get("collection");
@@ -100,7 +98,6 @@ export function DatasetsPage() {
   const page = rows.slice(offset, offset + PAGE_SIZE);
 
   const totalSamples = all.reduce((n, d) => n + (latestReady(d)?.num_samples ?? 0), 0);
-  const imported = new Set(all.map((d) => d.slug));
 
   const [selected, setSelected] = useState<string[]>([]);
   usePruneSelection(rows.map((x) => x.slug), selected, setSelected);
@@ -163,19 +160,6 @@ export function DatasetsPage() {
                 />
               ))}
             </FilterSection>
-            {!!loaders.data?.length && (
-              <FilterSection title="Built-in benchmarks" hint="Official loaders with fixed provenance.">
-                {loaders.data.map((l) => (
-                  <div key={l.slug} className="flex items-center justify-between gap-2 text-sm">
-                    <span className="truncate">{l.name}</span>
-                    <Button size="sm" variant="secondary" loading={importer.isPending} onClick={() => importer.mutate(l.slug)}>
-                      {imported.has(l.slug) ? "Re-import" : "Import"}
-                    </Button>
-                  </div>
-                ))}
-                {importer.error && <p className="text-xs text-rose-700">{(importer.error as Error).message}</p>}
-              </FilterSection>
-            )}
           </FilterPanel>
 
           <div className="overflow-hidden rounded-lg border border-line bg-white">

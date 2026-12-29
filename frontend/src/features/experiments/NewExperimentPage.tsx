@@ -114,7 +114,7 @@ export function NewExperimentPage() {
   const splits = useMemo(() => Object.keys(version?.splits ?? {}), [version]);
   const prompt = prompts.data?.find((p) => p.versions.some((v) => v.id === promptVersionId));
   const promptVersion = prompt?.versions.find((v) => v.id === promptVersionId);
-  // Few-shot exemplars come from another split (dev for MMLU); without one the prompt runs zero-shot.
+  // Few-shot exemplars come from another split (e.g. dev); without one the prompt runs zero-shot.
   const fewshotSplit = splits.includes("dev") && split !== "dev" ? "dev" : (splits.find((s) => s !== split && s !== "test") ?? null);
   const wantedShots = promptVersion?.default_num_shots ?? 0;
   const numShots = fewshotSplit ? wantedShots : 0;
@@ -477,7 +477,7 @@ export function NewExperimentPage() {
             ) : (
             <div className="grid gap-4 p-5 sm:grid-cols-2">
               <Field label="Experiment name">
-                <input className={`${inputClass} w-full`} placeholder="e.g. MMLU baseline — Gemini 2.5" value={name} onChange={(e) => setName(e.target.value)} />
+                <input className={`${inputClass} w-full`} placeholder="e.g. Baseline — Gemini 2.5" value={name} onChange={(e) => setName(e.target.value)} />
               </Field>
               <Field
                 label="Dataset"

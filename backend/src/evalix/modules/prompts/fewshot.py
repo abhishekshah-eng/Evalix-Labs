@@ -1,6 +1,6 @@
 """Deterministic few-shot exemplar selection.
 
-Rule (MMLU convention): the first ``k`` items of the exemplar split from the same subset,
+Rule: the first ``k`` items of the exemplar split from the same subset,
 ordered by ordinal, never including the evaluated sample itself.
 """
 

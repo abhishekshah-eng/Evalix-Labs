@@ -4,7 +4,7 @@ import uuid
 from datetime import datetime
 from typing import Any
 
-from pydantic import BaseModel, Field, computed_field
+from pydantic import Field, computed_field
 
 from evalix.core.schemas import ORMModel
 from evalix.modules.datasets.models import DatasetVersionStatus
@@ -46,14 +46,6 @@ class DatasetOut(ORMModel):
     parent_id: uuid.UUID | None = None
 
 
-class DatasetImportRequest(BaseModel):
-    loader: str = Field(..., examples=["mmlu"])
-    options: dict[str, Any] = Field(
-        default_factory=dict,
-        description="Loader options, e.g. {'revision': '<git sha>', 'splits': ['test','dev']}",
-    )
-
-
 class DatasetSampleOut(ORMModel):
     id: uuid.UUID
     split: str
@@ -73,16 +65,3 @@ class DatasetSampleOut(ORMModel):
     @property
     def sample_id(self) -> uuid.UUID:
         return self.id
-
-
-class LoaderOut(BaseModel):
-    slug: str
-    name: str
-    description: str
-    task_type: str
-    modality: str
-    category: str
-    source: dict[str, Any]
-    default_eval_split: str
-    default_fewshot_split: str | None
-    default_evaluator: str

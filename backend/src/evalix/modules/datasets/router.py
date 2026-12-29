@@ -1,37 +1,24 @@
 from __future__ import annotations
 
-from fastapi import APIRouter, Depends, Query, status
+from fastapi import APIRouter, Depends, Query
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from evalix.core.schemas import Page
 from evalix.db.session import get_session
-from evalix.modules.datasets.loaders import LOADERS
 from evalix.modules.datasets.repository import DatasetRepository
 from evalix.modules.datasets.schemas import (
-    DatasetImportRequest,
     DatasetOut,
     DatasetSampleOut,
     DatasetVersionOut,
-    LoaderOut,
 )
 from evalix.modules.datasets.service import DatasetService
 
 router = APIRouter(prefix="/datasets", tags=["datasets"])
 
 
-@router.get("/loaders", response_model=list[LoaderOut])
-async def list_loaders() -> list[dict]:
-    return [loader.describe() for loader in LOADERS.values()]
-
-
 @router.get("", response_model=list[DatasetOut])
 async def list_datasets(session: AsyncSession = Depends(get_session)):
     return await DatasetRepository(session).list()
-
-
-@router.post("/import", response_model=DatasetVersionOut, status_code=status.HTTP_202_ACCEPTED)
-async def import_dataset(body: DatasetImportRequest, session: AsyncSession = Depends(get_session)):
-    return await DatasetService(session).request_import(body.loader, body.options)
 
 
 @router.get("/{slug}", response_model=DatasetOut)

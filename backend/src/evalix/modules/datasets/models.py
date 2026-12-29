@@ -17,7 +17,7 @@ class DatasetVersionStatus(StrEnum):
 
 
 class Dataset(UUIDPrimaryKey, CreatedAt, Trashable, Base):
-    """A benchmark dataset (e.g. MMLU). Content lives in immutable DatasetVersions."""
+    """A benchmark dataset. Content lives in immutable DatasetVersions."""
 
     __tablename__ = "datasets"
 
@@ -93,7 +93,7 @@ class DatasetSample(UUIDPrimaryKey, Base):
     split: Mapped[str] = mapped_column(String(200))  # collection imports: the JSONL file's name
     ordinal: Mapped[int] = mapped_column(Integer)
     external_id: Mapped[str] = mapped_column(String(200))
-    subset: Mapped[str | None] = mapped_column(String(100))  # e.g. MMLU subject
+    subset: Mapped[str | None] = mapped_column(String(100))  # the subject column
     category: Mapped[str | None] = mapped_column(String(100))  # e.g. STEM
     input: Mapped[dict[str, Any]] = mapped_column()
     reference: Mapped[dict[str, Any]] = mapped_column()

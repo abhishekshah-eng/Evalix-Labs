@@ -54,17 +54,6 @@ export interface Dataset {
   deleted_at?: string | null;
 }
 
-export interface DatasetLoader {
-  slug: string;
-  name: string;
-  description: string;
-  task_type: string;
-  category: string;
-  default_eval_split: string;
-  default_fewshot_split: string | null;
-  default_evaluator: string;
-}
-
 export interface DatasetSample {
   id: UUID;
   split: string;
