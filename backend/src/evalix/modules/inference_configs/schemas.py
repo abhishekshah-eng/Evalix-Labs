@@ -34,6 +34,8 @@ class InferenceConfigOut(ORMModel):
     config_uid: uuid.UUID | None = Field(None, description="Stable id of the config: its v1's id")
     first_created_at: datetime | None = Field(None, description="When v1 was created (in lists)")
     experiments: int = Field(0, description="Experiments that ran this version; used versions are frozen")
+    used_experiments: int = Field(0, description="Experiments that ran any version (in lists)")
+    used_runs: int = Field(0, description="Runs of any version (in lists)")
     num_versions: int = 1
 
 

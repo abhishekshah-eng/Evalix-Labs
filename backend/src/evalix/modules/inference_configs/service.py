@@ -128,6 +128,18 @@ class InferenceConfigService:
         )
         return {cid: n for cid, n in rows.all()}
 
+    async def usage_by_key(self, keys: list[str]) -> dict[str, tuple[int, int]]:
+        """Experiments and runs that used any version of each config."""
+        from evalix.modules.experiments.models import Run
+
+        rows = await self.session.execute(
+            select(InferenceConfig.config_key, func.count(distinct(Run.experiment_id)), func.count(Run.id))
+            .join(Run, Run.inference_config_id == InferenceConfig.id)
+            .where(InferenceConfig.config_key.in_(keys))
+            .group_by(InferenceConfig.config_key)
+        )
+        return {k: (e, r) for k, e, r in rows.all()}
+
     async def edit_version(self, config_key: str, version: int, yaml_text: str) -> InferenceConfig:
         """Overwrite a version in place, allowed only while no experiment has used it."""
         rows = await self.versions(config_key)
