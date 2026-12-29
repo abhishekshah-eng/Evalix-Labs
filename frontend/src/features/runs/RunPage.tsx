@@ -60,7 +60,7 @@ export function RunPage() {
   useCrumb(run.data && `${run.data.run.model.display_name} on ${run.data.dataset.name}`);
   const inspectorRef = useRef<HTMLDivElement>(null);
   const latest = evaluations.data?.[0];
-  // Inference, LLM-judge grading and the run's details side by side.
+  // Inference and LLM-judge grading side by side.
   const judgeEval = latest?.evaluator.startsWith("judge:") ? latest : undefined;
   const judgeCard = !!judgeEval || !!run.data?.protocol.evaluator?.startsWith("judge:");
   const { refetch } = run;
@@ -164,13 +164,6 @@ export function RunPage() {
             onChange={() => void evaluations.refetch()}
           />
         )}
-        {experiment.data && (
-          <RunDetailsCard
-            run={d.run}
-            entry={d.manifest_entry}
-            experiment={experiment.data}
-          />
-        )}
       </div>
       {latest && !judgeEval && <EvaluationStatusPanel evaluation={latest} onChange={() => void evaluations.refetch()} />}
 
@@ -254,7 +247,14 @@ export function RunPage() {
         </Card>
       </div>
 
-      {experiment.data && <ManifestCard experiment={experiment.data} className="mt-6" />}
+      {experiment.data && (
+        <>
+          <ManifestCard experiment={experiment.data} className="mt-6" />
+          <div className="mt-6 grid gap-6 lg:grid-cols-2">
+            <RunDetailsCard run={d.run} entry={d.manifest_entry} experiment={experiment.data} />
+          </div>
+        </>
+      )}
     </>
   );
 }
