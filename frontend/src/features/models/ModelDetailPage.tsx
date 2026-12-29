@@ -266,13 +266,13 @@ export function ModelDetailPage() {
                         <Link className="font-medium text-stone-900 hover:text-brand-700" to={`/configs/${encodeURIComponent(c.config_key)}`}>
                           {c.name}
                         </Link>
-                        <div className="font-mono text-xs text-stone-500">{c.config_key}</div>
+                        <div className="text-xs text-stone-500">{c.config_key}</div>
                       </td>
                       <td><IdCell id={c.config_uid ?? c.id} /></td>
-                      <td className="text-right tabular-nums">v{c.version}</td>
+                      <td className="text-right text-sm tabular-nums">v{c.version}</td>
                       <td className="text-sm">{usedBy(c.experiments ?? 0)}</td>
-                      <td className="text-xs">{fmtStamp(c.first_created_at ?? c.created_at)}</td>
-                      <td className="text-xs">{fmtStamp(c.created_at)}</td>
+                      <td className="text-sm">{fmtStamp(c.first_created_at ?? c.created_at)}</td>
+                      <td className="text-sm">{fmtStamp(c.created_at)}</td>
                       <td className="min-w-[20rem]"><ConfigSummary params={c.params} options={c.provider_options} max={3} /></td>
                     </tr>
                   ))}
