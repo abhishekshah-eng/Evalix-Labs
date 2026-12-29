@@ -1,12 +1,16 @@
 import { fmtScore } from "@/lib/format";
 
 /** Score as an outlined pill on a plain track (white inside in light mode, black in dark); ticks mark the 95% CI. */
+const OUTLINES = { slate: "border-[#728A94]", green: "border-[#10b981]" };
+
 export function OutlinedScoreBar({
   score,
   ci,
+  outline = "slate",
 }: {
   score: number | null;
   ci: [number, number] | null;
+  outline?: keyof typeof OUTLINES;
 }) {
   return (
     <div className="flex items-center gap-2.5">
@@ -16,7 +20,7 @@ export function OutlinedScoreBar({
       <div className="relative h-2.5 w-40 rounded-full bg-[#e7e5e4] dark:bg-[#2c2c2c]">
         {score !== null && (
           <div
-            className="absolute inset-y-0 left-0 rounded-full border-2 border-[#728A94] bg-[#ffffff] dark:bg-[#000000]"
+            className={`absolute inset-y-0 left-0 rounded-full border-2 ${OUTLINES[outline]} bg-[#ffffff] dark:bg-[#000000]`}
             style={{ width: `${Math.max(score, 3)}%` }}
           />
         )}

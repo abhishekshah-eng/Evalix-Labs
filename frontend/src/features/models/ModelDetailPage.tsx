@@ -127,7 +127,7 @@ export function ModelDetailPage() {
                         </Link>
                       </td>
                       <td title={s.scored ? "Mean judge score" : "Accuracy"}>
-                        <OutlinedScoreBar score={s.score} ci={s.ci95} />
+                        <OutlinedScoreBar score={s.score} ci={s.ci95} outline="green" />
                       </td>
                       <td className="text-right tabular-nums">{fmtPct(s.coverage, 0)}</td>
                       <td>
