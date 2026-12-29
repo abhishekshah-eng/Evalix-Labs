@@ -150,7 +150,7 @@ export function ExperimentsPage() {
   return (
     <>
       <PageHeader
-        title="Experiments"
+        title="Experiment runs"
         meta={
           <MetaLine
             items={[

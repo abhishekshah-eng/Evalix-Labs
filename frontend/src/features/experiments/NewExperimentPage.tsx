@@ -404,7 +404,7 @@ export function NewExperimentPage() {
   return (
     <>
       <PageHeader
-        back={{ to: "/experiments", label: "Back to experiments" }} title="Run an experiment" description="Everything you choose here is frozen into the experiment manifest, so the result is reproducible. Save it as a benchmark to run the same setup again later." />
+        back={{ to: "/experiments", label: "Back to experiment runs" }} title="Run an experiment" description="Everything you choose here is frozen into the experiment manifest, so the result is reproducible. Save it as a benchmark to run the same setup again later." />
       <Card className="mb-6 flex flex-wrap items-center gap-3 p-4">
         <span className="text-sm font-medium text-stone-800">Start from a saved benchmark</span>
         <Select
