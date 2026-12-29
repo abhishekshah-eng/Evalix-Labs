@@ -46,3 +46,23 @@ export function listingsOf(models: Model[], providers: ProviderInfo[]): Listing[
       : [{ key: m.id, model: m, deployment: null, provider: null }],
   );
 }
+
+/** Display name of a model's developer key ('google' → 'Google'). */
+const DEVELOPER_NAMES: Record<string, string> = {
+  google: "Google",
+  openai: "OpenAI",
+  anthropic: "Anthropic",
+  meta: "Meta",
+  mistral: "Mistral AI",
+  xai: "xAI",
+  deepseek: "DeepSeek",
+  alibaba: "Alibaba",
+  qwen: "Alibaba",
+  nvidia: "NVIDIA",
+  microsoft: "Microsoft",
+  cohere: "Cohere",
+  amazon: "Amazon",
+  azure: "Microsoft",
+  "self-hosted": "Self-hosted",
+};
+export const developerName = (key: string) => DEVELOPER_NAMES[key.toLowerCase()] ?? key;

@@ -15,7 +15,7 @@ import { Tabs } from "@/components/ui/Tabs";
 import { useInferenceConfigs, useModels, useProviders } from "@/hooks/queries";
 import type { Model } from "@/lib/api/types";
 import { fmtContext, fmtUsd } from "@/lib/format";
-import { blendedPrice, listingsOf, modeLabel, modeOf, type Listing } from "@/lib/models";
+import { blendedPrice, developerName, listingsOf, modeLabel, modeOf, type Listing } from "@/lib/models";
 
 import { SelfHostPanel } from "@/features/gpu/SelfHostPanel";
 import { RowCheck, SelectAll, usePruneSelection } from "@/components/ui/Selection";
@@ -206,7 +206,7 @@ export function ModelsPage() {
                 key={p}
                 checked={developers.includes(p)}
                 onChange={() => setDevelopers((l) => toggleIn(l, p))}
-                label={p}
+                label={developerName(p)}
                 count={n}
                 icon={<ModelLogo provider={p} size="sm" />}
               />

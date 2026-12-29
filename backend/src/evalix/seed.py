@@ -156,7 +156,7 @@ async def seed(session: AsyncSession) -> None:
             session,
             slug,
             display_name=display,
-            provider="Google",
+            provider="google",
             family=family,
             model_type=ModelType.PROPRIETARY,
             context_window=1_048_576,

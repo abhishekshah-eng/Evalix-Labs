@@ -17,7 +17,7 @@ import { ConfigSummary } from "@/features/configs/ConfigSummary";
 import { ConditionsBadge } from "@/features/leaderboard/ConditionsBadge";
 import { taskLabel } from "@/features/datasets/taskTypes";
 import { useInferenceConfigs, useModel, useModels, useModelScores, usePrompts, useProviders } from "@/hooks/queries";
-import { providerOf } from "@/lib/models";
+import { developerName, providerOf } from "@/lib/models";
 import { fmtContext, fmtDate, fmtPct, fmtUsd, matchesQuery } from "@/lib/format";
 import { DeleteButton, InTrashBanner } from "@/features/trash/TrashActions";
 
@@ -67,7 +67,7 @@ export function ModelDetailPage() {
               via {viaProvider.name}
             </span>
           )}
-          <Badge>{m.provider}</Badge>
+          <Badge>Developer: {developerName(m.provider)}</Badge>
           {m.model_type === "open_weight" ? <Badge tone="violet">Open weight</Badge> : <Badge tone="sky">Proprietary</Badge>}
           {m.family && <Badge tone="neutral">Family: {m.family}</Badge>}
           <Badge tone="neutral" className="font-mono">{m.slug}</Badge>
