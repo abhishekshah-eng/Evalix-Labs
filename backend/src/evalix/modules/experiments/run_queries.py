@@ -53,6 +53,19 @@ ScoreBand = Literal["full", "half_up", "below_half"]
 GRADED = (ScoreOutcome.CORRECT, ScoreOutcome.INCORRECT)
 
 
+def question_text(inp: dict[str, Any]) -> str | None:
+    """The question field, or the last user message's text for chat-format samples."""
+    if isinstance(q := inp.get("question"), str):
+        return q
+    for m in reversed(inp.get("messages") or []):
+        if isinstance(m, dict) and m.get("role") == "user":
+            c = m.get("content")
+            if isinstance(c, list):  # content parts: keep the text ones
+                c = " ".join(p.get("text", "") for p in c if isinstance(p, dict) and p.get("type") == "text")
+            return c.replace("<image>", "").strip() if isinstance(c, str) else None
+    return None
+
+
 def _band(band: ScoreBand) -> Any:
     """LLM-judge rows by score: full marks, at least half, below half (scores are 0..1)."""
     graded = SampleScore.outcome.in_(GRADED)
@@ -99,7 +112,9 @@ async def list_run_samples(
     if band:
         conds.append(_band(band))
     if search:
-        conds.append(DatasetSample.input["question"].astext.ilike(f"%{search}%"))
+        # chat-format samples keep the prompt in messages, not a question field
+        text = func.coalesce(DatasetSample.input["question"].astext, DatasetSample.input["messages"].astext)
+        conds.append(text.ilike(f"%{search}%"))
 
     base = (
         select(InferenceJob, DatasetSample, InferenceResult, SampleScore)
@@ -128,7 +143,7 @@ def _row(
         external_id=sample.external_id,
         subset=sample.subset,
         category=sample.category,
-        question=sample.input.get("question"),
+        question=question_text(sample.input),
         expected_answer=score.expected_answer if score else sample.reference.get("answer"),
         extracted_answer=score.extracted_answer if score else None,
         outcome=score.outcome if score else None,
