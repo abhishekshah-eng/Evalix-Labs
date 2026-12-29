@@ -1,8 +1,10 @@
 import { useState } from "react";
 import { Link, useParams, useSearchParams } from "react-router-dom";
+import { Plus } from "lucide-react";
 
 import { useCrumb } from "@/components/layout/crumbs";
 import { Badge } from "@/components/ui/Badge";
+import { buttonClass } from "@/components/ui/Button";
 import { IdCell } from "@/components/ui/IdCell";
 import { OutlinedScoreBar } from "@/components/ui/OutlinedScoreBar";
 import { ReloadButton } from "@/components/ui/ReloadButton";
@@ -17,6 +19,7 @@ import { BenchmarkLedger } from "@/features/external/BenchmarkLedger";
 import { ConfigSummary } from "@/features/configs/ConfigSummary";
 import { taskLabel } from "@/features/datasets/taskTypes";
 import { useInferenceConfigs, useModel, useModels, useModelScores, usePrompts, useProviders } from "@/hooks/queries";
+import type { PromptTemplate } from "@/lib/api/types";
 import { developerName, providerOf } from "@/lib/models";
 import { fmtContext, fmtPct, fmtStamp, fmtUsd, matchesQuery } from "@/lib/format";
 import { DeleteButton, InTrashBanner } from "@/features/trash/TrashActions";
@@ -157,14 +160,11 @@ export function ModelDetailPage() {
             subtitle="Prompts written for this model"
             actions={
               <>
-                <Link
-                  className="link text-sm"
-                  to={`/prompts/new?model=${m.slug}`}
-                >
-                  New prompt
+                <Link className={buttonClass("secondary", "sm")} to={`/prompts?model=${m.slug}`}>
+                  Manage prompts
                 </Link>
-                <Link className="link text-sm" to={`/prompts?model=${m.slug}`}>
-                  Manage →
+                <Link className={buttonClass("primary", "sm")} to={`/prompts/new?model=${m.slug}`}>
+                  <Plus className="h-3.5 w-3.5" /> New prompt
                 </Link>
                 <ReloadButton size="sm" onReload={() => prompts.refetch()} busy={prompts.isFetching} />
               </>
@@ -182,13 +182,16 @@ export function ModelDetailPage() {
             />
           ) : (
             <div className="overflow-x-auto">
-              <table className="table-base">
+              <table className="table-base whitespace-nowrap">
                 <thead>
                   <tr>
                     <th>Prompt</th>
+                    <th>Prompt ID</th>
                     <th>Task</th>
                     <th className="text-right">Version</th>
-                    <th className="text-right">Experiments</th>
+                    <th>Used by</th>
+                    <th>Created</th>
+                    <th>Last updated</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -202,16 +205,16 @@ export function ModelDetailPage() {
                           {p.name}
                         </Link>
                       </td>
-                      <td>
-                        <Badge tone="brand">{taskLabel(p.task_type)}</Badge>
-                      </td>
+                      <td><IdCell id={p.id} /></td>
+                      <td className="text-sm text-stone-700">{taskLabel(p.task_type)}</td>
                       <td className="text-right tabular-nums">
                         v{p.versions[0]?.version ?? 0}
                       </td>
-                      <td className="text-right tabular-nums">
-                        {p.versions.reduce((n, v) => n + v.experiments, 0) ||
-                          "—"}
+                      <td className="text-sm">
+                        {usedBy(p.versions.reduce((n, v) => n + v.experiments, 0))}
                       </td>
+                      <td className="text-xs">{fmtStamp(p.created_at)}</td>
+                      <td className="text-xs">{fmtStamp(lastUpdated(p))}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -250,6 +253,14 @@ export function ModelDetailPage() {
       </div>
     </>
   );
+}
+
+const usedBy = (n: number) => (n ? `${n} experiment${n === 1 ? "" : "s"}` : "Not used yet");
+
+// Latest of the prompt's own update, a new version or an in-place edit.
+function lastUpdated(p: PromptTemplate): string {
+  const times = [p.updated_at, p.created_at, ...p.versions.flatMap((v) => [v.created_at, v.edited_at])];
+  return times.filter((t): t is string => !!t).sort().at(-1) ?? p.created_at;
 }
 
 function PriceHint({ onEdit }: { onEdit: () => void }) {
