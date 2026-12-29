@@ -19,10 +19,10 @@ import { useMutation } from "@tanstack/react-query";
 import { ManifestCard } from "@/features/experiments/ManifestCard";
 import { RunProgressCard } from "@/features/experiments/RunProgressCard";
 import { DeleteButton } from "@/features/trash/TrashActions";
-import { useDatasets, useEvaluations, useExperiment, useExperimentAction, useExperimentProgress, useRun } from "@/hooks/queries";
+import { useEvaluations, useExperiment, useExperimentAction, useExperimentProgress, useRun } from "@/hooks/queries";
 import { runsApi } from "@/lib/api/endpoints";
 import type { EvaluationMetrics, EvaluationRun } from "@/lib/api/types";
-import { fmtCompact, fmtMs, fmtPct, fmtScore, fmtUsd } from "@/lib/format";
+import { fmtCompact, fmtPct, fmtScore, fmtUsd } from "@/lib/format";
 
 import { SampleInspector } from "./SampleInspector";
 import { JudgeProgressCard } from "./JudgeProgressCard";
@@ -35,7 +35,6 @@ const pct = (v: number | null | undefined) => (v === null || v === undefined ? n
 export function RunPage() {
   const { id = "" } = useParams();
   const run = useRun(id);
-  const datasets = useDatasets();
   const evaluations = useEvaluations(id);
   const active = !!run.data && LIVE_RUN.includes(run.data.run.status);
   const experimentId = run.data?.run.experiment_id ?? "";
@@ -74,8 +73,6 @@ export function RunPage() {
   const d = run.data!;
   const metrics = d.evaluation?.metrics;
   const scored = metrics?.primary_metric === "mean_score";
-  const version = datasets.data?.find((x) => x.slug === d.dataset.slug)?.versions.find((v) => v.version === d.dataset.version);
-  const subsetCategory = Object.fromEntries(Object.entries(version?.subsets ?? {}).map(([k, v]) => [k, v.category]));
   const cfg = d.manifest_entry.inference_config;
 
   const control = (a: "pause" | "resume" | "cancel") =>
@@ -207,29 +204,11 @@ export function RunPage() {
 
           {!!Object.keys(metrics.by_field ?? {}).length && <FieldBreakdown byField={metrics.by_field!} />}
 
-          <div className="mb-6 grid gap-6 lg:grid-cols-3">
+          <div className="mb-6">
             <Card>
-              <CardHeader title="By category" />
-              <ul className="space-y-3 p-5">
-                {Object.entries(metrics.by_category).map(([c, g]) => (
-                  <li key={c}>
-                    <div className="mb-1 flex justify-between text-sm">
-                      <span className="font-medium text-stone-700">{c}</span>
-                      <span className="text-xs text-stone-500">n={g.answered}</span>
-                    </div>
-                    <ScoreBar score={pct(g.accuracy)} ci={g.ci95 ? [g.ci95[0] * 100, g.ci95[1] * 100] : null} width="w-full" />
-                  </li>
-                ))}
-              </ul>
-              <div className="border-t border-stone-100 px-5 py-3 text-xs text-stone-500">
-                Latency p50 {fmtMs(metrics.usage?.p50_latency_ms)} · p95 {fmtMs(metrics.usage?.p95_latency_ms)}
-              </div>
-            </Card>
-            <Card className="lg:col-span-2">
               <CardHeader title="By subject" subtitle="Click a subject to inspect its samples" />
               <SubjectBreakdown
                 bySubset={metrics.by_subset}
-                subsetCategory={subsetCategory}
                 onSelect={selectSubset}
                 onReload={() => run.refetch()}
                 reloading={run.isFetching}

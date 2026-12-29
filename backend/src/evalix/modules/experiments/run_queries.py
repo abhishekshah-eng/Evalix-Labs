@@ -21,7 +21,6 @@ class SampleRow(BaseModel):
     sample_id: uuid.UUID
     external_id: str
     subset: str | None
-    category: str | None
     question: str | None
     expected_answer: str | None
     extracted_answer: str | None
@@ -142,7 +141,6 @@ def _row(
         sample_id=sample.id,
         external_id=sample.external_id,
         subset=sample.subset,
-        category=sample.category,
         question=question_text(sample.input),
         expected_answer=score.expected_answer if score else sample.reference.get("answer"),
         extracted_answer=score.extracted_answer if score else None,

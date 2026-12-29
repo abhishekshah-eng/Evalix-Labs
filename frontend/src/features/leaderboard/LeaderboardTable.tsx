@@ -6,29 +6,12 @@ import { EmptyState } from "@/components/ui/States";
 import { CompareButton } from "@/features/compare/CompareButton";
 import { ModelCell } from "@/features/models/ModelCell";
 import type { BoardRow } from "@/lib/api/types";
-import { fmtPct, fmtScore, fmtUsd, scoreTone } from "@/lib/format";
+import { fmtPct, fmtUsd } from "@/lib/format";
 import { blendedPrice } from "@/lib/models";
 
 import { conditionsSummary } from "./ConditionsBadge";
 
-const CATEGORY_ORDER = ["STEM", "Humanities", "Social Sciences", "Other"];
-const CATEGORY_ABBR: Record<string, string> = { STEM: "STEM", Humanities: "Hum.", "Social Sciences": "Soc.", Other: "Other" };
-
-function CategoryCell({ label, value }: { label: string; value: number | null }) {
-  const tone = scoreTone(value);
-  const bar = tone === "high" ? "bg-emerald-500" : tone === "mid" ? "bg-brand-500" : tone === "low" ? "bg-amber-500" : "bg-stone-300";
-  return (
-    <div className="w-9" title={`${label}: ${fmtScore(value)}`}>
-      <div className="text-sm tabular-nums text-stone-900">{fmtScore(value, 0)}</div>
-      <div className="mt-1 h-1 rounded-full bg-stone-100">
-        {value !== null && <div className={`h-1 rounded-full ${bar}`} style={{ width: `${value}%` }} />}
-      </div>
-      <div className="mt-0.5 text-[10px] text-stone-500">{CATEGORY_ABBR[label] ?? label.slice(0, 5)}</div>
-    </div>
-  );
-}
-
-export function LeaderboardTable({ rows, categories }: { rows: BoardRow[]; categories?: string[] }) {
+export function LeaderboardTable({ rows }: { rows: BoardRow[] }) {
   const navigate = useNavigate();
   if (!rows.length) {
     return (
@@ -43,14 +26,8 @@ export function LeaderboardTable({ rows, categories }: { rows: BoardRow[]; categ
       />
     );
   }
-  // several benchmarks at once: name each row's benchmark; their categories don't line up
+  // several benchmarks at once: name each row's benchmark
   const multi = new Set(rows.map((r) => r.benchmark?.slug)).size > 1;
-  const cats = multi
-    ? []
-    : categories ??
-    CATEGORY_ORDER.filter((c) => rows.some((r) => c in r.by_category)).concat(
-      [...new Set(rows.flatMap((r) => Object.keys(r.by_category)))].filter((c) => !CATEGORY_ORDER.includes(c)),
-    );
 
   return (
     <div className="overflow-x-auto">
@@ -61,7 +38,6 @@ export function LeaderboardTable({ rows, categories }: { rows: BoardRow[]; categ
             <th>Model</th>
             {multi && <th>Benchmark</th>}
             <th>Score</th>
-            {cats.length > 0 && <th>Categories</th>}
             <th title="3:1 input:output blend, USD per 1M tokens">Blended $ / 1M</th>
             <th>Evidence</th>
             <th />
@@ -93,15 +69,6 @@ export function LeaderboardTable({ rows, categories }: { rows: BoardRow[]; categ
                   {r.coverage < 1 && <span className="text-amber-700"> · {fmtPct(r.coverage, 0)} answered</span>}
                 </div>
               </td>
-              {cats.length > 0 && (
-                <td>
-                  <div className="flex gap-2">
-                    {cats.map((c) => (
-                      <CategoryCell key={c} label={c} value={r.by_category[c] ?? null} />
-                    ))}
-                  </div>
-                </td>
-              )}
               <td className="tabular-nums">{fmtUsd(blendedPrice(r.model))}</td>
               <td title={conditionsSummary(r.conditions)}>
                 <StatusDot tone={r.comparable ? "green" : "amber"}>{r.comparable ? "Comparable" : "Different conditions"}</StatusDot>

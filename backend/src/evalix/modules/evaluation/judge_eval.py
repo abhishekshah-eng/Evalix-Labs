@@ -76,7 +76,6 @@ class JudgeEvaluation:
                         InferenceResult.output_text,
                         DatasetSample.id.label("sample_id"),
                         DatasetSample.subset,
-                        DatasetSample.category,
                         DatasetSample.input,
                         DatasetSample.reference,
                         DatasetSample.assets,
@@ -138,7 +137,6 @@ class JudgeEvaluation:
             "result_id": r.result_id,
             "sample_id": r.sample_id,
             "subset": r.subset,
-            "category": r.category,
             "extracted_answer": _short(r.output_text),
             "expected_answer": _expected(r.reference),
         }
@@ -196,7 +194,6 @@ class JudgeEvaluation:
                 await session.execute(
                     select(
                         SampleScore.subset,
-                        SampleScore.category,
                         SampleScore.outcome,
                         SampleScore.is_correct,
                         SampleScore.score,
@@ -246,7 +243,7 @@ def judge_metrics(scores: list[Any]) -> dict[str, Any]:
     for s in scores:
         d = s.details or {}
         if s.outcome == ScoreOutcome.INFERENCE_FAILED:
-            items.append(ScoredItem(s.subset, s.category, answered=False, valid=False, correct=False))
+            items.append(ScoredItem(s.subset, answered=False, valid=False, correct=False))
             continue
         calls += 1
         inp += int(d.get("judge_input_tokens") or 0)
@@ -258,7 +255,7 @@ def judge_metrics(scores: list[Any]) -> dict[str, Any]:
             continue
         items.append(
             ScoredItem(
-                s.subset, s.category, answered=True, valid=True, correct=bool(s.is_correct), score=s.score
+                s.subset, answered=True, valid=True, correct=bool(s.is_correct), score=s.score
             )
         )
         band = "full" if s.score >= 1 else "half_up" if s.score >= 0.5 else "below_half"

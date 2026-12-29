@@ -42,7 +42,6 @@ class LeaderboardRow(BaseModel):
     coverage: float
     answered: int
     planned: int
-    by_category: dict[str, float | None]
     conditions: Conditions
     comparable: bool
     cost_usd: float | None

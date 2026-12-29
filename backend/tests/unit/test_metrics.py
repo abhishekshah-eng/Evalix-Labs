@@ -12,10 +12,10 @@ def test_wilson_interval_bounds() -> None:
 
 def test_compute_metrics_accuracy_coverage_and_groups() -> None:
     items = [
-        ScoredItem("anatomy", "Other", answered=True, valid=True, correct=True),
-        ScoredItem("anatomy", "Other", answered=True, valid=False, correct=False),
-        ScoredItem("algebra", "STEM", answered=True, valid=True, correct=True),
-        ScoredItem("algebra", "STEM", answered=False, valid=False, correct=False),
+        ScoredItem("anatomy", answered=True, valid=True, correct=True),
+        ScoredItem("anatomy", answered=True, valid=False, correct=False),
+        ScoredItem("algebra", answered=True, valid=True, correct=True),
+        ScoredItem("algebra", answered=False, valid=False, correct=False),
     ]
     m = compute_metrics(items)
     assert m["accuracy"] == pytest.approx(2 / 3)
@@ -25,4 +25,4 @@ def test_compute_metrics_accuracy_coverage_and_groups() -> None:
     assert m["by_subset"]["anatomy"]["accuracy"] == 0.5
     assert m["by_subset"]["algebra"]["accuracy"] == 1.0
     assert m["macro_accuracy"] == pytest.approx(0.75)
-    assert set(m["by_category"]) == {"Other", "STEM"}
+    assert "by_category" not in m

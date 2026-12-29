@@ -46,11 +46,6 @@ export function ComparePage() {
     details.forEach((d) => Object.keys(d!.evaluation?.metrics.by_subset ?? {}).forEach((k) => keys.add(k)));
     return [...keys].sort();
   }, [details]);
-  const categories = useMemo(() => {
-    const keys = new Set<string>();
-    details.forEach((d) => Object.keys(d!.evaluation?.metrics.by_category ?? {}).forEach((k) => keys.add(k)));
-    return [...keys].sort();
-  }, [details]);
 
   const pct = (v: number | null | undefined) => (v === null || v === undefined ? null : v * 100);
 
@@ -58,7 +53,7 @@ export function ComparePage() {
     <>
       <PageHeader
         title="Compare models"
-        description={`Pick up to ${MAX} models to compare overall, per category and per subject on the same benchmark.`}
+        description={`Pick up to ${MAX} models to compare overall and per subject on the same benchmark.`}
       />
       <div className="grid gap-6 lg:grid-cols-4">
         <Card className="lg:col-span-1">
@@ -113,12 +108,6 @@ export function ComparePage() {
                         <td className="font-medium">Macro (subject avg)</td>
                         {details.map((d) => <td key={d!.run.id}><ScoreBar score={pct(d!.evaluation?.metrics.macro_accuracy)} width="w-24" /></td>)}
                       </tr>
-                      {categories.map((c) => (
-                        <tr key={c}>
-                          <td className="pl-8 text-stone-500">{c}</td>
-                          {details.map((d) => <td key={d!.run.id}><ScoreBar size="sm" score={pct(d!.evaluation?.metrics.by_category[c]?.accuracy)} width="w-24" /></td>)}
-                        </tr>
-                      ))}
                       <tr>
                         <td className="font-medium">Prompt · shots</td>
                         {details.map((d) => <td key={d!.run.id} className="text-xs">{d!.prompt.slug}@v{d!.prompt.version} · {d!.protocol.num_shots}-shot</td>)}

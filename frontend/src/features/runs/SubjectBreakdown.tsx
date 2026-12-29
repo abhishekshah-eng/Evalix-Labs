@@ -11,14 +11,12 @@ type Sort = "score" | "name";
 
 export function SubjectBreakdown({
   bySubset,
-  subsetCategory,
   onSelect,
   onReload,
   reloading,
   metricLabel = "Accuracy",
 }: {
   bySubset: Record<string, GroupMetrics>;
-  subsetCategory: Record<string, string>;
   onSelect: (subset: string) => void;
   onReload?: () => unknown;
   reloading?: boolean;
@@ -29,10 +27,10 @@ export function SubjectBreakdown({
   const [q, setQ] = useState("");
   const rows = useMemo(() => {
     const list = Object.entries(bySubset)
-      .filter(([k]) => matchesQuery(q, k, humanize(k), subsetCategory[k]))
+      .filter(([k]) => matchesQuery(q, k, humanize(k)))
       .map(([k, v]) => ({ k, ...v, score: v.accuracy === null ? null : v.accuracy * 100 }));
     return sort === "name" ? list.sort((a, b) => a.k.localeCompare(b.k)) : list.sort((a, b) => (b.score ?? -1) - (a.score ?? -1));
-  }, [bySubset, sort, q, subsetCategory]);
+  }, [bySubset, sort, q]);
 
   return (
     <div>
@@ -44,7 +42,6 @@ export function SubjectBreakdown({
           <thead className="sticky top-0">
             <tr>
               <th>Subject</th>
-              <th>Category</th>
               <th>{metricLabel}</th>
               <th className="text-right">{scored ? "Full marks" : "Correct"}</th>
               {!scored && <th className="text-right">Invalid</th>}
@@ -54,7 +51,6 @@ export function SubjectBreakdown({
             {rows.map((r) => (
               <tr key={r.k} className="cursor-pointer" onClick={() => onSelect(r.k)} title="Show these samples">
                 <td className="font-medium text-stone-800">{humanize(r.k)}</td>
-                <td className="text-xs text-stone-500">{subsetCategory[r.k] ?? "—"}</td>
                 <td><ScoreBar size="sm" score={r.score} ci={r.ci95 ? [r.ci95[0] * 100, r.ci95[1] * 100] : null} width="w-32" /></td>
                 <td className="text-right tabular-nums">{r.correct}/{r.answered}</td>
                 {!scored && <td className="text-right tabular-nums text-xs">{r.invalid ? <span className="text-amber-700">{r.invalid}</span> : "0"}</td>}
