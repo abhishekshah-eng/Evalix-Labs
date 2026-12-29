@@ -17,10 +17,11 @@ import { ConfigSummary } from "@/features/configs/ConfigSummary";
 import { ConditionsBadge } from "@/features/leaderboard/ConditionsBadge";
 import { taskLabel } from "@/features/datasets/taskTypes";
 import { useInferenceConfigs, useModel, useModels, useModelScores, usePrompts, useProviders } from "@/hooks/queries";
-import { providerOf } from "@/lib/models";
+import { developerName, providerOf } from "@/lib/models";
 import { fmtContext, fmtDate, fmtPct, fmtUsd, matchesQuery } from "@/lib/format";
 import { DeleteButton, InTrashBanner } from "@/features/trash/TrashActions";
 
+import { PricesDialog } from "./PricesDialog";
 import { VersionsTable } from "./VersionsTable";
 
 export function ModelDetailPage() {
@@ -32,6 +33,7 @@ export function ModelDetailPage() {
   const prompts = usePrompts();
   const providers = useProviders();
   const allModels = useModels();
+  const [editingPrices, setEditingPrices] = useState(false);
   const [params, setParams] = useSearchParams();
   const [scoreQ, setScoreQ] = useState("");
 
@@ -65,7 +67,7 @@ export function ModelDetailPage() {
               via {viaProvider.name}
             </span>
           )}
-          <Badge>{m.provider}</Badge>
+          <Badge>Provider: {developerName(m.provider)}</Badge>
           {m.model_type === "open_weight" ? <Badge tone="violet">Open weight</Badge> : <Badge tone="sky">Proprietary</Badge>}
           {m.family && <Badge tone="neutral">Family: {m.family}</Badge>}
           <Badge tone="neutral" className="font-mono">{m.slug}</Badge>
@@ -74,10 +76,12 @@ export function ModelDetailPage() {
 
       <div className="mb-6 grid grid-cols-2 gap-3 md:grid-cols-4">
         <StatTile label="Context window" value={fmtContext(m.context_window)} />
-        <StatTile label="Input price" value={fmtUsd(m.input_price_per_mtok)} hint="per 1M tokens" />
-        <StatTile label="Output price" value={fmtUsd(m.output_price_per_mtok)} hint="per 1M tokens" />
+        <StatTile label="Input price" value={fmtUsd(m.input_price_per_mtok)} hint={<PriceHint onEdit={() => setEditingPrices(true)} />} />
+        <StatTile label="Output price" value={fmtUsd(m.output_price_per_mtok)} hint={<PriceHint onEdit={() => setEditingPrices(true)} />} />
         <StatTile label="Benchmarks run" value={scores.data?.length ?? "—"} />
       </div>
+
+      <PricesDialog model={m} open={editingPrices} onClose={() => setEditingPrices(false)} />
 
       <VersionsTable model={m} siblings={siblings} providers={providers.data ?? []} selected={via?.id ?? null} onSelect={select} />
 
@@ -247,5 +251,16 @@ export function ModelDetailPage() {
         </Card>
       </div>
     </>
+  );
+}
+
+function PriceHint({ onEdit }: { onEdit: () => void }) {
+  return (
+    <span>
+      per 1M tokens ·{" "}
+      <button type="button" className="font-medium text-brand-700 hover:underline" onClick={onEdit}>
+        Edit
+      </button>
+    </span>
   );
 }

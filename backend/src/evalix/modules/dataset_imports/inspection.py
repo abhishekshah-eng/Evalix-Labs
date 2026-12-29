@@ -161,7 +161,6 @@ _NAME_ROLES: list[tuple[str, re.Pattern[str]]] = [
     ),
     ("text", re.compile(r"^(text|sentence|content|document|passage|review|body|premise|tweet|comment)$")),
     ("subset", re.compile(r"^(subject|topic|domain|task|config|subcategory|sub_category|source)$")),
-    ("category", re.compile(r"^(category|type|genre|area|field|discipline|level|difficulty)$")),
     ("choice_column", re.compile(r"^(option_?|opt_?|choice_?|op)?([a-e]|[1-5])$")),
 ]
 
@@ -228,7 +227,6 @@ def suggest_mapping(schema: list[dict[str, Any]], split_hints: list[str | None])
     answer = _pick(fields, "answer")
     assets = [f for f in fields if f["role"] == "asset"]
     subset = _pick(fields, "subset")
-    category = _pick(fields, "category")
     split_col = _pick(fields, "split")
 
     if choices or len(choice_cols) >= 2:
@@ -267,8 +265,6 @@ def suggest_mapping(schema: list[dict[str, Any]], split_hints: list[str | None])
         )
     if subset:
         mapping.append(_fm("subset", subset["path"]))
-    if category and category is not subset:
-        mapping.append(_fm("category", category["path"]))
 
     if task == TaskType.CLASSIFICATION:
         assert text is not None and answer is not None

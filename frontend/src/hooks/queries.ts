@@ -18,7 +18,8 @@ import {
   runsApi,
 } from "@/lib/api/endpoints";
 import type { FilesQuery } from "@/lib/api/endpoints";
-import type { ExperimentCreate, ExternalBenchmarkPatch, ManualScoreIn, ExperimentStatus, RunStatus, ScoreOutcome, UUID } from "@/lib/api/types";
+import type { ExperimentCreate, ExternalBenchmarkPatch, ManualScoreIn, ExperimentStatus, RunStatus, ScoreBand,
+  ScoreOutcome, UUID } from "@/lib/api/types";
 
 export const queryKeys = {
   overview: ["overview"] as const,
@@ -30,7 +31,6 @@ export const queryKeys = {
   modelScores: (slug: string) => ["model-scores", slug] as const,
   datasets: ["datasets"] as const,
   dataset: (slug: string) => ["datasets", slug] as const,
-  loaders: ["loaders"] as const,
   samples: (slug: string, v: number, q: object) => ["samples", slug, v, q] as const,
   collections: ["collections"] as const,
   collection: (slug: string) => ["collections", slug] as const,
@@ -148,7 +148,6 @@ export const useDatasetReferences = (slug: string, version: number | undefined, 
     enabled: version !== undefined,
     placeholderData: keepPreviousData,
   });
-export const useLoaders = () => useQuery({ queryKey: queryKeys.loaders, queryFn: datasetsApi.loaders });
 export const useDatasetSamples = (
   slug: string,
   version: number | undefined,
@@ -160,14 +159,6 @@ export const useDatasetSamples = (
     enabled: version !== undefined,
     placeholderData: keepPreviousData,
   });
-export function useImportDataset() {
-  const qc = useQueryClient();
-  return useMutation({
-    mutationFn: (loader: string) => datasetsApi.import(loader),
-    onSuccess: () => qc.invalidateQueries({ queryKey: queryKeys.datasets }),
-  });
-}
-
 export const useDataset = (slug: string) =>
   useQuery({ queryKey: queryKeys.dataset(slug), queryFn: () => datasetsApi.get(slug) });
 
@@ -237,12 +228,14 @@ export const useExperiment = (id: UUID) =>
   useQuery({
     queryKey: queryKeys.experiment(id),
     queryFn: () => experimentsApi.get(id),
+    enabled: !!id,
     refetchInterval: (q) => (q.state.data?.runs.some((r) => ACTIVE_RUN.includes(r.status)) ? 2000 : false),
   });
 export const useExperimentProgress = (id: UUID, live: boolean) =>
   useQuery({
     queryKey: queryKeys.progress(id),
     queryFn: () => experimentsApi.progress(id),
+    enabled: !!id,
     refetchInterval: live ? 2000 : false,
   });
 export function useCreateExperiment() {
@@ -271,7 +264,7 @@ export const useRun = (id: UUID) =>
   });
 export const useRunSamples = (
   id: UUID,
-  q: { subset?: string; outcome?: ScoreOutcome | ""; search?: string; limit?: number; offset?: number },
+  q: { subset?: string; outcome?: ScoreOutcome | ""; band?: ScoreBand | ""; search?: string; limit?: number; offset?: number },
 ) =>
   useQuery({
     queryKey: queryKeys.runSamples(id, q),
@@ -291,6 +284,13 @@ export function useRescore(runId: UUID) {
     onSuccess: () => qc.invalidateQueries({ queryKey: ["runs", runId] }),
   });
 }
+/** The run's evaluations, newest first; polls while one is scoring. */
+export const useEvaluations = (runId: UUID) =>
+  useQuery({
+    queryKey: ["runs", runId, "evaluations"],
+    queryFn: () => runsApi.evaluations(runId),
+    refetchInterval: (q) => (q.state.data?.some((e) => e.status === "pending" || e.status === "running") ? 2500 : false),
+  });
 
 // ---- external benchmark scores ---------------------------------------------------------------
 const ext = {

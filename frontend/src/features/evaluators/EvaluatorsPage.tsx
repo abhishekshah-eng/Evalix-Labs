@@ -1,9 +1,11 @@
+import { ChevronDown } from "lucide-react";
 import { useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 
 import { Badge } from "@/components/ui/Badge";
 import { buttonClass } from "@/components/ui/Button";
 import { Card, CardHeader } from "@/components/ui/Card";
+import { Dialog } from "@/components/ui/Dialog";
 import { IdCell } from "@/components/ui/IdCell";
 import { ModelLogo } from "@/components/ui/ModelLogo";
 import { MetaLine, PageHeader } from "@/components/ui/PageHeader";
@@ -18,9 +20,10 @@ import { TableToolbar } from "@/components/ui/TableToolbar";
 import { taskLabel } from "@/features/datasets/taskTypes";
 import { TrashBulkBar } from "@/features/trash/TrashActions";
 import { useEvaluators, useJudges, useModels } from "@/hooks/queries";
-import { matchesQuery } from "@/lib/format";
+import type { Judge } from "@/lib/api/types";
+import { fmtDateTime, matchesQuery } from "@/lib/format";
 
-import { verdictLabel } from "./verdict";
+import { verdictLabel, versionName } from "./verdict";
 
 /** How outputs are scored: built-in evaluators and the LLM judges people write. */
 export function EvaluatorsPage() {
@@ -41,31 +44,31 @@ export function EvaluatorsPage() {
     [models.data],
   );
   const all = judges.data ?? [];
+  // One row per version, newest first within each judge.
   const rows = useMemo(
     () =>
-      all.filter((j) =>
-        matchesQuery(
-          q,
-          j.name,
-          j.slug,
-          j.description,
-          j.versions[0]?.user_template,
-          j.versions[0]?.system_prompt,
+      all
+        .flatMap((j) => j.versions.map((v) => ({ j, v })))
+        .filter(({ j, v }) =>
+          matchesQuery(
+            q,
+            versionName(j.name, v.version),
+            j.slug,
+            j.description,
+            v.user_template,
+            v.system_prompt,
+          ),
         ),
-      ),
     [all, q],
   );
+  const judgeSlugs = [...new Set(rows.map((r) => r.j.slug))];
   const builtInRows = (builtIn.data ?? []).filter((e) =>
     matchesQuery(builtInQ, e.name, e.description, ...e.task_types),
   );
 
   const [selected, setSelected] = useState<string[]>([]);
-  usePruneSelection(
-    rows.map((j) => j.slug),
-    selected,
-    setSelected,
-  );
-  const chosen = rows
+  usePruneSelection(judgeSlugs, selected, setSelected);
+  const chosen = all
     .filter((j) => selected.includes(j.slug))
     .map((j) => ({ id: j.slug, name: j.name }));
 
@@ -132,7 +135,7 @@ export function EvaluatorsPage() {
                 <tr>
                   <th className="w-10">
                     <SelectAll
-                      ids={rows.map((j) => j.slug)}
+                      ids={judgeSlugs}
                       selected={selected}
                       onChange={setSelected}
                     />
@@ -143,22 +146,23 @@ export function EvaluatorsPage() {
                   <th>Judge model</th>
                   <th>Verdict</th>
                   <th>Task</th>
-                  <th className="text-right">Version</th>
+                  <th>Version</th>
                   <th>Updated</th>
                   <th>Created</th>
                 </tr>
               </thead>
               <tbody>
-                {rows.map((j, i) => {
-                  const latest = j.versions[0];
-                  const model = latest?.deployment_id
-                    ? depModel.get(latest.deployment_id)
+                {rows.map(({ j, v }, i) => {
+                  const latest = v.version === j.versions[0]?.version;
+                  const path = `/evaluators/judges/${j.slug}?v=${v.version}`;
+                  const model = v.deployment_id
+                    ? depModel.get(v.deployment_id)
                     : undefined;
                   return (
                     <tr
-                      key={j.id}
+                      key={v.id}
                       className="cursor-pointer"
-                      onClick={() => navigate(`/evaluators/judges/${j.slug}`)}
+                      onClick={() => navigate(path)}
                     >
                       <td className="w-10" onClick={(e) => e.stopPropagation()}>
                         <RowCheck
@@ -170,15 +174,15 @@ export function EvaluatorsPage() {
                       </td>
                       <td className="tabular-nums text-stone-500">{i + 1}</td>
                       <td>
-                        <IdCell id={j.id} />
+                        <IdCell id={v.id} />
                       </td>
                       <td className="max-w-[20rem]">
                         <Link
-                          to={`/evaluators/judges/${j.slug}`}
+                          to={path}
                           className="block truncate font-medium text-stone-900 hover:text-brand-700"
                           onClick={(e) => e.stopPropagation()}
                         >
-                          {j.name}
+                          {versionName(j.name, v.version)}
                         </Link>
                         <div className="truncate font-mono text-xs text-stone-500">
                           {j.slug}
@@ -199,7 +203,7 @@ export function EvaluatorsPage() {
                           <span className="text-stone-400">Not set</span>
                         )}
                       </td>
-                      <td>{latest ? verdictLabel(latest.verdict) : "—"}</td>
+                      <td>{verdictLabel(v.verdict)}</td>
                       <td>
                         {j.task_type ? (
                           <Badge tone="brand">{taskLabel(j.task_type)}</Badge>
@@ -207,16 +211,19 @@ export function EvaluatorsPage() {
                           <span className="text-stone-500">Any</span>
                         )}
                       </td>
-                      <td className="text-right tabular-nums">
-                        v{latest?.version ?? 0}
-                        {j.versions.length > 1 && (
-                          <span className="ml-1 text-xs text-stone-500">
-                            of {j.versions.length}
-                          </span>
-                        )}
+                      <td>
+                        <VersionsCell
+                          judge={j}
+                          version={v.version}
+                          latest={latest}
+                        />
                       </td>
-                      <StampCell iso={j.updated_at ?? j.created_at} />
-                      <StampCell iso={j.created_at} />
+                      <StampCell
+                        iso={
+                          latest ? (j.updated_at ?? v.created_at) : v.created_at
+                        }
+                      />
+                      <StampCell iso={v.created_at} />
                     </tr>
                   );
                 })}
@@ -260,7 +267,9 @@ export function EvaluatorsPage() {
                       {e.name}
                     </td>
                     <td className="min-w-[24rem]">
-                      <div className="whitespace-normal text-sm text-stone-600">{e.description}</div>
+                      <div className="whitespace-normal text-sm text-stone-600">
+                        {e.description}
+                      </div>
                     </td>
                     <td>
                       <div className="flex flex-wrap gap-1">
@@ -280,5 +289,73 @@ export function EvaluatorsPage() {
         )}
       </Card>
     </>
+  );
+}
+
+/** "v2" plus the judge's other versions, listed in a dialog like a config's. */
+function VersionsCell({
+  judge: j,
+  version,
+  latest,
+}: {
+  judge: Judge;
+  version: number;
+  latest: boolean;
+}) {
+  const [open, setOpen] = useState(false);
+  const others = j.versions.length - 1;
+  return (
+    <div className="whitespace-nowrap" onClick={(e) => e.stopPropagation()}>
+      <span className="text-sm font-medium text-stone-900">v{version}</span>
+      {latest && others > 0 && (
+        <Badge tone="green" className="ml-2">
+          latest
+        </Badge>
+      )}
+      {others > 0 && (
+        <button
+          type="button"
+          className="ml-2 inline-flex items-center gap-1 text-sm font-medium text-brand-700 hover:underline"
+          onClick={() => setOpen(true)}
+        >
+          {others} other version{others === 1 ? "" : "s"}{" "}
+          <ChevronDown className="h-3.5 w-3.5" />
+        </button>
+      )}
+      <Dialog
+        open={open}
+        onClose={() => setOpen(false)}
+        title={`${j.name} · Versions`}
+      >
+        <p className="pb-4 text-sm text-stone-600">
+          Each saved change is a new version with its own ID. Scoring uses the
+          latest; an evaluation keeps the exact version it ran with.
+        </p>
+        <ul className="divide-y divide-line border-t border-line">
+          {j.versions.map((v, i) => (
+            <li key={v.id}>
+              <Link
+                to={`/evaluators/judges/${j.slug}?v=${v.version}`}
+                className="flex items-center justify-between gap-4 py-3 hover:bg-stone-50"
+              >
+                <span>
+                  <span className="flex items-center gap-2 text-sm font-medium text-stone-900">
+                    {versionName(j.name, v.version)}
+                    {i === 0 && <Badge tone="green">latest</Badge>}
+                  </span>
+                  <span className="text-xs text-stone-500">
+                    {fmtDateTime(v.created_at)} · {verdictLabel(v.verdict)}
+                    {v.notes ? ` · ${v.notes}` : ""}
+                  </span>
+                </span>
+                <span className="shrink-0 font-mono text-xs text-stone-500">
+                  {v.id.slice(0, 8)}
+                </span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </Dialog>
+    </div>
   );
 }

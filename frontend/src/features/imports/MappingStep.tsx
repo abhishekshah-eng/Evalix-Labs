@@ -219,7 +219,7 @@ function TransformsEditor({ steps, options, onChange }: { steps: TransformStep[]
   );
 }
 
-const STRUCTURAL = ["external_id", "split", "subset", "category"];
+const STRUCTURAL = ["external_id", "split", "subset"];
 
 export function MappingStep({
   mapping,
@@ -360,7 +360,7 @@ export function MappingStep({
               onValueChange={setNewTarget}
               onKeyDown={(e) => e.key === "Enter" && !e.defaultPrevented && addField(newTarget.trim())}
             />
-            <Button variant="secondary" size="sm" onClick={() => addField(newTarget.trim())} disabled={!/^(external_id|split|subset|category|(input|reference|metadata)\.[A-Za-z_]\w*)$/.test(newTarget.trim())}>
+            <Button variant="secondary" size="sm" onClick={() => addField(newTarget.trim())} disabled={!/^(external_id|split|subset|(input|reference|metadata)\.[A-Za-z_]\w*)$/.test(newTarget.trim())}>
               <Plus className="h-3.5 w-3.5" /> Add field
             </Button>
             {missing.map((m) => (

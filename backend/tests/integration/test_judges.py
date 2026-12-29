@@ -36,14 +36,12 @@ async def test_versions_and_slug(session: AsyncSession) -> None:
     svc = JudgeService(session)
     judge = await svc.create(JudgeCreate(name="POD judge", user_template=TEMPLATE))
     assert judge.slug == "pod-judge" and judge.versions[0].version == 1
-    assert judge.versions[0].verdict == {"type": "pass_fail"}
+    assert judge.versions[0].verdict == {"type": "score", "min": 0, "max": 100}
     assert judge.versions[0].variables == ["output", "question", "reference"]
 
     same = await svc.add_version(judge, JudgeVersionCreate(user_template=TEMPLATE))
     assert same.version == 1  # identical content keeps the version
-    v2 = await svc.add_version(
-        judge, JudgeVersionCreate(user_template=TEMPLATE, verdict=Score(min=1, max=5, pass_at=4))
-    )
+    v2 = await svc.add_version(judge, JudgeVersionCreate(user_template=TEMPLATE, verdict=Score(min=1, max=5)))
     assert v2.version == 2 and v2.verdict["type"] == "score"
     assert (await svc.create(JudgeCreate(name="POD judge", user_template="x"))).slug == "pod-judge-2"
     with pytest.raises(ConflictError):

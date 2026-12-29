@@ -102,6 +102,23 @@ async def test_save_run_and_version(session: AsyncSession) -> None:
     assert await ExperimentService(session).get(exp.id)
 
 
+async def test_an_experiment_started_from_the_form_keeps_its_benchmark(session: AsyncSession) -> None:
+    from evalix.core.errors import NotFoundError
+    from evalix.modules.experiments.schemas import ExperimentCreate
+
+    body = await _setup(session)
+    b = await BenchmarkService(session).create(body)
+    req = body.model_dump(include={"dataset_slug", "prompt_version_id", "protocol", "targets"})
+    exp = await ExperimentService(session).create(
+        ExperimentCreate(name="x", start=False, benchmark_id=b.id, **req)
+    )
+    assert exp.benchmark_id == b.id
+    with pytest.raises(NotFoundError):
+        await ExperimentService(session).create(
+            ExperimentCreate(name="y", start=False, benchmark_id=uuid.uuid4(), **req)
+        )
+
+
 async def test_runs_are_rows_with_their_own_actions_and_trash(session: AsyncSession) -> None:
     body = await _setup(session)
     exp = await BenchmarkService(session).run(

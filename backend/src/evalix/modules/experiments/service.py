@@ -16,9 +16,10 @@ from evalix.core.hashing import checksum
 from evalix.core.logging import get_logger
 from evalix.core.time import utcnow
 from evalix.infra.queue import Queue, get_queue
+from evalix.modules.benchmarks.models import Benchmark
 from evalix.modules.datasets.models import DatasetSample, DatasetVersion
 from evalix.modules.datasets.service import DatasetService
-from evalix.modules.evaluation.evaluators import get_evaluator
+from evalix.modules.evaluation.judging import resolve_evaluator
 from evalix.modules.experiments.manifest import build_manifest, run_entry
 from evalix.modules.experiments.models import (
     ACTIVE_RUN_STATUSES,
@@ -150,7 +151,7 @@ class ExperimentService:
             unknown = sorted(set(protocol.subsets) - set(dv.subsets))
             if unknown:
                 raise ValidationError(f"Unknown subsets: {unknown}")
-        get_evaluator(protocol.evaluator)  # validates the name
+        await resolve_evaluator(self.session, protocol.evaluator)  # validates the name (or judge)
 
         prompt_version = await PromptService(self.session).get_version(body.prompt_version_id)
         has_images = await self.session.scalar(
@@ -179,8 +180,19 @@ class ExperimentService:
             targets.append((deployment, config))
         return dv, prompt_version, targets
 
+    async def _evaluator(self, name: str) -> dict[str, Any]:
+        ev = await resolve_evaluator(self.session, name)
+        return (
+            ev
+            if ev.get("config") and ev["name"].startswith("judge:")
+            else {"name": ev["name"], "version": ev["version"]}
+        )
+
     async def create(self, body: ExperimentCreate, benchmark_id: uuid.UUID | None = None) -> Experiment:
         dv, prompt_version, targets = await self.check(body)
+        benchmark_id = benchmark_id or body.benchmark_id
+        if benchmark_id and not await self.session.get(Benchmark, benchmark_id):
+            raise NotFoundError(f"Benchmark {benchmark_id} not found")
 
         exp = Experiment(
             name=body.name,
@@ -214,6 +226,7 @@ class ExperimentService:
             prompt_version=prompt_version,
             protocol=exp.protocol,
             runs=run_entries,
+            evaluator=await self._evaluator(exp.protocol["evaluator"]),
         )
         exp.manifest_checksum = checksum(exp.manifest)
         await self.session.flush()
@@ -350,7 +363,7 @@ class ExperimentService:
                     func.coalesce(func.sum(InferenceResult.input_tokens), 0).label("inp"),
                     func.coalesce(func.sum(InferenceResult.output_tokens), 0).label("out"),
                     func.coalesce(func.sum(InferenceResult.reasoning_tokens), 0).label("rsn"),
-                    func.coalesce(func.sum(InferenceResult.cost_usd), 0).label("cost"),
+                    func.sum(InferenceResult.cost_usd).label("cost"),
                     func.avg(InferenceResult.latency_ms).label("avg_lat"),
                     func.percentile_cont(0.95).within_group(InferenceResult.latency_ms).label("p95_lat"),
                 )
@@ -376,7 +389,7 @@ class ExperimentService:
                     input_tokens=int(u.inp) if u else 0,
                     output_tokens=int(u.out) if u else 0,
                     reasoning_tokens=int(u.rsn) if u else 0,
-                    cost_usd=float(u.cost) if u else 0.0,
+                    cost_usd=float(u.cost) if u and u.cost is not None else None,  # None: no model prices
                     avg_latency_ms=float(u.avg_lat) if u and u.avg_lat is not None else None,
                     p95_latency_ms=float(u.p95_lat) if u and u.p95_lat is not None else None,
                     paused_reason=run.paused_reason,

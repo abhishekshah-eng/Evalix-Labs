@@ -5,7 +5,7 @@ from datetime import date, datetime
 from decimal import Decimal
 from typing import Any
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 
 from evalix.core.schemas import ORMModel
 from evalix.modules.registry.capabilities import ModelCapabilities
@@ -24,6 +24,12 @@ class ModelCreate(BaseModel):
     release_date: date | None = None
     description: str = ""
     capabilities: ModelCapabilities = Field(default_factory=ModelCapabilities)
+
+    @field_validator("provider")
+    @classmethod
+    def _developer_key(cls, v: str) -> str:
+        """The developer as one lowercase key ('google'), so 'Google' and 'google' are the same."""
+        return v.strip().lower()
 
 
 class DeploymentCreate(BaseModel):

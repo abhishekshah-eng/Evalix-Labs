@@ -16,7 +16,7 @@ const SECTIONS: { title: string; body: string[] }[] = [
       "Accuracy = correct ÷ answered. An answer counts if the model returned any output; outputs we cannot parse into a choice count as wrong.",
       "Coverage = answered ÷ planned. Provider failures that exhausted all retries lower coverage, not accuracy — and are shown, never hidden.",
       "95% CI is the Wilson score interval on accuracy. Small samples (e.g. 10 per subject) have wide intervals; overlapping intervals mean the difference may not be real.",
-      "Macro accuracy is the unweighted mean of per-subject accuracies; the headline score is the micro average over all questions (the standard MMLU convention).",
+      "Macro accuracy is the unweighted mean of per-subject accuracies; the headline score is the micro average over all questions.",
     ],
   },
   {
@@ -31,7 +31,7 @@ const SECTIONS: { title: string; body: string[] }[] = [
     title: "Sampling",
     body: [
       "Subsets are drawn per subject with a seeded hash, so the same seed always selects the same questions on any machine.",
-      "Few-shot exemplars are the first k items of the dev split for the same subject (the original MMLU protocol).",
+      "Few-shot exemplars are the first k items of the chosen few-shot split for the same subject.",
     ],
   },
   {

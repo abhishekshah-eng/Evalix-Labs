@@ -24,7 +24,7 @@ class BenchmarkProtocol(BaseModel):
     num_shots: int = Field(0, ge=0, le=25)
     fewshot_split: str | None = "dev"
     generations_per_sample: int = Field(1, ge=1, le=32)
-    subsets: list[str] | None = Field(None, description="Restrict to these subsets (e.g. MMLU subjects)")
+    subsets: list[str] | None = Field(None, description="Restrict to these subsets (subjects)")
     max_samples_per_subset: int | None = Field(None, ge=1)
     max_samples: int | None = Field(None, ge=1)
     sample_seed: int = 0
@@ -59,6 +59,7 @@ class ExperimentCreate(BaseModel):
     protocol: BenchmarkProtocol = Field(default_factory=BenchmarkProtocol)
     targets: list[RunTarget] = Field(..., min_length=1, max_length=50)
     start: bool = Field(True, description="Start immediately after creation")
+    benchmark_id: uuid.UUID | None = Field(None, description="The saved benchmark this was started from")
 
     @model_validator(mode="after")
     def _unique_targets(self) -> ExperimentCreate:
@@ -101,6 +102,7 @@ class ExperimentOut(ORMModel):
     protocol: dict[str, Any]
     manifest: dict[str, Any]
     manifest_checksum: str
+    benchmark_id: uuid.UUID | None = None
     created_at: datetime
     deleted_at: datetime | None = None
     started_at: datetime | None
@@ -132,7 +134,7 @@ class RunProgress(BaseModel):
     input_tokens: int
     output_tokens: int
     reasoning_tokens: int
-    cost_usd: float
+    cost_usd: float | None
     avg_latency_ms: float | None
     p95_latency_ms: float | None
     paused_reason: str | None
