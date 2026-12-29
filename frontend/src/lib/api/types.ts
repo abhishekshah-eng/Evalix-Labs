@@ -558,6 +558,7 @@ export interface ExperimentCreate {
   protocol: Partial<BenchmarkProtocol>;
   targets: { deployment_id: UUID; inference_config_id: UUID }[];
   start?: boolean;
+  benchmark_id?: UUID | null;
 }
 
 export interface ModelBrief {

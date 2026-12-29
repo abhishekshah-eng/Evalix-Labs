@@ -366,6 +366,7 @@ export function NewExperimentPage() {
         ...request(),
         name: name || `${dataset?.name ?? datasetSlug} · ${new Date().toLocaleString()}`,
         start: true,
+        benchmark_id: fromB && !copying ? fromB.id : null,
       },
       {
         onSuccess: (exp) => {
