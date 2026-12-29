@@ -170,6 +170,7 @@ export function BenchmarkDetailPage() {
               <thead>
                 <tr>
                   <th>Experiment</th>
+                  <th>Experiment ID</th>
                   <th>Status</th>
                   <th>Version</th>
                   <th className="text-right">Runs</th>
@@ -191,7 +192,9 @@ export function BenchmarkDetailPage() {
                       >
                         {e.name}
                       </Link>
-                      <IdCell id={e.id} className="text-xs" />
+                    </td>
+                    <td>
+                      <IdCell id={e.id} />
                     </td>
                     <td>
                       <StatusBadge status={e.status} />
