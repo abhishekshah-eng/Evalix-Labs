@@ -48,8 +48,9 @@ export function JudgeProgressCard({
     : evaluator.replace(/^judge:/, "");
   const p = e?.metrics?.progress;
   const u = e?.metrics?.judge;
-  const total = p?.total ?? 0;
-  const done = p?.done ?? 0;
+  const finished = e?.status === "completed" ? (u?.calls ?? 0) : 0;
+  const total = p?.total ?? finished;
+  const done = p?.done ?? finished;
   const pct = total ? Math.round((done / total) * 100) : 0;
   const status = e
     ? STATUS[e.status]
@@ -81,7 +82,7 @@ export function JudgeProgressCard({
               {pct}%
             </span>
             <span className="text-sm tabular-nums text-stone-500">
-              {p
+              {total
                 ? `${fmtInt(done)} of ${fmtInt(total)} rows graded`
                 : "Starting…"}
             </span>
@@ -107,7 +108,10 @@ export function JudgeProgressCard({
               label="Tokens in / out"
               value={`${fmtCompact(u?.input_tokens ?? 0)} / ${fmtCompact(u?.output_tokens ?? 0)}`}
             />
-            <Stat label="Cost so far" value={fmtUsd(u?.cost_usd ?? 0, 4)} />
+            <Stat
+              label={e.status === "completed" ? "Cost" : "Cost so far"}
+              value={fmtUsd(u?.cost_usd ?? 0, 4)}
+            />
             <Stat label="Avg latency" value={fmtMs(u?.avg_latency_ms)} />
             <Stat label="p95 latency" value={fmtMs(u?.p95_latency_ms)} />
           </dl>
@@ -130,7 +134,7 @@ export function JudgeProgressCard({
                 </Button>
               </div>
             </div>
-          ) : (
+          ) : e.status === "completed" ? null : (
             <p className="mt-4 text-xs text-stone-500">
               Rows are saved as they're graded. Scores appear below when it
               finishes.

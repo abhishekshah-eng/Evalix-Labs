@@ -585,9 +585,10 @@ export interface Run {
 }
 
 export interface ManifestRunEntry {
-  model: { slug: string; display_name: string; provider: string; model_type: string };
-  deployment: { name: string; adapter: string; provider_model_id: string; pathway: string; rate_limit_rpm: number | null };
+  model: { id?: UUID; slug: string; display_name: string; provider: string; model_type: string };
+  deployment: { id?: UUID; name: string; adapter: string; provider_model_id: string; pathway: string; rate_limit_rpm: number | null };
   inference_config: {
+    id?: UUID;
     name: string;
     config_key?: string;
     version?: number;
@@ -602,10 +603,10 @@ export interface ManifestRunEntry {
 export interface Manifest {
   schema_version: number;
   platform_version: string;
-  dataset: { slug: string; name: string; version: number; checksum: string; source_revision: string };
-  prompt: { slug: string; version: number; checksum: string; system_prompt: string | null; user_template: string };
+  dataset: { slug: string; name: string; version: number; checksum: string; source_revision: string; version_id?: UUID };
+  prompt: { slug: string; version: number; checksum: string; system_prompt: string | null; user_template: string; version_id?: UUID };
   protocol: BenchmarkProtocol;
-  evaluator: { name: string; version: string };
+  evaluator: { name: string; version: string; config?: { judge?: { name: string; slug: string; version: number; version_id: UUID } } };
   runs: Record<UUID, ManifestRunEntry>;
 }
 
@@ -617,6 +618,7 @@ export interface Experiment {
   protocol: BenchmarkProtocol;
   manifest: Manifest;
   manifest_checksum: string;
+  benchmark_id?: UUID | null;
   created_at: string;
   started_at: string | null;
   finished_at: string | null;

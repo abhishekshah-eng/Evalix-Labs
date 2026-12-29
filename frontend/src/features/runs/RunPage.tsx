@@ -16,14 +16,17 @@ import { StatusBadge } from "@/components/ui/StatusBadge";
 import { ConfigSummary } from "@/features/configs/ConfigSummary";
 import { useMutation } from "@tanstack/react-query";
 
+import { ManifestCard } from "@/features/experiments/ManifestCard";
 import { RunProgressCard } from "@/features/experiments/RunProgressCard";
-import { useDatasets, useEvaluations, useExperimentProgress, useRun } from "@/hooks/queries";
+import { DeleteButton } from "@/features/trash/TrashActions";
+import { useDatasets, useEvaluations, useExperiment, useExperimentAction, useExperimentProgress, useRun } from "@/hooks/queries";
 import { runsApi } from "@/lib/api/endpoints";
 import type { EvaluationMetrics, EvaluationRun } from "@/lib/api/types";
 import { fmtCompact, fmtMs, fmtPct, fmtScore, fmtUsd } from "@/lib/format";
 
 import { SampleInspector } from "./SampleInspector";
 import { JudgeProgressCard } from "./JudgeProgressCard";
+import { RunDetailsCard } from "./RunDetailsCard";
 import { ScoreDialog } from "./ScoreDialog";
 import { SubjectBreakdown } from "./SubjectBreakdown";
 
@@ -35,7 +38,10 @@ export function RunPage() {
   const datasets = useDatasets();
   const evaluations = useEvaluations(id);
   const active = !!run.data && LIVE_RUN.includes(run.data.run.status);
-  const progress = useExperimentProgress(run.data?.run.experiment_id ?? "", active);
+  const experimentId = run.data?.run.experiment_id ?? "";
+  const progress = useExperimentProgress(experimentId, active);
+  const experiment = useExperiment(experimentId);
+  const action = useExperimentAction(experimentId);
   const [scoring, setScoring] = useState(false);
   const [params, setParams] = useSearchParams();
   const raw = params.get("subset") ?? "";
@@ -54,11 +60,9 @@ export function RunPage() {
   useCrumb(run.data && `${run.data.run.model.display_name} on ${run.data.dataset.name}`);
   const inspectorRef = useRef<HTMLDivElement>(null);
   const latest = evaluations.data?.[0];
-  // Inference and LLM-judge grading side by side while either is going (or the judge stopped).
-  const judgeBusy =
-    !!latest && latest.evaluator.startsWith("judge:") && [...ACTIVE, "failed"].includes(latest.status);
-  const showCards = !!run.data && (active || judgeBusy || run.data.run.status === "evaluating");
-  const judgeCard = judgeBusy || !!run.data?.protocol.evaluator?.startsWith("judge:");
+  // Inference, LLM-judge grading and the run's details side by side.
+  const judgeEval = latest?.evaluator.startsWith("judge:") ? latest : undefined;
+  const judgeCard = !!judgeEval || !!run.data?.protocol.evaluator?.startsWith("judge:");
   const { refetch } = run;
   // A re-score doesn't change the run's status, so reload the scores when it finishes.
   useEffect(() => {
@@ -74,6 +78,9 @@ export function RunPage() {
   const subsetCategory = Object.fromEntries(Object.entries(version?.subsets ?? {}).map(([k, v]) => [k, v.category]));
   const cfg = d.manifest_entry.inference_config;
 
+  const control = (a: "pause" | "resume" | "cancel") =>
+    action.mutate(a, { onSuccess: () => { void run.refetch(); void progress.refetch(); void experiment.refetch(); } });
+
   const selectSubset = (s: string) => {
     setSubset(s);
     inspectorRef.current?.scrollIntoView({ behavior: "smooth" });
@@ -82,7 +89,7 @@ export function RunPage() {
   return (
     <>
       <PageHeader
-        back={{ to: `/experiments/${d.run.experiment_id}`, label: `Back to ${d.experiment_name}` }}
+        back={{ to: "/experiments", label: "Back to experiment runs" }}
         title={
           <span className="flex flex-wrap items-center gap-3">
             <Link to={`/models/${d.manifest_entry.model.slug}`} className="hover:text-brand-700">{d.run.model.display_name}</Link>
@@ -91,27 +98,46 @@ export function RunPage() {
           </span>
         }
         actions={
-          d.run.status === "completed" && (
-            <Button
-              variant="secondary"
-              disabled={latest?.status === "pending" || latest?.status === "running"}
-              onClick={() => setScoring(true)}
-              title="Score the stored outputs with a built-in evaluator or an LLM judge"
-            >
-              Score with…
-            </Button>
-          )
+          <>
+            {["running", "pending"].includes(d.run.status) && (
+              <Button variant="secondary" onClick={() => control("pause")} loading={action.isPending}>Pause</Button>
+            )}
+            {d.run.status === "paused" && <Button onClick={() => control("resume")} loading={action.isPending}>Resume</Button>}
+            {LIVE_RUN.includes(d.run.status) && (
+              <Button variant="danger" onClick={() => control("cancel")} loading={action.isPending}>Cancel</Button>
+            )}
+            {d.run.status === "completed" && (
+              <Button
+                variant="secondary"
+                disabled={latest?.status === "pending" || latest?.status === "running"}
+                onClick={() => setScoring(true)}
+                title="Score the stored outputs with a built-in evaluator or an LLM judge"
+              >
+                Score with…
+              </Button>
+            )}
+            {experiment.data && (
+              <DeleteButton kind="experiments" id={experiment.data.id} name={experiment.data.name} back="/experiments" />
+            )}
+          </>
         }
       >
         <div className="mt-3 flex flex-wrap gap-2">
           <StatusBadge status={d.run.status} />
-          <Badge tone="neutral">{d.prompt.slug}@v{d.prompt.version}</Badge>
-          <Badge tone="neutral">{d.protocol.num_shots}-shot</Badge>
+          <Link to={`/prompts/${d.prompt.slug}`}>
+            <Badge tone="neutral"><Tag>Prompt</Tag>{d.prompt.slug} v{d.prompt.version}</Badge>
+          </Link>
+          <Badge tone="neutral"><Tag>Shots</Tag>{d.protocol.num_shots}</Badge>
           <Link to={cfg.config_key ? `/configs?model=${d.manifest_entry.model.slug}` : "#"}>
-            <Badge tone="brand" className="font-mono">{cfg.config_key ? `${cfg.config_key}@v${cfg.version}` : cfg.name}</Badge>
+            <Badge tone="brand"><Tag>Config</Tag>{cfg.config_key ? `${cfg.config_key} v${cfg.version}` : cfg.name}</Badge>
           </Link>
           <ConfigSummary params={cfg.params} options={cfg.provider_options ? { [d.manifest_entry.deployment.adapter]: cfg.provider_options[d.manifest_entry.deployment.adapter] ?? {} } : undefined} />
-          {d.evaluation && <Badge tone="violet">{d.evaluation.evaluator}@{d.evaluation.evaluator_version}</Badge>}
+          {(d.evaluation || d.protocol.evaluator) && (
+            <Badge tone="violet">
+              <Tag>{judgeCard ? "Judge" : "Evaluator"}</Tag>
+              {d.evaluation ? `${d.evaluation.evaluator.replace(/^judge:/, "")} ${d.evaluation.evaluator_version}` : String(d.protocol.evaluator).replace(/^judge:/, "")}
+            </Badge>
+          )}
         </div>
       </PageHeader>
 
@@ -122,28 +148,34 @@ export function RunPage() {
         onClose={() => setScoring(false)}
         onStarted={() => void evaluations.refetch()}
       />
-      {showCards && (
-        <div className={`mb-6 grid gap-6 ${judgeCard ? "lg:grid-cols-2" : "items-start"}`}>
-          <RunProgressCard
-            run={d.run}
-            progress={progress.data?.runs.find((p) => p.run_id === d.run.id)}
-            entry={d.manifest_entry}
-            className={judgeCard ? "h-full" : "max-w-3xl"}
-            hideLink
+      {action.error && <ErrorState error={action.error} />}
+      <div className="mb-6 grid items-stretch gap-6 lg:grid-cols-2">
+        <RunProgressCard
+          run={d.run}
+          progress={progress.data?.runs.find((p) => p.run_id === d.run.id)}
+          entry={d.manifest_entry}
+          className="h-full"
+          hideLink
+        />
+        {judgeCard && (
+          <JudgeProgressCard
+            evaluation={judgeEval}
+            evaluator={judgeEval?.evaluator ?? d.protocol.evaluator}
+            onChange={() => void evaluations.refetch()}
           />
-          {judgeCard && (
-            <JudgeProgressCard
-              evaluation={judgeBusy ? latest : undefined}
-              evaluator={judgeBusy ? latest!.evaluator : d.protocol.evaluator}
-              onChange={() => void evaluations.refetch()}
-            />
-          )}
-        </div>
-      )}
-      {latest && !judgeBusy && <EvaluationStatusPanel evaluation={latest} onChange={() => void evaluations.refetch()} />}
+        )}
+        {experiment.data && (
+          <RunDetailsCard
+            run={d.run}
+            entry={d.manifest_entry}
+            experiment={experiment.data}
+          />
+        )}
+      </div>
+      {latest && !judgeEval && <EvaluationStatusPanel evaluation={latest} onChange={() => void evaluations.refetch()} />}
 
       {!metrics ? (
-        !showCards && <Card>
+        !LIVE_RUN.includes(d.run.status) && <Card>
           <EmptyState title={d.run.status === "evaluating" ? "Scoring in progress…" : "No evaluation yet"} description="Scores appear when all inference jobs have finished and the evaluator has run." />
         </Card>
       ) : (
@@ -221,11 +253,18 @@ export function RunPage() {
           <SampleInspector runId={id} subset={subset} onSubsetChange={setSubset} subsets={Object.keys(metrics?.by_subset ?? {}).filter((k) => k !== "all").sort()} scored={scored} />
         </Card>
       </div>
+
+      {experiment.data && <ManifestCard experiment={experiment.data} className="mt-6" />}
     </>
   );
 }
 
 const ACTIVE = ["pending", "running"];
+
+/** The small label inside a header tag: what the value is. */
+function Tag({ children }: { children: string }) {
+  return <span className="mr-1.5 font-sans font-normal opacity-60">{children}</span>;
+}
 // Inference still going (or waiting): show the live progress card, as the experiment page does.
 const LIVE_RUN = ["pending", "running", "paused"];
 

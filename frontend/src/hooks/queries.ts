@@ -238,6 +238,7 @@ export const useExperiment = (id: UUID) =>
   useQuery({
     queryKey: queryKeys.experiment(id),
     queryFn: () => experimentsApi.get(id),
+    enabled: !!id,
     refetchInterval: (q) => (q.state.data?.runs.some((r) => ACTIVE_RUN.includes(r.status)) ? 2000 : false),
   });
 export const useExperimentProgress = (id: UUID, live: boolean) =>

@@ -102,6 +102,7 @@ class ExperimentOut(ORMModel):
     protocol: dict[str, Any]
     manifest: dict[str, Any]
     manifest_checksum: str
+    benchmark_id: uuid.UUID | None = None
     created_at: datetime
     deleted_at: datetime | None = None
     started_at: datetime | None
