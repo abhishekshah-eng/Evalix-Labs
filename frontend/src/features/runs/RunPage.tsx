@@ -38,7 +38,8 @@ export function RunPage() {
   const progress = useExperimentProgress(run.data?.run.experiment_id ?? "", active);
   const [scoring, setScoring] = useState(false);
   const [params, setParams] = useSearchParams();
-  const subset = params.get("subset") ?? "";
+  const raw = params.get("subset") ?? "";
+  const subset = raw === "all" ? "" : raw; // samples with no subject are grouped as "all"
   const setSubset = (s: string) =>
     setParams(
       (p) => {
@@ -217,7 +218,7 @@ export function RunPage() {
       <div ref={inspectorRef}>
         <Card>
           <CardHeader title="Sample inspector" subtitle="Every question, the exact prompt, the raw output and how it was scored" />
-          <SampleInspector runId={id} subset={subset} onSubsetChange={setSubset} subsets={Object.keys(metrics?.by_subset ?? {}).sort()} scored={scored} />
+          <SampleInspector runId={id} subset={subset} onSubsetChange={setSubset} subsets={Object.keys(metrics?.by_subset ?? {}).filter((k) => k !== "all").sort()} scored={scored} />
         </Card>
       </div>
     </>
