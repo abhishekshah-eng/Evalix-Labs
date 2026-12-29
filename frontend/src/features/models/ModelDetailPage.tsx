@@ -229,24 +229,56 @@ export function ModelDetailPage() {
           <CardHeader
             title="Inference configs"
             subtitle={<code>{m.slug}--&lt;variant&gt;.yaml</code>}
-            actions={<Link className="link text-sm" to={`/configs?model=${m.slug}`}>Manage →</Link>}
+            actions={
+              <>
+                <Link className={buttonClass("secondary", "sm")} to={`/configs?model=${m.slug}`}>
+                  Manage configs
+                </Link>
+                <Link className={buttonClass("primary", "sm")} to={`/configs/new?model=${m.slug}`}>
+                  <Plus className="h-3.5 w-3.5" /> New config
+                </Link>
+              </>
+            }
           />
           {!configs.data?.length ? (
-            <EmptyState title="No configs for this model" action={<Link className="link" to={`/configs?model=${m.slug}`}>Add one →</Link>} />
+            <EmptyState
+              title="No configs for this model"
+              action={<Link className="link" to={`/configs/new?model=${m.slug}`}>New config →</Link>}
+            />
           ) : (
-            <ul className="divide-y divide-stone-100">
-              {configs.data.map((c) => (
-                <li key={c.id} className="flex flex-wrap items-start justify-between gap-3 px-5 py-3">
-                  <div>
-                    <div className="text-sm font-medium text-stone-900">
-                      {c.name} <Badge tone="brand">v{c.version}</Badge>
-                    </div>
-                    <div className="font-mono text-xs text-stone-500">{c.config_key}</div>
-                  </div>
-                  <div className="max-w-md"><ConfigSummary params={c.params} options={c.provider_options} /></div>
-                </li>
-              ))}
-            </ul>
+            <div className="overflow-x-auto">
+              <table className="table-base whitespace-nowrap">
+                <thead>
+                  <tr>
+                    <th>Config</th>
+                    <th>Config ID</th>
+                    <th className="text-right">Version</th>
+                    <th>Used by</th>
+                    <th>Created</th>
+                    <th>Last updated</th>
+                    <th>Settings</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {configs.data.map((c) => (
+                    <tr key={c.id}>
+                      <td>
+                        <Link className="font-medium text-stone-900 hover:text-brand-700" to={`/configs/${encodeURIComponent(c.config_key)}`}>
+                          {c.name}
+                        </Link>
+                        <div className="font-mono text-xs text-stone-500">{c.config_key}</div>
+                      </td>
+                      <td><IdCell id={c.config_uid ?? c.id} /></td>
+                      <td className="text-right tabular-nums">v{c.version}</td>
+                      <td className="text-sm">{usedBy(c.experiments ?? 0)}</td>
+                      <td className="text-xs">{fmtStamp(c.first_created_at ?? c.created_at)}</td>
+                      <td className="text-xs">{fmtStamp(c.created_at)}</td>
+                      <td className="min-w-[20rem]"><ConfigSummary params={c.params} options={c.provider_options} max={3} /></td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
           )}
         </Card>
         <ConnectionDetails deployments={m.deployments} providers={providers.data ?? []} selected={via?.id ?? null} />
