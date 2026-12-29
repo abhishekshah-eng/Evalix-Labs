@@ -24,7 +24,7 @@ class BenchmarkProtocol(BaseModel):
     num_shots: int = Field(0, ge=0, le=25)
     fewshot_split: str | None = "dev"
     generations_per_sample: int = Field(1, ge=1, le=32)
-    subsets: list[str] | None = Field(None, description="Restrict to these subsets (e.g. MMLU subjects)")
+    subsets: list[str] | None = Field(None, description="Restrict to these subsets (subjects)")
     max_samples_per_subset: int | None = Field(None, ge=1)
     max_samples: int | None = Field(None, ge=1)
     sample_seed: int = 0

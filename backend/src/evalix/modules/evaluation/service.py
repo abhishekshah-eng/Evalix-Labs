@@ -126,7 +126,6 @@ async def run_evaluation(evaluation_run_id: uuid.UUID) -> None:
                         InferenceResult.output_text,
                         DatasetSample.id.label("sample_id"),
                         DatasetSample.subset,
-                        DatasetSample.category,
                         DatasetSample.input,
                         DatasetSample.reference,
                     )
@@ -157,7 +156,7 @@ async def run_evaluation(evaluation_run_id: uuid.UUID) -> None:
                     extracted, expected = None, str(r.reference.get("answer")) if r.reference else None
                     details = {"job_status": str(r.status)}
                 items.append(
-                    ScoredItem(r.subset, r.category, answered=answered, valid=valid, correct=correct)
+                    ScoredItem(r.subset, answered=answered, valid=valid, correct=correct)
                 )
                 records.append(
                     {
@@ -167,8 +166,7 @@ async def run_evaluation(evaluation_run_id: uuid.UUID) -> None:
                         "result_id": r.result_id,
                         "sample_id": r.sample_id,
                         "subset": r.subset,
-                        "category": r.category,
-                        "outcome": outcome.value,
+                                    "outcome": outcome.value,
                         "score": score,
                         "is_correct": correct,
                         "extracted_answer": extracted,

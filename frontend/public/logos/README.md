@@ -15,6 +15,7 @@ benchmark ledger. Each is a trademark of its owner, used only to identify that o
 | `sources/evalplus.png` | evalplus.github.io logo (assets/evalplus.png), resized |
 | `sources/simplebench.png` | simple-bench.com favicon, 48px |
 | `labs/google.svg` | Google "G" mark |
+| `labs/gemini.svg` | Google Gemini icon (2025), Wikimedia Commons `Google_Gemini_icon_2025.svg` |
 | `labs/microsoft.svg` | Microsoft four-square mark |
 | `labs/openai.svg`, `anthropic.svg`, `meta.svg`, `nvidia.svg`, `amazon.svg` | [Simple Icons](https://simpleicons.org) (official brand marks) |
 | `labs/mistral.svg`, `zai.svg` | mistral.ai, z.ai site icons |

@@ -54,17 +54,6 @@ export interface Dataset {
   deleted_at?: string | null;
 }
 
-export interface DatasetLoader {
-  slug: string;
-  name: string;
-  description: string;
-  task_type: string;
-  category: string;
-  default_eval_split: string;
-  default_fewshot_split: string | null;
-  default_evaluator: string;
-}
-
 export interface DatasetSample {
   id: UUID;
   split: string;
@@ -678,7 +667,6 @@ export interface EvaluationMetrics extends GroupMetrics {
   coverage: number;
   inference_failed: number;
   invalid_rate: number | null;
-  by_category: Record<string, GroupMetrics>;
   by_subset: Record<string, GroupMetrics>;
   /** LLM-judge evaluations: per-field accuracy when the judge returns "fields". */
   by_field?: Record<string, { correct: number; total: number; accuracy: number | null }>;
@@ -744,7 +732,6 @@ export interface SampleRow {
   sample_id: UUID;
   external_id: string;
   subset: string | null;
-  category: string | null;
   question: string | null;
   expected_answer: string | null;
   extracted_answer: string | null;
@@ -808,7 +795,6 @@ export interface LeaderboardRow {
   coverage: number;
   answered: number;
   planned: number;
-  by_category: Record<string, number | null>;
   conditions: Conditions;
   comparable: boolean;
   cost_usd: number | null;

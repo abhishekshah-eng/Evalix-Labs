@@ -137,9 +137,6 @@ class LeaderboardService:
                     "coverage": m.get("coverage", 0.0),
                     "answered": m.get("answered", 0),
                     "planned": m.get("planned", 0),
-                    "by_category": {
-                        k: _pct(v.get("accuracy")) for k, v in (m.get("by_category") or {}).items()
-                    },
                     "conditions": conditions_from_manifest(exp.manifest, str(run.id)),
                     "cost_usd": (m.get("usage") or {}).get("cost_usd"),
                     "avg_latency_ms": (m.get("usage") or {}).get("avg_latency_ms"),

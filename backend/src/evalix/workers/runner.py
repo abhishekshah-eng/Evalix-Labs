@@ -28,7 +28,6 @@ from evalix.modules.dataset_imports.inspector import inspect_import, recheck_col
 from evalix.modules.dataset_imports.models import DatasetImport
 from evalix.modules.dataset_imports.pipeline import ImportPipeline
 from evalix.modules.dataset_imports.reconcile import reconcile_imports
-from evalix.modules.datasets.service import DatasetService
 from evalix.modules.evaluation.service import run_evaluation
 from evalix.modules.external_scores.sync import run_sync, schedule_due
 from evalix.modules.gpu.installs import run_install
@@ -64,10 +63,7 @@ class Worker:
     # ---- handlers -----------------------------------------------------------------------
     async def _handle_control(self, payload: dict[str, Any]) -> None:
         kind = payload.get("type")
-        if kind == "import_dataset":
-            async with session_scope() as session:
-                await DatasetService(session).run_import(uuid.UUID(payload["dataset_version_id"]))
-        elif kind == "sync_external_source":
+        if kind == "sync_external_source":
             await run_sync(uuid.UUID(payload["run_id"]))
         elif kind == "plan_run":
             run_id = uuid.UUID(payload["run_id"])

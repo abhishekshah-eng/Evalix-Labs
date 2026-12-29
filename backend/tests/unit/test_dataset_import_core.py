@@ -81,14 +81,14 @@ def test_transforms_defaults_and_template():
         fields=[
             fm("input.question", kind="template", template="{title}\n\n{body}"),
             fm("reference.answer", "ans", transforms=[("regex_extract", {"pattern": r"####\s*(-?\d+)"})]),
-            fm("category", "cat").model_copy(update={"default": "general"}),
+            fm("subset", "cat").model_copy(update={"default": "general"}),
         ],
         unmapped="drop",
     )
     out, issues = normalize(rec(title="T", body="B", ans="work... #### 42", junk=1), spec)
     assert issues == []
     assert out.input["question"] == "T\n\nB" and out.reference["answer"] == "42"
-    assert out.category == "general" and out.metadata == {}
+    assert out.subset == "general" and out.category is None and out.metadata == {}
     _, issues = normalize(rec(title="T", body="B", ans="no answer"), spec)
     assert issues[0].code == IssueCode.TRANSFORM_ERROR
 

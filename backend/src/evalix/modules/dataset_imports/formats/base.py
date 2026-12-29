@@ -74,7 +74,7 @@ def detect_format(path: Path, name: str | None = None) -> str:
 
 
 def split_hint_from_name(name: str) -> str | None:
-    """'data/mmlu_test-00000.csv' → 'test'; 'Sheet1' → None."""
+    """'data/quiz_test-00000.csv' → 'test'; 'Sheet1' → None."""
     tokens = re.split(r"[^a-z]+", Path(name.split("#")[-1]).stem.lower())
     for t in tokens:
         if t in _SPLITS:

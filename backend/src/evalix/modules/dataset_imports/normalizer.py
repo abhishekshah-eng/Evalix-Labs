@@ -220,7 +220,7 @@ def normalize(raw: RawRecord, spec: MappingSpec) -> tuple[NormalizedRecord | Non
         external_id=str(ext).strip()[:200] if ext not in (None, "") else None,
         split=split,
         subset=_label(scalars.get("subset")) or raw.subset_hint,
-        category=_label(scalars.get("category")),
+        category=None,  # sample category is no longer used; old mappings to it are ignored
         input=out["input"],
         reference=out["reference"],
         metadata=out["metadata"],

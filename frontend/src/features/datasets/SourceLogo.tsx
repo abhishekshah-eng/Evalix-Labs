@@ -36,7 +36,7 @@ export function sourceKind(source: Record<string, unknown> | undefined | null): 
   return "upload";
 }
 
-/** Short human detail: "openai/gsm8k", "example.com", "Uploaded file", "from MMLU v1". */
+/** Short human detail: "openai/gsm8k", "example.com", "Uploaded file", "from GSM8K v1". */
 export function sourceDetail(source: Record<string, unknown> | undefined | null): string {
   const type = String(source?.type ?? "upload");
   if (type === "huggingface") return String(source?.repo ?? "");

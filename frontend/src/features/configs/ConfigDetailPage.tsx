@@ -1,4 +1,4 @@
-import { Copy, Pencil, Plus } from "lucide-react";
+import { Copy, Pencil, Plus, Settings2 } from "lucide-react";
 import { useState } from "react";
 import { Link, useParams, useSearchParams } from "react-router-dom";
 
@@ -6,7 +6,6 @@ import { useCrumb } from "@/components/layout/crumbs";
 import { Badge } from "@/components/ui/Badge";
 import { buttonClass } from "@/components/ui/Button";
 import { Card, CardHeader } from "@/components/ui/Card";
-import { ModelLogo } from "@/components/ui/ModelLogo";
 import { MetaLine, PageHeader } from "@/components/ui/PageHeader";
 import { ErrorState, Spinner } from "@/components/ui/States";
 import { CodeEditor } from "@/components/ui/CodeEditor";
@@ -37,13 +36,9 @@ export function ConfigDetailPage() {
         back={{ to: "/configs", label: "Back to configs" }}
         title={
           <span className="flex flex-wrap items-center gap-3">
-            {shown.model && (
-              <ModelLogo
-                provider={shown.model.provider}
-                model={shown.model.slug}
-                size="md"
-              />
-            )}
+            <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-md border border-[#c7c4f2] bg-[#eeedfb] text-[#3b3689] dark:border-[#4b4796] dark:bg-[#24224a] dark:text-[#b4b0ff]">
+              <Settings2 className="h-5 w-5" strokeWidth={2.25} />
+            </span>
             {shown.name}
             <Badge tone="brand">v{shown.version}</Badge>
             {latest && <Badge tone="green">latest</Badge>}

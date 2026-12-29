@@ -21,7 +21,6 @@ from typing import Any
 @dataclass(slots=True)
 class ScoredItem:
     subset: str | None
-    category: str | None
     answered: bool
     valid: bool
     correct: bool
@@ -72,10 +71,8 @@ def _group(items: list[ScoredItem], scored: bool = False) -> dict[str, Any]:
 def compute_metrics(items: list[ScoredItem], scored: bool = False) -> dict[str, Any]:
     overall = _group(items, scored)
     by_subset: dict[str, list[ScoredItem]] = defaultdict(list)
-    by_category: dict[str, list[ScoredItem]] = defaultdict(list)
     for item in items:
         by_subset[item.subset or "all"].append(item)
-        by_category[item.category or "Other"].append(item)
 
     subsets = {k: _group(v, scored) for k, v in sorted(by_subset.items())}
     subset_accs = [g["accuracy"] for g in subsets.values() if g["accuracy"] is not None]
@@ -87,6 +84,5 @@ def compute_metrics(items: list[ScoredItem], scored: bool = False) -> dict[str, 
         "coverage": overall["answered"] / planned if planned else 0.0,
         "inference_failed": planned - overall["answered"],
         "invalid_rate": overall["invalid"] / overall["answered"] if overall["answered"] else None,
-        "by_category": {k: _group(v, scored) for k, v in sorted(by_category.items())},
         "by_subset": subsets,
     }
