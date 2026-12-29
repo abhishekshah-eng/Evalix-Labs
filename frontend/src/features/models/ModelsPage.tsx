@@ -200,7 +200,7 @@ export function ModelsPage() {
                 />
               ))}
           </FilterSection>
-          <FilterSection title="Developer">
+          <FilterSection title="Provider">
             {developerCounts.map(([p, n]) => (
               <CheckRow
                 key={p}
@@ -289,7 +289,7 @@ export function ModelsPage() {
                     <th className="rownum">#</th>
                     <th>ID</th>
                     <th>Model</th>
-                    <th>Provider</th>
+                    <th>Served via</th>
                     <th>Model ID</th>
                     <th>Context</th>
                     <th title="3:1 input:output blend, USD per 1M tokens">

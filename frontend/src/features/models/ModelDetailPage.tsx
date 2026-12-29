@@ -67,7 +67,7 @@ export function ModelDetailPage() {
               via {viaProvider.name}
             </span>
           )}
-          <Badge>Developer: {developerName(m.provider)}</Badge>
+          <Badge>Provider: {developerName(m.provider)}</Badge>
           {m.model_type === "open_weight" ? <Badge tone="violet">Open weight</Badge> : <Badge tone="sky">Proprietary</Badge>}
           {m.family && <Badge tone="neutral">Family: {m.family}</Badge>}
           <Badge tone="neutral" className="font-mono">{m.slug}</Badge>
