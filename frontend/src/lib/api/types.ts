@@ -831,7 +831,11 @@ export interface ModelScore {
   ci95: [number, number] | null;
   coverage: number;
   run_id: UUID;
+  experiment_id: UUID;
   experiment_name: string;
+  dataset_version: number | null;
+  dataset_version_id: UUID | null;
+  scored: boolean;
   conditions: Conditions;
   evaluated_at: string;
 }

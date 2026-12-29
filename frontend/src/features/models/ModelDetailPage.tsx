@@ -3,10 +3,11 @@ import { Link, useParams, useSearchParams } from "react-router-dom";
 
 import { useCrumb } from "@/components/layout/crumbs";
 import { Badge } from "@/components/ui/Badge";
+import { IdCell } from "@/components/ui/IdCell";
+import { OutlinedScoreBar } from "@/components/ui/OutlinedScoreBar";
 import { ReloadButton } from "@/components/ui/ReloadButton";
 import { Card, CardHeader } from "@/components/ui/Card";
 import { PageHeader } from "@/components/ui/PageHeader";
-import { ScoreBar } from "@/components/ui/ScoreBar";
 import { StatTile } from "@/components/ui/StatTile";
 import { TableToolbar } from "@/components/ui/TableToolbar";
 import { EmptyState, ErrorState, Spinner } from "@/components/ui/States";
@@ -100,16 +101,19 @@ export function ModelDetailPage() {
           ) : !scores.data?.length ? (
             <EmptyState title="Not evaluated yet" action={<Link className="link" to="/experiments/new">Run a benchmark →</Link>} />
           ) : (
-            <div className="overflow-x-auto">
-              <table className="table-base">
-                <thead>
+            <div className="max-h-[32rem] overflow-auto">
+              <table className="table-base whitespace-nowrap">
+                <thead className="sticky top-0 z-10">
                   <tr>
-                    <th>Benchmark</th>
+                    <th>Experiment run</th>
                     <th>Score</th>
                     <th className="text-right">Coverage</th>
+                    <th>Dataset</th>
                     <th>Conditions</th>
                     <th>Evaluated</th>
-                    <th />
+                    <th>Run ID</th>
+                    <th>Experiment ID</th>
+                    <th>Dataset ID</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-stone-100">
@@ -118,16 +122,25 @@ export function ModelDetailPage() {
                     .map((s) => (
                     <tr key={s.run_id}>
                       <td>
-                        <Link to={`/leaderboard/${s.benchmark}`} className="font-medium text-stone-900 hover:text-brand-700">
+                        <Link to={`/runs/${s.run_id}`} className="font-medium text-stone-900 hover:text-brand-700">
+                          {s.experiment_name}
+                        </Link>
+                      </td>
+                      <td title={s.scored ? "Mean judge score" : "Accuracy"}>
+                        <OutlinedScoreBar score={s.score} ci={s.ci95} />
+                      </td>
+                      <td className="text-right tabular-nums">{fmtPct(s.coverage, 0)}</td>
+                      <td>
+                        <Link to={`/datasets/${s.benchmark}`} className="text-stone-800 hover:text-brand-700">
                           {s.benchmark_name}
                         </Link>
-                        <div className="text-xs text-stone-500">{s.experiment_name}</div>
+                        {s.dataset_version !== null && <span className="text-stone-500"> v{s.dataset_version}</span>}
                       </td>
-                      <td><ScoreBar score={s.score} ci={s.ci95} /></td>
-                      <td className="text-right tabular-nums">{fmtPct(s.coverage, 0)}</td>
                       <td><ConditionsBadge conditions={s.conditions} comparable /></td>
                       <td className="text-xs">{fmtDate(s.evaluated_at)}</td>
-                      <td><Link className="link text-xs" to={`/runs/${s.run_id}`}>Run →</Link></td>
+                      <td><IdCell id={s.run_id} /></td>
+                      <td><IdCell id={s.experiment_id} /></td>
+                      <td><IdCell id={s.dataset_version_id} /></td>
                     </tr>
                   ))}
                 </tbody>

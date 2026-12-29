@@ -2,6 +2,7 @@ import { useMemo, useState } from "react";
 
 import { TableToolbar } from "@/components/ui/TableToolbar";
 
+import { OutlinedScoreBar } from "@/components/ui/OutlinedScoreBar";
 import { Tabs } from "@/components/ui/Tabs";
 import type { GroupMetrics } from "@/lib/api/types";
 import { fmtScore, humanize, matchesQuery } from "@/lib/format";
@@ -59,32 +60,6 @@ export function SubjectBreakdown({
         </table>
       </div>
       <p className="px-5 py-2 text-xs text-stone-400">Small per-subject samples have wide intervals — compare with care. Mean over subjects: {fmtScore(rows.reduce((s, r) => s + (r.score ?? 0), 0) / (rows.length || 1))}</p>
-    </div>
-  );
-}
-
-/** Score as an outlined pill on a plain track (white inside in light mode, black in dark); ticks mark the 95% CI. */
-function OutlinedScoreBar({ score, ci }: { score: number | null; ci: [number, number] | null }) {
-  return (
-    <div className="flex items-center gap-2.5">
-      <span className="w-12 text-right text-xs font-semibold tabular-nums">{fmtScore(score)}</span>
-      <div className="relative h-2.5 w-40 rounded-full bg-[#e7e5e4] dark:bg-[#2c2c2c]">
-        {score !== null && (
-          <div
-            className="absolute inset-y-0 left-0 rounded-full border-2 border-[#728A94] bg-[#ffffff] dark:bg-[#000000]"
-            style={{ width: `${Math.max(score, 3)}%` }}
-          />
-        )}
-        {ci &&
-          ci.map((v, i) => (
-            <div
-              key={i}
-              className="absolute -inset-y-0.5 w-0.5 rounded bg-[#1c1917] dark:bg-[#ffffff]"
-              style={{ left: `calc(${v}% - 1px)` }}
-              title={`95% CI ${ci[0].toFixed(1)}–${ci[1].toFixed(1)}`}
-            />
-          ))}
-      </div>
     </div>
   );
 }
