@@ -1,3 +1,4 @@
+import { fmtDate } from "@/lib/format";
 import type { AcceleratorFamily, GpuMachine, GpuSettings } from "@/lib/api/types";
 
 export function bytes(n: number | null | undefined): string {
@@ -36,7 +37,7 @@ export function ago(iso: string | null): string {
   if (s < 60) return "just now";
   if (s < 3600) return `${Math.floor(s / 60)} min ago`;
   if (s < 86400) return `${Math.floor(s / 3600)} h ago`;
-  return new Date(iso).toLocaleDateString();
+  return fmtDate(iso);
 }
 
 /** Logo vendor for a machine: its accelerator's vendor, or its CPU maker for CPU-only machines. */

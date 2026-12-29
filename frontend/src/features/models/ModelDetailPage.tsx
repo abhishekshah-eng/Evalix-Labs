@@ -19,7 +19,7 @@ import { ConditionsBadge } from "@/features/leaderboard/ConditionsBadge";
 import { taskLabel } from "@/features/datasets/taskTypes";
 import { useInferenceConfigs, useModel, useModels, useModelScores, usePrompts, useProviders } from "@/hooks/queries";
 import { developerName, providerOf } from "@/lib/models";
-import { fmtContext, fmtDate, fmtPct, fmtUsd, matchesQuery } from "@/lib/format";
+import { fmtContext, fmtPct, fmtStamp, fmtUsd, matchesQuery } from "@/lib/format";
 import { DeleteButton, InTrashBanner } from "@/features/trash/TrashActions";
 
 import { PricesDialog } from "./PricesDialog";
@@ -137,7 +137,7 @@ export function ModelDetailPage() {
                         {s.dataset_version !== null && <span className="text-stone-500"> v{s.dataset_version}</span>}
                       </td>
                       <td><ConditionsBadge conditions={s.conditions} comparable /></td>
-                      <td className="text-xs">{fmtDate(s.evaluated_at)}</td>
+                      <td className="text-xs">{fmtStamp(s.evaluated_at)}</td>
                       <td><IdCell id={s.run_id} /></td>
                       <td><IdCell id={s.experiment_id} /></td>
                       <td><IdCell id={s.dataset_version_id} /></td>

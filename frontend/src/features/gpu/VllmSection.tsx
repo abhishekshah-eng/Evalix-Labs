@@ -12,6 +12,7 @@ import { Spinner } from "@/components/ui/States";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { Select } from "@/components/ui/Select";
 import { gpuApi } from "@/lib/api/endpoints";
+import { fmtDate } from "@/lib/format";
 import type {
   GpuMachine,
   InstallMethodOption,
@@ -350,7 +351,7 @@ function InstallDialog({
                         {v.version}
                         {i === 0 ? " (latest)" : ""}
                         {v.published
-                          ? ` · ${new Date(v.published).toLocaleDateString()}`
+                          ? ` · ${fmtDate(v.published)}`
                           : ""}
                       </option>
                     ))}

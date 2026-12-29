@@ -33,7 +33,7 @@ import {
   queryKeys,
 } from "@/hooks/queries";
 import type { BenchmarkSave, InferenceConfig, SavedBenchmark } from "@/lib/api/types";
-import { fmtInt, humanize } from "@/lib/format";
+import { fmtInt, fmtStamp, humanize } from "@/lib/format";
 
 type Scope = "smoke" | "per_subject" | "full";
 type Target = { deployment_id: string; inference_config_id: string };
@@ -364,7 +364,7 @@ export function NewExperimentPage() {
     create.mutate(
       {
         ...request(),
-        name: name || `${dataset?.name ?? datasetSlug} · ${new Date().toLocaleString()}`,
+        name: name || `${dataset?.name ?? datasetSlug} · ${fmtStamp(new Date().toISOString())}`,
         start: true,
         benchmark_id: fromB && !copying ? fromB.id : null,
       },

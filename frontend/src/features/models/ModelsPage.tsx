@@ -124,7 +124,7 @@ export function ModelsPage() {
     return groups;
   }, [all]);
   const families = byFamily.size;
-  const month = new Date().toLocaleDateString(undefined, { month: "long", year: "numeric" });
+  const month = new Date().toLocaleDateString("en-GB", { timeZone: "Asia/Kolkata", month: "long", year: "numeric" });
 
   const [selected, setSelected] = useState<string[]>([]);
   usePruneSelection(sorted.map((x) => x.model.slug), selected, setSelected);
