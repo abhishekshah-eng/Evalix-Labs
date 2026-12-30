@@ -1994,3 +1994,49 @@ export interface CostEstimate {
   provider: string | null;
   model_id: string | null;
 }
+
+/** Caching shared by every model in a comparison; each model brings its own cache prices. */
+export type CostCacheSettings = Pick<CostCaching, "prefix_share" | "ttl_minutes" | "refresh_on_hit">;
+
+export interface CostModelPrices {
+  key: string;
+  name?: string | null;
+  provider?: string | null;
+  model_id?: string | null;
+  input_price: number;
+  output_price: number;
+  cache_read_price?: number | null;
+  cache_write_price?: number | null;
+}
+
+export interface CostCompareRequest {
+  models: CostModelPrices[];
+  average: CostUsage;
+  maximum?: CostUsage | null;
+  requests: number;
+  duration_minutes?: number | null;
+  caching?: CostCacheSettings | null;
+}
+
+export interface CostCompareRow {
+  key: string;
+  name: string | null;
+  provider: string | null;
+  model_id: string | null;
+  input_price: number;
+  output_price: number;
+  cache_read_price: number | null;
+  cache_write_price: number | null;
+  /** False when caching is on but the model has no cache read price. */
+  cached: boolean;
+  estimate: CostBreakdown;
+  worst_case: CostBreakdown | null;
+}
+
+export interface CostCompare {
+  /** Cheapest estimate first. */
+  rows: CostCompareRow[];
+  cheapest: string;
+  requests: number;
+  duration_minutes: number | null;
+}

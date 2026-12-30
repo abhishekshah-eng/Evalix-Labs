@@ -54,6 +54,8 @@ import type {
   CatalogProvider,
   CatalogQuery,
   CatalogStatus,
+  CostCompare,
+  CostCompareRequest,
   CostEstimate,
   CostEstimateRequest,
   IntegrationCreate,
@@ -238,6 +240,8 @@ export const catalogApi = {
 export const costApi = {
   estimate: (body: CostEstimateRequest) =>
     apiFetch<CostEstimate>("/cost/estimate", { method: "POST", body }),
+  compare: (body: CostCompareRequest) =>
+    apiFetch<CostCompare>("/cost/compare", { method: "POST", body }),
 };
 
 export const registryApi = {
