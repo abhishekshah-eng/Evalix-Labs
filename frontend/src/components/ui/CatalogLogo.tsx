@@ -1,4 +1,5 @@
 import clsx from "clsx";
+import { Sparkles } from "lucide-react";
 
 import { catalogApi } from "@/lib/api/endpoints";
 
@@ -31,7 +32,8 @@ export function MaskLogo({
 }
 
 /** A catalogue provider's or lab's logo in the same bordered tile as the other logos: the colour logo when
- * there is one (``color``), else models.dev's single-colour one, else initials. */
+ * there is one (``color``), else models.dev's single-colour one, else a
+ * generic placeholder. */
 export function CatalogLogo({
   provider,
   name,
@@ -65,28 +67,17 @@ export function CatalogLogo({
           loading="lazy"
         />
       ) : !hasLogo ? (
-        <span className="text-[10px] font-semibold text-stone-600">
-          {monogram(name)}
-        </span>
+        <Sparkles
+          role="img"
+          aria-label={name}
+          className={clsx(inner, "text-[#a8a29e]")}
+          strokeWidth={1.75}
+        />
       ) : mono ? (
         <MaskLogo src={src} label={name} className={inner} />
       ) : (
         <img src={src} alt={name} className={inner} loading="lazy" />
       )}
     </span>
-  );
-}
-
-function monogram(name: string): string {
-  const words = name
-    .replace(/[^A-Za-z0-9]+/g, " ")
-    .trim()
-    .split(/\s+/);
-  return (
-    words
-      .map((w) => w[0])
-      .join("")
-      .slice(0, 2)
-      .toUpperCase() || "?"
   );
 }
