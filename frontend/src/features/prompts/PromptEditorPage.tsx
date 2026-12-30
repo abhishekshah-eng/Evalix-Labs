@@ -31,9 +31,8 @@ import type {
 import { fmtDateTime } from "@/lib/format";
 import { DeleteButton, InTrashBanner } from "@/features/trash/TrashActions";
 
-import { Banner } from "@/components/ui/Banner";
-
-import { checkPrompt } from "./promptCheck";
+import { checklist } from "./promptCheck";
+import { PromptChecklist } from "./PromptChecklist";
 import { PromptGuide } from "./PromptGuide";
 import { PromptPreview } from "./PromptPreview";
 
@@ -187,9 +186,8 @@ export function PromptEditorPage() {
     (v) => !BUILT_IN.has(v),
   );
   const syntaxError = check.data?.error ?? null;
-  const findings = useMemo(
-    () =>
-      syntaxError ? [] : checkPrompt(draft.system, draft.user, form.shots),
+  const checks = useMemo(
+    () => (syntaxError ? [] : checklist(draft.system, draft.user, form.shots)),
     [draft, form.shots, syntaxError],
   );
   const modelProvider = models.data?.find(
@@ -574,19 +572,6 @@ export function PromptEditorPage() {
                 )}
               </div>
 
-              {findings.length > 0 && (
-                <div className="space-y-2">
-                  <div className="text-sm font-medium text-stone-900">
-                    Caching suggestions
-                  </div>
-                  {findings.map((f) => (
-                    <Banner key={f.id} tone={f.tone} title={f.title} compact>
-                      {f.body}
-                    </Banner>
-                  ))}
-                </div>
-              )}
-
               <div className="grid gap-4 sm:grid-cols-[10rem_minmax(0,1fr)]">
                 <Field label="Few-shot examples" hint="Default per run">
                   <input
@@ -687,7 +672,11 @@ export function PromptEditorPage() {
         </div>
 
         <div className="space-y-6 lg:sticky lg:top-6">
-          <PromptGuide defaultOpen={isNew ? "order" : undefined} />
+          <PromptChecklist
+            items={checks}
+            empty={!draft.user.trim() || !!syntaxError}
+          />
+          <PromptGuide />
           <PromptPreview
             provider={modelProvider ? CACHE_PROVIDER[modelProvider] : undefined}
             system={form.system}

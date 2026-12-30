@@ -231,3 +231,93 @@ export function sharedPrefix(a: string, b: string): number {
 
 // Rough count for English text; good enough to compare against the minimums.
 export const approxTokens = (chars: number) => Math.round(chars / 4);
+
+export type CheckItem = {
+  id: string;
+  title: string;
+  status: "done" | "review" | "skip";
+  summary: string; // one line on what the item means for this prompt
+  detail?: string; // what to change, when it needs a review
+};
+
+const FORMAT =
+  /\b(answer with|respond with|reply with|return only|output only|only (the|a|one) (letter|number|word)|single (letter|word|number)|in json|as json|json object|format:)|\bAnswer:\s*$/im;
+
+/** The checks as a checklist: each one done, to review, or not relevant to this prompt. */
+export function checklist(
+  system: string,
+  user: string,
+  shots: number,
+): CheckItem[] {
+  const f = new Map(checkPrompt(system, user, shots).map((x) => [x.id, x]));
+  const usesExamples = [...tagsOf(system), ...tagsOf(user)].some(
+    (t) => t.kind === "examples",
+  );
+  const item = (
+    id: string,
+    title: string,
+    bad: Finding | undefined,
+    ok: string,
+    review: string,
+  ): CheckItem =>
+    bad
+      ? { id, title, status: "review", summary: review, detail: bad.body }
+      : { id, title, status: "done", summary: ok };
+
+  const imagesLate =
+    f.get("images")?.tone === "warning" ? f.get("images") : undefined;
+  return [
+    item(
+      "fixed-first",
+      "Fixed instructions first",
+      f.get("static-after-dynamic"),
+      "Instructions come before the record's fields.",
+      "Some fixed text comes after the record's fields.",
+    ),
+    item(
+      "dynamic-last",
+      "Dynamic variables last",
+      f.get("system-dynamic") ?? imagesLate,
+      "Record-specific fields are at the end.",
+      "A record field sits where the fixed part should be.",
+    ),
+    item(
+      "consistent",
+      "Keep instructions consistent",
+      f.get("volatile"),
+      "No dates, times or IDs in the fixed part.",
+      "Something in the fixed part changes on every request.",
+    ),
+    FORMAT.test(`${system}\n${user}`)
+      ? {
+          id: "format",
+          title: "Clear output format",
+          status: "done",
+          summary: "The expected answer format is defined.",
+        }
+      : {
+          id: "format",
+          title: "Clear output format",
+          status: "review",
+          summary: "No answer format found.",
+          detail:
+            "Say exactly what to return, e.g. “Answer with a single letter, A to D.”, and end the template with a cue such as “Answer:”. A fixed format is easier to score.",
+        },
+    shots === 0 && !usesExamples
+      ? {
+          id: "examples",
+          title: "Examples included",
+          status: "skip",
+          summary: "No few-shot examples set for this prompt.",
+        }
+      : item(
+          "examples",
+          "Examples included",
+          f.get("examples-late") ?? f.get("shots-unused"),
+          "Examples come before the record's fields.",
+          f.get("shots-unused")
+            ? "Examples are set but not used."
+            : "Examples come after the record's fields.",
+        ),
+  ];
+}
