@@ -155,9 +155,7 @@ async def run_evaluation(evaluation_run_id: uuid.UUID) -> None:
                     outcome, score, correct, valid = ScoreOutcome.INFERENCE_FAILED, 0.0, False, False
                     extracted, expected = None, str(r.reference.get("answer")) if r.reference else None
                     details = {"job_status": str(r.status)}
-                items.append(
-                    ScoredItem(r.subset, answered=answered, valid=valid, correct=correct)
-                )
+                items.append(ScoredItem(r.subset, answered=answered, valid=valid, correct=correct))
                 records.append(
                     {
                         "id": uuid.uuid4(),
@@ -166,7 +164,7 @@ async def run_evaluation(evaluation_run_id: uuid.UUID) -> None:
                         "result_id": r.result_id,
                         "sample_id": r.sample_id,
                         "subset": r.subset,
-                                    "outcome": outcome.value,
+                        "outcome": outcome.value,
                         "score": score,
                         "is_correct": correct,
                         "extracted_answer": extracted,

@@ -42,9 +42,7 @@ def test_scores_are_normalised_and_keep_fields() -> None:
 
 
 def row(outcome: ScoreOutcome, score: float = 0.0, **details: object) -> SimpleNamespace:
-    return SimpleNamespace(
-        subset=None, outcome=outcome, is_correct=score >= 1, score=score, details=details
-    )
+    return SimpleNamespace(subset=None, outcome=outcome, is_correct=score >= 1, score=score, details=details)
 
 
 def test_judge_failures_are_counted_apart_from_wrong_answers() -> None:

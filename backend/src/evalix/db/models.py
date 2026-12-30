@@ -3,6 +3,7 @@
 from evalix.db.base import Base
 from evalix.modules.auth.models import User, UserSession
 from evalix.modules.benchmarks.models import Benchmark
+from evalix.modules.catalog.models import CatalogModel, CatalogProvider
 from evalix.modules.dataset_imports.models import DatasetAsset, DatasetImport
 from evalix.modules.datasets.models import Dataset, DatasetSample, DatasetVersion
 from evalix.modules.evaluation.models import EvaluationRun, SampleScore
@@ -27,6 +28,8 @@ __all__ = [
     "AppSetting",
     "Base",
     "Benchmark",
+    "CatalogModel",
+    "CatalogProvider",
     "Credential",
     "Dataset",
     "DatasetAsset",

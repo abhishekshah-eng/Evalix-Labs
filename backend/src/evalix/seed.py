@@ -12,6 +12,7 @@ from decimal import Decimal
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+import evalix.db.models  # noqa: F401  (every model, so relationships between them resolve)
 from evalix.core.logging import get_logger
 from evalix.modules.prompts.models import PromptTemplate
 from evalix.modules.prompts.schemas import PromptTemplateCreate
