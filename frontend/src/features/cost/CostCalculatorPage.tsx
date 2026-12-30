@@ -17,6 +17,7 @@ import type {
   CatalogModel,
   CatalogProvider,
   CostBreakdown,
+  CostCaching,
   CostEstimateRequest,
 } from "@/lib/api/types";
 import { providerLogo } from "@/lib/catalogLogos";
@@ -26,9 +27,11 @@ type Form = {
   input_price: string;
   output_price: string;
   cache_price: string;
-  hit_rate: string; // percent
   write_price: string;
-  write_rate: string; // percent
+  prefix: string; // percent of each prompt that is cached
+  ttl: string; // minutes
+  duration: string;
+  duration_unit: Unit;
   avg_in: string;
   avg_out: string;
   max_in: string;
@@ -40,15 +43,20 @@ const EMPTY: Form = {
   input_price: "",
   output_price: "",
   cache_price: "",
-  hit_rate: "0",
   write_price: "",
-  write_rate: "0",
+  prefix: "50",
+  ttl: "",
+  duration: "",
+  duration_unit: "hours",
   avg_in: "1000",
   avg_out: "500",
   max_in: "",
   max_out: "",
   requests: "1000",
 };
+
+type Unit = "minutes" | "hours" | "days";
+const MINUTES: Record<Unit, number> = { minutes: 1, hours: 60, days: 1440 };
 
 const decimal = (v: string) =>
   v.replace(/[^\d.]/g, "").replace(/(\..*)\./g, "$1");
@@ -70,6 +78,7 @@ export function CostCalculatorPage() {
   const [model, setModel] = useState<CatalogModel | null>(null);
   const [form, setForm] = useState<Form>(EMPTY);
   const [caching, setCaching] = useState(false);
+  const [refresh, setRefresh] = useState(true);
   const set = (k: keyof Form, v: string) => setForm((f) => ({ ...f, [k]: v }));
 
   const pick = (m: CatalogModel) => {
@@ -86,8 +95,8 @@ export function CostCalculatorPage() {
   };
 
   const { body, problem } = useMemo(
-    () => toRequest(form, model, caching),
-    [form, model, caching],
+    () => toRequest(form, model, caching, refresh),
+    [form, model, caching, refresh],
   );
   const debounced = useDebounced(body, 300);
   const estimate = useQuery({
@@ -171,24 +180,42 @@ export function CostCalculatorPage() {
                   original={model?.prices.cache_read}
                   onChange={(v) => set("cache_price", v)}
                 />
-                <Percent
-                  label="Cache hit rate"
-                  hint="Share of input tokens read from cache, e.g. a shared system prompt or few-shot examples."
-                  value={form.hit_rate}
-                  onChange={(v) => set("hit_rate", v)}
-                />
                 <PriceField
-                  label="Cache write price"
+                  label="Cache write price (optional)"
                   value={form.write_price}
                   original={model?.prices.cache_write}
                   onChange={(v) => set("write_price", v)}
+                  hint="Empty: a write costs the normal input price."
                 />
                 <Percent
-                  label="Cache write rate"
-                  hint="Share of input tokens written to cache, e.g. the prompt prefix on a cache miss. Hit and write rates add up to at most 100%."
-                  value={form.write_rate}
-                  onChange={(v) => set("write_rate", v)}
+                  label="Cached prefix"
+                  hint="Share of each prompt that is the same every time and gets cached, e.g. the system prompt and few-shot examples."
+                  value={form.prefix}
+                  onChange={(v) => set("prefix", v)}
                 />
+                <Field
+                  label="Cache TTL (optional)"
+                  hint="How long the cache lives. Empty: the one-off write cost is ignored and every request reads the prefix."
+                >
+                  <Suffix text="min">
+                    <input
+                      className={clsx(inputClass, "w-full pr-12 tabular-nums")}
+                      inputMode="decimal"
+                      placeholder="5"
+                      value={form.ttl}
+                      onChange={(e) => set("ttl", decimal(e.target.value))}
+                    />
+                  </Suffix>
+                </Field>
+                {form.ttl !== "" && (
+                  <div className="sm:col-span-2">
+                    <Toggle
+                      checked={refresh}
+                      onChange={setRefresh}
+                      label="Each hit resets the TTL (Anthropic and OpenAI work this way). Off: the cache is rewritten every TTL."
+                    />
+                  </div>
+                )}
               </div>
             )}
           </Card>
@@ -227,6 +254,30 @@ export function CostCalculatorPage() {
                 onChange={(v) => set("requests", v)}
                 hint="For example, the number of samples in a benchmark run."
               />
+              <Field
+                label="Run duration (optional)"
+                hint="How long the requests are spread over. Gives the cost per hour and day, and is needed with a cache TTL."
+              >
+                <div className="flex gap-2">
+                  <input
+                    className={clsx(inputClass, "w-full min-w-0 tabular-nums")}
+                    inputMode="decimal"
+                    placeholder="1"
+                    value={form.duration}
+                    onChange={(e) => set("duration", decimal(e.target.value))}
+                  />
+                  <select
+                    className={clsx(inputClass, "w-28 shrink-0")}
+                    value={form.duration_unit}
+                    onChange={(e) => set("duration_unit", e.target.value)}
+                    aria-label="Duration unit"
+                  >
+                    <option value="minutes">minutes</option>
+                    <option value="hours">hours</option>
+                    <option value="days">days</option>
+                  </select>
+                </div>
+              </Field>
             </div>
           </Card>
         </div>
@@ -265,10 +316,10 @@ export function CostCalculatorPage() {
                     {result.requests === 1 ? "" : "s"} at{" "}
                     {fmtCost(result.input_price)}/M input and{" "}
                     {fmtCost(result.output_price)}/M output
-                    {result.cache_hit_rate > 0 &&
-                      `, ${pct(result.cache_hit_rate)} of input read from cache at ${fmtCost(result.cache_read_price)}/M`}
-                    {result.cache_write_rate > 0 &&
-                      `, ${pct(result.cache_write_rate)} written to cache at ${fmtCost(result.cache_write_price)}/M`}
+                    {result.duration_minutes &&
+                      ` over ${fmtMinutes(result.duration_minutes)}`}
+                    {result.caching &&
+                      `; ${pct(Number(result.caching.prefix_share))} of each prompt cached`}
                     .
                   </p>
                 </>
@@ -285,6 +336,7 @@ function toRequest(
   f: Form,
   model: CatalogModel | null,
   caching: boolean,
+  refresh: boolean,
 ): { body: CostEstimateRequest | null; problem: string | null } {
   const inPrice = num(f.input_price);
   const outPrice = num(f.output_price);
@@ -312,35 +364,42 @@ function toRequest(
       body: null,
       problem: "The maximum tokens can't be lower than the average.",
     };
-  const cachePrice = caching ? num(f.cache_price) : null;
-  const hitRate = caching ? (num(f.hit_rate) ?? 0) / 100 : 0;
-  if (hitRate > 0 && cachePrice === null)
-    return {
-      body: null,
-      problem: "Enter a cache read price to use a cache hit rate.",
+  const duration = num(f.duration);
+  const duration_minutes =
+    duration && duration > 0 ? duration * MINUTES[f.duration_unit] : null;
+  let cache: CostCaching | null = null;
+  if (caching) {
+    const read = num(f.cache_price);
+    if (read === null)
+      return {
+        body: null,
+        problem: "Enter a cache read price to use caching.",
+      };
+    const ttl = num(f.ttl);
+    if (ttl !== null && ttl <= 0)
+      return { body: null, problem: "The cache TTL must be more than 0." };
+    if (ttl !== null && duration_minutes === null)
+      return {
+        body: null,
+        problem:
+          "Enter the run duration: with a cache TTL it sets how often the cache is rewritten.",
+      };
+    cache = {
+      read_price: read,
+      write_price: num(f.write_price),
+      prefix_share: Math.min(100, num(f.prefix) ?? 0) / 100,
+      ttl_minutes: ttl,
+      refresh_on_hit: refresh,
     };
-  const writePrice = caching ? num(f.write_price) : null;
-  const writeRate = caching ? (num(f.write_rate) ?? 0) / 100 : 0;
-  if (writeRate > 0 && writePrice === null)
-    return {
-      body: null,
-      problem: "Enter a cache write price to use a cache write rate.",
-    };
-  if (hitRate + writeRate > 1)
-    return {
-      body: null,
-      problem: "The cache hit and write rates can't add up to more than 100%.",
-    };
+  }
   const requests = num(f.requests) ?? 0;
   if (requests < 1) return { body: null, problem: "Enter at least 1 request." };
   return {
     body: {
       input_price: inPrice,
       output_price: outPrice,
-      cache_read_price: cachePrice,
-      cache_hit_rate: hitRate,
-      cache_write_price: writePrice,
-      cache_write_rate: writeRate,
+      duration_minutes,
+      caching: cache,
       average,
       maximum,
       requests,
@@ -495,11 +554,13 @@ function PriceField({
   value,
   original,
   onChange,
+  hint,
 }: {
   label: string;
   value: string;
   original: number | undefined;
   onChange: (v: string) => void;
+  hint?: string;
 }) {
   const edited = original !== undefined && value !== String(original);
   return (
@@ -519,7 +580,9 @@ function PriceField({
           </span>
         ) : original !== undefined ? (
           "From the catalogue."
-        ) : undefined
+        ) : (
+          hint
+        )
       }
     >
       <Dollar>
@@ -534,6 +597,24 @@ function PriceField({
     </Field>
   );
 }
+
+function Suffix({ text, children }: { text: string; children: ReactNode }) {
+  return (
+    <div className="relative">
+      {children}
+      <span className="pointer-events-none absolute inset-y-0 right-3 flex items-center text-xs text-stone-400">
+        {text}
+      </span>
+    </div>
+  );
+}
+
+const fmtMinutes = (m: number) =>
+  m >= 1440 && m % 1440 === 0
+    ? `${m / 1440} day${m === 1440 ? "" : "s"}`
+    : m >= 60 && m % 60 === 0
+      ? `${m / 60} hour${m === 60 ? "" : "s"}`
+      : `${+m.toFixed(2)} minutes`;
 
 function Dollar({ children }: { children: ReactNode }) {
   return (
@@ -643,19 +724,19 @@ function Breakdown({
       </div>
       <dl className="mt-2 space-y-1 text-xs text-stone-600">
         <Row label="Per request" value={fmtCost(cost.per_request)} />
-        {cost.cached_input_tokens > 0 || cost.cache_write_tokens > 0 ? (
+        {cost.cached_prefix_tokens > 0 ? (
           <>
             <Row
-              label={`Input, uncached (${fmtTokens(Math.round(cost.input_tokens - cost.cached_input_tokens - cost.cache_write_tokens))} tokens/request)`}
+              label={`Input, not cached (${fmtTokens(Math.round(cost.input_tokens - cost.cached_prefix_tokens))} tokens/request)`}
               value={fmtCost(cost.input_cost)}
             />
             <Row
-              label={`Cache reads (${fmtTokens(Math.round(cost.cached_input_tokens))} tokens/request)`}
-              value={fmtCost(cost.cached_input_cost)}
+              label={`Cache reads (${fmtTokens(cost.cache_hits)} request${cost.cache_hits === 1 ? "" : "s"} × ${fmtTokens(Math.round(cost.cached_prefix_tokens))} tokens)`}
+              value={fmtCost(cost.cache_read_cost)}
             />
-            {cost.cache_write_tokens > 0 && (
+            {cost.cache_writes > 0 && (
               <Row
-                label={`Cache writes (${fmtTokens(Math.round(cost.cache_write_tokens))} tokens/request)`}
+                label={`Cache writes (${fmtTokens(cost.cache_writes)} × ${fmtTokens(Math.round(cost.cached_prefix_tokens))} tokens)`}
                 value={fmtCost(cost.cache_write_cost)}
               />
             )}
@@ -671,6 +752,15 @@ function Breakdown({
           value={fmtCost(cost.output_cost)}
         />
         <Row label="Total tokens" value={fmtTokens(cost.total_tokens)} />
+        {cost.per_hour !== null && (
+          <>
+            <Row
+              label="Per hour, at this pace"
+              value={fmtCost(cost.per_hour)}
+            />
+            <Row label="Per day, at this pace" value={fmtCost(cost.per_day)} />
+          </>
+        )}
       </dl>
       {Math.abs(cost.cache_savings) > 1e-12 && (
         <div

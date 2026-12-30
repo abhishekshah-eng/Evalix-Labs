@@ -1937,48 +1937,60 @@ export interface CostUsage {
   output_tokens: number;
 }
 
+/** Prompt caching: a prefix of every prompt is written once, then read until it expires. */
+export interface CostCaching {
+  /** USD per 1M tokens. */
+  read_price: number;
+  /** Empty: a write costs the normal input price. */
+  write_price?: number | null;
+  /** 0–1: share of each prompt that is cached. */
+  prefix_share: number;
+  /** Empty: the write overhead is ignored. */
+  ttl_minutes?: number | null;
+  /** A hit resets the TTL; off means the cache is rewritten every TTL. */
+  refresh_on_hit?: boolean;
+}
+
 export interface CostEstimateRequest {
   /** USD per 1M tokens. */
   input_price: number;
   output_price: number;
-  cache_read_price?: number | null;
-  /** 0–1: share of input tokens read from cache. */
-  cache_hit_rate?: number;
-  cache_write_price?: number | null;
-  /** 0–1: share of input tokens written to cache. */
-  cache_write_rate?: number;
   average: CostUsage;
   maximum?: CostUsage | null;
   requests: number;
+  /** How long the requests are spread over. */
+  duration_minutes?: number | null;
+  caching?: CostCaching | null;
   provider?: string | null;
   model_id?: string | null;
 }
 
 export interface CostBreakdown extends CostUsage {
-  cached_input_tokens: number;
-  /** Uncached input. */
+  cached_prefix_tokens: number;
+  cache_writes: number;
+  cache_hits: number;
+  /** The part of every prompt that is never cached. */
   input_cost: number;
-  cached_input_cost: number;
-  cache_write_tokens: number;
+  cache_read_cost: number;
   cache_write_cost: number;
+  output_cost: number;
   /** Negative when cache writes cost more than reads save. */
   cache_savings: number;
-  output_cost: number;
   per_request: number;
   total: number;
   total_tokens: number;
+  per_hour: number | null;
+  per_day: number | null;
 }
 
 export interface CostEstimate {
   estimate: CostBreakdown;
   worst_case: CostBreakdown | null;
   requests: number;
+  duration_minutes: number | null;
   input_price: number;
   output_price: number;
-  cache_read_price: number | null;
-  cache_hit_rate: number;
-  cache_write_price: number | null;
-  cache_write_rate: number;
+  caching: CostCaching | null;
   provider: string | null;
   model_id: string | null;
 }
