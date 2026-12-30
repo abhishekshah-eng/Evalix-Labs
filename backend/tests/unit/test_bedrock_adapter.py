@@ -235,7 +235,7 @@ async def test_kept_lists_are_used_until_the_catalogue_has_synced(monkeypatch) -
     from evalix.modules.catalog import router as catalog
     from evalix.modules.registry.providers import directory
 
-    async def empty(session, provider_id):  # type: ignore[no-untyped-def]
+    async def empty(session, provider_id, prefix=""):  # type: ignore[no-untyped-def]
         return []
 
     monkeypatch.setattr(catalog, "models_for", empty)

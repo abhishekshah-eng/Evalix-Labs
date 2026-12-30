@@ -643,7 +643,9 @@ async def directory(session: AsyncSession, provider: str) -> list[dict[str, Any]
     """Every known model of a provider, unchecked: the synced catalogue, else the list kept here."""
     from evalix.modules.catalog.router import models_for  # catalog imports registry models
 
-    if (cid := CATALOG_PROVIDER.get(provider)) and (rows := await models_for(session, cid)):
+    # the Vertex connection calls Gemini's API, so partner models (Claude, Llama…) on Vertex are left out
+    prefix = "gemini" if provider == "vertex_ai" else ""
+    if (cid := CATALOG_PROVIDER.get(provider)) and (rows := await models_for(session, cid, prefix)):
         return rows
     kept: list[tuple[str, str, int | None]] = (
         [(i, n, None) for i, n in VERTEX_GEMINI]

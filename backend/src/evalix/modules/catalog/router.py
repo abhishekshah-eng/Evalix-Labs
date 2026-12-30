@@ -187,18 +187,24 @@ async def refresh() -> dict[str, Any]:
 
 
 # used by the registry when a provider's own model list can't be loaded
-async def models_for(session: AsyncSession, provider_id: str) -> list[dict[str, Any]]:
+async def models_for(session: AsyncSession, provider_id: str, prefix: str = "") -> list[dict[str, Any]]:
+    """Chat models only: that is what a connection is evaluated with."""
     rows = (
         await session.scalars(
             select(CatalogModel)
-            .where(CatalogModel.provider_id == provider_id, CatalogModel.deprecated.is_(False))
+            .where(
+                CatalogModel.provider_id == provider_id,
+                CatalogModel.deprecated.is_(False),
+                CatalogModel.kind == "chat",
+                CatalogModel.model_id.startswith(prefix),
+            )
             .order_by(CatalogModel.released.desc().nulls_last(), CatalogModel.model_id)
         )
     ).all()
     return [
         {
             "id": m.model_id,
-            "label": f"{m.name}{'' if m.kind == 'chat' else f' · {m.kind}'}",
+            "label": m.name,
             "context_window": m.context_window,
             "input_price": m.prices.get("input"),
             "output_price": m.prices.get("output"),

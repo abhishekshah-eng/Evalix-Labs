@@ -92,6 +92,7 @@ async def test_sync_writes_one_row_per_model_and_filters_work(clean) -> None:
     assert (await _list(clean, sort="input", order="asc"))["items"][0]["model_id"] == "meta.llama-z-v1:0"
     logo = await catalog.provider_logo("amazon-bedrock", session=clean)
     assert logo.media_type == "image/svg+xml"
+    assert [m["id"] for m in await providers.directory(clean, "vertex_ai")] == ["gemini-q"]
     known = await providers.directory(clean, "bedrock")
     assert {m["id"] for m in known} == {"us.anthropic.claude-x-v1:0", "meta.llama-z-v1:0"}
 
