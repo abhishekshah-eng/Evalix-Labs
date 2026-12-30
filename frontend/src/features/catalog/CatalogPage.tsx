@@ -55,7 +55,7 @@ type Sort =
   | "cache_write";
 type Row = CatalogModel | CatalogGroup;
 
-const LIMIT = 50;
+const LIMIT = 25;
 const OUTPUTS: { value: Output; label: string; kinds: string[] }[] = [
   { value: "all", label: "All", kinds: [] },
   { value: "text", label: "Text", kinds: ["chat"] },
