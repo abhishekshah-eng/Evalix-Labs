@@ -51,6 +51,33 @@ def test_cache_hits_are_billed_at_the_cached_price() -> None:
     assert e.total == pytest.approx(e.input_cost + e.cached_input_cost + e.output_cost)
 
 
+def test_cache_writes_are_billed_at_the_write_price() -> None:
+    # 2000 input: 50% read at $0.30/M, 25% written at $3.75/M, 25% at $3/M
+    caching = {"cache_read_price": "0.3", "cache_hit_rate": "0.5", "cache_write_price": "3.75"}
+    e = estimate(_req(**caching, cache_write_rate="0.25")).estimate
+    assert e.cache_write_tokens == pytest.approx(500)
+    assert e.cache_write_cost == pytest.approx(500 * 3.75e-6)
+    assert e.input_cost == pytest.approx(500 * 3e-6)
+    assert e.cached_input_cost == pytest.approx(1000 * 0.3e-6)
+    assert e.cache_savings == pytest.approx(2000 * 3e-6 - (500 * 3e-6 + 1000 * 0.3e-6 + 500 * 3.75e-6))
+    assert e.total == pytest.approx(e.input_cost + e.cached_input_cost + e.cache_write_cost + e.output_cost)
+
+
+def test_writes_without_reads_cost_extra() -> None:
+    e = estimate(_req(cache_write_price="3.75", cache_write_rate="1")).estimate
+    assert e.cache_savings < 0
+
+
+def test_reads_and_writes_over_100_percent_are_refused() -> None:
+    with pytest.raises(ValidationError, match="more than 100%"):
+        _req(cache_read_price="0.3", cache_hit_rate="0.7", cache_write_price="3.75", cache_write_rate="0.4")
+
+
+def test_write_rate_needs_a_write_price() -> None:
+    with pytest.raises(ValidationError, match="cache write price"):
+        _req(cache_write_rate="0.2")
+
+
 def test_no_cache_means_no_savings() -> None:
     e = estimate(_req(cache_read_price="0.3")).estimate
     assert e.cached_input_cost == 0 and e.cache_savings == 0
