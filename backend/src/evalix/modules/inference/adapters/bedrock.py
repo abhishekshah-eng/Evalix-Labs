@@ -37,7 +37,7 @@ from evalix.modules.registry.capabilities import ModelCapabilities
 
 DEFAULT_REGION = "us-east-1"
 # Cross-region inference profile ids start with one of these, e.g. us.anthropic.claude-…
-PROFILE_PREFIXES = ("us.", "eu.", "apac.", "global.", "us-gov.", "jp.", "au.", "ca.")
+PROFILE_PREFIXES = ("us-gov.", "us.", "eu.", "apac.", "global.", "jp.", "au.", "ca.", "in.")
 
 
 class BedrockOptions(ProviderOptions):

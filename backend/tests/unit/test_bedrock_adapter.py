@@ -229,3 +229,15 @@ def test_form_secret_and_hint() -> None:
     assert credentials.hint(conn.typed_secret() or "") == "AKIAEXAM…"
     with pytest.raises(ValidationError):
         Connection(provider="bedrock", access_key_id=CREDS["access_key_id"]).typed_secret()
+
+
+def test_directories_cover_known_models_for_any_region() -> None:
+    from evalix.modules.registry.providers import directory
+
+    bedrock_ids = {m["id"] for m in directory("bedrock")}
+    assert "us.anthropic.claude-sonnet-4-5-20250929-v1:0" in bedrock_ids
+    assert "meta.llama3-3-70b-instruct-v1:0" in bedrock_ids
+    assert all(developer_of(i) != "" for i in bedrock_ids)
+    assert {m["source"] for m in directory("bedrock")} == {"directory"}
+    assert "gemini-4-hydrogen" in {m["id"] for m in directory("vertex_ai")}
+    assert directory("openai") == []

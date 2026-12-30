@@ -73,6 +73,12 @@ async def provider_models(body: providers.Connection) -> list[dict[str, Any]]:
     return await providers.list_models(body)
 
 
+@router.get("/providers/{provider}/directory")
+async def provider_directory(provider: str) -> list[dict[str, Any]]:
+    """Every known model of a provider, for when its own list can't be loaded (any region)."""
+    return providers.directory(provider)
+
+
 @router.post("/integrations", response_model=ModelOut, status_code=status.HTTP_201_CREATED)
 async def create_integration(body: providers.IntegrationCreate, session: AsyncSession = Depends(get_session)):
     """Save a model with its connection; a typed API key is stored encrypted."""
