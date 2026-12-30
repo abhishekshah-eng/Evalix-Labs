@@ -23,6 +23,7 @@ from evalix.core.logging import configure_logging, get_logger
 from evalix.db.session import get_engine, session_scope
 from evalix.infra import metrics
 from evalix.infra.queue import Message, Queue, StreamQueue, get_queue
+from evalix.modules.catalog.sync import sync_if_due as sync_catalog
 from evalix.modules.dataset_imports.collection.run import CollectionPipeline
 from evalix.modules.dataset_imports.inspector import inspect_import, recheck_collection
 from evalix.modules.dataset_imports.models import DatasetImport
@@ -180,6 +181,10 @@ class Worker:
                     await purge_trash()
                 except Exception:
                     log.exception("worker.trash_purge_failed")
+                try:
+                    await sync_catalog()
+                except Exception:
+                    log.exception("worker.catalog_sync_failed")
             if Queue.INGEST in self.queues:
                 try:
                     await reconcile_imports()

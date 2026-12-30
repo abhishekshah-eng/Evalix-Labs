@@ -254,9 +254,7 @@ def judge_metrics(scores: list[Any]) -> dict[str, Any]:
             failed += 1
             continue
         items.append(
-            ScoredItem(
-                s.subset, answered=True, valid=True, correct=bool(s.is_correct), score=s.score
-            )
+            ScoredItem(s.subset, answered=True, valid=True, correct=bool(s.is_correct), score=s.score)
         )
         band = "full" if s.score >= 1 else "half_up" if s.score >= 0.5 else "below_half"
         bands[band] += 1

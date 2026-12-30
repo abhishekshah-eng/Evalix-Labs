@@ -36,8 +36,11 @@ from evalix.modules.registry.bedrock_models import BEDROCK_MODELS
 from evalix.modules.registry.capabilities import known_capabilities
 from evalix.modules.registry.models import Deployment, Model, ModelType, Pathway
 
-ProviderId = Literal["gemini", "vertex_ai", "bedrock", "openai", "anthropic", "azure_openai", "self_hosted"]
+ProviderId = Literal[
+    "gemini", "vertex_ai", "bedrock", "openai", "anthropic", "azure_openai", "openrouter", "self_hosted"
+]
 OPENAI_URL = "https://api.openai.com/v1"
+OPENROUTER_URL = "https://openrouter.ai/api/v1"
 TEST_PROMPT = "Reply with the single word: OK"
 
 
@@ -161,6 +164,20 @@ PROVIDERS: dict[str, Provider] = {
                     placeholder=OPENAI_URL,
                     help="Optional. Change only for a proxy or an OpenAI-compatible server.",
                 ),
+            ],
+        ),
+        Provider(
+            "openrouter",
+            "OpenRouter",
+            "openrouter",
+            "openai_compatible",
+            "Hundreds of models from many labs through one OpenRouter key.",
+            "https://openrouter.ai/docs/api-reference/overview",
+            "https://openrouter.ai/settings/keys",
+            True,
+            [
+                FieldSpec(**{**_KEY.__dict__, "placeholder": "sk-or-…"}),
+                FieldSpec("model_id", "Model", "select", True, "moonshotai/kimi-k2.5"),
             ],
         ),
         Provider(
@@ -415,6 +432,8 @@ class Connection(BaseModel):
     def endpoint(self) -> str | None:
         if self.provider == "openai":
             return self.endpoint_url or OPENAI_URL
+        if self.provider == "openrouter":
+            return OPENROUTER_URL
         if self.provider == "self_hosted" and self.endpoint_url:
             return self_hosted.normalize_url(self.endpoint_url)
         return self.endpoint_url
@@ -440,6 +459,8 @@ class IntegrationCreate(Connection):
     family: str | None = Field(None, max_length=100)
     description: str = Field("", max_length=2000)
     context_window: int | None = Field(None, ge=1)
+    input_price_per_mtok: float | None = Field(None, ge=0, le=100_000)
+    output_price_per_mtok: float | None = Field(None, ge=0, le=100_000)
 
     @model_validator(mode="after")
     def _model(self) -> IntegrationCreate:
@@ -528,6 +549,8 @@ async def list_models(conn: Connection) -> list[dict[str, Any]]:
                 return await _vertex_models(conn, key, http)
             if conn.provider == "bedrock":
                 return await _bedrock_models(conn, key, http)
+            if conn.provider == "openrouter":
+                return await _openrouter_models(key, http)
             if conn.provider == "self_hosted":
                 return await self_hosted.list_models(http, conn.endpoint() or "", key or None)
             if conn.provider == "openai":
@@ -605,16 +628,31 @@ VERTEX_GEMINI = [
 ]
 
 
-def directory(provider: str) -> list[dict[str, Any]]:
-    """The maintained list of a provider's models, unchecked; empty when there is none."""
-    rows: list[tuple[str, str, int | None]] = (
+# Add model provider → its catalogue provider
+CATALOG_PROVIDER = {
+    "vertex_ai": "google-vertex",
+    "bedrock": "amazon-bedrock",
+    "gemini": "google",
+    "openai": "openai",
+    "anthropic": "anthropic",
+    "azure_openai": "azure",
+}
+
+
+async def directory(session: AsyncSession, provider: str) -> list[dict[str, Any]]:
+    """Every known model of a provider, unchecked: the synced catalogue, else the list kept here."""
+    from evalix.modules.catalog.router import models_for  # catalog imports registry models
+
+    if (cid := CATALOG_PROVIDER.get(provider)) and (rows := await models_for(session, cid)):
+        return rows
+    kept: list[tuple[str, str, int | None]] = (
         [(i, n, None) for i, n in VERTEX_GEMINI]
         if provider == "vertex_ai"
         else BEDROCK_MODELS
         if provider == "bedrock"
         else []
     )
-    return [{"id": i, "label": n, "context_window": c, "source": "directory"} for i, n, c in rows]
+    return [{"id": i, "label": n, "context_window": c, "source": "directory"} for i, n, c in kept]
 
 
 async def _vertex_models(conn: Connection, key: str, http: httpx.AsyncClient) -> list[dict[str, Any]]:
@@ -675,6 +713,37 @@ async def _vertex_checked(
             f"project {project}, and none of the known Gemini models answered in {location} or global"
         )
     return found
+
+
+def _per_m(pricing: dict[str, Any], key: str) -> float | None:
+    try:
+        return round(float(pricing[key]) * 1_000_000, 6) if key in pricing else None
+    except (TypeError, ValueError):
+        return None
+
+
+async def _openrouter_models(key: str, http: httpx.AsyncClient) -> list[dict[str, Any]]:
+    """OpenRouter's live model list, with context and prices (its prices are per token)."""
+    r = await http.get(f"{OPENROUTER_URL}/models", headers={"authorization": f"Bearer {key}"})
+    _raise(r)
+    out = []
+    for m in r.json().get("data", []):
+        mid = m.get("id")
+        outputs = (m.get("architecture") or {}).get("output_modalities") or ["text"]
+        if not isinstance(mid, str) or "text" not in outputs:
+            continue
+        pricing = m.get("pricing") or {}
+        out.append(
+            {
+                "id": mid,
+                "label": m.get("name") or mid,
+                "context_window": m.get("context_length"),
+                "input_price": _per_m(pricing, "prompt"),
+                "output_price": _per_m(pricing, "completion"),
+                "source": "catalogue",
+            }
+        )
+    return sorted(out, key=lambda x: x["id"])
 
 
 async def _bedrock_models(conn: Connection, key: str, http: httpx.AsyncClient) -> list[dict[str, Any]]:
@@ -781,10 +850,14 @@ async def create_integration(session: AsyncSession, body: IntegrationCreate) -> 
             if hosted
             else bedrock.developer_of(model_id)
             if body.provider == "bedrock"
+            else model_id.split("/", 1)[0].lower()[:50]
+            if body.provider == "openrouter" and "/" in model_id
             else p.vendor,
             model_type=ModelType.OPEN_WEIGHT if hosted else ModelType.PROPRIETARY,
             family=(body.family or "").strip() or None,
             context_window=body.context_window,
+            input_price_per_mtok=body.input_price_per_mtok,
+            output_price_per_mtok=body.output_price_per_mtok,
             description=body.description,
             capabilities=known_capabilities(model_id).model_dump(),
             metadata_={"added_via": "ui", "integration": body.provider},

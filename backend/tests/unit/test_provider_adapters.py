@@ -117,7 +117,16 @@ def test_connection_rules() -> None:
 
 def test_catalog_and_hints() -> None:
     ids = [p["id"] for p in catalog()]
-    assert ids == ["gemini", "vertex_ai", "bedrock", "openai", "anthropic", "azure_openai", "self_hosted"]
+    assert ids == [
+        "gemini",
+        "vertex_ai",
+        "bedrock",
+        "openai",
+        "openrouter",
+        "anthropic",
+        "azure_openai",
+        "self_hosted",
+    ]
     assert credentials.hint("sk-1234567890abcd") == "••••abcd"
     assert credentials.hint("short") == "••••"
     assert credentials.is_stored("cred:123") and not credentials.is_stored("GEMINI_API_KEY")
