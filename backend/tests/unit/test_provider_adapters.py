@@ -125,6 +125,13 @@ def test_catalog_and_hints() -> None:
         "openrouter",
         "anthropic",
         "azure_openai",
+        "deepseek",
+        "zai",
+        "tencent",
+        "minimax",
+        "moonshot",
+        "nvidia",
+        "alibaba",
         "self_hosted",
     ]
     assert credentials.hint("sk-1234567890abcd") == "••••abcd"

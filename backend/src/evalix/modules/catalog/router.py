@@ -14,6 +14,7 @@ from evalix.db.session import get_session
 from evalix.modules.catalog import sync
 from evalix.modules.catalog.models import CatalogModel, CatalogProvider
 from evalix.modules.catalog.sources import title_of
+from evalix.modules.registry.providers import HOSTED
 
 router = APIRouter(prefix="/catalog", tags=["catalog"])
 
@@ -26,6 +27,7 @@ ADDABLE = {
     "openai": "openai",
     "anthropic": "anthropic",
     "azure": "azure_openai",
+    **{h.catalog_id: pid for pid, h in HOSTED.items()},
 }
 SORTS = {
     "released": CatalogModel.released,
