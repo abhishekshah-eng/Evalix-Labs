@@ -1941,6 +1941,12 @@ export interface CostEstimateRequest {
   /** USD per 1M tokens. */
   input_price: number;
   output_price: number;
+  cache_read_price?: number | null;
+  /** 0–1: share of input tokens read from cache. */
+  cache_hit_rate?: number;
+  cache_write_price?: number | null;
+  /** 0–1: share of input tokens written to cache. */
+  cache_write_rate?: number;
   average: CostUsage;
   maximum?: CostUsage | null;
   requests: number;
@@ -1949,7 +1955,14 @@ export interface CostEstimateRequest {
 }
 
 export interface CostBreakdown extends CostUsage {
+  cached_input_tokens: number;
+  /** Uncached input. */
   input_cost: number;
+  cached_input_cost: number;
+  cache_write_tokens: number;
+  cache_write_cost: number;
+  /** Negative when cache writes cost more than reads save. */
+  cache_savings: number;
   output_cost: number;
   per_request: number;
   total: number;
@@ -1962,6 +1975,10 @@ export interface CostEstimate {
   requests: number;
   input_price: number;
   output_price: number;
+  cache_read_price: number | null;
+  cache_hit_rate: number;
+  cache_write_price: number | null;
+  cache_write_rate: number;
   provider: string | null;
   model_id: string | null;
 }

@@ -24,6 +24,10 @@ import { fmtContext } from "@/lib/format";
 type Form = {
   input_price: string;
   output_price: string;
+  cache_price: string;
+  hit_rate: string; // percent
+  write_price: string;
+  write_rate: string; // percent
   avg_in: string;
   avg_out: string;
   max_in: string;
@@ -34,6 +38,10 @@ type Form = {
 const EMPTY: Form = {
   input_price: "",
   output_price: "",
+  cache_price: "",
+  hit_rate: "0",
+  write_price: "",
+  write_rate: "0",
   avg_in: "1000",
   avg_out: "500",
   max_in: "",
@@ -68,6 +76,10 @@ export function CostCalculatorPage() {
       ...f,
       input_price: m.prices.input == null ? "" : String(m.prices.input),
       output_price: m.prices.output == null ? "" : String(m.prices.output),
+      cache_price:
+        m.prices.cache_read == null ? "" : String(m.prices.cache_read),
+      write_price:
+        m.prices.cache_write == null ? "" : String(m.prices.cache_write),
     }));
   };
 
@@ -129,6 +141,39 @@ export function CostCalculatorPage() {
                 value={form.output_price}
                 original={model?.prices.output}
                 onChange={(v) => set("output_price", v)}
+              />
+            </div>
+          </Card>
+
+          <Card>
+            <CardHeader
+              title="Prompt caching"
+              subtitle="Input tokens read from the provider's cache, or written to it, are billed at their own prices."
+            />
+            <div className="grid gap-4 p-5 sm:grid-cols-2">
+              <PriceField
+                label="Cache read price"
+                value={form.cache_price}
+                original={model?.prices.cache_read}
+                onChange={(v) => set("cache_price", v)}
+              />
+              <Percent
+                label="Cache hit rate"
+                hint="Share of input tokens read from cache, e.g. a shared system prompt or few-shot examples."
+                value={form.hit_rate}
+                onChange={(v) => set("hit_rate", v)}
+              />
+              <PriceField
+                label="Cache write price"
+                value={form.write_price}
+                original={model?.prices.cache_write}
+                onChange={(v) => set("write_price", v)}
+              />
+              <Percent
+                label="Cache write rate"
+                hint="Share of input tokens written to cache, e.g. the prompt prefix on a cache miss. Hit and write rates add up to at most 100%."
+                value={form.write_rate}
+                onChange={(v) => set("write_rate", v)}
               />
             </div>
           </Card>
@@ -204,7 +249,12 @@ export function CostCalculatorPage() {
                     {fmtTokens(result.requests)} request
                     {result.requests === 1 ? "" : "s"} at{" "}
                     {fmtCost(result.input_price)}/M input and{" "}
-                    {fmtCost(result.output_price)}/M output.
+                    {fmtCost(result.output_price)}/M output
+                    {result.cache_hit_rate > 0 &&
+                      `, ${pct(result.cache_hit_rate)} of input read from cache at ${fmtCost(result.cache_read_price)}/M`}
+                    {result.cache_write_rate > 0 &&
+                      `, ${pct(result.cache_write_rate)} written to cache at ${fmtCost(result.cache_write_price)}/M`}
+                    .
                   </p>
                 </>
               )}
@@ -246,12 +296,35 @@ function toRequest(
       body: null,
       problem: "The maximum tokens can't be lower than the average.",
     };
+  const cachePrice = num(f.cache_price);
+  const hitRate = (num(f.hit_rate) ?? 0) / 100;
+  if (hitRate > 0 && cachePrice === null)
+    return {
+      body: null,
+      problem: "Enter a cache read price to use a cache hit rate.",
+    };
+  const writePrice = num(f.write_price);
+  const writeRate = (num(f.write_rate) ?? 0) / 100;
+  if (writeRate > 0 && writePrice === null)
+    return {
+      body: null,
+      problem: "Enter a cache write price to use a cache write rate.",
+    };
+  if (hitRate + writeRate > 1)
+    return {
+      body: null,
+      problem: "The cache hit and write rates can't add up to more than 100%.",
+    };
   const requests = num(f.requests) ?? 0;
   if (requests < 1) return { body: null, problem: "Enter at least 1 request." };
   return {
     body: {
       input_price: inPrice,
       output_price: outPrice,
+      cache_read_price: cachePrice,
+      cache_hit_rate: hitRate,
+      cache_write_price: writePrice,
+      cache_write_rate: writeRate,
       average,
       maximum,
       requests,
@@ -460,6 +533,54 @@ function Dollar({ children }: { children: ReactNode }) {
   );
 }
 
+const pct = (r: number) => `${+(r * 100).toFixed(1)}%`;
+
+/** A percentage: a slider and a box to type the exact value. */
+function Percent({
+  label,
+  hint,
+  value,
+  onChange,
+}: {
+  label: string;
+  hint: string;
+  value: string;
+  onChange: (v: string) => void;
+}) {
+  const clamp = (v: string) => {
+    const d = v.replace(/[^\d.]/g, "").replace(/(\..*)\./g, "$1");
+    return d !== "" && Number(d) > 100 ? "100" : d;
+  };
+  return (
+    <Field label={label} hint={hint}>
+      <div className="flex h-10 items-center gap-3">
+        <input
+          type="range"
+          min={0}
+          max={100}
+          step={1}
+          value={Number(value) || 0}
+          onChange={(e) => onChange(e.target.value)}
+          aria-label={label}
+          className="min-w-0 flex-1 accent-brand-600"
+        />
+        <div className="relative w-20 shrink-0">
+          <input
+            className={clsx(inputClass, "w-full pr-7 tabular-nums")}
+            inputMode="decimal"
+            value={value}
+            onChange={(e) => onChange(clamp(e.target.value))}
+            aria-label={`${label}, percent`}
+          />
+          <span className="pointer-events-none absolute inset-y-0 right-3 flex items-center text-sm text-stone-400">
+            %
+          </span>
+        </div>
+      </div>
+    </Field>
+  );
+}
+
 function TokenField({
   label,
   value,
@@ -506,16 +627,52 @@ function Breakdown({
       </div>
       <dl className="mt-2 space-y-1 text-xs text-stone-600">
         <Row label="Per request" value={fmtCost(cost.per_request)} />
-        <Row
-          label={`Input (${fmtTokens(cost.input_tokens)} tokens/request)`}
-          value={fmtCost(cost.input_cost)}
-        />
+        {cost.cached_input_tokens > 0 || cost.cache_write_tokens > 0 ? (
+          <>
+            <Row
+              label={`Input, uncached (${fmtTokens(Math.round(cost.input_tokens - cost.cached_input_tokens - cost.cache_write_tokens))} tokens/request)`}
+              value={fmtCost(cost.input_cost)}
+            />
+            <Row
+              label={`Cache reads (${fmtTokens(Math.round(cost.cached_input_tokens))} tokens/request)`}
+              value={fmtCost(cost.cached_input_cost)}
+            />
+            {cost.cache_write_tokens > 0 && (
+              <Row
+                label={`Cache writes (${fmtTokens(Math.round(cost.cache_write_tokens))} tokens/request)`}
+                value={fmtCost(cost.cache_write_cost)}
+              />
+            )}
+          </>
+        ) : (
+          <Row
+            label={`Input (${fmtTokens(cost.input_tokens)} tokens/request)`}
+            value={fmtCost(cost.input_cost)}
+          />
+        )}
         <Row
           label={`Output (${fmtTokens(cost.output_tokens)} tokens/request)`}
           value={fmtCost(cost.output_cost)}
         />
         <Row label="Total tokens" value={fmtTokens(cost.total_tokens)} />
       </dl>
+      {Math.abs(cost.cache_savings) > 1e-12 && (
+        <div
+          className={clsx(
+            "mt-2 flex justify-between gap-3 border-t border-line pt-2 text-xs font-medium",
+            cost.cache_savings > 0 ? "text-emerald-700" : "text-amber-700",
+          )}
+        >
+          <span>
+            {cost.cache_savings > 0
+              ? "Saved by caching"
+              : "Extra cost from cache writes"}
+          </span>
+          <span className="tabular-nums">
+            {fmtCost(Math.abs(cost.cache_savings))}
+          </span>
+        </div>
+      )}
     </div>
   );
 }
