@@ -19,7 +19,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from evalix.core.config import get_settings
 from evalix.core.errors import ConflictError, ValidationError
-from evalix.modules.inference.adapters import ADAPTERS
+from evalix.modules.inference.adapters import ADAPTERS, bedrock
 from evalix.modules.inference.adapters.anthropic import API_VERSION as ANTHROPIC_VERSION
 from evalix.modules.inference.adapters.anthropic import DEFAULT_BASE_URL as ANTHROPIC_URL
 from evalix.modules.inference.adapters.openai_compatible import AZURE_DEFAULT_API_VERSION
@@ -35,7 +35,7 @@ from evalix.modules.registry import credentials, self_hosted
 from evalix.modules.registry.capabilities import known_capabilities
 from evalix.modules.registry.models import Deployment, Model, ModelType, Pathway
 
-ProviderId = Literal["gemini", "vertex_ai", "openai", "anthropic", "azure_openai", "self_hosted"]
+ProviderId = Literal["gemini", "vertex_ai", "bedrock", "openai", "anthropic", "azure_openai", "self_hosted"]
 OPENAI_URL = "https://api.openai.com/v1"
 TEST_PROMPT = "Reply with the single word: OK"
 
@@ -107,6 +107,37 @@ PROVIDERS: dict[str, Provider] = {
                     default=DEFAULT_LOCATION,
                 ),
                 FieldSpec("model_id", "Model", "select", True, "gemini-2.5-flash"),
+            ],
+        ),
+        Provider(
+            "bedrock",
+            "AWS Bedrock",
+            "amazon",
+            "bedrock",
+            "Claude, Llama, Mistral, Nova, DeepSeek and other models in your AWS account.",
+            "https://docs.aws.amazon.com/bedrock/latest/userguide/conversation-inference.html",
+            "https://console.aws.amazon.com/iam/home#/security_credentials",
+            True,
+            [
+                FieldSpec("access_key_id", "Access key ID", required=True, placeholder="AKIA…"),
+                FieldSpec("secret_access_key", "Secret access key", "secret", True, "wJalr…"),
+                FieldSpec(
+                    "session_token",
+                    "Session token",
+                    "secret",
+                    placeholder="optional",
+                    help="Only for temporary credentials.",
+                ),
+                FieldSpec(
+                    "location",
+                    "Region",
+                    placeholder=bedrock.DEFAULT_REGION,
+                    help="Where the model runs, e.g. us-east-1, us-west-2 or eu-central-1.",
+                    default=bedrock.DEFAULT_REGION,
+                ),
+                FieldSpec(
+                    "model_id", "Model", "select", True, "us.anthropic.claude-sonnet-4-5-20250929-v1:0"
+                ),
             ],
         ),
         Provider(
@@ -251,6 +282,10 @@ class Connection(BaseModel):
     refresh_token: SecretStr | None = None
     project_id: str | None = Field(None, max_length=100, pattern=r"^[a-z][a-z0-9\-]{3,61}[a-z0-9]$")
     location: str | None = Field(None, max_length=40, pattern=r"^[a-z0-9\-]+$")
+    # AWS Bedrock (access key pair, optional session token; region in ``location``)
+    access_key_id: str | None = Field(None, max_length=128, pattern=r"^[A-Z0-9]{16,128}$")
+    secret_access_key: SecretStr | None = None
+    session_token: SecretStr | None = None
     # Self-hosted: what the server runs on (shown and recorded, not used to connect)
     engine: str | None = Field(None, max_length=40)
     gpu: str | None = Field(None, max_length=100)
@@ -263,6 +298,7 @@ class Connection(BaseModel):
         "organization",
         "credential_env",
         "client_id",
+        "access_key_id",
         "project_id",
         "location",
         "engine",
@@ -309,6 +345,19 @@ class Connection(BaseModel):
                     "enter the " + (" and ".join(missing) if len(missing) < 3 else ", ".join(missing))
                 )
             return json.dumps({"type": "authorized_user", **parts})
+        if self.provider == "bedrock":
+            aws = {
+                "access_key_id": (self.access_key_id or "").strip(),
+                "secret_access_key": self.secret_access_key.get_secret_value().strip()
+                if self.secret_access_key
+                else "",
+            }
+            if not any(aws.values()):
+                return None
+            if not all(aws.values()):
+                raise ValidationError("enter both the access key ID and the secret access key")
+            token = self.session_token.get_secret_value().strip() if self.session_token else ""
+            return json.dumps({"type": "aws", **aws, **({"session_token": token} if token else {})})
         if self.api_key and self.api_key.get_secret_value().strip():
             return self.api_key.get_secret_value().strip()
         return None
@@ -332,6 +381,8 @@ class Connection(BaseModel):
                 if self.credential_env and not self.typed_secret()
                 else "enter the client ID, client secret and refresh token"
                 if self.provider == "vertex_ai"
+                else "enter the access key ID and secret access key"
+                if self.provider == "bedrock"
                 else "enter an API key"
             )
         return key
@@ -343,6 +394,8 @@ class Connection(BaseModel):
         if self.provider == "vertex_ai":
             out["project_id"] = self.project_id
             out["location"] = self.location or DEFAULT_LOCATION
+        if self.provider == "bedrock":
+            out["location"] = self.location or bedrock.DEFAULT_REGION
         if self.provider == "openai":
             out["max_tokens_param"] = "max_completion_tokens"
             if self.organization:
@@ -472,6 +525,8 @@ async def list_models(conn: Connection) -> list[dict[str, Any]]:
                 ]
             if conn.provider == "vertex_ai":
                 return await _vertex_models(conn, key, http)
+            if conn.provider == "bedrock":
+                return await _bedrock_models(conn, key, http)
             if conn.provider == "self_hosted":
                 return await self_hosted.list_models(http, conn.endpoint() or "", key or None)
             if conn.provider == "openai":
@@ -591,6 +646,48 @@ async def _vertex_checked(
     return found
 
 
+async def _bedrock_models(conn: Connection, key: str, http: httpx.AsyncClient) -> list[dict[str, Any]]:
+    """Text models the account can call in the region: on-demand models, then inference profiles
+    (newer models are often reachable only through a profile such as ``us.anthropic.…``)."""
+    try:
+        creds = bedrock.parse_credentials(key)
+    except InferenceError as exc:
+        raise ValidationError(exc.message) from exc
+    region = conn.location or bedrock.DEFAULT_REGION
+    base = f"https://bedrock.{region}.amazonaws.com"
+
+    async def get(path: str) -> dict[str, Any]:
+        url = f"{base}{path}"
+        r = await http.get(url, headers=bedrock.signed_headers(creds, "bedrock", region, "GET", url, None))
+        _raise(r)
+        return r.json()
+
+    found: dict[str, dict[str, Any]] = {}
+    models = await get("/foundation-models?byOutputModality=TEXT")
+    for m in models.get("modelSummaries", []):
+        mid = m.get("modelId", "")
+        status = (m.get("modelLifecycle") or {}).get("status", "ACTIVE")
+        if (
+            status != "ACTIVE"
+            or "ON_DEMAND" not in (m.get("inferenceTypesSupported") or [])
+            or "embed" in mid
+            or "TEXT" not in (m.get("inputModalities") or [])
+        ):
+            continue
+        found[mid] = {"id": mid, "label": f"{m.get('providerName', '')} {m.get('modelName', mid)}".strip()}
+    token: str | None = None
+    for _ in range(10):
+        page = await get("/inference-profiles?maxResults=1000" + (f"&nextToken={token}" if token else ""))
+        for p in page.get("inferenceProfileSummaries", []):
+            pid = p.get("inferenceProfileId", "")
+            if p.get("status") == "ACTIVE" and pid and "embed" not in pid:
+                found[pid] = {"id": pid, "label": p.get("inferenceProfileName") or pid}
+        token = page.get("nextToken")
+        if not token:
+            break
+    return sorted(found.values(), key=lambda m: m["id"])
+
+
 def _raise(r: httpx.Response) -> None:
     if r.status_code == 200:
         return
@@ -648,7 +745,11 @@ async def create_integration(session: AsyncSession, body: IntegrationCreate) -> 
         model = Model(
             slug=slug,
             display_name=body.display_name.strip(),
-            provider=self_hosted.developer_of(model_id) if hosted else p.vendor,
+            provider=self_hosted.developer_of(model_id)
+            if hosted
+            else bedrock.developer_of(model_id)
+            if body.provider == "bedrock"
+            else p.vendor,
             model_type=ModelType.OPEN_WEIGHT if hosted else ModelType.PROPRIETARY,
             family=(body.family or "").strip() or None,
             context_window=body.context_window,
