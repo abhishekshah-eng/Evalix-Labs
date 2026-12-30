@@ -8,9 +8,9 @@ import clsx from "clsx";
 import {
   ArrowDown,
   ArrowUp,
-  Calculator,
   Check,
   ChevronRight,
+  CircleDollarSign,
   Copy,
   ExternalLink,
   Plus,
@@ -293,7 +293,7 @@ export function CatalogPage() {
         actions={
           <>
             <Link to="/cost" className={buttonClass("secondary")}>
-              <Calculator className="h-4 w-4" /> Cost calculator
+              <CircleDollarSign className="h-4 w-4" /> Cost calculator
             </Link>
             <Link to="/models/new" className={buttonClass("secondary")}>
               <Plus className="h-4 w-4" /> Add model
