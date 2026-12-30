@@ -51,4 +51,7 @@ class CatalogModel(UUIDPrimaryKey, Base):
     deprecated: Mapped[bool] = mapped_column(Boolean, default=False)
     deprecation_date: Mapped[date | None] = mapped_column(Date)
     sources: Mapped[list[str]] = mapped_column(JSONB, default=list)  # models.dev, litellm
+    lab: Mapped[str | None] = mapped_column(String(100), index=True)
+    canonical_id: Mapped[str | None] = mapped_column(String(300), index=True)
+    knowledge: Mapped[str | None] = mapped_column(String(20))
     first_seen_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))

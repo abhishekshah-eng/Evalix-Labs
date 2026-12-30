@@ -124,6 +124,13 @@ class Entry:
     deprecated: bool = False
     deprecation_date: date | None = None
     sources: set[str] = field(default_factory=set)
+    # models.dev's canonical id, e.g. "anthropic/claude-opus-5-6": one model across providers; prefix = lab
+    canonical_id: str | None = None
+    knowledge: str | None = None  # training cut-off, "2026-10"
+
+    @property
+    def lab(self) -> str | None:
+        return self.canonical_id.split("/", 1)[0] if self.canonical_id and "/" in self.canonical_id else None
 
     def region_groups(self) -> list[str]:
         return sorted({g for r in self.regions if (g := region_group(r))})
@@ -183,11 +190,20 @@ def from_models_dev(data: dict[str, Any]) -> tuple[dict[tuple[str, str], Entry],
                 prices={k: v for k, raw in cost.items() if (v := _num(raw)) is not None},
                 features={
                     k: m[k]
-                    for k in ("reasoning", "tool_call", "open_weights", "structured_output", "attachment")
+                    for k in (
+                        "reasoning",
+                        "tool_call",
+                        "open_weights",
+                        "structured_output",
+                        "temperature",
+                        "attachment",
+                    )
                     if isinstance(m.get(k), bool)
                 },
                 deprecated=m.get("status") == "deprecated",
                 sources={"models.dev"},
+                canonical_id=c if isinstance(c := m.get("canonical_model_id"), str) and "/" in c else None,
+                knowledge=k if isinstance(k := m.get("knowledge"), str) else None,
             )
             if (scope := _profile_scope(e.model_id)) and pid == "amazon-bedrock":
                 e.regions.add(scope)
@@ -322,6 +338,8 @@ def _fill(into: Entry, other: Entry, prefer_names: bool = False) -> None:
     into.deprecated = into.deprecated or other.deprecated
     into.deprecation_date = into.deprecation_date or other.deprecation_date
     into.sources |= other.sources
+    into.canonical_id = into.canonical_id or other.canonical_id
+    into.knowledge = into.knowledge or other.knowledge
 
 
 def merge(
@@ -338,11 +356,11 @@ def merge(
             _fill(out[key], e)
         else:
             out[key] = e
-            providers.setdefault(e.provider, {"name": _title(e.provider), "doc": None})
+            providers.setdefault(e.provider, {"name": title_of(e.provider), "doc": None})
     return list(out.values()), providers
 
 
-def _title(pid: str) -> str:
+def title_of(pid: str) -> str:
     return " ".join(w.upper() if len(w) <= 3 else w.capitalize() for w in re.split(r"[-_]", pid))
 
 

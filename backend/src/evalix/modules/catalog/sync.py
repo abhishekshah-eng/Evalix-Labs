@@ -160,6 +160,9 @@ async def _write(entries: list[sources.Entry], providers: dict[str, dict[str, An
                 "deprecated": e.deprecated,
                 "deprecation_date": e.deprecation_date,
                 "sources": sorted(e.sources),
+                "lab": e.lab and e.lab[:100],
+                "canonical_id": e.canonical_id and e.canonical_id[:300],
+                "knowledge": e.knowledge and e.knowledge[:20],
                 # on the first sync nothing is "new"; afterwards a model is new from when it appears
                 "first_seen_at": seen.get((e.provider, e.model_id))
                 or (datetime(2000, 1, 1, tzinfo=UTC) if first_sync else now),

@@ -16,6 +16,24 @@ MODELS_DEV = {
                 "modalities": {"input": ["text", "image"], "output": ["text"]},
                 "limit": {"context": 200000, "output": 64000},
                 "cost": {"input": 3, "output": 15},
+                "canonical_model_id": "anthropic/claude-x",
+                "temperature": False,
+                "structured_output": True,
+                "knowledge": "2026-03",
+            }
+        },
+    },
+    "anthropic": {
+        "name": "Anthropic",
+        "models": {
+            "claude-x": {
+                "id": "claude-x",
+                "name": "Claude X",
+                "modalities": {"input": ["text"], "output": ["text"]},
+                "limit": {"context": 200000, "output": 64000},
+                "cost": {"input": 2.5, "output": 15},
+                "canonical_model_id": "anthropic/claude-x",
+                "tool_call": True,
             }
         },
     },
@@ -119,3 +137,12 @@ def test_ids_differing_only_in_case_are_one_model() -> None:
     }
     entries, _ = merge(md, ll)
     assert [(e.model_id, e.prices.get("input")) for e in entries] == [("Codestral-2501", 0.3)]
+
+
+def test_lab_canonical_id_and_flags_come_from_models_dev() -> None:
+    by, _ = _by_key()
+    claude = by[("amazon-bedrock", "us.anthropic.claude-x-v1:0")]
+    assert claude.canonical_id == "anthropic/claude-x" and claude.lab == "anthropic"
+    assert claude.knowledge == "2026-03"
+    assert claude.features["temperature"] is False and claude.features["structured_output"] is True
+    assert by[("amazon-bedrock", "meta.llama-z-v1:0")].lab is None  # LiteLLM only: no lab is guessed
