@@ -16,6 +16,7 @@ from evalix.modules.cost.schemas import (
 )
 
 PER = Decimal(1_000_000)
+MONTH_DAYS = Decimal(365) / 12
 
 
 def cache_writes(c: Caching, requests: int, duration: Decimal | None) -> int:
@@ -60,6 +61,8 @@ def cost(usage: Usage, req: EstimateRequest) -> Cost:
         total_tokens=(usage.input_tokens + usage.output_tokens) * n,
         per_hour=float(total / hours) if hours else None,
         per_day=float(total / hours * 24) if hours else None,
+        per_month=float(total / hours * 24 * MONTH_DAYS) if hours else None,
+        per_year=float(total / hours * 24 * 365) if hours else None,
     )
 
 

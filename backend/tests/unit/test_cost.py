@@ -87,6 +87,14 @@ def test_hourly_and_daily_cost_from_the_duration() -> None:
     assert estimate(_req()).estimate.per_hour is None
 
 
+def test_monthly_and_yearly_projection() -> None:
+    # 1000 requests a day at $13.50
+    e = estimate(_req(requests=1000, duration_minutes=1440)).estimate
+    assert e.per_day == pytest.approx(13.5)
+    assert e.per_month == pytest.approx(13.5 * 365 / 12)
+    assert e.per_year == pytest.approx(13.5 * 365)
+
+
 def test_ttl_needs_a_duration() -> None:
     with pytest.raises(ValidationError, match="run duration"):
         _req(caching={**CACHE, "ttl_minutes": 5})

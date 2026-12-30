@@ -72,6 +72,8 @@ class Cost(BaseModel):
     total_tokens: int
     per_hour: float | None  # at the same pace, when the duration is known
     per_day: float | None
+    per_month: float | None  # an average month, 365 / 12 days
+    per_year: float | None
 
 
 class EstimateResponse(BaseModel):
