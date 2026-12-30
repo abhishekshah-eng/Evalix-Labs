@@ -4,7 +4,16 @@ from __future__ import annotations
 
 from decimal import ROUND_CEILING, Decimal
 
-from evalix.modules.cost.schemas import Caching, Cost, EstimateRequest, EstimateResponse, Usage
+from evalix.modules.cost.schemas import (
+    Caching,
+    CompareRequest,
+    CompareResponse,
+    CompareRow,
+    Cost,
+    EstimateRequest,
+    EstimateResponse,
+    Usage,
+)
 
 PER = Decimal(1_000_000)
 
@@ -65,4 +74,54 @@ def estimate(req: EstimateRequest) -> EstimateResponse:
         caching=req.caching,
         provider=req.provider,
         model_id=req.model_id,
+    )
+
+
+def compare(req: CompareRequest) -> CompareResponse:
+    """The same usage priced for each model; a model without a cache read price is billed in full."""
+    rows = []
+    for m in req.models:
+        s = req.caching
+        cached = bool(s and m.cache_read_price is not None)
+        caching = (
+            Caching(
+                read_price=m.cache_read_price,
+                write_price=m.cache_write_price,
+                prefix_share=s.prefix_share,
+                ttl_minutes=s.ttl_minutes,
+                refresh_on_hit=s.refresh_on_hit,
+            )
+            if s and cached
+            else None
+        )
+        one = EstimateRequest(
+            input_price=m.input_price,
+            output_price=m.output_price,
+            average=req.average,
+            maximum=req.maximum,
+            requests=req.requests,
+            duration_minutes=req.duration_minutes,
+            caching=caching,
+        )
+        rows.append(
+            CompareRow(
+                key=m.key,
+                name=m.name,
+                provider=m.provider,
+                model_id=m.model_id,
+                input_price=float(m.input_price),
+                output_price=float(m.output_price),
+                cache_read_price=None if m.cache_read_price is None else float(m.cache_read_price),
+                cache_write_price=None if m.cache_write_price is None else float(m.cache_write_price),
+                cached=cached,
+                estimate=cost(one.average, one),
+                worst_case=cost(one.maximum, one) if one.maximum else None,
+            )
+        )
+    rows.sort(key=lambda r: r.estimate.total)
+    return CompareResponse(
+        rows=rows,
+        cheapest=rows[0].key,
+        requests=req.requests,
+        duration_minutes=float(req.duration_minutes) if req.duration_minutes else None,
     )

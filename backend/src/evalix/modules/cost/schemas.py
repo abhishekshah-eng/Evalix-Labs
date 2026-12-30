@@ -84,3 +84,62 @@ class EstimateResponse(BaseModel):
     caching: Caching | None
     provider: str | None
     model_id: str | None
+
+
+# ---- comparing several models on the same usage ----------------------------------------------------
+MAX_COMPARE = 10
+
+
+class CacheSettings(BaseModel):
+    """Caching shared by every model in a comparison; each model brings its own cache prices."""
+
+    prefix_share: Decimal = Field(ge=0, le=1)
+    ttl_minutes: Decimal | None = Field(None, gt=0, le=MAX_MINUTES)
+    refresh_on_hit: bool = True
+
+
+class ModelPrices(BaseModel):
+    key: str = Field(min_length=1, max_length=400)  # the caller's id for this row, echoed back
+    name: str | None = Field(None, max_length=300)
+    provider: str | None = Field(None, max_length=100)
+    model_id: str | None = Field(None, max_length=300)
+    input_price: Price = Field(ge=0, le=MAX_PRICE)
+    output_price: Price = Field(ge=0, le=MAX_PRICE)
+    cache_read_price: Price | None = Field(None, ge=0, le=MAX_PRICE)
+    cache_write_price: Price | None = Field(None, ge=0, le=MAX_PRICE)
+
+
+class CompareRequest(BaseModel):
+    models: list[ModelPrices] = Field(min_length=1, max_length=MAX_COMPARE)
+    average: Usage
+    maximum: Usage | None = None
+    requests: int = Field(1, ge=1, le=MAX_REQUESTS)
+    duration_minutes: Decimal | None = Field(None, gt=0, le=MAX_MINUTES)
+    caching: CacheSettings | None = None
+
+    @model_validator(mode="after")
+    def _check(self) -> CompareRequest:
+        if len({m.key for m in self.models}) != len(self.models):
+            raise ValueError("each model needs its own key")
+        return self
+
+
+class CompareRow(BaseModel):
+    key: str
+    name: str | None
+    provider: str | None
+    model_id: str | None
+    input_price: float
+    output_price: float
+    cache_read_price: float | None
+    cache_write_price: float | None
+    cached: bool  # False when caching is on but the model has no cache read price
+    estimate: Cost
+    worst_case: Cost | None
+
+
+class CompareResponse(BaseModel):
+    rows: list[CompareRow]  # cheapest estimate first
+    cheapest: str  # key of the cheapest row
+    requests: int
+    duration_minutes: float | None

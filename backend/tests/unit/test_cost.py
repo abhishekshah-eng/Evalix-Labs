@@ -4,8 +4,8 @@ import pytest
 from fastapi.testclient import TestClient
 from pydantic import ValidationError
 
-from evalix.modules.cost.schemas import EstimateRequest
-from evalix.modules.cost.service import estimate
+from evalix.modules.cost.schemas import CompareRequest, EstimateRequest
+from evalix.modules.cost.service import compare, estimate
 
 
 def _req(**kw) -> EstimateRequest:
@@ -133,3 +133,34 @@ def test_endpoint() -> None:
         assert TestClient(app).post("/api/v1/cost/estimate", json={**body, "requests": 0}).status_code == 422
     finally:
         app.dependency_overrides.clear()
+
+
+def _cmp(models: list[dict], **kw) -> CompareRequest:
+    base = {"average": {"input_tokens": 1000, "output_tokens": 500}, "requests": 1000}
+    return CompareRequest(models=models, **{**base, **kw})
+
+
+A = {"key": "a", "input_price": "8", "output_price": "40"}
+B = {"key": "b", "input_price": "3", "output_price": "15", "cache_read_price": "0.3"}
+
+
+def test_compare_sorts_cheapest_first_and_matches_single_estimates() -> None:
+    r = compare(_cmp([A, B]))
+    assert [row.key for row in r.rows] == ["b", "a"] and r.cheapest == "b"
+    usage = {"average": {"input_tokens": 1000, "output_tokens": 500}, "requests": 1000}
+    single = estimate(EstimateRequest(input_price=8, output_price=40, **usage))
+    assert r.rows[1].estimate.total == pytest.approx(single.estimate.total)
+
+
+def test_compare_caching_uses_each_models_own_cache_price() -> None:
+    r = compare(_cmp([A, B], caching={"prefix_share": "0.5"}))
+    rows = {row.key: row for row in r.rows}
+    assert rows["b"].cached and rows["b"].estimate.cache_read_cost == pytest.approx(500 * 0.3e-6 * 1000)
+    assert not rows["a"].cached and rows["a"].estimate.cache_read_cost == 0  # no cache price: billed in full
+
+
+def test_compare_needs_unique_keys_and_at_most_ten_models() -> None:
+    with pytest.raises(ValidationError, match="own key"):
+        _cmp([A, A])
+    with pytest.raises(ValidationError):
+        _cmp([{**A, "key": str(i)} for i in range(11)])
