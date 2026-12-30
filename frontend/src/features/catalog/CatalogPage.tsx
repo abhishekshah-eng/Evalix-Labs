@@ -112,6 +112,9 @@ const ASC_FIRST: Sort[] = [
   "cache_write",
 ];
 
+/** A per-token price as "$0.30/M" (USD per 1M tokens). */
+const perM = (v: number | undefined) =>
+  v === undefined ? "—" : `${fmtUsd(v)}/M`;
 const toggleIn = <T,>(list: T[], v: T) =>
   list.includes(v) ? list.filter((x) => x !== v) : [...list, v];
 const isGroup = (r: Row): r is CatalogGroup => "providers" in r;
@@ -143,6 +146,15 @@ export function CatalogPage() {
   const [offset, setOffset] = useState(0);
   const [open, setOpen] = useState<string | null>(null);
   const search = useDebounced(q);
+  // an expanded row's panel is as wide as the visible table, so it stays in view while the table scrolls sideways
+  const [scroller, setScroller] = useState<HTMLDivElement | null>(null);
+  const [viewWidth, setViewWidth] = useState(0);
+  useEffect(() => {
+    if (!scroller) return;
+    const ro = new ResizeObserver(() => setViewWidth(scroller.clientWidth));
+    ro.observe(scroller);
+    return () => ro.disconnect();
+  }, [scroller]);
 
   const query = {
     q: search,
@@ -455,6 +467,7 @@ export function CatalogPage() {
             </p>
           ) : (
             <div
+              ref={setScroller}
               className={clsx(
                 "overflow-x-auto",
                 page.isPlaceholderData && "opacity-60",
@@ -562,7 +575,12 @@ export function CatalogPage() {
                         {expanded && (
                           <tr className="bg-stone-50 hover:bg-stone-50">
                             <td colSpan={16} className="whitespace-normal py-4">
-                              <div className="sticky left-5 max-w-[calc(100vw-26rem)]">
+                              <div
+                                className="sticky left-5"
+                                style={{
+                                  width: viewWidth ? viewWidth - 40 : undefined,
+                                }}
+                              >
                                 {isGroup(r) ? (
                                   <Listings group={r} providers={byId} />
                                 ) : (
@@ -763,7 +781,7 @@ function Flag({
 function PriceTd({ v }: { v: number | undefined }) {
   return (
     <td className="whitespace-nowrap text-right text-sm tabular-nums text-stone-700">
-      {v === undefined ? "—" : fmtUsd(v)}
+      {perM(v)}
     </td>
   );
 }
@@ -811,7 +829,7 @@ function Listings({
               <span className="w-36 text-right tabular-nums text-stone-700">
                 {m.prices.input === undefined
                   ? "—"
-                  : `${fmtUsd(m.prices.input)} / ${fmtUsd(m.prices.output)}`}
+                  : `${perM(m.prices.input)} · ${perM(m.prices.output)}`}
               </span>
               <span className="w-32 truncate text-xs text-stone-500">
                 {m.region_groups.join(", ")}
@@ -891,7 +909,7 @@ function Details({
                 <span className="text-stone-500">
                   {PRICE_LABELS[k] ?? k.replace(/_/g, " ")}
                 </span>{" "}
-                {fmtUsd(v, 2)}
+                {k.startsWith("per_") ? fmtUsd(v, 2) : perM(v)}
               </span>
             ))}
           </span>
