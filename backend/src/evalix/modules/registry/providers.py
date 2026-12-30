@@ -509,22 +509,25 @@ async def list_models(conn: Connection) -> list[dict[str, Any]]:
 
 
 # Checked one by one when Google's model catalogue is closed to the account (it needs a quota
-# project the caller may not be allowed to use). Keep up to date as Google ships models.
+# project the caller may not be allowed to use). Chat models from Google's model list (Dec 2026):
+# https://docs.cloud.google.com/vertex-ai/generative-ai/docs/learn/model-versions
 VERTEX_GEMINI = [
-    ("gemini-3.5-pro-preview", "Gemini 3.5 Pro (preview)"),
-    ("gemini-3.5-flash-preview", "Gemini 3.5 Flash (preview)"),
+    ("gemini-helium", "Gemini Helium"),
+    ("gemini-4-neon", "Gemini Neon"),
+    ("gemini-4-hydrogen", "Gemini Hydrogen"),
+    ("gemini-4-carbon", "Gemini Carbon"),
+    ("gemini-4-argon", "Gemini Argon"),
+    ("gemini-3.8-flash", "Gemini 3.8 Flash"),
+    ("gemini-3.7-flash", "Gemini 3.7 Flash"),
+    ("gemini-3.6-flash", "Gemini 3.6 Flash"),
+    ("gemini-3.5-flash", "Gemini 3.5 Flash"),
+    ("gemini-3.5-flash-lite", "Gemini 3.5 Flash-Lite"),
+    ("gemini-3.1-flash-lite", "Gemini 3.1 Flash-Lite"),
     ("gemini-3.1-pro-preview", "Gemini 3.1 Pro (preview)"),
-    ("gemini-3.1-flash-preview", "Gemini 3.1 Flash (preview)"),
-    ("gemini-3.1-flash-lite-preview", "Gemini 3.1 Flash-Lite (preview)"),
-    ("gemini-3-pro", "Gemini 3 Pro"),
-    ("gemini-3-pro-preview", "Gemini 3 Pro (preview)"),
-    ("gemini-3-flash", "Gemini 3 Flash"),
     ("gemini-3-flash-preview", "Gemini 3 Flash (preview)"),
     ("gemini-2.5-pro", "Gemini 2.5 Pro"),
     ("gemini-2.5-flash", "Gemini 2.5 Flash"),
     ("gemini-2.5-flash-lite", "Gemini 2.5 Flash-Lite"),
-    ("gemini-2.0-flash-001", "Gemini 2.0 Flash"),
-    ("gemini-2.0-flash-lite-001", "Gemini 2.0 Flash-Lite"),
 ]
 
 
