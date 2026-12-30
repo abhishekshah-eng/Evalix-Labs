@@ -9,28 +9,36 @@ from evalix.modules.cost.schemas import Cost, EstimateRequest, EstimateResponse,
 PER = Decimal(1_000_000)
 
 
-def cost(usage: Usage, input_price: Decimal, output_price: Decimal, requests: int) -> Cost:
-    i = usage.input_tokens * input_price / PER
-    o = usage.output_tokens * output_price / PER
+def cost(usage: Usage, req: EstimateRequest) -> Cost:
+    n = req.requests
+    cached = usage.input_tokens * req.cache_hit_rate
+    full = usage.input_tokens * req.input_price / PER
+    i = (usage.input_tokens - cached) * req.input_price / PER
+    c = cached * (req.cache_read_price or 0) / PER
+    o = usage.output_tokens * req.output_price / PER
     return Cost(
         input_tokens=usage.input_tokens,
         output_tokens=usage.output_tokens,
-        input_cost=float(i * requests),
-        output_cost=float(o * requests),
-        per_request=float(i + o),
-        total=float((i + o) * requests),
-        total_tokens=(usage.input_tokens + usage.output_tokens) * requests,
+        cached_input_tokens=float(cached),
+        input_cost=float(i * n),
+        cached_input_cost=float(c * n),
+        output_cost=float(o * n),
+        cache_savings=float((full - i - c) * n),
+        per_request=float(i + c + o),
+        total=float((i + c + o) * n),
+        total_tokens=(usage.input_tokens + usage.output_tokens) * n,
     )
 
 
 def estimate(req: EstimateRequest) -> EstimateResponse:
-    args = (req.input_price, req.output_price, req.requests)
     return EstimateResponse(
-        estimate=cost(req.average, *args),
-        worst_case=cost(req.maximum, *args) if req.maximum else None,
+        estimate=cost(req.average, req),
+        worst_case=cost(req.maximum, req) if req.maximum else None,
         requests=req.requests,
         input_price=float(req.input_price),
         output_price=float(req.output_price),
+        cache_read_price=None if req.cache_read_price is None else float(req.cache_read_price),
+        cache_hit_rate=float(req.cache_hit_rate),
         provider=req.provider,
         model_id=req.model_id,
     )

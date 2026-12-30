@@ -40,6 +40,32 @@ def test_zero_tokens_cost_nothing() -> None:
     assert estimate(_req(average={})).estimate.total == 0
 
 
+def test_cache_hits_are_billed_at_the_cached_price() -> None:
+    # 2000 input tokens, 60% cached at $0.30/M, the rest at $3/M
+    r = estimate(_req(cache_read_price="0.3", cache_hit_rate="0.6", requests=100))
+    e = r.estimate
+    assert e.cached_input_tokens == pytest.approx(1200)
+    assert e.input_cost == pytest.approx(800 * 3e-6 * 100)
+    assert e.cached_input_cost == pytest.approx(1200 * 0.3e-6 * 100)
+    assert e.cache_savings == pytest.approx(1200 * 2.7e-6 * 100)
+    assert e.total == pytest.approx(e.input_cost + e.cached_input_cost + e.output_cost)
+
+
+def test_no_cache_means_no_savings() -> None:
+    e = estimate(_req(cache_read_price="0.3")).estimate
+    assert e.cached_input_cost == 0 and e.cache_savings == 0
+
+
+def test_hit_rate_needs_a_cached_price() -> None:
+    with pytest.raises(ValidationError, match="cached input price"):
+        _req(cache_hit_rate="0.5")
+
+
+def test_hit_rate_above_one_is_refused() -> None:
+    with pytest.raises(ValidationError):
+        _req(cache_read_price="0.3", cache_hit_rate="1.5")
+
+
 def test_maximum_below_average_is_refused() -> None:
     with pytest.raises(ValidationError, match="lower than the average"):
         _req(maximum={"input_tokens": 100, "output_tokens": 500})

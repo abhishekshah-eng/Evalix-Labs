@@ -22,6 +22,8 @@ class Usage(BaseModel):
 class EstimateRequest(BaseModel):
     input_price: Price = Field(ge=0, le=MAX_PRICE, description="USD per 1M input tokens")
     output_price: Price = Field(ge=0, le=MAX_PRICE, description="USD per 1M output tokens")
+    cache_read_price: Price | None = Field(None, ge=0, le=MAX_PRICE, description="USD per 1M cached tokens")
+    cache_hit_rate: Decimal = Field(Decimal(0), ge=0, le=1, description="Share of input from cache")
     average: Usage
     maximum: Usage | None = None
     requests: int = Field(1, ge=1, le=MAX_REQUESTS)
@@ -34,14 +36,19 @@ class EstimateRequest(BaseModel):
         m = self.maximum
         if m and (m.input_tokens < self.average.input_tokens or m.output_tokens < self.average.output_tokens):
             raise ValueError("maximum tokens can't be lower than the average")
+        if self.cache_hit_rate > 0 and self.cache_read_price is None:
+            raise ValueError("a cache hit rate needs a cached input price")
         return self
 
 
 class Cost(BaseModel):
     input_tokens: int
     output_tokens: int
-    input_cost: float
+    cached_input_tokens: float  # per request, at the cache hit rate
+    input_cost: float  # uncached input
+    cached_input_cost: float
     output_cost: float
+    cache_savings: float  # versus paying the full input price for every token
     per_request: float
     total: float
     total_tokens: int
@@ -53,5 +60,7 @@ class EstimateResponse(BaseModel):
     requests: int
     input_price: float
     output_price: float
+    cache_read_price: float | None
+    cache_hit_rate: float
     provider: str | None
     model_id: str | None
