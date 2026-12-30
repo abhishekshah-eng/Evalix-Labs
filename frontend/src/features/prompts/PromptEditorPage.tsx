@@ -31,7 +31,18 @@ import type {
 import { fmtDateTime } from "@/lib/format";
 import { DeleteButton, InTrashBanner } from "@/features/trash/TrashActions";
 
+import { Banner } from "@/components/ui/Banner";
+
+import { checkPrompt } from "./promptCheck";
+import { PromptGuide } from "./PromptGuide";
 import { PromptPreview } from "./PromptPreview";
+
+const CACHE_PROVIDER: Record<string, string> = {
+  anthropic: "anthropic",
+  openai: "openai",
+  gemini: "google",
+  google: "google",
+};
 
 interface Form {
   name: string;
@@ -84,7 +95,9 @@ export function PromptEditorPage() {
   const qc = useQueryClient();
   const prompt = usePrompt(slug);
   // Duplicate: /prompts/new?from=<slug>&v=<n> starts from a copy of that version.
-  const source = usePrompt(isNew ? (params.get("from") ?? undefined) : undefined);
+  const source = usePrompt(
+    isNew ? (params.get("from") ?? undefined) : undefined,
+  );
   const models = useModels();
 
   const p = prompt.data;
@@ -101,7 +114,9 @@ export function PromptEditorPage() {
   useEffect(() => {
     if (isNew && source.data) {
       const src = source.data;
-      const sv = src.versions.find((v) => v.version === Number(params.get("v"))) ?? src.versions[0];
+      const sv =
+        src.versions.find((v) => v.version === Number(params.get("v"))) ??
+        src.versions[0];
       setForm({ ...fromPrompt(src, sv), name: `${src.name} [Copy]` });
       setBase(EMPTY);
     } else if (isNew) {
@@ -172,6 +187,14 @@ export function PromptEditorPage() {
     (v) => !BUILT_IN.has(v),
   );
   const syntaxError = check.data?.error ?? null;
+  const findings = useMemo(
+    () =>
+      syntaxError ? [] : checkPrompt(draft.system, draft.user, form.shots),
+    [draft, form.shots, syntaxError],
+  );
+  const modelProvider = models.data?.find(
+    (m) => m.id === form.model_id,
+  )?.provider;
 
   const taskOptions = useMemo(() => {
     const keys = Object.keys(TASK_LABEL);
@@ -211,7 +234,10 @@ export function PromptEditorPage() {
       });
       setBase(form); // so the unsaved-changes guard lets us navigate
       await refresh();
-      flash({ title: `Created prompt “${created.name}”`, path: `/prompts/${created.slug}` });
+      flash({
+        title: `Created prompt “${created.name}”`,
+        path: `/prompts/${created.slug}`,
+      });
       navigate(`/prompts/${created.slug}`, { replace: true });
     });
 
@@ -244,7 +270,10 @@ export function PromptEditorPage() {
       setParams({ v: String(v.version) }, { replace: true });
       flash(
         before.has(v.version)
-          ? { tone: "info", title: `Nothing new: this text is already v${v.version}` }
+          ? {
+              tone: "info",
+              title: `Nothing new: this text is already v${v.version}`,
+            }
           : { title: `Saved as v${v.version}` },
       );
     });
@@ -306,13 +335,22 @@ export function PromptEditorPage() {
 
   return (
     <>
-      <InTrashBanner kind="prompts" id={p?.slug ?? ""} deletedAt={p?.deleted_at} />
+      <InTrashBanner
+        kind="prompts"
+        id={p?.slug ?? ""}
+        deletedAt={p?.deleted_at}
+      />
       <PageHeader
         back={{ to: "/prompts", label: "Back to prompts" }}
         actions={
           !isNew && (
             <>
-              <DeleteButton kind="prompts" id={p?.slug ?? ""} name={p?.name ?? ""} back="/prompts" />
+              <DeleteButton
+                kind="prompts"
+                id={p?.slug ?? ""}
+                name={p?.name ?? ""}
+                back="/prompts"
+              />
               <Link
                 className={buttonClass("secondary", "md")}
                 to={`/prompts/new?from=${p?.slug}&v=${version?.version ?? ""}`}
@@ -323,7 +361,13 @@ export function PromptEditorPage() {
             </>
           )
         }
-        title={isNew ? (source.data ? `${source.data.name} [Copy]` : "New prompt") : p!.name}
+        title={
+          isNew
+            ? source.data
+              ? `${source.data.name} [Copy]`
+              : "New prompt"
+            : p!.name
+        }
         meta={
           isNew ? undefined : (
             <MetaLine
@@ -495,8 +539,8 @@ export function PromptEditorPage() {
                       }
                     </code>
                     , few-shot <code>{"{{ examples }}"}</code>. Images are sent
-                    with the request; use <code>{"{{ images }}"}</code> only to put
-                    them in the text as base64.
+                    with the request; use <code>{"{{ images }}"}</code> only to
+                    put them in the text as base64.
                   </>
                 }
                 value={form.user}
@@ -529,6 +573,19 @@ export function PromptEditorPage() {
                   <span className="text-stone-400">none</span>
                 )}
               </div>
+
+              {findings.length > 0 && (
+                <div className="space-y-2">
+                  <div className="text-sm font-medium text-stone-900">
+                    Caching suggestions
+                  </div>
+                  {findings.map((f) => (
+                    <Banner key={f.id} tone={f.tone} title={f.title} compact>
+                      {f.body}
+                    </Banner>
+                  ))}
+                </div>
+              )}
 
               <div className="grid gap-4 sm:grid-cols-[10rem_minmax(0,1fr)]">
                 <Field label="Few-shot examples" hint="Default per run">
@@ -629,8 +686,10 @@ export function PromptEditorPage() {
           )}
         </div>
 
-        <div className="lg:sticky lg:top-6">
+        <div className="space-y-6 lg:sticky lg:top-6">
+          <PromptGuide defaultOpen={isNew ? "order" : undefined} />
           <PromptPreview
+            provider={modelProvider ? CACHE_PROVIDER[modelProvider] : undefined}
             system={form.system}
             user={form.user}
             shots={form.shots}
