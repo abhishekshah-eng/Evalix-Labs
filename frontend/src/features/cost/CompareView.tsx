@@ -31,9 +31,19 @@ import type { UsageInputs } from "./CostCalculatorPage";
 import { fmtCost, fmtTokens, num } from "./shared";
 
 export const MAX_COMPARE = 10;
-// fixed colours so Model A and B look the same in light and dark mode
-const A = "#3f9a77";
-const B = "#4a7bd0";
+// Okabe–Ito sky blue and orange: colour-blind safe, fixed so they match in light and dark mode.
+// Used as fills only; text stays neutral next to a dot of the colour.
+const A = "#56B4E9";
+const B = "#E69F00";
+
+function Dot({ colour }: { colour: string }) {
+  return (
+    <span
+      className="inline-block h-2 w-2 shrink-0 rounded-full"
+      style={{ background: colour }}
+    />
+  );
+}
 
 /** A model and the prices it was added with, from the calculator tab. */
 export type CompareEntry = {
@@ -474,7 +484,7 @@ function CompareButton({
       )}
       style={
         colour
-          ? { background: colour, borderColor: colour, color: "#ffffff" }
+          ? { background: colour, borderColor: colour, color: "#000000" }
           : undefined
       }
     >
@@ -684,8 +694,8 @@ function SideCard({
       className="min-w-0 rounded-lg border border-line px-3 py-3"
       style={{ borderTop: `3px solid ${colour}` }}
     >
-      <div className="text-xs font-medium" style={{ color: colour }}>
-        Model {side} · {provider}
+      <div className="flex items-center gap-1.5 text-xs font-medium text-stone-600">
+        <Dot colour={colour} /> Model {side} · {provider}
       </div>
       <div
         className="mt-0.5 truncate text-sm font-semibold text-stone-900"
@@ -729,7 +739,7 @@ function Bars({ a, b }: { a: CostBreakdown; b: CostBreakdown }) {
               ] as const
             ).map(([colour, v]) => (
               <div key={colour} className="flex items-center gap-2">
-                <div className="h-2.5 flex-1 overflow-hidden rounded-full bg-stone-100">
+                <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-stone-100">
                   <div
                     className="h-full rounded-full"
                     style={{
@@ -871,11 +881,15 @@ function Details({
         <thead>
           <tr>
             <th>Cost</th>
-            <th className="text-right" style={{ color: A }}>
-              A · {nameA}
+            <th className="text-right">
+              <span className="inline-flex items-center gap-1.5">
+                <Dot colour={A} /> A · {nameA}
+              </span>
             </th>
-            <th className="text-right" style={{ color: B }}>
-              B · {nameB}
+            <th className="text-right">
+              <span className="inline-flex items-center gap-1.5">
+                <Dot colour={B} /> B · {nameB}
+              </span>
             </th>
           </tr>
         </thead>
