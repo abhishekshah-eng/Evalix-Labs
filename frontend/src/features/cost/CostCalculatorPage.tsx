@@ -9,6 +9,7 @@ import { Field, inputClass } from "@/components/ui/Field";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { SearchInput } from "@/components/ui/SearchInput";
 import { Spinner } from "@/components/ui/States";
+import { Toggle } from "@/components/ui/Toggle";
 import { useDebounced } from "@/hooks/useDebounced";
 import { ApiError } from "@/lib/api/client";
 import { catalogApi, costApi } from "@/lib/api/endpoints";
@@ -68,6 +69,7 @@ const fmtTokens = (n: number) => n.toLocaleString("en-US");
 export function CostCalculatorPage() {
   const [model, setModel] = useState<CatalogModel | null>(null);
   const [form, setForm] = useState<Form>(EMPTY);
+  const [caching, setCaching] = useState(false);
   const set = (k: keyof Form, v: string) => setForm((f) => ({ ...f, [k]: v }));
 
   const pick = (m: CatalogModel) => {
@@ -84,8 +86,8 @@ export function CostCalculatorPage() {
   };
 
   const { body, problem } = useMemo(
-    () => toRequest(form, model),
-    [form, model],
+    () => toRequest(form, model, caching),
+    [form, model, caching],
   );
   const debounced = useDebounced(body, 300);
   const estimate = useQuery({
@@ -147,35 +149,48 @@ export function CostCalculatorPage() {
 
           <Card>
             <CardHeader
-              title="Prompt caching"
+              title="Prompt caching (optional)"
               subtitle="Input tokens read from the provider's cache, or written to it, are billed at their own prices."
+              actions={
+                <Toggle
+                  checked={caching}
+                  onChange={setCaching}
+                  label="Use caching"
+                />
+              }
             />
-            <div className="grid gap-4 p-5 sm:grid-cols-2">
-              <PriceField
-                label="Cache read price"
-                value={form.cache_price}
-                original={model?.prices.cache_read}
-                onChange={(v) => set("cache_price", v)}
-              />
-              <Percent
-                label="Cache hit rate"
-                hint="Share of input tokens read from cache, e.g. a shared system prompt or few-shot examples."
-                value={form.hit_rate}
-                onChange={(v) => set("hit_rate", v)}
-              />
-              <PriceField
-                label="Cache write price"
-                value={form.write_price}
-                original={model?.prices.cache_write}
-                onChange={(v) => set("write_price", v)}
-              />
-              <Percent
-                label="Cache write rate"
-                hint="Share of input tokens written to cache, e.g. the prompt prefix on a cache miss. Hit and write rates add up to at most 100%."
-                value={form.write_rate}
-                onChange={(v) => set("write_rate", v)}
-              />
-            </div>
+            {!caching ? (
+              <p className="px-5 py-4 text-sm text-stone-500">
+                Off: every input token is billed at the input price.
+              </p>
+            ) : (
+              <div className="grid gap-4 p-5 sm:grid-cols-2">
+                <PriceField
+                  label="Cache read price"
+                  value={form.cache_price}
+                  original={model?.prices.cache_read}
+                  onChange={(v) => set("cache_price", v)}
+                />
+                <Percent
+                  label="Cache hit rate"
+                  hint="Share of input tokens read from cache, e.g. a shared system prompt or few-shot examples."
+                  value={form.hit_rate}
+                  onChange={(v) => set("hit_rate", v)}
+                />
+                <PriceField
+                  label="Cache write price"
+                  value={form.write_price}
+                  original={model?.prices.cache_write}
+                  onChange={(v) => set("write_price", v)}
+                />
+                <Percent
+                  label="Cache write rate"
+                  hint="Share of input tokens written to cache, e.g. the prompt prefix on a cache miss. Hit and write rates add up to at most 100%."
+                  value={form.write_rate}
+                  onChange={(v) => set("write_rate", v)}
+                />
+              </div>
+            )}
           </Card>
 
           <Card>
@@ -269,6 +284,7 @@ export function CostCalculatorPage() {
 function toRequest(
   f: Form,
   model: CatalogModel | null,
+  caching: boolean,
 ): { body: CostEstimateRequest | null; problem: string | null } {
   const inPrice = num(f.input_price);
   const outPrice = num(f.output_price);
@@ -296,15 +312,15 @@ function toRequest(
       body: null,
       problem: "The maximum tokens can't be lower than the average.",
     };
-  const cachePrice = num(f.cache_price);
-  const hitRate = (num(f.hit_rate) ?? 0) / 100;
+  const cachePrice = caching ? num(f.cache_price) : null;
+  const hitRate = caching ? (num(f.hit_rate) ?? 0) / 100 : 0;
   if (hitRate > 0 && cachePrice === null)
     return {
       body: null,
       problem: "Enter a cache read price to use a cache hit rate.",
     };
-  const writePrice = num(f.write_price);
-  const writeRate = (num(f.write_rate) ?? 0) / 100;
+  const writePrice = caching ? num(f.write_price) : null;
+  const writeRate = caching ? (num(f.write_rate) ?? 0) / 100 : 0;
   if (writeRate > 0 && writePrice === null)
     return {
       body: null,
