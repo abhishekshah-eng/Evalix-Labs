@@ -10,7 +10,8 @@ Maps the components of *AI Model Benchmarking Platform v4* to code.
 | Inference configuration (versioned YAML per model) | `modules/inference_configs`, `configs/inference/*.yaml` |
 | Benchmark experiment manager (config snapshot) | `modules/experiments` (`manifest.py`, `service.py`) |
 | Inference orchestration engine (jobs per sample × model, retries, routing) | `modules/inference/orchestrator.py`, `executor.py`, `workers/runner.py` |
-| API pathway / GPU pathway | `adapters/gemini.py` / `adapters/openai_compatible.py` (vLLM) |
+| API pathway / GPU pathway | `adapters/` (`gemini`, `vertex`, `bedrock`, `anthropic`, `openai_compatible` for OpenAI-style APIs) / `adapters/openai_compatible.py` (vLLM) |
+| Model catalogue (every provider's models and prices) | `modules/catalog` (`sources.py` merge, `sync.py` daily sync, `router.py`) |
 | Unified inference result store | `inference_results` table (+ `inference_attempts` for failures) |
 | Evaluation & scoring pipeline (versioned, re-runnable) | `modules/evaluation` |
 | Benchmark history & comparison (rankings, condition differences) | `modules/leaderboard` · frontend Compare page |
@@ -34,3 +35,5 @@ conditional `UPDATE … WHERE NOT EXISTS (open jobs)`, so exactly one worker enq
 | `fl:stream:control` | `import_dataset`, `plan_run` | `worker --queues control` |
 | `fl:stream:inference` | `{job_id}` | `worker --queues inference` (scale out) |
 | `fl:stream:evaluation` | `{evaluation_run_id}` | `worker --queues evaluation` |
+
+The control worker's reconcile loop (every 60 s) also runs the catalogue sync when it is due (daily, or on request).
