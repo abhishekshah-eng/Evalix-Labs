@@ -35,6 +35,7 @@ import { MethodologyPage } from "@/features/methodology/MethodologyPage";
 import { ModelDetailPage } from "@/features/models/ModelDetailPage";
 import { AddModelPage } from "@/features/models/AddModelPage";
 import { ModelsPage } from "@/features/models/ModelsPage";
+import { CatalogPage } from "@/features/catalog/CatalogPage";
 import { TrashPage } from "@/features/trash/TrashPage";
 import { RunPage } from "@/features/runs/RunPage";
 import { SamplePage } from "@/features/runs/SampleInspector";
@@ -55,6 +56,7 @@ export const router = createBrowserRouter([
       { path: "/benchmarks/:key", element: <BenchmarkDetailPage /> },
       { path: "/leaderboard/:slug", element: <BoardPage /> },
       { path: "/models", element: <ModelsPage /> },
+      { path: "/catalog", element: <CatalogPage /> },
       { path: "/models/new", element: <AddModelPage /> },
       { path: "/models/:slug", element: <ModelDetailPage /> },
       { path: "/models/:slug/scores/new", element: <AddScorePage /> },

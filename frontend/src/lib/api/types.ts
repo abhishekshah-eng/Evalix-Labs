@@ -1114,6 +1114,7 @@ export type ProviderId =
   | "openai"
   | "anthropic"
   | "azure_openai"
+  | "openrouter"
   | "self_hosted";
 
 export interface ProviderField {
@@ -1187,6 +1188,9 @@ export interface ProviderModel {
   id: string;
   label: string;
   context_window?: number | null;
+  /** USD per 1M tokens, when the list or the catalogue gives them. */
+  input_price?: number | null;
+  output_price?: number | null;
   description?: string;
   /** Vertex: "checked" when the catalogue was closed and known ids were tried one by one. */
   source?: "catalogue" | "checked" | "directory";
@@ -1214,6 +1218,76 @@ export interface IntegrationCreate extends ProviderConnection {
   family?: string | null;
   description?: string;
   context_window?: number | null;
+  input_price_per_mtok?: number | null;
+  output_price_per_mtok?: number | null;
+}
+
+// ---- model catalogue (models.dev + LiteLLM, synced daily) -------------------------------------
+export type CatalogKind = "chat" | "embedding" | "image" | "video" | "speech" | "transcription" | "rerank" | "other";
+
+export interface CatalogModel {
+  provider: string;
+  provider_name: string;
+  model_id: string;
+  name: string;
+  family: string | null;
+  kind: CatalogKind;
+  input_modalities: string[];
+  output_modalities: string[];
+  released: string | null;
+  context_window: number | null;
+  max_output: number | null;
+  /** USD per 1M tokens (or per image/second, per the key name). */
+  prices: Record<string, number>;
+  regions: string[];
+  region_groups: string[];
+  features: Record<string, boolean>;
+  deprecated: boolean;
+  deprecation_date: string | null;
+  sources: string[];
+  first_seen_at: string;
+  /** The Add model provider that can connect to it, if any. */
+  addable_as: ProviderId | null;
+}
+
+export interface CatalogStatus {
+  status?: "running" | "ok" | "failed";
+  last_sync_at?: string;
+  last_attempt_at?: string;
+  requested_at?: string;
+  error?: string | null;
+  models?: number;
+  providers?: number;
+}
+
+export interface CatalogPage {
+  total: number;
+  items: CatalogModel[];
+  kinds: Partial<Record<CatalogKind, number>>;
+  status: CatalogStatus;
+}
+
+export interface CatalogProvider {
+  id: string;
+  name: string;
+  models: number;
+  doc_url: string | null;
+  has_logo: boolean;
+  logo_mono: boolean;
+  addable_as: ProviderId | null;
+}
+
+export interface CatalogQuery {
+  q?: string;
+  tab?: "all" | "new" | "deprecated";
+  kind?: string[];
+  provider?: string[];
+  inputs?: string[];
+  region?: string[];
+  sort?: string;
+  order?: "asc" | "desc";
+  limit?: number;
+  offset?: number;
 }
 
 // ---- external benchmark scores (results published by others) ---------------------------------

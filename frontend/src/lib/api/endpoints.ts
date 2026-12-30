@@ -47,6 +47,11 @@ import type {
   ConfigEditorSchema,
   ConfigValidation,
   ConnectionTest,
+  CatalogModel,
+  CatalogPage,
+  CatalogProvider,
+  CatalogQuery,
+  CatalogStatus,
   IntegrationCreate,
   ProviderConnection,
   ProviderInfo,
@@ -199,6 +204,27 @@ export const judgesApi = {
     apiFetch<JudgeVersion>(`/judges/${slug}/versions`, { method: "POST", body }),
   render: (body: { system_prompt: string | null; user_template: string; sample_id?: UUID; output?: string }) =>
     apiFetch<JudgeRenderOut>("/judges/render", { method: "POST", body }),
+};
+
+const catalogParams = (q: CatalogQuery) => {
+  const p = new URLSearchParams();
+  Object.entries(q).forEach(([k, v]) => {
+    if (Array.isArray(v)) v.forEach((x) => p.append(k, x));
+    else if (v !== undefined && v !== "" && v !== null) p.set(k, String(v));
+  });
+  return p.toString();
+};
+
+export const catalogApi = {
+  models: (q: CatalogQuery) => apiFetch<CatalogPage>(`/catalog/models?${catalogParams(q)}`),
+  providers: () => apiFetch<CatalogProvider[]>("/catalog/providers"),
+  lookup: (provider: string, modelId: string) =>
+    apiFetch<CatalogModel | null>(
+      `/catalog/models/lookup?provider=${encodeURIComponent(provider)}&model_id=${encodeURIComponent(modelId)}`,
+    ),
+  logoUrl: (provider: string) => `${API_BASE}/catalog/providers/${encodeURIComponent(provider)}/logo.svg`,
+  status: () => apiFetch<CatalogStatus>("/catalog/status"),
+  refresh: () => apiFetch<CatalogStatus>("/catalog/refresh", { method: "POST" }),
 };
 
 export const registryApi = {
