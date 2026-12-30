@@ -4,16 +4,15 @@ import {
   ArrowDown,
   ArrowLeftRight,
   ArrowUp,
+  Check,
+  ChevronRight,
   Plus,
-  RotateCcw,
   X,
 } from "lucide-react";
-import { useMemo, useState, type ReactNode } from "react";
+import { useMemo, useState } from "react";
 
-import { Badge } from "@/components/ui/Badge";
 import { Card, CardHeader } from "@/components/ui/Card";
 import { CatalogLogo } from "@/components/ui/CatalogLogo";
-import { inputClass } from "@/components/ui/Field";
 import { Spinner } from "@/components/ui/States";
 import { useDebounced } from "@/hooks/useDebounced";
 import { ApiError } from "@/lib/api/client";
@@ -25,83 +24,136 @@ import type {
   CostCacheSettings,
   CostCompareRequest,
   CostCompareRow,
-  CostModelPrices,
 } from "@/lib/api/types";
 import { providerLogo } from "@/lib/catalogLogos";
 
 import type { UsageInputs } from "./CostCalculatorPage";
-import { decimal, fmtCost, fmtTokens, ModelPicker, num } from "./shared";
+import { fmtCost, fmtTokens, num } from "./shared";
 
-const MAX_MODELS = 10;
+export const MAX_COMPARE = 10;
 // fixed colours so Model A and B look the same in light and dark mode
 const A = "#3f9a77";
-const B = "#c2649a";
+const B = "#4a7bd0";
 
-type Prices = {
-  input: string;
-  output: string;
-  cache_read: string;
-  cache_write: string;
-};
-type Entry = {
+/** A model and the prices it was added with, from the calculator tab. */
+export type CompareEntry = {
   key: string;
   name: string;
   provider: string | null;
   provider_name: string | null;
   model_id: string | null;
-  prices: Prices;
-  original: Partial<Record<keyof Prices, number>>; // catalogue prices, for reset
+  input_price: number;
+  output_price: number;
+  cache_read_price: number | null;
+  cache_write_price: number | null;
 };
 
-const str = (v: number | undefined | null) => (v == null ? "" : String(v));
-
-function entryOf(m: CatalogModel): Entry {
-  const p = m.prices;
+/** The calculator's current model and prices as a comparison entry, or null until both prices are set. */
+export function currentEntry(
+  p: { input: string; output: string; cache_read: string; cache_write: string },
+  model: CatalogModel | null,
+  customNumber: number,
+): CompareEntry | null {
+  const input = num(p.input);
+  const output = num(p.output);
+  if (
+    input === null ||
+    output === null ||
+    !Number.isFinite(input) ||
+    !Number.isFinite(output)
+  )
+    return null;
   return {
-    key: `${m.provider}/${m.model_id}`,
-    name: m.name,
-    provider: m.provider,
-    provider_name: m.provider_name,
-    model_id: m.model_id,
-    prices: {
-      input: str(p.input),
-      output: str(p.output),
-      cache_read: str(p.cache_read),
-      cache_write: str(p.cache_write),
-    },
-    original: {
-      input: p.input,
-      output: p.output,
-      cache_read: p.cache_read,
-      cache_write: p.cache_write,
-    },
+    key: model
+      ? `${model.provider}/${model.model_id}`
+      : `custom-${customNumber}`,
+    name: model?.name ?? `Custom ${customNumber}`,
+    provider: model?.provider ?? null,
+    provider_name: model?.provider_name ?? null,
+    model_id: model?.model_id ?? null,
+    input_price: input,
+    output_price: output,
+    cache_read_price: num(p.cache_read),
+    cache_write_price: num(p.cache_write),
   };
+}
+
+const samePrices = (a: CompareEntry, b: CompareEntry) =>
+  a.input_price === b.input_price &&
+  a.output_price === b.output_price &&
+  a.cache_read_price === b.cache_read_price &&
+  a.cache_write_price === b.cache_write_price;
+
+/** The calculator tab's button: add the current model, or update its prices if they changed. */
+export function AddToCompare({
+  current,
+  entries,
+  onAdd,
+  onView,
+}: {
+  current: CompareEntry | null;
+  entries: CompareEntry[];
+  onAdd: (e: CompareEntry) => void;
+  onView: () => void;
+}) {
+  const existing = current
+    ? entries.find((e) => e.key === current.key && current.provider)
+    : undefined;
+  const full = entries.length >= MAX_COMPARE && !existing;
+  const added = existing && current && samePrices(existing, current);
+  return (
+    <div className="flex items-center justify-between gap-3 border-t border-line pt-4">
+      {added ? (
+        <span className="inline-flex items-center gap-1.5 text-sm text-emerald-700">
+          <Check className="h-4 w-4" /> In the comparison
+        </span>
+      ) : (
+        <button
+          type="button"
+          disabled={!current || full}
+          onClick={() => current && onAdd(current)}
+          className="inline-flex items-center gap-1.5 rounded-md border border-line px-3 py-1.5 text-sm font-medium text-stone-800 hover:bg-stone-50 disabled:opacity-50"
+          title={
+            full ? `A comparison takes up to ${MAX_COMPARE} models` : undefined
+          }
+        >
+          <Plus className="h-4 w-4" />{" "}
+          {existing ? "Update prices in comparison" : "Add to compare"}
+        </button>
+      )}
+      {entries.length > 0 && (
+        <button
+          type="button"
+          onClick={onView}
+          className="inline-flex items-center text-sm font-medium text-brand-700 hover:underline"
+        >
+          View comparison ({entries.length}){" "}
+          <ChevronRight className="h-4 w-4" />
+        </button>
+      )}
+    </div>
+  );
 }
 
 type SortKey = "name" | "input" | "output" | "per_request" | "total";
 
-/** Several models priced on the same usage: a sortable table, and a head-to-head of two of them. */
+/** The models added from the calculator, priced on its usage: summary cards, a head to head and a table. */
 export function CompareView({
+  entries,
+  onRemove,
   usage,
   settings,
   problem,
-  initial,
-  children,
+  onEditUsage,
 }: {
+  entries: CompareEntry[];
+  onRemove: (key: string) => void;
   usage: UsageInputs | null;
   settings: CostCacheSettings | null;
   problem: string | null;
-  initial: CatalogModel | null;
-  children: ReactNode;
+  onEditUsage: () => void;
 }) {
-  const [entries, setEntries] = useState<Entry[]>(() =>
-    initial ? [entryOf(initial)] : [],
-  );
-  const [customs, setCustoms] = useState(0);
-  const [picked, setPicked] = useState<{ a: string | null; b: string | null }>({
-    a: null,
-    b: null,
-  });
+  const [picks, setPicks] = useState<string[] | null>(null); // null: the two cheapest
   const [sort, setSort] = useState<{ key: SortKey; asc: boolean }>({
     key: "total",
     asc: true,
@@ -122,65 +174,9 @@ export function CompareView({
     [providers.data],
   );
 
-  const full = entries.length >= MAX_MODELS;
-  const add = (m: CatalogModel) =>
-    setEntries((es) =>
-      es.some((e) => e.key === `${m.provider}/${m.model_id}`) ||
-      es.length >= MAX_MODELS
-        ? es
-        : [...es, entryOf(m)],
-    );
-  const addCustom = () => {
-    const n = customs + 1;
-    setCustoms(n);
-    setEntries((es) => [
-      ...es,
-      {
-        key: `custom-${n}`,
-        name: `Custom ${n}`,
-        provider: null,
-        provider_name: null,
-        model_id: null,
-        prices: { input: "", output: "", cache_read: "", cache_write: "" },
-        original: {},
-      },
-    ]);
-  };
-  const remove = (key: string) =>
-    setEntries((es) => es.filter((e) => e.key !== key));
-  const update = (
-    key: string,
-    patch: Partial<Entry> | ((e: Entry) => Partial<Entry>),
-  ) =>
-    setEntries((es) =>
-      es.map((e) =>
-        e.key === key
-          ? { ...e, ...(typeof patch === "function" ? patch(e) : patch) }
-          : e,
-      ),
-    );
-  const setPrice = (key: string, k: keyof Prices, v: string) =>
-    update(key, (e) => ({ prices: { ...e.prices, [k]: v } }));
-
-  const priced = entries.filter(
-    (e) => num(e.prices.input) !== null && num(e.prices.output) !== null,
-  );
   const body: CostCompareRequest | null =
-    usage && priced.length
-      ? {
-          ...usage,
-          caching: settings,
-          models: priced.map((e): CostModelPrices => ({
-            key: e.key,
-            name: e.name,
-            provider: e.provider,
-            model_id: e.model_id,
-            input_price: num(e.prices.input)!,
-            output_price: num(e.prices.output)!,
-            cache_read_price: num(e.prices.cache_read),
-            cache_write_price: num(e.prices.cache_write),
-          })),
-        }
+    usage && entries.length
+      ? { ...usage, caching: settings, models: entries }
       : null;
   const debounced = useDebounced(body, 300);
   const result = useQuery({
@@ -194,7 +190,6 @@ export function CompareView({
     () => new Map((data?.rows ?? []).map((r) => [r.key, r])),
     [data],
   );
-  const cheapest = data?.rows[0];
   const error =
     result.error instanceof ApiError
       ? result.error.message
@@ -202,460 +197,472 @@ export function CompareView({
         ? "Couldn't compare the costs."
         : null;
 
-  // A and B default to the two cheapest models
   const order = data?.rows.map((r) => r.key) ?? [];
-  const aKey = picked.a && rows.has(picked.a) ? picked.a : order[0];
-  const bKey =
-    picked.b && rows.has(picked.b) && picked.b !== aKey
-      ? picked.b
-      : order.find((k) => k !== aKey);
-  const pick = (side: "a" | "b", key: string) =>
-    setPicked(() => {
-      const other = side === "a" ? bKey : aKey;
-      return side === "a"
-        ? { a: key, b: other === key ? (aKey ?? null) : (other ?? null) }
-        : { a: other === key ? (bKey ?? null) : (other ?? null), b: key };
+  const chosen = (picks ?? order.slice(0, 2)).filter((k) => rows.has(k));
+  const [aKey, bKey] = chosen;
+  const toggle = (key: string) =>
+    setPicks(() => {
+      if (chosen.includes(key)) return chosen.filter((k) => k !== key);
+      return chosen.length < 2 ? [...chosen, key] : [chosen[0], key];
     });
 
   const sorted = useMemo(() => {
-    const val = (e: Entry): number | string | null => {
-      const r = rows.get(e.key);
+    const val = (e: CompareEntry): number | string => {
       if (sort.key === "name") return e.name.toLowerCase();
-      if (sort.key === "input") return num(e.prices.input);
-      if (sort.key === "output") return num(e.prices.output);
-      return r ? r.estimate[sort.key] : null;
+      if (sort.key === "input") return e.input_price;
+      if (sort.key === "output") return e.output_price;
+      return rows.get(e.key)?.estimate[sort.key] ?? Infinity;
     };
     return [...entries].sort((x, y) => {
       const a = val(x);
       const b = val(y);
-      if (a === null || b === null)
-        return a === null ? (b === null ? 0 : 1) : -1; // unpriced last
       const c = a < b ? -1 : a > b ? 1 : 0;
       return sort.asc ? c : -c;
     });
   }, [entries, rows, sort]);
 
+  const name = (k: string) => entries.find((e) => e.key === k)?.name ?? k;
+  const providerName = (k: string) =>
+    entries.find((e) => e.key === k)?.provider_name ?? "Your prices";
   const showCache = !!settings;
   const showWrite = !!settings?.ttl_minutes;
   const showDay = !!usage?.duration_minutes;
-  const head = (key: SortKey, label: string, right = true) => (
-    <th className={clsx("px-3 py-2.5 font-medium", right && "text-right")}>
-      <button
-        type="button"
-        onClick={() =>
-          setSort((s) => ({
-            key,
-            asc: s.key === key ? !s.asc : key === "name",
-          }))
-        }
-        className={clsx(
-          "inline-flex items-center gap-1 hover:text-stone-900",
-          sort.key === key && "text-stone-900",
-        )}
-      >
-        {label}
-        {sort.key === key &&
-          (sort.asc ? (
-            <ArrowUp className="h-3 w-3" />
-          ) : (
-            <ArrowDown className="h-3 w-3" />
-          ))}
-      </button>
-    </th>
-  );
+
+  if (entries.length === 0)
+    return (
+      <Card>
+        <div className="px-5 py-10 text-center">
+          <p className="text-sm font-medium text-stone-900">
+            Nothing to compare yet
+          </p>
+          <p className="mt-1 text-sm text-stone-500">
+            Pick a model on the Cost calculator tab and press{" "}
+            <span className="font-medium">Add to compare</span>.
+          </p>
+          <button
+            type="button"
+            onClick={onEditUsage}
+            className="link mt-3 text-sm"
+          >
+            Go to the calculator
+          </button>
+        </div>
+      </Card>
+    );
 
   return (
     <div className="space-y-6">
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_420px]">
-        <div className="space-y-6">
-          <Card>
-            <CardHeader
-              title="Models"
-              subtitle={`Add up to ${MAX_MODELS} models from the catalogue, or your own prices. ${entries.length}/${MAX_MODELS} added.`}
-              actions={
-                <button
-                  type="button"
-                  onClick={addCustom}
-                  disabled={full}
-                  className="inline-flex items-center gap-1 text-sm font-medium text-brand-700 hover:underline disabled:opacity-50"
-                >
-                  <Plus className="h-4 w-4" /> Custom prices
-                </button>
-              }
-            />
-            <div className="p-5">
-              {full ? (
-                <p className="text-sm text-stone-500">
-                  That's the most models one comparison takes. Remove one to add
-                  another.
-                </p>
-              ) : (
-                <ModelPicker
-                  model={null}
-                  onPick={add}
-                  onClear={() => undefined}
-                />
-              )}
-            </div>
-          </Card>
-          {children}
-        </div>
-        <div className="lg:sticky lg:top-6 lg:self-start">
-          <HeadToHead
-            a={aKey ? rows.get(aKey) : undefined}
-            b={bKey ? rows.get(bKey) : undefined}
-            entries={entries}
-            requests={data?.requests}
-            showDay={showDay}
-            loading={result.isFetching && !!body}
-            onSwap={() => aKey && bKey && setPicked({ a: bKey, b: aKey })}
-          />
-        </div>
+      <div className="flex flex-wrap items-center justify-between gap-3 text-sm text-stone-600">
+        <span>
+          {usage
+            ? `${fmtTokens(usage.requests)} request${usage.requests === 1 ? "" : "s"} of ${fmtTokens(usage.average.input_tokens)} input and ${fmtTokens(usage.average.output_tokens)} output tokens${settings ? `, ${Math.round(settings.prefix_share * 100)}% of each prompt cached` : ""}.`
+            : "Usage needs fixing on the calculator tab."}
+        </span>
+        <button type="button" onClick={onEditUsage} className="link">
+          Edit usage
+        </button>
       </div>
+
+      {problem || error ? (
+        <p className="rounded-md bg-amber-50 px-3 py-2 text-sm text-amber-800">
+          {problem ?? error}
+        </p>
+      ) : (
+        data && <Summary rows={data.rows} name={name} showCache={showCache} />
+      )}
+
+      {aKey && bKey && !problem && (
+        <HeadToHead
+          a={rows.get(aKey)!}
+          b={rows.get(bKey)!}
+          nameA={name(aKey)}
+          nameB={name(bKey)}
+          providerA={providerName(aKey)}
+          providerB={providerName(bKey)}
+          requests={data?.requests}
+          showDay={showDay}
+          showCache={showCache}
+          loading={result.isFetching}
+          onSwap={() => setPicks([bKey, aKey])}
+        />
+      )}
 
       <Card>
         <CardHeader
-          title="Comparison"
-          subtitle="Same usage for every model, cheapest first. Edit a price in the table to try your own rate."
+          title="Models"
+          subtitle={`${entries.length} of ${MAX_COMPARE}. Press Compare on two rows to see them head to head.`}
           actions={result.isFetching && body ? <Spinner /> : undefined}
         />
-        {problem || error ? (
-          <p className="m-5 rounded-md bg-amber-50 px-3 py-2 text-sm text-amber-800">
-            {problem ?? error}
-          </p>
-        ) : entries.length === 0 ? (
-          <p className="px-5 py-6 text-sm text-stone-500">
-            Search above to add models to compare.
-          </p>
-        ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full text-sm">
-              <thead className="border-b border-line bg-head text-left text-xs text-stone-500">
-                <tr>
-                  {head("name", "Model", false)}
-                  {head("input", "Input $/M")}
-                  {head("output", "Output $/M")}
-                  {showCache && (
-                    <th className="px-3 py-2.5 text-right font-medium">
-                      Cache read $/M
-                    </th>
-                  )}
-                  {showWrite && (
-                    <th className="px-3 py-2.5 text-right font-medium">
-                      Cache write $/M
-                    </th>
-                  )}
-                  {head("per_request", "Per request")}
-                  {head("total", "Total")}
-                  {showDay && (
-                    <th className="px-3 py-2.5 text-right font-medium">
-                      Per day
-                    </th>
-                  )}
-                  <th className="px-3 py-2.5 text-right font-medium">
-                    vs cheapest
-                  </th>
-                  <th className="px-3 py-2.5 text-center font-medium">
-                    Head to head
-                  </th>
-                  <th className="w-10" />
-                </tr>
-              </thead>
-              <tbody>
-                {sorted.map((e) => {
-                  const r = rows.get(e.key);
-                  const isA = e.key === aKey;
-                  const isB = e.key === bKey;
-                  return (
-                    <tr
-                      key={e.key}
-                      className="border-b border-line last:border-b-0"
-                      style={
-                        isA || isB
-                          ? { boxShadow: `inset 3px 0 0 ${isA ? A : B}` }
-                          : undefined
-                      }
-                    >
-                      <td className="px-3 py-2.5">
-                        <div className="flex items-center gap-2.5">
-                          {e.provider ? (
-                            <CatalogLogo
-                              provider={e.provider}
-                              name={e.provider_name ?? e.provider}
-                              hasLogo={!!byId.get(e.provider)?.has_logo}
-                              mono={!!byId.get(e.provider)?.logo_mono}
-                              color={providerLogo(e.provider)}
-                              size="xs"
-                            />
-                          ) : null}
-                          <div className="min-w-0">
-                            {e.provider ? (
-                              <div className="truncate font-medium text-stone-900">
-                                {e.name}
-                              </div>
-                            ) : (
-                              <input
-                                className={clsx(inputClass, "h-8 w-40")}
-                                value={e.name}
-                                onChange={(ev) =>
-                                  update(e.key, { name: ev.target.value })
-                                }
-                                aria-label="Name"
-                              />
-                            )}
-                            <div className="flex items-center gap-1.5 text-xs text-stone-500">
-                              {e.provider_name ?? "Your prices"}
-                              {r && e.key === cheapest?.key && (
-                                <Badge tone="green">Cheapest</Badge>
-                              )}
-                              {r && showCache && !r.cached && (
-                                <span title="No cache read price: billed without caching">
-                                  · no caching
-                                </span>
-                              )}
-                            </div>
+        <div className="overflow-x-auto">
+          <table className="table-base">
+            <thead>
+              <tr>
+                <SortTh label="Model" col="name" sort={sort} onSort={setSort} />
+                <SortTh
+                  label="Input $/M"
+                  col="input"
+                  sort={sort}
+                  onSort={setSort}
+                  right
+                />
+                <SortTh
+                  label="Output $/M"
+                  col="output"
+                  sort={sort}
+                  onSort={setSort}
+                  right
+                />
+                {showCache && <th className="text-right">Cache read $/M</th>}
+                {showWrite && <th className="text-right">Cache write $/M</th>}
+                <SortTh
+                  label="Per request"
+                  col="per_request"
+                  sort={sort}
+                  onSort={setSort}
+                  right
+                />
+                <SortTh
+                  label="Total"
+                  col="total"
+                  sort={sort}
+                  onSort={setSort}
+                  right
+                />
+                {showDay && <th className="text-right">Per day</th>}
+                <th className="text-right">Compare</th>
+                <th className="w-10" />
+              </tr>
+            </thead>
+            <tbody>
+              {sorted.map((e) => {
+                const r = rows.get(e.key);
+                const side = e.key === aKey ? "A" : e.key === bKey ? "B" : null;
+                const p = e.provider ? byId.get(e.provider) : undefined;
+                return (
+                  <tr key={e.key}>
+                    <td>
+                      <div className="flex items-center gap-2.5">
+                        {e.provider && (
+                          <CatalogLogo
+                            provider={e.provider}
+                            name={e.provider_name ?? e.provider}
+                            hasLogo={!!p?.has_logo}
+                            mono={!!p?.logo_mono}
+                            color={providerLogo(e.provider)}
+                            size="xs"
+                          />
+                        )}
+                        <div>
+                          <div className="font-medium text-stone-900">
+                            {e.name}
+                          </div>
+                          <div className="text-xs text-stone-500">
+                            {e.provider_name ?? "Your prices"}
                           </div>
                         </div>
+                      </div>
+                    </td>
+                    <td className="text-right tabular-nums">
+                      {fmtCost(e.input_price)}
+                    </td>
+                    <td className="text-right tabular-nums">
+                      {fmtCost(e.output_price)}
+                    </td>
+                    {showCache && (
+                      <td className="text-right tabular-nums">
+                        {fmtCost(e.cache_read_price)}
                       </td>
-                      <PriceCell e={e} k="input" onChange={setPrice} />
-                      <PriceCell e={e} k="output" onChange={setPrice} />
-                      {showCache && (
-                        <PriceCell e={e} k="cache_read" onChange={setPrice} />
-                      )}
-                      {showWrite && (
-                        <PriceCell e={e} k="cache_write" onChange={setPrice} />
-                      )}
-                      <td className="px-3 py-2.5 text-right tabular-nums text-stone-700">
-                        {r ? fmtCost(r.estimate.per_request) : "—"}
+                    )}
+                    {showWrite && (
+                      <td className="text-right tabular-nums">
+                        {fmtCost(e.cache_write_price)}
                       </td>
-                      <td className="px-3 py-2.5 text-right font-semibold tabular-nums text-stone-900">
-                        {r ? (
-                          fmtCost(r.estimate.total)
-                        ) : (
-                          <span className="text-xs font-normal text-stone-500">
-                            Enter prices
-                          </span>
-                        )}
+                    )}
+                    <td className="text-right tabular-nums">
+                      {r ? fmtCost(r.estimate.per_request) : "—"}
+                    </td>
+                    <td className="text-right font-medium tabular-nums text-stone-900">
+                      {r ? fmtCost(r.estimate.total) : "—"}
+                    </td>
+                    {showDay && (
+                      <td className="text-right tabular-nums">
+                        {r ? fmtCost(r.estimate.per_day) : "—"}
                       </td>
-                      {showDay && (
-                        <td className="px-3 py-2.5 text-right tabular-nums text-stone-700">
-                          {r ? fmtCost(r.estimate.per_day) : "—"}
-                        </td>
-                      )}
-                      <td className="px-3 py-2.5 text-right tabular-nums text-xs text-stone-600">
-                        {r && cheapest ? (
-                          <VsCheapest row={r} cheapest={cheapest} />
-                        ) : (
-                          "—"
-                        )}
-                      </td>
-                      <td className="px-3 py-2.5">
-                        <div className="flex justify-center gap-1">
-                          <SideButton
-                            side="A"
-                            active={isA}
-                            disabled={!r}
-                            onClick={() => pick("a", e.key)}
-                          />
-                          <SideButton
-                            side="B"
-                            active={isB}
-                            disabled={!r}
-                            onClick={() => pick("b", e.key)}
-                          />
-                        </div>
-                      </td>
-                      <td className="pr-3 text-right">
-                        <button
-                          type="button"
-                          onClick={() => remove(e.key)}
-                          className="rounded-md p-1 text-stone-400 hover:bg-stone-100 hover:text-stone-900"
-                          aria-label={`Remove ${e.name}`}
-                        >
-                          <X className="h-4 w-4" />
-                        </button>
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
-        )}
-        {data && (
-          <p className="border-t border-line px-5 py-3 text-xs text-stone-500">
-            {fmtTokens(data.requests)} request{data.requests === 1 ? "" : "s"}{" "}
-            of {fmtTokens(usage?.average.input_tokens ?? 0)} input and{" "}
-            {fmtTokens(usage?.average.output_tokens ?? 0)} output tokens. Prices
-            in USD per 1M tokens.
-          </p>
-        )}
+                    )}
+                    <td className="text-right">
+                      <CompareButton
+                        side={side}
+                        disabled={!r}
+                        onClick={() => toggle(e.key)}
+                      />
+                    </td>
+                    <td className="text-right">
+                      <button
+                        type="button"
+                        onClick={() => onRemove(e.key)}
+                        className="rounded-md p-1 text-stone-400 hover:bg-stone-100 hover:text-stone-900"
+                        aria-label={`Remove ${e.name}`}
+                      >
+                        <X className="h-4 w-4" />
+                      </button>
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+        <p className="border-t border-line px-5 py-3 text-xs text-stone-500">
+          Prices in USD per 1M tokens.
+        </p>
       </Card>
     </div>
   );
 }
 
-function PriceCell({
-  e,
-  k,
-  onChange,
+function SortTh({
+  label,
+  col,
+  sort,
+  onSort,
+  right,
 }: {
-  e: Entry;
-  k: keyof Prices;
-  onChange: (key: string, k: keyof Prices, v: string) => void;
+  label: string;
+  col: SortKey;
+  sort: { key: SortKey; asc: boolean };
+  onSort: (s: { key: SortKey; asc: boolean }) => void;
+  right?: boolean;
 }) {
-  const original = e.original[k];
-  const edited = original !== undefined && e.prices[k] !== String(original);
+  const active = sort.key === col;
+  const Arrow = sort.asc ? ArrowUp : ArrowDown;
   return (
-    <td className="px-3 py-2.5 text-right">
-      <div className="inline-flex items-center gap-1">
-        {edited && (
-          <button
-            type="button"
-            onClick={() => onChange(e.key, k, String(original))}
-            className="text-brand-700"
-            title={`Reset to the catalogue price, ${fmtCost(original)}/M`}
-            aria-label="Reset price"
-          >
-            <RotateCcw className="h-3 w-3" />
-          </button>
+    <th className={clsx(right && "text-right")}>
+      <button
+        type="button"
+        onClick={() => onSort({ key: col, asc: active ? !sort.asc : true })}
+        className={clsx(
+          "inline-flex items-center gap-1 hover:text-stone-900",
+          active && "text-stone-900",
         )}
-        <input
-          className={clsx(
-            inputClass,
-            "h-8 w-20 px-2 text-right tabular-nums",
-            edited && "border-brand-500",
-          )}
-          inputMode="decimal"
-          placeholder="—"
-          value={e.prices[k]}
-          onChange={(ev) => onChange(e.key, k, decimal(ev.target.value))}
-          aria-label={`${e.name} ${k.replace("_", " ")} price`}
-        />
-      </div>
-    </td>
+      >
+        {label}
+        {active && <Arrow className="h-3 w-3" />}
+      </button>
+    </th>
   );
 }
 
-function VsCheapest({
-  row,
-  cheapest,
-}: {
-  row: CostCompareRow;
-  cheapest: CostCompareRow;
-}) {
-  const diff = row.estimate.total - cheapest.estimate.total;
-  if (row.key === cheapest.key || diff <= 0)
-    return <span className="text-emerald-700">Cheapest</span>;
-  const times =
-    cheapest.estimate.total > 0
-      ? row.estimate.total / cheapest.estimate.total
-      : null;
-  return (
-    <span>
-      +{fmtCost(diff)}
-      {times && (
-        <span className="text-stone-400">
-          {" "}
-          ({+times.toFixed(times < 10 ? 1 : 0)}×)
-        </span>
-      )}
-    </span>
-  );
-}
-
-function SideButton({
+function CompareButton({
   side,
-  active,
   disabled,
   onClick,
 }: {
-  side: "A" | "B";
-  active: boolean;
+  side: "A" | "B" | null;
   disabled: boolean;
   onClick: () => void;
 }) {
-  const colour = side === "A" ? A : B;
+  const colour = side === "A" ? A : side === "B" ? B : null;
   return (
     <button
       type="button"
       onClick={onClick}
       disabled={disabled}
-      aria-pressed={active}
-      className="h-7 w-7 rounded-md border text-xs font-semibold transition-colors disabled:opacity-40"
+      aria-pressed={!!side}
+      className={clsx(
+        "inline-flex h-8 min-w-[5.5rem] items-center justify-center rounded-md border px-3 text-xs font-medium transition-colors disabled:opacity-40",
+        !colour && "border-line text-stone-700 hover:bg-stone-50",
+      )}
       style={
-        active
+        colour
           ? { background: colour, borderColor: colour, color: "#ffffff" }
-          : { borderColor: colour, color: colour }
+          : undefined
       }
-      title={`Model ${side}`}
     >
-      {side}
+      {side ? `Model ${side}` : "Compare"}
     </button>
   );
 }
 
+/** Cards across the top: cheapest, most expensive, the saving from switching, and caching. */
+function Summary({
+  rows,
+  name,
+  showCache,
+}: {
+  rows: CostCompareRow[];
+  name: (k: string) => string;
+  showCache: boolean;
+}) {
+  const cheap = rows[0];
+  const dear = rows[rows.length - 1];
+  const gap = dear.estimate.total - cheap.estimate.total;
+  const more =
+    cheap.estimate.total > 0 ? (gap / cheap.estimate.total) * 100 : null;
+  const cached = rows.filter((r) => r.cached && r.estimate.cache_savings > 0);
+  const bestCache = cached.reduce<CostCompareRow | null>(
+    (best, r) =>
+      !best || r.estimate.cache_savings > best.estimate.cache_savings
+        ? r
+        : best,
+    null,
+  );
+  return (
+    <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <SummaryCard
+        label="Cheapest"
+        value={fmtCost(cheap.estimate.total)}
+        hint={name(cheap.key)}
+        accent={A}
+      />
+      <SummaryCard
+        label="Most expensive"
+        value={rows.length > 1 ? fmtCost(dear.estimate.total) : "—"}
+        hint={
+          rows.length > 1
+            ? `${name(dear.key)}${more !== null ? ` · ${fmtPct(more)} more` : ""}`
+            : "Add another model"
+        }
+      />
+      <SummaryCard
+        label="Switching saves"
+        value={rows.length > 1 ? fmtCost(gap) : "—"}
+        hint={
+          rows.length > 1
+            ? `from ${name(dear.key)} to ${name(cheap.key)}`
+            : "Add another model"
+        }
+      />
+      <SummaryCard
+        label="Caching saves"
+        value={bestCache ? fmtCost(bestCache.estimate.cache_savings) : "—"}
+        hint={
+          !showCache
+            ? "Caching is off"
+            : bestCache
+              ? `most with ${name(bestCache.key)}${cached.length > 1 ? ` · ${cached.length} models save` : ""}`
+              : "No model saves at this usage"
+        }
+      />
+    </div>
+  );
+}
+
+function SummaryCard({
+  label,
+  value,
+  hint,
+  accent,
+}: {
+  label: string;
+  value: string;
+  hint: string;
+  accent?: string;
+}) {
+  return (
+    <div
+      className="rounded-lg border border-line bg-white px-4 py-3"
+      style={accent ? { borderTop: `3px solid ${accent}` } : undefined}
+    >
+      <div className="text-xs text-stone-500">{label}</div>
+      <div className="mt-1 text-2xl font-semibold tabular-nums tracking-tight text-stone-900">
+        {value}
+      </div>
+      <div className="mt-0.5 truncate text-xs text-stone-500" title={hint}>
+        {hint}
+      </div>
+    </div>
+  );
+}
+
+const fmtPct = (p: number) => `${+p.toFixed(p < 10 ? 1 : 0)}%`;
+
 function HeadToHead({
   a,
   b,
-  entries,
+  nameA,
+  nameB,
+  providerA,
+  providerB,
   requests,
   showDay,
+  showCache,
   loading,
   onSwap,
 }: {
-  a: CostCompareRow | undefined;
-  b: CostCompareRow | undefined;
-  entries: Entry[];
+  a: CostCompareRow;
+  b: CostCompareRow;
+  nameA: string;
+  nameB: string;
+  providerA: string;
+  providerB: string;
   requests: number | undefined;
   showDay: boolean;
+  showCache: boolean;
   loading: boolean;
   onSwap: () => void;
 }) {
-  const name = (r: CostCompareRow) =>
-    entries.find((e) => e.key === r.key)?.name ?? r.name ?? r.key;
-  const provider = (r: CostCompareRow) =>
-    entries.find((e) => e.key === r.key)?.provider_name ?? "Your prices";
+  const [open, setOpen] = useState(false);
   return (
     <Card>
       <CardHeader
         title="Head to head"
-        subtitle="Pick A and B in the table."
+        subtitle="Press Compare in the table to change Model A or B."
         actions={
           <div className="flex items-center gap-2">
             {loading && <Spinner />}
             <button
               type="button"
               onClick={onSwap}
-              disabled={!a || !b}
-              className="inline-flex items-center gap-1.5 rounded-md border border-line px-2.5 py-1.5 text-xs font-medium text-stone-700 hover:bg-stone-50 disabled:opacity-50"
+              className="inline-flex items-center gap-1.5 rounded-md border border-line px-2.5 py-1.5 text-xs font-medium text-stone-700 hover:bg-stone-50"
             >
               <ArrowLeftRight className="h-3.5 w-3.5" /> Swap A / B
             </button>
           </div>
         }
       />
-      {!a || !b ? (
-        <p className="px-5 py-6 text-sm text-stone-500">
-          Add at least two models with prices to compare them head to head.
-        </p>
-      ) : (
-        <div className="space-y-4 p-5">
-          <div className="grid grid-cols-2 gap-3">
-            <SideCard side="A" row={a} name={name(a)} provider={provider(a)} />
-            <SideCard side="B" row={b} name={name(b)} provider={provider(b)} />
-          </div>
+      <div className="grid gap-5 p-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+        <div className="grid grid-cols-2 items-start gap-3">
+          <SideCard side="A" row={a} name={nameA} provider={providerA} />
+          <SideCard side="B" row={b} name={nameB} provider={providerB} />
+        </div>
+        <div className="space-y-4">
           <Bars a={a.estimate} b={b.estimate} />
           <Verdict
             a={a}
             b={b}
-            nameA={name(a)}
-            nameB={name(b)}
+            nameA={nameA}
+            nameB={nameB}
             requests={requests}
             showDay={showDay}
           />
         </div>
-      )}
+      </div>
+      <div className="border-t border-line">
+        <button
+          type="button"
+          onClick={() => setOpen((o) => !o)}
+          aria-expanded={open}
+          className="flex w-full items-center gap-1.5 px-5 py-3 text-left text-sm font-medium text-stone-800 hover:bg-subtle"
+        >
+          <ChevronRight
+            className={clsx(
+              "h-4 w-4 transition-transform",
+              open && "rotate-90",
+            )}
+          />{" "}
+          Detailed breakdown
+        </button>
+        {open && (
+          <Details
+            a={a}
+            b={b}
+            nameA={nameA}
+            nameB={nameB}
+            showDay={showDay}
+            showCache={showCache}
+          />
+        )}
+      </div>
     </Card>
   );
 }
@@ -715,22 +722,24 @@ function Bars({ a, b }: { a: CostBreakdown; b: CostBreakdown }) {
             <div className="mb-1 text-xs font-medium text-stone-600">
               {label}
             </div>
-            {[
-              [A, of(a)],
-              [B, of(b)],
-            ].map(([colour, v], i) => (
-              <div key={i} className="flex items-center gap-2">
+            {(
+              [
+                [A, of(a)],
+                [B, of(b)],
+              ] as const
+            ).map(([colour, v]) => (
+              <div key={colour} className="flex items-center gap-2">
                 <div className="h-2.5 flex-1 overflow-hidden rounded-full bg-stone-100">
                   <div
                     className="h-full rounded-full"
                     style={{
-                      width: `${Math.max(1, ((v as number) / max) * 100)}%`,
-                      background: colour as string,
+                      width: `${Math.max(1, (v / max) * 100)}%`,
+                      background: colour,
                     }}
                   />
                 </div>
                 <span className="w-20 text-right text-xs tabular-nums text-stone-700">
-                  {fmtCost(v as number)}
+                  {fmtCost(v)}
                 </span>
               </div>
             ))}
@@ -757,10 +766,11 @@ function Verdict({
   showDay: boolean;
 }) {
   const diff = a.estimate.total - b.estimate.total;
-  const [cheaper, colour, other] = diff > 0 ? [nameB, B, a] : [nameA, A, b];
+  const [cheaper, dearer, colour, low, high] =
+    diff > 0 ? [nameB, nameA, B, b, a] : [nameA, nameB, A, a, b];
   const saving = Math.abs(diff);
-  const pctLess =
-    other.estimate.total > 0 ? (saving / other.estimate.total) * 100 : 0;
+  const more =
+    low.estimate.total > 0 ? (saving / low.estimate.total) * 100 : null;
   const perDay = Math.abs(
     (a.estimate.per_day ?? 0) - (b.estimate.per_day ?? 0),
   );
@@ -778,19 +788,113 @@ function Verdict({
           <span className="font-semibold text-stone-900">{cheaper}</span>
           <span className="text-stone-700">
             {" "}
-            costs {fmtCost(saving)} less ({+pctLess.toFixed(1)}% cheaper)
+            costs {fmtCost(saving)} less
             {requests
               ? ` for ${fmtTokens(requests)} request${requests === 1 ? "" : "s"}`
               : ""}
             .
           </span>
-          {showDay && perDay > 0 && (
-            <div className="mt-0.5 text-xs text-stone-500">
-              That's {fmtCost(perDay)} a day less at this pace.
-            </div>
-          )}
+          <div className="mt-0.5 text-xs text-stone-500">
+            {dearer} is{" "}
+            {more !== null
+              ? `${fmtPct(more)} more expensive`
+              : "more expensive"}{" "}
+            ({fmtCost(high.estimate.total)} vs {fmtCost(low.estimate.total)}).
+            {showDay &&
+              perDay > 0 &&
+              ` That's ${fmtCost(perDay)} a day at this pace.`}
+          </div>
         </>
       )}
+    </div>
+  );
+}
+
+/** Every part of the cost, side by side. */
+function Details({
+  a,
+  b,
+  nameA,
+  nameB,
+  showDay,
+  showCache,
+}: {
+  a: CostCompareRow;
+  b: CostCompareRow;
+  nameA: string;
+  nameB: string;
+  showDay: boolean;
+  showCache: boolean;
+}) {
+  const lines: [string, (r: CostCompareRow) => string][] = [
+    ["Input, not cached", (r) => fmtCost(r.estimate.input_cost)],
+    ...(showCache
+      ? ([
+          [
+            "Cache reads",
+            (r) =>
+              r.cached
+                ? `${fmtCost(r.estimate.cache_read_cost)} · ${fmtTokens(r.estimate.cache_hits)} hits`
+                : "no cache price",
+          ],
+          [
+            "Cache writes",
+            (r) =>
+              r.cached
+                ? `${fmtCost(r.estimate.cache_write_cost)} · ${fmtTokens(r.estimate.cache_writes)} writes`
+                : "—",
+          ],
+          [
+            "Caching saves",
+            (r) => (r.cached ? fmtCost(r.estimate.cache_savings) : "—"),
+          ],
+        ] as [string, (r: CostCompareRow) => string][])
+      : []),
+    ["Output", (r) => fmtCost(r.estimate.output_cost)],
+    ["Per request", (r) => fmtCost(r.estimate.per_request)],
+    ["Total tokens", (r) => fmtTokens(r.estimate.total_tokens)],
+    ...(showDay
+      ? ([
+          ["Per hour", (r) => fmtCost(r.estimate.per_hour)],
+          ["Per day", (r) => fmtCost(r.estimate.per_day)],
+        ] as [string, (r: CostCompareRow) => string][])
+      : []),
+    [
+      "Worst case total",
+      (r) => (r.worst_case ? fmtCost(r.worst_case.total) : "—"),
+    ],
+    ["Total", (r) => fmtCost(r.estimate.total)],
+  ];
+  return (
+    <div className="overflow-x-auto">
+      <table className="table-base">
+        <thead>
+          <tr>
+            <th>Cost</th>
+            <th className="text-right" style={{ color: A }}>
+              A · {nameA}
+            </th>
+            <th className="text-right" style={{ color: B }}>
+              B · {nameB}
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          {lines.map(([label, of]) => (
+            <tr key={label}>
+              <td
+                className={clsx(
+                  label === "Total" && "font-medium text-stone-900",
+                )}
+              >
+                {label}
+              </td>
+              <td className="text-right tabular-nums">{of(a)}</td>
+              <td className="text-right tabular-nums">{of(b)}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
     </div>
   );
 }

@@ -6,7 +6,6 @@ import { Card, CardHeader } from "@/components/ui/Card";
 import { Field, inputClass } from "@/components/ui/Field";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { Spinner } from "@/components/ui/States";
-import { Tabs } from "@/components/ui/Tabs";
 import { Toggle } from "@/components/ui/Toggle";
 import { useDebounced } from "@/hooks/useDebounced";
 import { ApiError } from "@/lib/api/client";
@@ -34,7 +33,12 @@ import {
   TokenField,
   Row,
 } from "./shared";
-import { CompareView } from "./CompareView";
+import {
+  AddToCompare,
+  CompareView,
+  currentEntry,
+  type CompareEntry,
+} from "./CompareView";
 
 type Form = {
   input_price: string;
@@ -91,6 +95,8 @@ export function CostCalculatorPage() {
   };
 
   const [mode, setMode] = useState<Mode>("single");
+  const [entries, setEntries] = useState<CompareEntry[]>([]);
+  const [customs, setCustoms] = useState(0);
   const shared = useMemo(
     () => usageOf(form, caching, refresh),
     [form, caching, refresh],
@@ -118,11 +124,7 @@ export function CostCalculatorPage() {
     <Card>
       <CardHeader
         title="Prompt caching (optional)"
-        subtitle={
-          mode === "single"
-            ? "Input tokens read from the provider's cache, or written to it, are billed at their own prices."
-            : "Each model uses its own cache prices; one without a cache read price is billed in full."
-        }
+        subtitle="Input tokens read from the provider's cache, or written to it, are billed at their own prices."
         actions={
           <Toggle checked={caching} onChange={setCaching} label="Use caching" />
         }
@@ -133,23 +135,19 @@ export function CostCalculatorPage() {
         </p>
       ) : (
         <div className="grid gap-4 p-5 sm:grid-cols-2">
-          {mode === "single" && (
-            <>
-              <PriceField
-                label="Cache read price"
-                value={form.cache_price}
-                original={model?.prices.cache_read}
-                onChange={(v) => set("cache_price", v)}
-              />
-              <PriceField
-                label="Cache write price (optional)"
-                value={form.write_price}
-                original={model?.prices.cache_write}
-                onChange={(v) => set("write_price", v)}
-                hint="Empty: a write costs the normal input price."
-              />
-            </>
-          )}
+          <PriceField
+            label="Cache read price"
+            value={form.cache_price}
+            original={model?.prices.cache_read}
+            onChange={(v) => set("cache_price", v)}
+          />
+          <PriceField
+            label="Cache write price (optional)"
+            value={form.write_price}
+            original={model?.prices.cache_write}
+            onChange={(v) => set("write_price", v)}
+            hint="Empty: a write costs the normal input price."
+          />
           <Percent
             label="Cached prefix"
             hint="Share of each prompt that is the same every time and gets cached, e.g. the system prompt and few-shot examples."
@@ -252,26 +250,46 @@ export function CostCalculatorPage() {
         title="Cost calculator"
         description="Pick a model to load its prices, or type your own, then enter the tokens per request to estimate what a run costs."
       />
-      <div className="mb-6">
-        <Tabs<Mode>
-          tabs={[
-            { value: "single", label: "Single model" },
-            { value: "compare", label: "Compare models" },
-          ]}
-          value={mode}
-          onChange={setMode}
-        />
+      <div className="mb-6 flex gap-6 border-b border-line">
+        {(
+          [
+            ["single", "Cost calculator"],
+            ["compare", "Compare"],
+          ] as const
+        ).map(([value, label]) => (
+          <button
+            key={value}
+            type="button"
+            onClick={() => setMode(value)}
+            aria-selected={mode === value}
+            role="tab"
+            className={clsx(
+              "-mb-px border-b-2 pb-2.5 text-sm transition-colors",
+              mode === value
+                ? "border-stone-900 font-medium text-stone-900"
+                : "border-transparent text-stone-500 hover:text-stone-900",
+            )}
+          >
+            {label}
+            {value === "compare" && entries.length > 0 && (
+              <span className="ml-1.5 text-xs text-stone-400">
+                {entries.length}
+              </span>
+            )}
+          </button>
+        ))}
       </div>
       {mode === "compare" ? (
         <CompareView
+          entries={entries}
+          onRemove={(key) =>
+            setEntries((es) => es.filter((e) => e.key !== key))
+          }
           usage={shared.usage}
           settings={shared.settings}
           problem={shared.problem}
-          initial={model}
-        >
-          {cachingCard}
-          {usageCard}
-        </CompareView>
+          onEditUsage={() => setMode("single")}
+        />
       ) : (
         <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_380px]">
           <div className="space-y-6">
@@ -354,6 +372,28 @@ export function CostCalculatorPage() {
                         `; ${pct(Number(result.caching.prefix_share))} of each prompt cached`}
                       .
                     </p>
+                    <AddToCompare
+                      current={currentEntry(
+                        {
+                          input: form.input_price,
+                          output: form.output_price,
+                          cache_read: form.cache_price,
+                          cache_write: form.write_price,
+                        },
+                        model,
+                        customs + 1,
+                      )}
+                      entries={entries}
+                      onAdd={(e) => {
+                        if (!model) setCustoms((n) => n + 1);
+                        setEntries((es) =>
+                          es.some((x) => x.key === e.key)
+                            ? es.map((x) => (x.key === e.key ? e : x))
+                            : [...es, e],
+                        );
+                      }}
+                      onView={() => setMode("compare")}
+                    />
                   </>
                 )}
               </div>
