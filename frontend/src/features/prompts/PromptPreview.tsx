@@ -11,6 +11,8 @@ import { useDebounced } from "@/hooks/useDebounced";
 import { promptsApi } from "@/lib/api/endpoints";
 import type { Dataset } from "@/lib/api/types";
 
+import { approxTokens, MINIMUMS, sharedPrefix } from "./promptCheck";
+
 const latestReady = (d: Dataset) =>
   [...d.versions]
     .filter((v) => v.status === "ready")
@@ -22,11 +24,13 @@ export function PromptPreview({
   user,
   shots,
   taskType,
+  provider,
 }: {
   system: string;
   user: string;
   shots: number;
   taskType: string;
+  provider?: string;
 }) {
   const datasets = useDatasets();
   const ready = useMemo(
@@ -53,10 +57,21 @@ export function PromptPreview({
   );
   const items = samples.data?.items ?? [];
   const sample = items[index % Math.max(items.length, 1)];
+  // Measured on the last two records: the first few are the few-shot pool, so their examples differ.
+  const pair =
+    items.length >= 2
+      ? [items[items.length - 1].id, items[items.length - 2].id]
+      : null;
 
   // Debounce a string: a fresh object every render would restart the timer forever.
   const key = useDebounced(
-    JSON.stringify({ system, user, shots, sample: sample?.id ?? null }),
+    JSON.stringify({
+      system,
+      user,
+      shots,
+      sample: sample?.id ?? null,
+      pair,
+    }),
     350,
   );
   const draft = useMemo(
@@ -66,11 +81,12 @@ export function PromptPreview({
         user: string;
         shots: number;
         sample: string | null;
+        pair: string[] | null;
       },
     [key],
   );
   const render = useQuery({
-    queryKey: ["prompt-render", draft],
+    queryKey: ["prompt-render", { ...draft, pair: null }],
     queryFn: () =>
       promptsApi.render({
         system_prompt: draft.system || null,
@@ -81,6 +97,31 @@ export function PromptPreview({
     enabled: !!draft.user.trim() && !!draft.sample,
     placeholderData: (prev) => prev,
   });
+  const measure = useQuery({
+    queryKey: ["prompt-prefix", draft],
+    queryFn: () =>
+      Promise.all(
+        draft.pair!.map((id) =>
+          promptsApi.render({
+            system_prompt: draft.system || null,
+            user_template: draft.user,
+            sample_id: id,
+            num_shots: draft.shots,
+          }),
+        ),
+      ),
+    enabled: !!draft.user.trim() && !!draft.pair,
+    placeholderData: (prev) => prev,
+  });
+  const joined = (m: { content: string }[]) =>
+    m.map((x) => x.content).join("\n");
+  const prefix =
+    measure.data && !measure.data.some((r) => r.error)
+      ? (() => {
+          const [a, b] = measure.data.map((r) => joined(r.messages));
+          return { shared: sharedPrefix(a, b), total: a.length };
+        })()
+      : null;
 
   return (
     <Card>
@@ -131,6 +172,13 @@ export function PromptPreview({
           </button>
         </div>
       </div>
+      {prefix && (
+        <PrefixBar
+          shared={prefix.shared}
+          total={prefix.total}
+          provider={provider}
+        />
+      )}
       <div className="space-y-3 p-5">
         {!user.trim() ? (
           <p className="text-sm text-stone-500">
@@ -165,5 +213,76 @@ export function PromptPreview({
         )}
       </div>
     </Card>
+  );
+}
+
+const A = "#56B4E9"; // cached part, the same sky blue as the cost compare view
+const B = "#E69F00";
+
+/** How much of the rendered prompt two records share from the start, against each provider's minimum. */
+function PrefixBar({
+  shared,
+  total,
+  provider,
+}: {
+  shared: number;
+  total: number;
+  provider?: string;
+}) {
+  const share = total ? shared / total : 0;
+  const tokens = approxTokens(shared);
+  return (
+    <div className="space-y-2 border-b border-line p-5">
+      <div className="flex items-baseline justify-between gap-3 text-sm">
+        <span className="font-medium text-stone-900">Cacheable prefix</span>
+        <span className="tabular-nums text-stone-600">
+          ≈ {tokens.toLocaleString()} of {approxTokens(total).toLocaleString()}{" "}
+          tokens ({Math.round(share * 100)}%)
+        </span>
+      </div>
+      <div
+        className="flex h-1.5 overflow-hidden rounded-full"
+        style={{ background: B }}
+        aria-hidden
+      >
+        <div style={{ width: `${share * 100}%`, background: A }} />
+      </div>
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-stone-500">
+        <span className="inline-flex items-center gap-1.5">
+          <span className="h-2 w-2 rounded-full" style={{ background: A }} />{" "}
+          Same for every record
+        </span>
+        <span className="inline-flex items-center gap-1.5">
+          <span className="h-2 w-2 rounded-full" style={{ background: B }} />{" "}
+          Changes per record
+        </span>
+      </div>
+      <ul className="space-y-0.5 text-xs">
+        {MINIMUMS.map((m) => {
+          const ok = tokens >= m.tokens;
+          return (
+            <li
+              key={m.provider}
+              className={
+                provider === m.provider
+                  ? "font-medium text-stone-900"
+                  : "text-stone-600"
+              }
+              title={m.note}
+            >
+              <span className={ok ? "text-emerald-700" : "text-stone-400"}>
+                {ok ? "✓" : "✗"}
+              </span>{" "}
+              {m.label}: needs {m.tokens.toLocaleString()} tokens
+              {ok ? "" : `, ${(m.tokens - tokens).toLocaleString()} short`}
+              {provider === m.provider && " · this prompt's model"}
+            </li>
+          );
+        })}
+      </ul>
+      <p className="text-xs text-stone-400">
+        Compares two records of this dataset; about 4 characters a token.
+      </p>
+    </div>
   );
 }
