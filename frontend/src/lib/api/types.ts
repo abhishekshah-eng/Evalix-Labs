@@ -1115,6 +1115,13 @@ export type ProviderId =
   | "anthropic"
   | "azure_openai"
   | "openrouter"
+  | "deepseek"
+  | "zai"
+  | "tencent"
+  | "minimax"
+  | "moonshot"
+  | "nvidia"
+  | "alibaba"
   | "self_hosted";
 
 export interface ProviderField {

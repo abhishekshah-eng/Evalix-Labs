@@ -9,6 +9,9 @@ import { Button } from "@/components/ui/Button";
 import { Card, CardHeader } from "@/components/ui/Card";
 import { Field, inputClass } from "@/components/ui/Field";
 import { PageHeader } from "@/components/ui/PageHeader";
+import { Pagination } from "@/components/ui/Pagination";
+import { ReloadButton } from "@/components/ui/ReloadButton";
+import { SearchInput } from "@/components/ui/SearchInput";
 import { ProviderLogo } from "@/components/ui/ProviderLogo";
 import { ErrorState, Spinner } from "@/components/ui/States";
 import { Tabs } from "@/components/ui/Tabs";
@@ -19,7 +22,7 @@ import { queryKeys, useProviders } from "@/hooks/queries";
 import { ApiError } from "@/lib/api/client";
 import { catalogApi, registryApi } from "@/lib/api/endpoints";
 import type { ConnectionTest, ProviderConnection, ProviderField, ProviderInfo, ProviderModel } from "@/lib/api/types";
-import { fmtContext } from "@/lib/format";
+import { fmtContext, humanize } from "@/lib/format";
 
 type KeyMode = "paste" | "env";
 
@@ -87,6 +90,13 @@ const CATALOG_PROVIDER: Record<string, string> = {
   openai: "openai",
   anthropic: "anthropic",
   azure_openai: "azure",
+  deepseek: "deepseek",
+  zai: "zai",
+  tencent: "tencent-tokenhub",
+  minimax: "minimax",
+  moonshot: "moonshotai",
+  nvidia: "nvidia",
+  alibaba: "alibaba",
 };
 
 /** Fields that together are the provider's secret (entered on the form or read from one env var). */
@@ -108,6 +118,14 @@ const ENV_DEFAULT: Record<string, string> = {
   vertex_ai: "VERTEX_AI_CREDENTIALS",
   bedrock: "AWS_BEDROCK_CREDENTIALS",
   openrouter: "OPENROUTER_API_KEY",
+  // the names models.dev lists for each provider
+  deepseek: "DEEPSEEK_API_KEY",
+  zai: "ZHIPU_API_KEY",
+  tencent: "TENCENT_TOKENHUB_API_KEY",
+  minimax: "MINIMAX_API_KEY",
+  moonshot: "MOONSHOT_API_KEY",
+  nvidia: "NVIDIA_API_KEY",
+  alibaba: "DASHSCOPE_API_KEY",
 };
 
 const num = (v: string) => (v.trim() === "" ? null : Number(v));
@@ -131,14 +149,72 @@ export function AddModelPage() {
 
       <section>
         <h2 className="mb-3 text-sm font-semibold uppercase tracking-wide text-stone-500">1 · Choose a provider</h2>
+        <ProviderPicker
+          providers={providers.data!}
+          selected={selected?.id}
+          onSelect={(id) => setParams({ provider: id }, { replace: true })}
+          onReload={() => providers.refetch()}
+          reloading={providers.isFetching}
+        />
+      </section>
+
+      {selected ? (
+        <ConfigureForm key={selected.id} provider={selected} initialModel={params.get("model") ?? ""} />
+      ) : (
+        <p className="mt-8 text-sm text-stone-500">Pick a provider to see the fields it needs.</p>
+      )}
+    </>
+  );
+}
+
+const PER_PAGE = 9;
+
+/** Provider cards, nine to a page, with a search box; opens on the page of the selected card. */
+function ProviderPicker({
+  providers,
+  selected,
+  onSelect,
+  onReload,
+  reloading,
+}: {
+  providers: ProviderInfo[];
+  selected: string | undefined;
+  onSelect: (id: string) => void;
+  onReload: () => unknown;
+  reloading: boolean;
+}) {
+  const [q, setQ] = useState("");
+  const needle = q.trim().toLowerCase();
+  const shown = providers.filter((p) => !needle || `${p.name} ${p.id} ${p.description}`.toLowerCase().includes(needle));
+  const at = shown.findIndex((p) => p.id === selected);
+  const [offset, setOffset] = useState(at > 0 ? Math.floor(at / PER_PAGE) * PER_PAGE : 0);
+  return (
+    <>
+      <div className="mb-4 flex items-center gap-3">
+        <SearchInput
+          className="flex-1"
+          value={q}
+          onChange={(v) => {
+            setQ(v);
+            setOffset(0);
+          }}
+          placeholder={`Search ${providers.length} providers`}
+          size="md"
+          shortcut={false}
+        />
+        <ReloadButton onReload={onReload} busy={reloading} />
+      </div>
+      {shown.length === 0 ? (
+        <p className="rounded-lg border border-line bg-white px-5 py-8 text-center text-sm text-stone-500">No providers match “{q}”.</p>
+      ) : (
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {providers.data!.map((p) => {
-            const active = p.id === selected?.id;
+          {shown.slice(offset, offset + PER_PAGE).map((p) => {
+            const active = p.id === selected;
             return (
               <button
                 key={p.id}
                 type="button"
-                onClick={() => setParams({ provider: p.id }, { replace: true })}
+                onClick={() => onSelect(p.id)}
                 className={clsx(
                   "group flex flex-col rounded-lg border bg-white p-5 text-left transition-colors",
                   active ? "border-brand-600 ring-2 ring-brand-500/20" : "border-line hover:border-stone-400",
@@ -161,13 +237,10 @@ export function AddModelPage() {
             );
           })}
         </div>
-      </section>
-
-      {selected ? (
-        <ConfigureForm key={selected.id} provider={selected} initialModel={params.get("model") ?? ""} />
-      ) : (
-        <p className="mt-8 text-sm text-stone-500">Pick a provider to see the fields it needs.</p>
       )}
+      <div className="mt-3 overflow-hidden rounded-lg border border-line bg-white empty:hidden">
+        <Pagination total={shown.length} limit={PER_PAGE} offset={offset} onChange={setOffset} />
+      </div>
     </>
   );
 }
@@ -207,6 +280,8 @@ function ConfigureForm({ provider, initialModel }: { provider: ProviderInfo; ini
     endpoint_url: form.endpoint_url.trim() || null,
     api_version: form.api_version.trim() || null,
     organization: form.organization.trim() || null,
+    // a region picker (labs with international and China endpoints)
+    ...(provider.fields.some((f) => f.key === "location") ? { location: form.location.trim() || null } : {}),
     ...(vertex
       ? {
           client_id: typed ? form.client_id.trim() || null : null,
@@ -406,7 +481,7 @@ function ConfigureForm({ provider, initialModel }: { provider: ProviderInfo; ini
             <option value="">{f.placeholder || "—"}</option>
             {f.options.map((o) => (
               <option key={o} value={o}>
-                {o}
+                {f.key === "location" ? humanize(o) : o}
               </option>
             ))}
           </Select>

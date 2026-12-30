@@ -80,9 +80,27 @@ export const ADAPTER_NAMES: Record<string, string> = {
   openai: "OpenAI",
   openai_compatible: "OpenAI-compatible",
   openrouter: "OpenRouter",
+  deepseek: "DeepSeek",
+  zai: "Z.ai (Zhipu)",
+  tencent: "Tencent TokenHub",
+  minimax: "MiniMax",
+  moonshot: "Moonshot AI",
+  nvidia: "NVIDIA NIM",
+  alibaba: "Alibaba Model Studio",
   self_hosted: "Self-hosted",
 };
 export const adapterName = (a: string) => ADAPTER_NAMES[a] ?? a;
+
+/** Colour logos (LiteLLM's set in public/assets/logos) for the labs' own APIs. */
+const HOSTED_LOGOS: Record<string, [string, string]> = {
+  deepseek: ["deepseek.svg", "DeepSeek"],
+  zai: ["bigmodel.png", "Zhipu"],
+  tencent: ["tencent.svg", "Tencent"],
+  minimax: ["minimax.svg", "MiniMax"],
+  moonshot: ["moonshot.svg", "Moonshot AI"],
+  nvidia: ["nvidia_nim.svg", "NVIDIA"],
+  alibaba: ["qwen.png", "Alibaba Qwen"],
+};
 
 /** Brand mark of a provider integration, in a bordered tile like the model logos; ``bare`` shows
  * just the mark. */
@@ -109,6 +127,12 @@ export function ProviderLogo({
       <Simple path={siClaude.path} hex={siClaude.hex} title="Claude" className={inner} />
     ) : provider === "openai" ? (
       <Simple path={siOpenai.path} hex={bare ? "" : "1c1917"} title="OpenAI" className={clsx(inner, bare && "fill-current text-stone-900")} />
+    ) : HOSTED_LOGOS[provider] ? (
+      <img
+        src={`/assets/logos/${HOSTED_LOGOS[provider][0]}`}
+        alt={HOSTED_LOGOS[provider][1]}
+        className={clsx(inner, "object-contain")}
+      />
     ) : provider === "openrouter" ? (
       <MaskLogo src="/logos/providers/openrouter.svg" label="OpenRouter" className={inner} onText={bare} />
     ) : provider === "self_hosted" || provider === "gpu" ? (
