@@ -30,30 +30,41 @@ export function MaskLogo({
   );
 }
 
-/** A catalogue provider's logo (from models.dev), in the same bordered tile as the other logos. */
+/** A catalogue provider's or lab's logo in the same bordered tile as the other logos: the colour logo when
+ * there is one (``color``), else models.dev's single-colour one, else initials. */
 export function CatalogLogo({
   provider,
   name,
   hasLogo,
   mono,
+  color,
   size = "sm",
 }: {
   provider: string;
   name: string;
   hasLogo: boolean;
   mono: boolean;
-  size?: "sm" | "md";
+  color?: string;
+  size?: "xs" | "sm" | "md";
 }) {
-  const inner = size === "md" ? "h-5 w-5" : "h-4 w-4";
+  const inner =
+    size === "md" ? "h-5 w-5" : size === "xs" ? "h-3.5 w-3.5" : "h-4 w-4";
   const src = catalogApi.logoUrl(provider);
   return (
     <span
       className={clsx(
         "inline-flex shrink-0 items-center justify-center rounded-md border border-line bg-tile",
-        size === "md" ? "h-9 w-9" : "h-7 w-7",
+        size === "md" ? "h-9 w-9" : size === "xs" ? "h-6 w-6" : "h-7 w-7",
       )}
     >
-      {!hasLogo ? (
+      {color ? (
+        <img
+          src={color}
+          alt={name}
+          className={clsx(inner, "object-contain")}
+          loading="lazy"
+        />
+      ) : !hasLogo ? (
         <span className="text-[10px] font-semibold text-stone-600">
           {monogram(name)}
         </span>

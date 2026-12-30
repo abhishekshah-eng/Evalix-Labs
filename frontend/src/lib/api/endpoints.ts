@@ -47,6 +47,8 @@ import type {
   ConfigEditorSchema,
   ConfigValidation,
   ConnectionTest,
+  CatalogGroup,
+  CatalogLab,
   CatalogModel,
   CatalogPage,
   CatalogProvider,
@@ -217,6 +219,10 @@ const catalogParams = (q: CatalogQuery) => {
 
 export const catalogApi = {
   models: (q: CatalogQuery) => apiFetch<CatalogPage>(`/catalog/models?${catalogParams(q)}`),
+  grouped: (q: CatalogQuery) => apiFetch<CatalogPage<CatalogGroup>>(`/catalog/models/grouped?${catalogParams(q)}`),
+  listingsOf: (canonicalId: string) =>
+    apiFetch<CatalogModel[]>(`/catalog/models/by-canonical?canonical_id=${encodeURIComponent(canonicalId)}`),
+  labs: () => apiFetch<CatalogLab[]>("/catalog/labs"),
   providers: () => apiFetch<CatalogProvider[]>("/catalog/providers"),
   lookup: (provider: string, modelId: string) =>
     apiFetch<CatalogModel | null>(

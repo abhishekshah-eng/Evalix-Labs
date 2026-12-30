@@ -1232,6 +1232,11 @@ export interface CatalogModel {
   name: string;
   family: string | null;
   kind: CatalogKind;
+  /** The model's maker (models.dev), and its canonical id across providers, e.g. "anthropic/claude-opus-5-6". */
+  lab: string | null;
+  lab_name: string | null;
+  canonical_id: string | null;
+  knowledge: string | null;
   input_modalities: string[];
   output_modalities: string[];
   released: string | null;
@@ -1250,6 +1255,31 @@ export interface CatalogModel {
   addable_as: ProviderId | null;
 }
 
+/** Capability flags from models.dev; a missing key means not published. */
+export type CatalogFeature = "reasoning" | "tool_call" | "structured_output" | "temperature" | "open_weights";
+
+/** One model across every provider that lists it (the by-model view). Prices are the lowest offered. */
+export interface CatalogGroup {
+  canonical_id: string;
+  name: string;
+  kind: CatalogKind;
+  lab: string | null;
+  lab_name: string | null;
+  providers: number;
+  released: string | null;
+  context_window: number | null;
+  max_output: number | null;
+  prices: Record<string, number>;
+  features: Partial<Record<CatalogFeature, boolean>>;
+  deprecated: boolean;
+}
+
+export interface CatalogLab {
+  id: string;
+  name: string;
+  models: number;
+}
+
 export interface CatalogStatus {
   status?: "running" | "ok" | "failed";
   last_sync_at?: string;
@@ -1260,9 +1290,9 @@ export interface CatalogStatus {
   providers?: number;
 }
 
-export interface CatalogPage {
+export interface CatalogPage<T = CatalogModel> {
   total: number;
-  items: CatalogModel[];
+  items: T[];
   kinds: Partial<Record<CatalogKind, number>>;
   status: CatalogStatus;
 }
@@ -1282,6 +1312,8 @@ export interface CatalogQuery {
   tab?: "all" | "new" | "deprecated";
   kind?: string[];
   provider?: string[];
+  lab?: string[];
+  features?: string[];
   inputs?: string[];
   region?: string[];
   sort?: string;
