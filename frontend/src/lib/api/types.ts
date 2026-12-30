@@ -1930,3 +1930,38 @@ export interface JudgeTrial {
   version: string;
   rows: JudgeTrialRow[];
 }
+
+// ---- cost calculator ---------------------------------------------------------------------------
+export interface CostUsage {
+  input_tokens: number;
+  output_tokens: number;
+}
+
+export interface CostEstimateRequest {
+  /** USD per 1M tokens. */
+  input_price: number;
+  output_price: number;
+  average: CostUsage;
+  maximum?: CostUsage | null;
+  requests: number;
+  provider?: string | null;
+  model_id?: string | null;
+}
+
+export interface CostBreakdown extends CostUsage {
+  input_cost: number;
+  output_cost: number;
+  per_request: number;
+  total: number;
+  total_tokens: number;
+}
+
+export interface CostEstimate {
+  estimate: CostBreakdown;
+  worst_case: CostBreakdown | null;
+  requests: number;
+  input_price: number;
+  output_price: number;
+  provider: string | null;
+  model_id: string | null;
+}
