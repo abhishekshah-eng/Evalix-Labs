@@ -60,7 +60,7 @@ async def _list(session, **kw):  # noqa: F811
     defaults = dict(
         q="",
         tab="all",
-        kind=None,
+        kind=[],
         provider=[],
         inputs=[],
         region=[],
@@ -85,7 +85,7 @@ async def test_sync_writes_one_row_per_model_and_filters_work(clean) -> None:
         "text-embedding-z",
     }
     assert (await _list(clean, tab="deprecated"))["total"] == 1
-    assert (await _list(clean, kind="embedding"))["total"] == 1
+    assert (await _list(clean, kind=["embedding", "speech"]))["total"] == 1
     assert (await _list(clean, region=["Europe"]))["total"] == 1
     assert (await _list(clean, inputs=["text", "pdf"]))["total"] == 1
     assert (await _list(clean, q="claude"))["items"][0]["addable_as"] == "bedrock"

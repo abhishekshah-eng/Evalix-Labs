@@ -66,7 +66,9 @@ def _out(m: CatalogModel, provider_name: str) -> dict[str, Any]:
 async def list_models(
     q: str = "",
     tab: Literal["all", "new", "deprecated"] = "all",
-    kind: str | None = Query(None, description="chat, embedding, image, video, speech, …"),
+    kind: list[str] = Query(
+        default_factory=list, description="any of: chat, embedding, image, video, speech, …"
+    ),
     provider: list[str] = Query(default_factory=list),
     inputs: list[str] = Query(default_factory=list, description="must support every one"),
     region: list[str] = Query(default_factory=list, description="hosted in any of these groups"),
@@ -94,7 +96,7 @@ async def list_models(
     elif tab == "deprecated":
         conds.append(CatalogModel.deprecated.is_(True))
     if kind:
-        conds.append(CatalogModel.kind == kind)
+        conds.append(CatalogModel.kind.in_(kind))
     if provider:
         conds.append(CatalogModel.provider_id.in_(provider))
     for mod in inputs:
@@ -153,6 +155,8 @@ async def list_providers(session: AsyncSession = Depends(get_session)) -> list[d
             "models": p.models,
             "doc_url": p.doc_url,
             "has_logo": p.logo_svg is not None,
+            # single-colour logos are drawn in the text colour, so they show in light and dark mode
+            "logo_mono": p.logo_svg is not None and "currentcolor" in p.logo_svg.lower(),
             "addable_as": ADDABLE.get(p.id),
         }
         for p in rows
