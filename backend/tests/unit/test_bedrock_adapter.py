@@ -231,13 +231,16 @@ def test_form_secret_and_hint() -> None:
         Connection(provider="bedrock", access_key_id=CREDS["access_key_id"]).typed_secret()
 
 
-def test_directories_cover_known_models_for_any_region() -> None:
+async def test_kept_lists_are_used_until_the_catalogue_has_synced(monkeypatch) -> None:
+    from evalix.modules.catalog import router as catalog
     from evalix.modules.registry.providers import directory
 
-    bedrock_ids = {m["id"] for m in directory("bedrock")}
+    async def empty(session, provider_id, prefix=""):  # type: ignore[no-untyped-def]
+        return []
+
+    monkeypatch.setattr(catalog, "models_for", empty)
+    bedrock_ids = {m["id"] for m in await directory(None, "bedrock")}  # type: ignore[arg-type]
     assert "us.anthropic.claude-sonnet-4-5-20250929-v1:0" in bedrock_ids
-    assert "meta.llama3-3-70b-instruct-v1:0" in bedrock_ids
     assert all(developer_of(i) != "" for i in bedrock_ids)
-    assert {m["source"] for m in directory("bedrock")} == {"directory"}
-    assert "gemini-4-hydrogen" in {m["id"] for m in directory("vertex_ai")}
-    assert directory("openai") == []
+    assert "gemini-4-hydrogen" in {m["id"] for m in await directory(None, "vertex_ai")}  # type: ignore[arg-type]
+    assert await directory(None, "openrouter") == []  # type: ignore[arg-type]

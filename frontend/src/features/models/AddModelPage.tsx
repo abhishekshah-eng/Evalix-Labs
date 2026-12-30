@@ -1,4 +1,4 @@
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import clsx from "clsx";
 import { ArrowUpRight, Check, Eye, EyeOff, KeyRound, Lock, PlugZap, RefreshCw } from "lucide-react";
 import { type ReactNode, useEffect, useMemo, useState } from "react";
@@ -9,6 +9,9 @@ import { Button } from "@/components/ui/Button";
 import { Card, CardHeader } from "@/components/ui/Card";
 import { Field, inputClass } from "@/components/ui/Field";
 import { PageHeader } from "@/components/ui/PageHeader";
+import { Pagination } from "@/components/ui/Pagination";
+import { ReloadButton } from "@/components/ui/ReloadButton";
+import { SearchInput } from "@/components/ui/SearchInput";
 import { ProviderLogo } from "@/components/ui/ProviderLogo";
 import { ErrorState, Spinner } from "@/components/ui/States";
 import { Tabs } from "@/components/ui/Tabs";
@@ -17,9 +20,9 @@ import { Combobox } from "@/components/ui/Combobox";
 import { Select } from "@/components/ui/Select";
 import { queryKeys, useProviders } from "@/hooks/queries";
 import { ApiError } from "@/lib/api/client";
-import { registryApi } from "@/lib/api/endpoints";
+import { catalogApi, registryApi } from "@/lib/api/endpoints";
 import type { ConnectionTest, ProviderConnection, ProviderField, ProviderInfo, ProviderModel } from "@/lib/api/types";
-import { fmtContext } from "@/lib/format";
+import { fmtContext, humanize } from "@/lib/format";
 
 type KeyMode = "paste" | "env";
 
@@ -47,6 +50,8 @@ interface Form {
   family: string;
   description: string;
   context_window: string;
+  input_price: string;
+  output_price: string;
 }
 
 const EMPTY: Form = {
@@ -73,6 +78,25 @@ const EMPTY: Form = {
   family: "",
   description: "",
   context_window: "",
+  input_price: "",
+  output_price: "",
+};
+
+// Add model provider → its provider in the model catalogue, for prices and context
+const CATALOG_PROVIDER: Record<string, string> = {
+  vertex_ai: "google-vertex",
+  bedrock: "amazon-bedrock",
+  gemini: "google",
+  openai: "openai",
+  anthropic: "anthropic",
+  azure_openai: "azure",
+  deepseek: "deepseek",
+  zai: "zai",
+  tencent: "tencent-tokenhub",
+  minimax: "minimax",
+  moonshot: "moonshotai",
+  nvidia: "nvidia",
+  alibaba: "alibaba",
 };
 
 /** Fields that together are the provider's secret (entered on the form or read from one env var). */
@@ -93,6 +117,15 @@ const ENV_DEFAULT: Record<string, string> = {
   azure_openai: "AZURE_OPENAI_API_KEY",
   vertex_ai: "VERTEX_AI_CREDENTIALS",
   bedrock: "AWS_BEDROCK_CREDENTIALS",
+  openrouter: "OPENROUTER_API_KEY",
+  // the names models.dev lists for each provider
+  deepseek: "DEEPSEEK_API_KEY",
+  zai: "ZHIPU_API_KEY",
+  tencent: "TENCENT_TOKENHUB_API_KEY",
+  minimax: "MINIMAX_API_KEY",
+  moonshot: "MOONSHOT_API_KEY",
+  nvidia: "NVIDIA_API_KEY",
+  alibaba: "DASHSCOPE_API_KEY",
 };
 
 const num = (v: string) => (v.trim() === "" ? null : Number(v));
@@ -116,14 +149,72 @@ export function AddModelPage() {
 
       <section>
         <h2 className="mb-3 text-sm font-semibold uppercase tracking-wide text-stone-500">1 · Choose a provider</h2>
+        <ProviderPicker
+          providers={providers.data!}
+          selected={selected?.id}
+          onSelect={(id) => setParams({ provider: id }, { replace: true })}
+          onReload={() => providers.refetch()}
+          reloading={providers.isFetching}
+        />
+      </section>
+
+      {selected ? (
+        <ConfigureForm key={selected.id} provider={selected} initialModel={params.get("model") ?? ""} />
+      ) : (
+        <p className="mt-8 text-sm text-stone-500">Pick a provider to see the fields it needs.</p>
+      )}
+    </>
+  );
+}
+
+const PER_PAGE = 9;
+
+/** Provider cards, nine to a page, with a search box; opens on the page of the selected card. */
+function ProviderPicker({
+  providers,
+  selected,
+  onSelect,
+  onReload,
+  reloading,
+}: {
+  providers: ProviderInfo[];
+  selected: string | undefined;
+  onSelect: (id: string) => void;
+  onReload: () => unknown;
+  reloading: boolean;
+}) {
+  const [q, setQ] = useState("");
+  const needle = q.trim().toLowerCase();
+  const shown = providers.filter((p) => !needle || `${p.name} ${p.id} ${p.description}`.toLowerCase().includes(needle));
+  const at = shown.findIndex((p) => p.id === selected);
+  const [offset, setOffset] = useState(at > 0 ? Math.floor(at / PER_PAGE) * PER_PAGE : 0);
+  return (
+    <>
+      <div className="mb-4 flex items-center gap-3">
+        <SearchInput
+          className="flex-1"
+          value={q}
+          onChange={(v) => {
+            setQ(v);
+            setOffset(0);
+          }}
+          placeholder={`Search ${providers.length} providers`}
+          size="md"
+          shortcut={false}
+        />
+        <ReloadButton onReload={onReload} busy={reloading} />
+      </div>
+      {shown.length === 0 ? (
+        <p className="rounded-lg border border-line bg-white px-5 py-8 text-center text-sm text-stone-500">No providers match “{q}”.</p>
+      ) : (
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {providers.data!.map((p) => {
-            const active = p.id === selected?.id;
+          {shown.slice(offset, offset + PER_PAGE).map((p) => {
+            const active = p.id === selected;
             return (
               <button
                 key={p.id}
                 type="button"
-                onClick={() => setParams({ provider: p.id }, { replace: true })}
+                onClick={() => onSelect(p.id)}
                 className={clsx(
                   "group flex flex-col rounded-lg border bg-white p-5 text-left transition-colors",
                   active ? "border-brand-600 ring-2 ring-brand-500/20" : "border-line hover:border-stone-400",
@@ -146,22 +237,24 @@ export function AddModelPage() {
             );
           })}
         </div>
-      </section>
-
-      {selected ? (
-        <ConfigureForm key={selected.id} provider={selected} />
-      ) : (
-        <p className="mt-8 text-sm text-stone-500">Pick a provider to see the fields it needs.</p>
       )}
+      <div className="mt-3 overflow-hidden rounded-lg border border-line bg-white empty:hidden">
+        <Pagination total={shown.length} limit={PER_PAGE} offset={offset} onChange={setOffset} />
+      </div>
     </>
   );
 }
 
-function ConfigureForm({ provider }: { provider: ProviderInfo }) {
+function ConfigureForm({ provider, initialModel }: { provider: ProviderInfo; initialModel: string }) {
   const navigate = useNavigate();
   const qc = useQueryClient();
   const defaults = Object.fromEntries(provider.fields.filter((f) => f.default).map((f) => [f.key, f.default!]));
-  const [form, setForm] = useState<Form>({ ...EMPTY, ...defaults, credential_env: ENV_DEFAULT[provider.id] ?? "" });
+  const [form, setForm] = useState<Form>({
+    ...EMPTY,
+    ...defaults,
+    ...(initialModel ? { model_id: initialModel } : {}),
+    credential_env: ENV_DEFAULT[provider.id] ?? "",
+  });
   const [keyMode, setKeyMode] = useState<KeyMode>("paste");
   const [showKey, setShowKey] = useState(false);
   const [models, setModels] = useState<ProviderModel[] | null>(null);
@@ -187,6 +280,8 @@ function ConfigureForm({ provider }: { provider: ProviderInfo }) {
     endpoint_url: form.endpoint_url.trim() || null,
     api_version: form.api_version.trim() || null,
     organization: form.organization.trim() || null,
+    // a region picker (labs with international and China endpoints)
+    ...(provider.fields.some((f) => f.key === "location") ? { location: form.location.trim() || null } : {}),
     ...(vertex
       ? {
           client_id: typed ? form.client_id.trim() || null : null,
@@ -254,6 +349,8 @@ function ConfigureForm({ provider }: { provider: ProviderInfo }) {
         family: form.family.trim() || null,
         description: form.description.trim(),
         context_window: num(form.context_window),
+        input_price_per_mtok: num(form.input_price),
+        output_price_per_mtok: num(form.output_price),
       }),
     onError: (e) => {
       const duplicate = e instanceof ApiError && e.status === 409;
@@ -267,12 +364,26 @@ function ConfigureForm({ provider }: { provider: ProviderInfo }) {
     },
   });
 
-  // picking a model fills the display name and context window (until the user edits the name)
+  // picking a model fills the name, context window and prices (until the user edits the name);
+  // what the list leaves out comes from the model catalogue
   const picked = models?.find((m) => m.id === form.model_id);
+  const catalogProvider = CATALOG_PROVIDER[provider.id];
+  const known = useQuery({
+    queryKey: ["catalog-lookup", catalogProvider, form.model_id],
+    queryFn: () => catalogApi.lookup(catalogProvider!, form.model_id.trim()),
+    enabled: !!catalogProvider && form.model_id.trim().length > 0,
+    staleTime: 5 * 60_000,
+  });
+  const info = known.data;
+  const context = picked?.context_window ?? info?.context_window;
+  const inPrice = picked?.input_price ?? info?.prices.input;
+  const outPrice = picked?.output_price ?? info?.prices.output;
   useEffect(() => {
-    if (!touchedName) set("display_name", picked?.label ?? form.model_id);
-    if (picked?.context_window) set("context_window", String(picked.context_window));
-  }, [form.model_id, picked?.id]);
+    if (!touchedName) set("display_name", picked?.label ?? info?.name ?? form.model_id);
+    if (context) set("context_window", String(context));
+    set("input_price", inPrice == null ? "" : String(inPrice));
+    set("output_price", outPrice == null ? "" : String(outPrice));
+  }, [form.model_id, picked?.id, info?.model_id]);
 
   const sortedModels = useMemo(() => models ?? [], [models]);
   const missing = provider.fields.filter((f) => f.required && !SECRET_FIELDS.has(f.key) && !form[f.key].trim());
@@ -370,7 +481,7 @@ function ConfigureForm({ provider }: { provider: ProviderInfo }) {
             <option value="">{f.placeholder || "—"}</option>
             {f.options.map((o) => (
               <option key={o} value={o}>
-                {o}
+                {f.key === "location" ? humanize(o) : o}
               </option>
             ))}
           </Select>
@@ -560,6 +671,24 @@ function ConfigureForm({ provider }: { provider: ProviderInfo }) {
                   placeholder="1048576"
                   value={form.context_window}
                   onChange={(e) => set("context_window", e.target.value.replace(/\D/g, ""))}
+                />
+              </Field>
+              <Field label="Input price (optional)" hint="USD per 1M input tokens. Filled in from the model list or the catalogue when known.">
+                <input
+                  className={clsx(inputClass, "w-full tabular-nums")}
+                  inputMode="decimal"
+                  placeholder="0.30"
+                  value={form.input_price}
+                  onChange={(e) => set("input_price", e.target.value.replace(/[^\d.]/g, ""))}
+                />
+              </Field>
+              <Field label="Output price (optional)" hint="USD per 1M output tokens. Used to estimate run costs.">
+                <input
+                  className={clsx(inputClass, "w-full tabular-nums")}
+                  inputMode="decimal"
+                  placeholder="2.50"
+                  value={form.output_price}
+                  onChange={(e) => set("output_price", e.target.value.replace(/[^\d.]/g, ""))}
                 />
               </Field>
               <Field label="Model family (optional)" hint="Groups versions of the same model, e.g. Flash and Pro of one generation.">

@@ -74,9 +74,11 @@ async def provider_models(body: providers.Connection) -> list[dict[str, Any]]:
 
 
 @router.get("/providers/{provider}/directory")
-async def provider_directory(provider: str) -> list[dict[str, Any]]:
+async def provider_directory(
+    provider: str, session: AsyncSession = Depends(get_session)
+) -> list[dict[str, Any]]:
     """Every known model of a provider, for when its own list can't be loaded (any region)."""
-    return providers.directory(provider)
+    return await providers.directory(session, provider)
 
 
 @router.post("/integrations", response_model=ModelOut, status_code=status.HTTP_201_CREATED)

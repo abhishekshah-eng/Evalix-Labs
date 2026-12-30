@@ -36,8 +36,25 @@ from evalix.modules.registry.bedrock_models import BEDROCK_MODELS
 from evalix.modules.registry.capabilities import known_capabilities
 from evalix.modules.registry.models import Deployment, Model, ModelType, Pathway
 
-ProviderId = Literal["gemini", "vertex_ai", "bedrock", "openai", "anthropic", "azure_openai", "self_hosted"]
+ProviderId = Literal[
+    "gemini",
+    "vertex_ai",
+    "bedrock",
+    "openai",
+    "anthropic",
+    "azure_openai",
+    "openrouter",
+    "deepseek",
+    "zai",
+    "tencent",
+    "minimax",
+    "moonshot",
+    "nvidia",
+    "alibaba",
+    "self_hosted",
+]
 OPENAI_URL = "https://api.openai.com/v1"
+OPENROUTER_URL = "https://openrouter.ai/api/v1"
 TEST_PROMPT = "Reply with the single word: OK"
 
 
@@ -68,6 +85,110 @@ class Provider:
 
 
 _KEY = FieldSpec("api_key", "API key", "secret", True)
+
+
+@dataclass(frozen=True)
+class Hosted:
+    """A lab's own API at fixed addresses. Addresses, docs and key names are models.dev's provider
+    entries (models.dev/api.json, Dec 2026); the first region is the default."""
+
+    name: str
+    vendor: str
+    adapter: str
+    description: str
+    docs_url: str
+    endpoints: dict[str, str]  # region slug → base URL
+    default_model: str
+    catalog_id: str  # the provider in the model catalogue, for the known-model fallback and prices
+
+
+HOSTED: dict[str, Hosted] = {
+    "deepseek": Hosted(
+        "DeepSeek",
+        "deepseek",
+        "openai_compatible",
+        "DeepSeek's own API (OpenAI-compatible).",
+        "https://api-docs.deepseek.com/quick_start/pricing",
+        {"global": "https://api.deepseek.com"},
+        "deepseek-flash",
+        "deepseek",
+    ),
+    "zai": Hosted(
+        "Z.ai (Zhipu)",
+        "zhipu",
+        "openai_compatible",
+        "GLM models through Z.ai, or Zhipu's BigModel platform in China (OpenAI-compatible).",
+        "https://docs.z.ai/guides/overview/pricing",
+        {
+            "international": "https://api.z.ai/api/paas/v4",
+            "china": "https://open.bigmodel.cn/api/paas/v4",
+        },
+        "glm-5.4",
+        "zai",
+    ),
+    "tencent": Hosted(
+        "Tencent TokenHub",
+        "tencent",
+        "openai_compatible",
+        "Hunyuan (Hy) and other models through Tencent Cloud's TokenHub (OpenAI-compatible).",
+        "https://cloud.tencent.com/document/product/1823/130050",
+        {"china": "https://tokenhub.tencentmaas.com/v1"},
+        "hy4-flash",
+        "tencent-tokenhub",
+    ),
+    "minimax": Hosted(
+        "MiniMax",
+        "minimax",
+        "anthropic",  # models.dev lists MiniMax's Anthropic-compatible API; the adapter adds /v1/messages
+        "MiniMax M-series models through MiniMax's Anthropic-compatible API.",
+        "https://platform.minimax.io/docs/guides/quickstart",
+        {"international": "https://api.minimax.io/anthropic", "china": "https://api.minimax.cn/anthropic"},
+        "MiniMax-M4",
+        "minimax",
+    ),
+    "moonshot": Hosted(
+        "Moonshot AI (Kimi)",
+        "moonshotai",
+        "openai_compatible",
+        "Kimi models through Moonshot's own API (OpenAI-compatible).",
+        "https://platform.kimi.ai/docs/api/chat",
+        {"international": "https://api.moonshot.ai/v1", "china": "https://api.moonshot.cn/v1"},
+        "kimi-k3.2-flash",
+        "moonshotai",
+    ),
+    "nvidia": Hosted(
+        "NVIDIA NIM",
+        "nvidia",
+        "openai_compatible",
+        "Nemotron and open models hosted on NVIDIA's API catalog (OpenAI-compatible).",
+        "https://docs.api.nvidia.com/nim/",
+        {"global": "https://integrate.api.nvidia.com/v1"},
+        "nvidia/nemotron-3-ultra-550b-a55b",
+        "nvidia",
+    ),
+    "alibaba": Hosted(
+        "Alibaba Model Studio",
+        "alibaba",
+        "openai_compatible",
+        "Qwen and other models through Alibaba Cloud Model Studio, DashScope (OpenAI-compatible).",
+        "https://www.alibabacloud.com/help/en/model-studio/models",
+        {
+            "international": "https://dashscope-intl.aliyuncs.com/compatible-mode/v1",
+            "china": "https://dashscope.aliyuncs.com/compatible-mode/v1",
+        },
+        "qwen4-35b-a3b",
+        "alibaba",
+    ),
+}
+
+
+def _hosted_provider(pid: str, h: Hosted) -> Provider:
+    fields = [_KEY, FieldSpec("model_id", "Model", "select", True, h.default_model)]
+    if len(h.endpoints) > 1:
+        regions = tuple(h.endpoints)
+        fields.append(FieldSpec("location", "Region", "choice", True, default=regions[0], options=regions))
+    return Provider(pid, h.name, h.vendor, h.adapter, h.description, h.docs_url, h.docs_url, True, fields)  # type: ignore[arg-type]
+
 
 PROVIDERS: dict[str, Provider] = {
     p.id: p
@@ -161,6 +282,20 @@ PROVIDERS: dict[str, Provider] = {
                     placeholder=OPENAI_URL,
                     help="Optional. Change only for a proxy or an OpenAI-compatible server.",
                 ),
+            ],
+        ),
+        Provider(
+            "openrouter",
+            "OpenRouter",
+            "openrouter",
+            "openai_compatible",
+            "Hundreds of models from many labs through one OpenRouter key.",
+            "https://openrouter.ai/docs/api-reference/overview",
+            "https://openrouter.ai/settings/keys",
+            True,
+            [
+                FieldSpec(**{**_KEY.__dict__, "placeholder": "sk-or-…"}),
+                FieldSpec("model_id", "Model", "select", True, "moonshotai/kimi-k2.5"),
             ],
         ),
         Provider(
@@ -262,6 +397,12 @@ PROVIDERS: dict[str, Provider] = {
             ],
         ),
     ]
+}
+# the labs' own APIs go before self-hosted, which stays last
+PROVIDERS = {
+    **{k: v for k, v in PROVIDERS.items() if k != "self_hosted"},
+    **{pid: _hosted_provider(pid, h) for pid, h in HOSTED.items()},
+    "self_hosted": PROVIDERS["self_hosted"],
 }
 
 
@@ -397,6 +538,8 @@ class Connection(BaseModel):
             out["location"] = self.location or DEFAULT_LOCATION
         if self.provider == "bedrock":
             out["location"] = self.location or bedrock.DEFAULT_REGION
+        if (h := HOSTED.get(self.provider)) and len(h.endpoints) > 1:
+            out["location"] = self._region(h)
         if self.provider == "openai":
             out["max_tokens_param"] = "max_completion_tokens"
             if self.organization:
@@ -412,9 +555,18 @@ class Connection(BaseModel):
             out |= {k: v for k, v in hardware.items() if v not in (None, "")}
         return out
 
+    def _region(self, h: Hosted) -> str:
+        if self.location and self.location not in h.endpoints:
+            raise ValidationError(f"region must be one of: {', '.join(h.endpoints)}")
+        return self.location or next(iter(h.endpoints))
+
     def endpoint(self) -> str | None:
         if self.provider == "openai":
             return self.endpoint_url or OPENAI_URL
+        if self.provider == "openrouter":
+            return OPENROUTER_URL
+        if h := HOSTED.get(self.provider):
+            return h.endpoints[self._region(h)]
         if self.provider == "self_hosted" and self.endpoint_url:
             return self_hosted.normalize_url(self.endpoint_url)
         return self.endpoint_url
@@ -440,6 +592,8 @@ class IntegrationCreate(Connection):
     family: str | None = Field(None, max_length=100)
     description: str = Field("", max_length=2000)
     context_window: int | None = Field(None, ge=1)
+    input_price_per_mtok: float | None = Field(None, ge=0, le=100_000)
+    output_price_per_mtok: float | None = Field(None, ge=0, le=100_000)
 
     @model_validator(mode="after")
     def _model(self) -> IntegrationCreate:
@@ -528,6 +682,10 @@ async def list_models(conn: Connection) -> list[dict[str, Any]]:
                 return await _vertex_models(conn, key, http)
             if conn.provider == "bedrock":
                 return await _bedrock_models(conn, key, http)
+            if conn.provider == "openrouter":
+                return await _openrouter_models(key, http)
+            if conn.provider in HOSTED:
+                return await _hosted_models(conn, key, http)
             if conn.provider == "self_hosted":
                 return await self_hosted.list_models(http, conn.endpoint() or "", key or None)
             if conn.provider == "openai":
@@ -605,16 +763,34 @@ VERTEX_GEMINI = [
 ]
 
 
-def directory(provider: str) -> list[dict[str, Any]]:
-    """The maintained list of a provider's models, unchecked; empty when there is none."""
-    rows: list[tuple[str, str, int | None]] = (
+# Add model provider → its catalogue provider
+CATALOG_PROVIDER = {
+    "vertex_ai": "google-vertex",
+    "bedrock": "amazon-bedrock",
+    "gemini": "google",
+    "openai": "openai",
+    "anthropic": "anthropic",
+    "azure_openai": "azure",
+    **{pid: h.catalog_id for pid, h in HOSTED.items()},
+}
+
+
+async def directory(session: AsyncSession, provider: str) -> list[dict[str, Any]]:
+    """Every known model of a provider, unchecked: the synced catalogue, else the list kept here."""
+    from evalix.modules.catalog.router import models_for  # catalog imports registry models
+
+    # the Vertex connection calls Gemini's API, so partner models (Claude, Llama…) on Vertex are left out
+    prefix = "gemini" if provider == "vertex_ai" else ""
+    if (cid := CATALOG_PROVIDER.get(provider)) and (rows := await models_for(session, cid, prefix)):
+        return rows
+    kept: list[tuple[str, str, int | None]] = (
         [(i, n, None) for i, n in VERTEX_GEMINI]
         if provider == "vertex_ai"
         else BEDROCK_MODELS
         if provider == "bedrock"
         else []
     )
-    return [{"id": i, "label": n, "context_window": c, "source": "directory"} for i, n, c in rows]
+    return [{"id": i, "label": n, "context_window": c, "source": "directory"} for i, n, c in kept]
 
 
 async def _vertex_models(conn: Connection, key: str, http: httpx.AsyncClient) -> list[dict[str, Any]]:
@@ -675,6 +851,53 @@ async def _vertex_checked(
             f"project {project}, and none of the known Gemini models answered in {location} or global"
         )
     return found
+
+
+async def _hosted_models(conn: Connection, key: str, http: httpx.AsyncClient) -> list[dict[str, Any]]:
+    """The provider's own model list (OpenAI's /models shape, or Anthropic's /v1/models). When a provider
+    has none, the error makes Add model offer the catalogue's list instead."""
+    base = conn.endpoint() or ""
+    if HOSTED[conn.provider].adapter == "anthropic":
+        r = await http.get(
+            f"{base}/v1/models", headers={"x-api-key": key, "anthropic-version": ANTHROPIC_VERSION}
+        )
+    else:
+        r = await http.get(f"{base}/models", headers={"authorization": f"Bearer {key}"})
+    _raise(r)
+    ids = sorted({m["id"] for m in r.json().get("data", []) if isinstance(m.get("id"), str)})
+    skip = ("embed", "rerank", "tts", "asr", "whisper", "image", "video", "audio", "ocr")
+    return [{"id": i, "label": i} for i in ids if not any(s in i.lower() for s in skip)]
+
+
+def _per_m(pricing: dict[str, Any], key: str) -> float | None:
+    try:
+        return round(float(pricing[key]) * 1_000_000, 6) if key in pricing else None
+    except (TypeError, ValueError):
+        return None
+
+
+async def _openrouter_models(key: str, http: httpx.AsyncClient) -> list[dict[str, Any]]:
+    """OpenRouter's live model list, with context and prices (its prices are per token)."""
+    r = await http.get(f"{OPENROUTER_URL}/models", headers={"authorization": f"Bearer {key}"})
+    _raise(r)
+    out = []
+    for m in r.json().get("data", []):
+        mid = m.get("id")
+        outputs = (m.get("architecture") or {}).get("output_modalities") or ["text"]
+        if not isinstance(mid, str) or "text" not in outputs:
+            continue
+        pricing = m.get("pricing") or {}
+        out.append(
+            {
+                "id": mid,
+                "label": m.get("name") or mid,
+                "context_window": m.get("context_length"),
+                "input_price": _per_m(pricing, "prompt"),
+                "output_price": _per_m(pricing, "completion"),
+                "source": "catalogue",
+            }
+        )
+    return sorted(out, key=lambda x: x["id"])
 
 
 async def _bedrock_models(conn: Connection, key: str, http: httpx.AsyncClient) -> list[dict[str, Any]]:
@@ -781,10 +1004,14 @@ async def create_integration(session: AsyncSession, body: IntegrationCreate) -> 
             if hosted
             else bedrock.developer_of(model_id)
             if body.provider == "bedrock"
+            else model_id.split("/", 1)[0].lower()[:50]
+            if body.provider in ("openrouter", "nvidia") and "/" in model_id
             else p.vendor,
             model_type=ModelType.OPEN_WEIGHT if hosted else ModelType.PROPRIETARY,
             family=(body.family or "").strip() or None,
             context_window=body.context_window,
+            input_price_per_mtok=body.input_price_per_mtok,
+            output_price_per_mtok=body.output_price_per_mtok,
             description=body.description,
             capabilities=known_capabilities(model_id).model_dump(),
             metadata_={"added_via": "ui", "integration": body.provider},
