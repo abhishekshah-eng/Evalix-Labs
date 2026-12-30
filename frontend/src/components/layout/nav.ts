@@ -5,7 +5,7 @@ export const NAV = [
   { to: "/compare", label: "Compare" },
   { to: "/configs", label: "Configs" },
   { to: "/prompts", label: "Prompts" },
-  { to: "/experiments", label: "Experiments" },
+  { to: "/experiments", label: "Experiment runs" },
 ];
 
 /** Secondary pages, under "More". */
@@ -27,7 +27,7 @@ export const SECTION_LABELS: Record<string, string> = {
   configs: "Configs",
   prompts: "Prompts",
   evaluators: "Evaluators",
-  experiments: "Experiments",
+  experiments: "Experiment runs",
   datasets: "Datasets",
   collections: "Collections",
   gpu: "Machines",

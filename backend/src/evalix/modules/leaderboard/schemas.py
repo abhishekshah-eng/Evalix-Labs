@@ -42,7 +42,6 @@ class LeaderboardRow(BaseModel):
     coverage: float
     answered: int
     planned: int
-    by_category: dict[str, float | None]
     conditions: Conditions
     comparable: bool
     cost_usd: float | None
@@ -76,7 +75,11 @@ class ModelScore(BaseModel):
     ci95: list[float] | None
     coverage: float
     run_id: uuid.UUID
+    experiment_id: uuid.UUID
     experiment_name: str
+    dataset_version: int | None = None
+    dataset_version_id: uuid.UUID | None = None
+    scored: bool = False  # mean judge score rather than accuracy
     conditions: Conditions
     evaluated_at: datetime
 

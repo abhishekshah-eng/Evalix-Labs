@@ -16,6 +16,7 @@ from evalix.modules.experiments.run_list import RunRow, list_runs
 from evalix.modules.experiments.run_queries import (
     SampleDetail,
     SampleRow,
+    ScoreBand,
     get_run_sample,
     list_run_samples,
 )
@@ -121,13 +122,14 @@ async def run_samples(
     run_id: uuid.UUID,
     subset: str | None = None,
     outcome: ScoreOutcome | None = None,
+    band: ScoreBand | None = Query(None, description="LLM-judge rows by score"),
     search: str | None = Query(None, max_length=200),
     limit: int = Query(50, ge=1, le=200),
     offset: int = Query(0, ge=0),
     session: AsyncSession = Depends(get_session),
 ):
     rows, total = await list_run_samples(
-        session, run_id, subset=subset, outcome=outcome, search=search, limit=limit, offset=offset
+        session, run_id, subset=subset, outcome=outcome, band=band, search=search, limit=limit, offset=offset
     )
     return Page[SampleRow](items=rows, total=total, limit=limit, offset=offset)
 

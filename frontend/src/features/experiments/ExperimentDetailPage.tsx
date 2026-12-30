@@ -1,9 +1,7 @@
-import { useState } from "react";
-import { useParams } from "react-router-dom";
+import { Navigate, useParams } from "react-router-dom";
 
 import { useCrumb } from "@/components/layout/crumbs";
 import { Button } from "@/components/ui/Button";
-import { Card, CardHeader } from "@/components/ui/Card";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { ErrorState, Spinner } from "@/components/ui/States";
 import { StatusBadge } from "@/components/ui/StatusBadge";
@@ -11,6 +9,7 @@ import { useExperiment, useExperimentAction, useExperimentProgress } from "@/hoo
 import { fmtDateTime } from "@/lib/format";
 import { DeleteButton, InTrashBanner } from "@/features/trash/TrashActions";
 
+import { ManifestCard } from "./ManifestCard";
 import { RunProgressCard } from "./RunProgressCard";
 
 export function ExperimentDetailPage() {
@@ -20,11 +19,11 @@ export function ExperimentDetailPage() {
   const live = !!experiment.data?.runs.some((r) => ["pending", "running", "evaluating"].includes(r.status));
   const progress = useExperimentProgress(id, live);
   const action = useExperimentAction(id);
-  const [showManifest, setShowManifest] = useState(false);
 
   if (experiment.isLoading) return <Spinner />;
   if (experiment.error) return <ErrorState error={experiment.error} />;
   const e = experiment.data!;
+  if (e.runs.length === 1) return <Navigate to={`/runs/${e.runs[0].id}`} replace />;
   const m = e.manifest;
   const hasPaused = e.runs.some((r) => r.status === "paused");
   const canPause = e.runs.some((r) => r.status === "running" || r.status === "pending");
@@ -68,22 +67,7 @@ export function ExperimentDetailPage() {
         ))}
       </div>
 
-      <Card className="mt-6">
-        <CardHeader
-          title="Reproducibility manifest"
-          subtitle={<span className="font-mono">sha256 {e.manifest_checksum.slice(0, 16)}…</span>}
-          actions={<Button variant="ghost" size="sm" onClick={() => setShowManifest((s) => !s)}>{showManifest ? "Hide" : "Show"} JSON</Button>}
-        />
-        <dl className="grid gap-4 p-5 text-sm sm:grid-cols-3">
-          <div><dt className="text-xs text-stone-500">Dataset checksum</dt><dd className="truncate font-mono text-xs">{m.dataset.checksum}</dd></div>
-          <div><dt className="text-xs text-stone-500">Source revision</dt><dd className="truncate font-mono text-xs">{m.dataset.source_revision}</dd></div>
-          <div><dt className="text-xs text-stone-500">Prompt checksum</dt><dd className="truncate font-mono text-xs">{m.prompt.checksum}</dd></div>
-          <div><dt className="text-xs text-stone-500">Split · samples</dt><dd className="text-xs">{e.protocol.split} · {e.protocol.max_samples_per_subset ? `≤${e.protocol.max_samples_per_subset}/subject, seed ${e.protocol.sample_seed}` : "full set"}</dd></div>
-          <div><dt className="text-xs text-stone-500">Max attempts</dt><dd className="text-xs">{e.protocol.max_attempts}</dd></div>
-          <div><dt className="text-xs text-stone-500">Platform</dt><dd className="text-xs">v{m.platform_version} · manifest schema {m.schema_version}</dd></div>
-        </dl>
-        {showManifest && <pre className="code-block mx-5 mb-5 max-h-[32rem] overflow-auto">{JSON.stringify(m, null, 2)}</pre>}
-      </Card>
+      <ManifestCard experiment={e} className="mt-6" />
     </>
   );
 }

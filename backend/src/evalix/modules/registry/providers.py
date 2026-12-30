@@ -5,6 +5,7 @@ its deployment (and encrypted key) in one step.
 
 from __future__ import annotations
 
+import asyncio
 import json
 import re
 import time
@@ -18,7 +19,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from evalix.core.config import get_settings
 from evalix.core.errors import ConflictError, ValidationError
-from evalix.modules.inference.adapters import ADAPTERS
+from evalix.modules.inference.adapters import ADAPTERS, bedrock
 from evalix.modules.inference.adapters.anthropic import API_VERSION as ANTHROPIC_VERSION
 from evalix.modules.inference.adapters.anthropic import DEFAULT_BASE_URL as ANTHROPIC_URL
 from evalix.modules.inference.adapters.openai_compatible import AZURE_DEFAULT_API_VERSION
@@ -26,14 +27,16 @@ from evalix.modules.inference.adapters.vertex import (
     DEFAULT_LOCATION,
     TOKENS,
     api_host,
+    model_url,
     parse_credentials,
 )
 from evalix.modules.inference.types import DeploymentSpec, InferenceError, InferenceRequest
 from evalix.modules.registry import credentials, self_hosted
+from evalix.modules.registry.bedrock_models import BEDROCK_MODELS
 from evalix.modules.registry.capabilities import known_capabilities
 from evalix.modules.registry.models import Deployment, Model, ModelType, Pathway
 
-ProviderId = Literal["gemini", "vertex_ai", "openai", "anthropic", "azure_openai", "self_hosted"]
+ProviderId = Literal["gemini", "vertex_ai", "bedrock", "openai", "anthropic", "azure_openai", "self_hosted"]
 OPENAI_URL = "https://api.openai.com/v1"
 TEST_PROMPT = "Reply with the single word: OK"
 
@@ -105,6 +108,37 @@ PROVIDERS: dict[str, Provider] = {
                     default=DEFAULT_LOCATION,
                 ),
                 FieldSpec("model_id", "Model", "select", True, "gemini-2.5-flash"),
+            ],
+        ),
+        Provider(
+            "bedrock",
+            "AWS Bedrock",
+            "amazon",
+            "bedrock",
+            "Claude, Llama, Mistral, Nova, DeepSeek and other models in your AWS account.",
+            "https://docs.aws.amazon.com/bedrock/latest/userguide/conversation-inference.html",
+            "https://console.aws.amazon.com/iam/home#/security_credentials",
+            True,
+            [
+                FieldSpec("access_key_id", "Access key ID", required=True, placeholder="AKIA…"),
+                FieldSpec("secret_access_key", "Secret access key", "secret", True, "wJalr…"),
+                FieldSpec(
+                    "session_token",
+                    "Session token",
+                    "secret",
+                    placeholder="optional",
+                    help="Only for temporary credentials.",
+                ),
+                FieldSpec(
+                    "location",
+                    "Region",
+                    placeholder=bedrock.DEFAULT_REGION,
+                    help="Where the model runs, e.g. us-east-1, us-west-2 or eu-central-1.",
+                    default=bedrock.DEFAULT_REGION,
+                ),
+                FieldSpec(
+                    "model_id", "Model", "select", True, "us.anthropic.claude-sonnet-4-5-20250929-v1:0"
+                ),
             ],
         ),
         Provider(
@@ -249,6 +283,10 @@ class Connection(BaseModel):
     refresh_token: SecretStr | None = None
     project_id: str | None = Field(None, max_length=100, pattern=r"^[a-z][a-z0-9\-]{3,61}[a-z0-9]$")
     location: str | None = Field(None, max_length=40, pattern=r"^[a-z0-9\-]+$")
+    # AWS Bedrock (access key pair, optional session token; region in ``location``)
+    access_key_id: str | None = Field(None, max_length=128, pattern=r"^[A-Z0-9]{16,128}$")
+    secret_access_key: SecretStr | None = None
+    session_token: SecretStr | None = None
     # Self-hosted: what the server runs on (shown and recorded, not used to connect)
     engine: str | None = Field(None, max_length=40)
     gpu: str | None = Field(None, max_length=100)
@@ -261,6 +299,7 @@ class Connection(BaseModel):
         "organization",
         "credential_env",
         "client_id",
+        "access_key_id",
         "project_id",
         "location",
         "engine",
@@ -307,6 +346,19 @@ class Connection(BaseModel):
                     "enter the " + (" and ".join(missing) if len(missing) < 3 else ", ".join(missing))
                 )
             return json.dumps({"type": "authorized_user", **parts})
+        if self.provider == "bedrock":
+            aws = {
+                "access_key_id": (self.access_key_id or "").strip(),
+                "secret_access_key": self.secret_access_key.get_secret_value().strip()
+                if self.secret_access_key
+                else "",
+            }
+            if not any(aws.values()):
+                return None
+            if not all(aws.values()):
+                raise ValidationError("enter both the access key ID and the secret access key")
+            token = self.session_token.get_secret_value().strip() if self.session_token else ""
+            return json.dumps({"type": "aws", **aws, **({"session_token": token} if token else {})})
         if self.api_key and self.api_key.get_secret_value().strip():
             return self.api_key.get_secret_value().strip()
         return None
@@ -330,6 +382,8 @@ class Connection(BaseModel):
                 if self.credential_env and not self.typed_secret()
                 else "enter the client ID, client secret and refresh token"
                 if self.provider == "vertex_ai"
+                else "enter the access key ID and secret access key"
+                if self.provider == "bedrock"
                 else "enter an API key"
             )
         return key
@@ -341,6 +395,8 @@ class Connection(BaseModel):
         if self.provider == "vertex_ai":
             out["project_id"] = self.project_id
             out["location"] = self.location or DEFAULT_LOCATION
+        if self.provider == "bedrock":
+            out["location"] = self.location or bedrock.DEFAULT_REGION
         if self.provider == "openai":
             out["max_tokens_param"] = "max_completion_tokens"
             if self.organization:
@@ -470,6 +526,8 @@ async def list_models(conn: Connection) -> list[dict[str, Any]]:
                 ]
             if conn.provider == "vertex_ai":
                 return await _vertex_models(conn, key, http)
+            if conn.provider == "bedrock":
+                return await _bedrock_models(conn, key, http)
             if conn.provider == "self_hosted":
                 return await self_hosted.list_models(http, conn.endpoint() or "", key or None)
             if conn.provider == "openai":
@@ -506,14 +564,57 @@ async def list_models(conn: Connection) -> list[dict[str, Any]]:
     return []  # Azure: deployments are named by the user
 
 
-# Shown when the publisher-model listing is not available to the account.
+# Checked one by one when Google's model catalogue is closed to the account (it needs a quota
+# project the caller may not be allowed to use). Every current Gemini model with a published id on
+# https://docs.cloud.google.com/vertex-ai/generative-ai/docs/learn/model-versions (Dec 2026); the two
+# previews are on the models page without an id and were confirmed through the API.
 VERTEX_GEMINI = [
-    ("gemini-2.5-pro", "Gemini 2.5 Pro", 1_048_576),
-    ("gemini-2.5-flash", "Gemini 2.5 Flash", 1_048_576),
-    ("gemini-2.5-flash-lite", "Gemini 2.5 Flash-Lite", 1_048_576),
-    ("gemini-2.0-flash-001", "Gemini 2.0 Flash", 1_048_576),
-    ("gemini-2.0-flash-lite-001", "Gemini 2.0 Flash-Lite", 1_048_576),
+    ("gemini-helium", "Gemini Helium"),
+    ("gemini-4-neon", "Gemini Neon"),
+    ("gemini-4-hydrogen", "Gemini Hydrogen"),
+    ("gemini-4-carbon", "Gemini Carbon"),
+    ("gemini-4-argon", "Gemini Argon"),
+    ("gemini-3.8-flash", "Gemini 3.8 Flash"),
+    ("gemini-3.7-flash", "Gemini 3.7 Flash"),
+    ("gemini-3.6-flash", "Gemini 3.6 Flash"),
+    ("gemini-3.5-flash", "Gemini 3.5 Flash"),
+    ("gemini-3.5-flash-lite", "Gemini 3.5 Flash-Lite"),
+    ("gemini-3.1-flash-lite", "Gemini 3.1 Flash-Lite"),
+    ("gemini-3.1-pro-preview", "Gemini 3.1 Pro (preview)"),
+    ("gemini-3-flash-preview", "Gemini 3 Flash (preview)"),
+    ("gemini-2.5-pro", "Gemini 2.5 Pro"),
+    ("gemini-2.5-flash", "Gemini 2.5 Flash"),
+    ("gemini-2.5-flash-lite", "Gemini 2.5 Flash-Lite"),
+    ("gemini-omni-1.2-flash", "Gemini Omni 1.2 Flash · omni"),
+    ("gemini-3-pro-image", "Gemini 3 Pro Image · image"),
+    ("gemini-3.1-flash-image", "Gemini 3.1 Flash Image · image"),
+    ("gemini-3.1-flash-lite-image", "Gemini 3.1 Flash-Lite Image · image"),
+    ("gemini-2.5-flash-image", "Gemini 2.5 Flash Image · image"),
+    ("gemini-nano-banana-3", "Gemini Nano Banana 3 · image"),
+    ("gemini-nano-banana-2.1", "Gemini Nano Banana 2.1 · image"),
+    ("gemini-3.8-live", "Gemini 3.8 Live · live audio"),
+    ("gemini-live-2.5-flash-native-audio", "Gemini 2.5 Flash Native Audio · live audio"),
+    ("gemini-4-live-translate", "Gemini 4 Live Translate · live audio"),
+    ("gemini-3.8-flash-cyber", "Gemini 3.8 Flash Cyber"),
+    ("gemini-helium-cyber-permissive", "Gemini Helium Cyber Permissive · allowlist only"),
+    ("gemini-4-neon-cyber-permissive", "Gemini Neon Cyber Permissive · allowlist only"),
+    ("gemini-4-carbon-cyber-permissive", "Gemini Carbon Cyber Permissive · allowlist only"),
+    ("gemini-4-argon-cyber-permissive", "Gemini Argon Cyber Permissive · allowlist only"),
+    ("gemini-embedding-2", "Gemini Embedding 2 · embedding"),
+    ("gemini-embedding-001", "Gemini Embedding 001 · embedding"),
 ]
+
+
+def directory(provider: str) -> list[dict[str, Any]]:
+    """The maintained list of a provider's models, unchecked; empty when there is none."""
+    rows: list[tuple[str, str, int | None]] = (
+        [(i, n, None) for i, n in VERTEX_GEMINI]
+        if provider == "vertex_ai"
+        else BEDROCK_MODELS
+        if provider == "bedrock"
+        else []
+    )
+    return [{"id": i, "label": n, "context_window": c, "source": "directory"} for i, n, c in rows]
 
 
 async def _vertex_models(conn: Connection, key: str, http: httpx.AsyncClient) -> list[dict[str, Any]]:
@@ -524,20 +625,98 @@ async def _vertex_models(conn: Connection, key: str, http: httpx.AsyncClient) ->
     except InferenceError as exc:
         raise ValidationError(exc.message) from exc
     location = conn.location or DEFAULT_LOCATION
+    auth = {"authorization": f"Bearer {token}"}
     r = await http.get(
         f"{api_host(location, creds['universe_domain'])}/v1beta1/publishers/google/models",
         params={"pageSize": 300, "listAllVersions": "false"},
-        headers={"authorization": f"Bearer {token}", "x-goog-user-project": conn.project_id or ""},
+        headers={**auth, "x-goog-user-project": conn.project_id or ""},
     )
     found: list[dict[str, Any]] = []
     if r.status_code == 200:
         for m in r.json().get("publisherModels", []):
             mid = str(m.get("name", "")).rsplit("/", 1)[-1]
             if mid.startswith("gemini") and "embedding" not in mid:
-                found.append({"id": mid, "label": mid})
+                found.append({"id": mid, "label": mid, "source": "catalogue"})
     if not found:
-        found = [{"id": i, "label": n, "context_window": c} for i, n, c in VERTEX_GEMINI]
+        found = await _vertex_checked(conn.project_id or "", location, creds["universe_domain"], auth, http)
     return sorted(found, key=lambda m: m["id"], reverse=True)
+
+
+async def _vertex_checked(
+    project: str, location: str, universe: str, auth: dict[str, str], http: httpx.AsyncClient
+) -> list[dict[str, Any]]:
+    """The known Gemini ids this project can call, tried with countTokens (free) in the region,
+    then in ``global``, where Google serves its newest models first."""
+
+    async def reaches(mid: str, where: str) -> bool:
+        url = model_url(project, where, mid, universe).rsplit(":", 1)[0] + ":countTokens"
+        body = {"contents": [{"role": "user", "parts": [{"text": "hi"}]}]}
+        try:
+            return (await http.post(url, json=body, headers=auth)).status_code == 200
+        except httpx.HTTPError:
+            return False
+
+    async def check(mid: str, label: str) -> dict[str, Any] | None:
+        if await reaches(mid, location):
+            return {"id": mid, "label": label, "source": "checked"}
+        if location != "global" and await reaches(mid, "global"):
+            return {
+                "id": mid,
+                "label": f"{label} · global region only",
+                "source": "checked",
+                "global_only": True,
+            }
+        return None
+
+    found = [m for m in await asyncio.gather(*(check(i, n) for i, n in VERTEX_GEMINI)) if m]
+    if not found:
+        raise ValidationError(
+            f"couldn't list models: Google's model catalogue needs the Service Usage Consumer role on "
+            f"project {project}, and none of the known Gemini models answered in {location} or global"
+        )
+    return found
+
+
+async def _bedrock_models(conn: Connection, key: str, http: httpx.AsyncClient) -> list[dict[str, Any]]:
+    """Text models the account can call in the region: on-demand models, then inference profiles
+    (newer models are often reachable only through a profile such as ``us.anthropic.…``)."""
+    try:
+        creds = bedrock.parse_credentials(key)
+    except InferenceError as exc:
+        raise ValidationError(exc.message) from exc
+    region = conn.location or bedrock.DEFAULT_REGION
+    base = f"https://bedrock.{region}.amazonaws.com"
+
+    async def get(path: str) -> dict[str, Any]:
+        url = f"{base}{path}"
+        r = await http.get(url, headers=bedrock.signed_headers(creds, "bedrock", region, "GET", url, None))
+        _raise(r)
+        return r.json()
+
+    found: dict[str, dict[str, Any]] = {}
+    models = await get("/foundation-models?byOutputModality=TEXT")
+    for m in models.get("modelSummaries", []):
+        mid = m.get("modelId", "")
+        status = (m.get("modelLifecycle") or {}).get("status", "ACTIVE")
+        if (
+            status != "ACTIVE"
+            or "ON_DEMAND" not in (m.get("inferenceTypesSupported") or [])
+            or "embed" in mid
+            or "TEXT" not in (m.get("inputModalities") or [])
+        ):
+            continue
+        found[mid] = {"id": mid, "label": f"{m.get('providerName', '')} {m.get('modelName', mid)}".strip()}
+    token: str | None = None
+    for _ in range(10):
+        page = await get("/inference-profiles?maxResults=1000" + (f"&nextToken={token}" if token else ""))
+        for p in page.get("inferenceProfileSummaries", []):
+            pid = p.get("inferenceProfileId", "")
+            if p.get("status") == "ACTIVE" and pid and "embed" not in pid:
+                found[pid] = {"id": pid, "label": p.get("inferenceProfileName") or pid}
+        token = page.get("nextToken")
+        if not token:
+            break
+    return sorted(found.values(), key=lambda m: m["id"])
 
 
 def _raise(r: httpx.Response) -> None:
@@ -546,11 +725,12 @@ def _raise(r: httpx.Response) -> None:
     try:
         body = r.json()
         err = body.get("error") if isinstance(body, dict) else None
-        msg = (err.get("message") if isinstance(err, dict) else err) or r.text[:300]
+        aws = body.get("message") if isinstance(body, dict) else None  # AWS: {"message": …}
+        msg = (err.get("message") if isinstance(err, dict) else err) or aws or r.text[:300]
     except ValueError:
         msg = r.text[:300]
     if r.status_code in (401, 403):
-        raise ValidationError(f"the provider rejected the API key: {msg}")
+        raise ValidationError(f"the provider rejected the credentials: {msg}")
     raise ValidationError(f"the provider answered {r.status_code}: {msg}")
 
 
@@ -597,7 +777,11 @@ async def create_integration(session: AsyncSession, body: IntegrationCreate) -> 
         model = Model(
             slug=slug,
             display_name=body.display_name.strip(),
-            provider=self_hosted.developer_of(model_id) if hosted else p.vendor,
+            provider=self_hosted.developer_of(model_id)
+            if hosted
+            else bedrock.developer_of(model_id)
+            if body.provider == "bedrock"
+            else p.vendor,
             model_type=ModelType.OPEN_WEIGHT if hosted else ModelType.PROPRIETARY,
             family=(body.family or "").strip() or None,
             context_window=body.context_window,

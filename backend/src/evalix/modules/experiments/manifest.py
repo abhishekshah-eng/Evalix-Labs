@@ -59,8 +59,12 @@ def build_manifest(
     prompt_version: PromptVersion,
     protocol: dict[str, Any],
     runs: dict[str, dict[str, Any]],
+    evaluator: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
-    evaluator = get_evaluator(protocol["evaluator"])
+    """``evaluator``: ``{name, version, config}``; judges pass their frozen snapshot as config."""
+    if evaluator is None:
+        ev = get_evaluator(protocol["evaluator"])
+        evaluator = {"name": ev.name, "version": ev.version}
     ds = dataset_version.dataset
     return {
         "schema_version": MANIFEST_SCHEMA_VERSION,
@@ -82,6 +86,6 @@ def build_manifest(
             "user_template": prompt_version.user_template,
         },
         "protocol": protocol,
-        "evaluator": {"name": evaluator.name, "version": evaluator.version},
+        "evaluator": evaluator,
         "runs": runs,
     }

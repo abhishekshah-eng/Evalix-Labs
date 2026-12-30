@@ -5,6 +5,7 @@ import {
   siAnthropic,
   siClaude,
   siGoogle,
+  siGooglegemini,
   siHuggingface,
   siMeta,
   siNvidia,
@@ -16,12 +17,14 @@ import {
 
 import { GoogleMark, ProviderLogo } from "./ProviderLogo";
 
+import { GeminiMark } from "./GeminiMark";
 import { HuggingFaceMark } from "./HuggingFaceMark";
 
 // Brand marks (simple-icons, CC0). The model's own mark wins over the provider's, so Claude models
-// show the Claude mark; Gemini models show the Google "G". Unknown providers get a monogram tile.
+// show the Claude mark; Gemini models show the Gemini sparkle. Unknown providers get a monogram tile.
 const BY_MODEL: [RegExp, SimpleIcon][] = [
-  [/gemini|gemma/i, siGoogle],
+  [/gemini/i, siGooglegemini],
+  [/gemma/i, siGoogle],
   [/claude/i, siClaude],
   [/\bgpt|\bo[1-9]\b|openai|chatgpt/i, siOpenai],
   [/llama/i, siMeta],
@@ -83,6 +86,12 @@ export function ModelLogo({
     return (
       <span className={box} title={provider}>
         <HuggingFaceMark size={size === "md" ? 20 : 14} />
+      </span>
+    );
+  if (icon === siGooglegemini)
+    return (
+      <span className={box} title={`${provider}${model ? ` · ${model}` : ""}`}>
+        <GeminiMark className={size === "md" ? "h-5 w-5" : bare ? "h-4 w-4" : "h-3.5 w-3.5"} />
       </span>
     );
   if (icon === siGoogle)

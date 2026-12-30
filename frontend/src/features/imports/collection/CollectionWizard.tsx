@@ -95,7 +95,6 @@ export function CollectionWizard({ imp }: { imp: DatasetImport }) {
   const totalRows = datasets.reduce((n, d) => n + (inspection.checks[d.key]?.records ?? 0), 0);
   const splits = useMemo(() => [...new Set(datasets.flatMap((d) => d.files.filter((f) => f.include).map((f) => f.split)))].sort(), [datasets]);
   const hasSubsets = datasets.some((d) => d.files.some((f) => f.subset) || d.mapping?.fields?.some((f) => f.target === "subset"));
-  const hasCategories = datasets.some((d) => d.mapping?.fields?.some((f) => f.target === "category"));
   const stepIndex = STEPS.findIndex((s) => s.value === step);
 
   const body = () => ({ collection: plan, sampling, validation });
@@ -206,7 +205,6 @@ export function CollectionWizard({ imp }: { imp: DatasetImport }) {
           splits={splits}
           estimate={estimate.data}
           hasSubsets={hasSubsets}
-          hasCategories={hasCategories}
         />
       )}
       {step === "create" && (

@@ -137,9 +137,6 @@ class LeaderboardService:
                     "coverage": m.get("coverage", 0.0),
                     "answered": m.get("answered", 0),
                     "planned": m.get("planned", 0),
-                    "by_category": {
-                        k: _pct(v.get("accuracy")) for k, v in (m.get("by_category") or {}).items()
-                    },
                     "conditions": conditions_from_manifest(exp.manifest, str(run.id)),
                     "cost_usd": (m.get("usage") or {}).get("cost_usd"),
                     "avg_latency_ms": (m.get("usage") or {}).get("avg_latency_ms"),
@@ -196,7 +193,11 @@ class LeaderboardService:
                 ci95=[_pct(v) for v in ev.metrics["ci95"]] if ev.metrics.get("ci95") else None,
                 coverage=ev.metrics.get("coverage", 0.0),
                 run_id=run.id,
+                experiment_id=exp.id,
                 experiment_name=exp.name,
+                dataset_version=exp.manifest["dataset"].get("version"),
+                dataset_version_id=exp.dataset_version_id,
+                scored=ev.metrics.get("primary_metric") == "mean_score",
                 conditions=conditions_from_manifest(exp.manifest, str(run.id)),
                 evaluated_at=ev.finished_at or ev.created_at,
             )

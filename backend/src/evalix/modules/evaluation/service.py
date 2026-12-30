@@ -15,6 +15,7 @@ from evalix.db.session import session_scope
 from evalix.infra.queue import Queue, get_queue
 from evalix.modules.datasets.models import DatasetSample
 from evalix.modules.evaluation.evaluators import get_evaluator
+from evalix.modules.evaluation.judging import is_judge, resolve_evaluator
 from evalix.modules.evaluation.metrics import ScoredItem, compute_metrics
 from evalix.modules.evaluation.models import EvaluationRun, EvaluationStatus, SampleScore, ScoreOutcome
 from evalix.modules.experiments.models import Experiment, Run, RunStatus
@@ -59,14 +60,41 @@ class EvaluationService:
             raise InvalidStateError(f"Run is {run.status}; it can be scored once inference has finished")
         exp = await self.session.get(Experiment, run.experiment_id)
         assert exp is not None
-        ev = get_evaluator(evaluator or exp.manifest["evaluator"]["name"], config)
+        frozen = exp.manifest["evaluator"]
+        if evaluator is None and frozen.get("config") is not None:
+            ev = frozen  # what the experiment was created with, e.g. a judge snapshot
+        else:
+            ev = await resolve_evaluator(self.session, evaluator or frozen["name"], config)
         eval_run = EvaluationRun(
-            run_id=run_id, evaluator=ev.name, evaluator_version=ev.version, config=ev.config
+            run_id=run_id,
+            evaluator=ev["name"],
+            evaluator_version=ev["version"],
+            config=ev.get("config") or {},
         )
         self.session.add(eval_run)
         await self.session.flush()
         if commit:
             await self.session.commit()
+        await get_queue(Queue.EVALUATION).publish({"evaluation_run_id": str(eval_run.id)})
+        return eval_run
+
+    async def resume(self, evaluation_run_id: uuid.UUID) -> EvaluationRun:
+        """Judge evaluations: grade again the rows the judge failed on, keeping the rest."""
+        eval_run = await self.session.get(EvaluationRun, evaluation_run_id)
+        if eval_run is None:
+            raise NotFoundError("Evaluation not found")
+        if not is_judge(eval_run.evaluator):
+            raise InvalidStateError("Only LLM-judge evaluations can be resumed")
+        if eval_run.status in (EvaluationStatus.PENDING, EvaluationStatus.RUNNING):
+            raise InvalidStateError("This evaluation is still running")
+        await self.session.execute(
+            delete(SampleScore).where(
+                SampleScore.evaluation_run_id == evaluation_run_id, SampleScore.details.has_key("judge_error")
+            )
+        )
+        eval_run.status = EvaluationStatus.PENDING
+        eval_run.error = None
+        await self.session.commit()
         await get_queue(Queue.EVALUATION).publish({"evaluation_run_id": str(eval_run.id)})
         return eval_run
 
@@ -79,7 +107,11 @@ async def run_evaluation(evaluation_run_id: uuid.UUID) -> None:
             return
         eval_run.status = EvaluationStatus.RUNNING
         run_id = eval_run.run_id
+        judged = is_judge(eval_run.evaluator)
 
+    if judged:
+        await run_judge_evaluation(evaluation_run_id, run_id)
+        return
     try:
         async with session_scope() as session:
             eval_run = await session.get(EvaluationRun, evaluation_run_id)
@@ -94,7 +126,6 @@ async def run_evaluation(evaluation_run_id: uuid.UUID) -> None:
                         InferenceResult.output_text,
                         DatasetSample.id.label("sample_id"),
                         DatasetSample.subset,
-                        DatasetSample.category,
                         DatasetSample.input,
                         DatasetSample.reference,
                     )
@@ -125,7 +156,7 @@ async def run_evaluation(evaluation_run_id: uuid.UUID) -> None:
                     extracted, expected = None, str(r.reference.get("answer")) if r.reference else None
                     details = {"job_status": str(r.status)}
                 items.append(
-                    ScoredItem(r.subset, r.category, answered=answered, valid=valid, correct=correct)
+                    ScoredItem(r.subset, answered=answered, valid=valid, correct=correct)
                 )
                 records.append(
                     {
@@ -135,8 +166,7 @@ async def run_evaluation(evaluation_run_id: uuid.UUID) -> None:
                         "result_id": r.result_id,
                         "sample_id": r.sample_id,
                         "subset": r.subset,
-                        "category": r.category,
-                        "outcome": outcome.value,
+                                    "outcome": outcome.value,
                         "score": score,
                         "is_correct": correct,
                         "extracted_answer": extracted,
@@ -206,3 +236,12 @@ async def _usage(session: AsyncSession, run_id: uuid.UUID) -> dict[str, Any]:
         "p50_latency_ms": float(row.p50) if row.p50 is not None else None,
         "p95_latency_ms": float(row.p95) if row.p95 is not None else None,
     }
+
+
+# ---- LLM-judge evaluations --------------------------------------------------------------------
+async def run_judge_evaluation(evaluation_run_id: uuid.UUID, run_id: uuid.UUID) -> None:
+    """Grades every answered row with the judge, in chunks, saving as it goes. Rows already graded
+    are kept, so a restart or a resume carries on where it stopped."""
+    from evalix.modules.evaluation.judge_eval import JudgeEvaluation  # heavy imports, only for judges
+
+    await JudgeEvaluation(evaluation_run_id, run_id).run()

@@ -35,6 +35,9 @@ interface Form {
   refresh_token: string;
   project_id: string;
   location: string;
+  access_key_id: string;
+  secret_access_key: string;
+  session_token: string;
   engine: string;
   gpu: string;
   gpu_count: string;
@@ -58,6 +61,9 @@ const EMPTY: Form = {
   refresh_token: "",
   project_id: "",
   location: "",
+  access_key_id: "",
+  secret_access_key: "",
+  session_token: "",
   engine: "",
   gpu: "",
   gpu_count: "",
@@ -70,7 +76,15 @@ const EMPTY: Form = {
 };
 
 /** Fields that together are the provider's secret (entered on the form or read from one env var). */
-const SECRET_FIELDS = new Set(["api_key", "client_id", "client_secret", "refresh_token"]);
+const SECRET_FIELDS = new Set([
+  "api_key",
+  "client_id",
+  "client_secret",
+  "refresh_token",
+  "access_key_id",
+  "secret_access_key",
+  "session_token",
+]);
 
 const ENV_DEFAULT: Record<string, string> = {
   gemini: "GEMINI_API_KEY",
@@ -78,6 +92,7 @@ const ENV_DEFAULT: Record<string, string> = {
   anthropic: "ANTHROPIC_API_KEY",
   azure_openai: "AZURE_OPENAI_API_KEY",
   vertex_ai: "VERTEX_AI_CREDENTIALS",
+  bedrock: "AWS_BEDROCK_CREDENTIALS",
 };
 
 const num = (v: string) => (v.trim() === "" ? null : Number(v));
@@ -150,18 +165,23 @@ function ConfigureForm({ provider }: { provider: ProviderInfo }) {
   const [keyMode, setKeyMode] = useState<KeyMode>("paste");
   const [showKey, setShowKey] = useState(false);
   const [models, setModels] = useState<ProviderModel[] | null>(null);
+  // why the provider's own list couldn't be loaded, when the known list is shown instead
+  const [listFailure, setListFailure] = useState<string | null>(null);
   const [test, setTest] = useState<{ result: ConnectionTest; signature: string } | null>(null);
   const [touchedName, setTouchedName] = useState(false);
 
   const set = <K extends keyof Form>(k: K, v: Form[K]) => setForm((f) => ({ ...f, [k]: v }));
 
   const vertex = provider.id === "vertex_ai";
+  const aws = provider.id === "bedrock";
+  // the secret is several fields (OAuth values, or an AWS key pair) rather than one key
+  const multi = vertex || aws;
   const hosted = provider.id === "self_hosted";
   const keyOptional = provider.fields.some((f) => f.key === "api_key" && !f.required);
   const typed = keyMode === "paste";
   const connection: ProviderConnection = {
     provider: provider.id,
-    api_key: typed && !vertex ? form.api_key.trim() || null : null,
+    api_key: typed && !multi ? form.api_key.trim() || null : null,
     credential_env: !typed ? form.credential_env.trim() || null : null,
     model_id: form.model_id.trim(),
     endpoint_url: form.endpoint_url.trim() || null,
@@ -173,6 +193,14 @@ function ConfigureForm({ provider }: { provider: ProviderInfo }) {
           client_secret: typed ? form.client_secret.trim() || null : null,
           refresh_token: typed ? form.refresh_token.trim() || null : null,
           project_id: form.project_id.trim() || null,
+          location: form.location.trim() || null,
+        }
+      : {}),
+    ...(aws
+      ? {
+          access_key_id: typed ? form.access_key_id.trim() || null : null,
+          secret_access_key: typed ? form.secret_access_key.trim() || null : null,
+          session_token: typed ? form.session_token.trim() || null : null,
           location: form.location.trim() || null,
         }
       : {}),
@@ -190,12 +218,25 @@ function ConfigureForm({ provider }: { provider: ProviderInfo }) {
   const { engine: _e, gpu: _g, gpu_count: _c, quantization: _q, gpu_hour_cost: _h, ...reach } = connection;
   const signature = JSON.stringify(reach);
   const secretFields = provider.fields.filter((f) => SECRET_FIELDS.has(f.key));
-  const hasKey = keyOptional || (typed ? secretFields.every((f) => form[f.key].trim()) : !!connection.credential_env);
+  const hasKey =
+    keyOptional ||
+    (typed ? secretFields.every((f) => !f.required || form[f.key].trim()) : !!connection.credential_env);
   const tested = test?.signature === signature ? test.result : null;
 
   const listModels = useMutation({
-    mutationFn: () => registryApi.providerModels({ ...connection, model_id: "" }),
-    onSuccess: (list) => setModels(list),
+    mutationFn: async () => {
+      try {
+        return { list: await registryApi.providerModels({ ...connection, model_id: "" }), failed: null };
+      } catch (e) {
+        const known = await registryApi.providerDirectory(provider.id).catch(() => []);
+        if (!known.length) throw e;
+        return { list: known, failed: errorText(e) };
+      }
+    },
+    onSuccess: ({ list, failed }) => {
+      setModels(list);
+      setListFailure(failed);
+    },
   });
   const testConn = useMutation({
     mutationFn: () => registryApi.testConnection(connection),
@@ -239,7 +280,11 @@ function ConfigureForm({ provider }: { provider: ProviderInfo }) {
   // listing needs everything but the model itself (e.g. a self-hosted server's URL)
   const canList = hasKey && missing.every((f) => f.key === "model_id");
   const canSave = canTest && form.display_name.trim().length > 0;
-  const keyNoun = vertex ? "the client ID, client secret and refresh token" : "an API key";
+  const keyNoun = vertex
+    ? "the client ID, client secret and refresh token"
+    : aws
+      ? "the access key ID and secret access key"
+      : "an API key";
   const modelLabel = provider.id === "azure_openai" ? "Deployment name" : "Identifier (model ID)";
 
   const fieldInput = (f: ProviderField): ReactNode => {
@@ -278,6 +323,7 @@ function ConfigureForm({ provider }: { provider: ProviderInfo }) {
               }))}
               value={form.model_id}
               onValueChange={(v) => set("model_id", v)}
+              searchable
             />
             <Button
               type="button"
@@ -292,6 +338,19 @@ function ConfigureForm({ provider }: { provider: ProviderInfo }) {
             </Button>
           </div>
           {listModels.error && <p className="mt-1.5 text-xs text-rose-700">{errorText(listModels.error)}</p>}
+          {listFailure && (
+            <p className="mt-1.5 text-xs text-amber-700">
+              Couldn't load the list from {provider.name} ({listFailure}). Showing all {models?.length} known
+              models instead; which ones work depends on your account and region.
+            </p>
+          )}
+          {models?.some((m) => m.source === "checked") && (
+            <p className="mt-1.5 text-xs text-amber-700">
+              Google's model list is closed to this account (it needs the Service Usage Consumer role on the
+              project), so these are known Gemini models we checked your project can call.
+              {models.some((m) => m.global_only) && " Models marked “global region only” need the region set to global."}
+            </p>
+          )}
         </Field>
       );
     }
@@ -334,23 +393,26 @@ function ConfigureForm({ provider }: { provider: ProviderInfo }) {
       <div>
         <div className="mb-1.5 flex items-center justify-between">
           <span className="text-sm font-medium text-stone-800">
-            {vertex ? "OAuth credentials" : "API key"}
+            {vertex ? "OAuth credentials" : aws ? "AWS access key" : "API key"}
             {keyOptional && <span className="font-normal text-stone-500"> (optional)</span>}
           </span>
           <Tabs
             tabs={[
-              { value: "paste", label: vertex ? "Enter credentials" : "Paste key" },
+              { value: "paste", label: multi ? "Enter credentials" : "Paste key" },
               { value: "env", label: "Environment variable" },
             ]}
             value={keyMode}
             onChange={setKeyMode}
           />
         </div>
-        {keyMode === "paste" && vertex ? (
+        {keyMode === "paste" && multi ? (
           <div className="grid gap-3 sm:grid-cols-3">
             {secretFields.map((f) => (
               <label key={f.key} className="block">
-                <span className="mb-1 block text-xs font-medium text-stone-600">{f.label}</span>
+                <span className="mb-1 block text-xs font-medium text-stone-600">
+                  {f.label}
+                  {!f.required && <span className="font-normal text-stone-500"> (optional)</span>}
+                </span>
                 <input
                   className={clsx(inputClass, "w-full font-mono")}
                   type={f.kind === "secret" && !showKey ? "password" : "text"}
@@ -367,7 +429,7 @@ function ConfigureForm({ provider }: { provider: ProviderInfo }) {
               onClick={() => setShowKey((v) => !v)}
               className="flex items-center gap-1 text-xs text-stone-500 hover:text-stone-800 sm:col-span-3"
             >
-              {showKey ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />} {showKey ? "Hide" : "Show"} secret and token
+              {showKey ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />} {showKey ? "Hide" : "Show"} secrets
             </button>
           </div>
         ) : keyMode === "paste" ? (
@@ -403,13 +465,16 @@ function ConfigureForm({ provider }: { provider: ProviderInfo }) {
           {keyMode === "paste" ? (
             <>
               {keyOptional && `${provider.fields.find((f) => f.key === "api_key")?.help ?? ""} `}
-              Encrypted before {vertex ? "they're" : "it's"} stored and never shown again.{" "}
+              Encrypted before {multi ? "they're" : "it's"} stored and never shown again.{" "}
               <a href={provider.key_url} target="_blank" rel="noreferrer" className="link">
-                {vertex ? "Google Cloud credentials" : hosted ? "Setting a server key" : "Get a key"} <ArrowUpRight className="inline h-3 w-3" />
+                {vertex ? "Google Cloud credentials" : aws ? "AWS access keys" : hosted ? "Setting a server key" : "Get a key"}{" "}
+                <ArrowUpRight className="inline h-3 w-3" />
               </a>
             </>
           ) : vertex ? (
             "Name of a variable in the server's .env holding the credentials JSON. Only the name is saved."
+          ) : aws ? (
+            'Name of a variable in the server\'s .env holding {"access_key_id": …, "secret_access_key": …}. Only the name is saved.'
           ) : (
             "Name of a variable set in the server's .env. Only the name is saved."
           )}
@@ -540,7 +605,7 @@ function ConfigureForm({ provider }: { provider: ProviderInfo }) {
             {form.family.trim() && <Row label="Model family" value={form.family.trim()} />}
             {vertex && <Row label="Project" value={form.project_id ? `${form.project_id} · ${form.location || "us-central1"}` : "—"} mono />}
             <Row
-              label={vertex ? "Credentials" : "API key"}
+              label={multi ? "Credentials" : "API key"}
               value={
                 keyMode === "env"
                   ? form.credential_env

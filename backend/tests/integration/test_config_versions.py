@@ -35,3 +35,10 @@ async def test_used_version_is_frozen(session) -> None:  # noqa: F811
     assert (await svc.usage([w["cfg"].id])) == {w["cfg"].id: 1}  # type: ignore[attr-defined]
     with pytest.raises(ConflictError, match="used by 1 experiment"):
         await svc.edit_version(key, 1, _yaml(key, slug, 2048))
+
+
+async def test_usage_by_key_counts_every_version(session) -> None:  # noqa: F811
+    w = await _world(session, used=True)
+    key = w["cfg"].config_key  # type: ignore[attr-defined]
+    svc = InferenceConfigService(session)
+    assert await svc.usage_by_key([key, "no-such-config"]) == {key: (1, 1)}

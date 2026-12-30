@@ -6,7 +6,9 @@ from fastapi import APIRouter, Depends, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from evalix.db.session import get_session
+from evalix.modules.external_scores.matching import auto_match
 from evalix.modules.registry import providers
+from evalix.modules.registry.pricing import PricesOut, PricesUpdate, set_prices
 from evalix.modules.registry.schemas import (
     DeploymentCreate,
     DeploymentOut,
@@ -25,12 +27,21 @@ async def list_models(session: AsyncSession = Depends(get_session)):
 
 @router.post("/models", response_model=ModelOut, status_code=status.HTTP_201_CREATED)
 async def create_model(body: ModelCreate, session: AsyncSession = Depends(get_session)):
-    return model_out(await RegistryService(session).create_model(body))
+    model = await RegistryService(session).create_model(body)
+    await auto_match(session)  # bring in published results under an exactly matching name
+    return model_out(await RegistryService(session).get_model(model.slug))
 
 
 @router.get("/models/{slug}", response_model=ModelOut)
 async def get_model(slug: str, session: AsyncSession = Depends(get_session)):
     return model_out(await RegistryService(session).get_model(slug))
+
+
+@router.put("/models/{slug}/prices", response_model=PricesOut)
+async def update_prices(slug: str, body: PricesUpdate, session: AsyncSession = Depends(get_session)):
+    """Set a model's prices. With backfill, past calls without a cost get one from their stored tokens."""
+    model = await RegistryService(session).get_model(slug)
+    return await set_prices(session, model, body)
 
 
 @router.get("/deployments", response_model=list[DeploymentOut])
@@ -62,8 +73,15 @@ async def provider_models(body: providers.Connection) -> list[dict[str, Any]]:
     return await providers.list_models(body)
 
 
+@router.get("/providers/{provider}/directory")
+async def provider_directory(provider: str) -> list[dict[str, Any]]:
+    """Every known model of a provider, for when its own list can't be loaded (any region)."""
+    return providers.directory(provider)
+
+
 @router.post("/integrations", response_model=ModelOut, status_code=status.HTTP_201_CREATED)
 async def create_integration(body: providers.IntegrationCreate, session: AsyncSession = Depends(get_session)):
     """Save a model with its connection; a typed API key is stored encrypted."""
     model = await providers.create_integration(session, body)
+    await auto_match(session)  # bring in published results under an exactly matching name
     return model_out(await RegistryService(session).get_model(model.slug))

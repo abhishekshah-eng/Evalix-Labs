@@ -19,7 +19,7 @@ import { adapterName } from "@/components/ui/ProviderLogo";
 import { ReloadButton } from "@/components/ui/ReloadButton";
 import { Select } from "@/components/ui/Select";
 import { EmptyState, ErrorState, Spinner } from "@/components/ui/States";
-import { Tabs } from "@/components/ui/Tabs";
+import { Toggle } from "@/components/ui/Toggle";
 import { ConfigSummary } from "@/features/configs/ConfigSummary";
 import { TASK_LABEL, taskLabel } from "@/features/datasets/taskTypes";
 import { DeleteButton, InTrashBanner } from "@/features/trash/TrashActions";
@@ -29,13 +29,14 @@ import { judgesApi } from "@/lib/api/endpoints";
 import type {
   Judge,
   JudgeText,
-  JudgeVerdict,
+  ScoreVerdict,
   JudgeVersion,
 } from "@/lib/api/types";
 import { fmtDateTime } from "@/lib/format";
 
 import { JudgePreview } from "./JudgePreview";
 import {
+  DEFAULT_SCORE,
   DEFAULT_SYSTEM,
   defaultTemplate,
   replyFormat,
@@ -48,23 +49,23 @@ type Form = {
   task_type: string; // "" = any task
   system: string;
   user: string;
-  verdict: JudgeVerdict;
+  verdict: ScoreVerdict;
   deployment_id: string;
   inference_config_id: string;
+  send_images: boolean;
   notes: string;
 };
 
-const PASS_FAIL: JudgeVerdict = { type: "pass_fail" };
-const SCORE: JudgeVerdict = { type: "score", min: 1, max: 5, pass_at: 4 };
 const EMPTY: Form = {
   name: "",
   description: "",
   task_type: "",
   system: DEFAULT_SYSTEM,
-  user: defaultTemplate(PASS_FAIL),
-  verdict: PASS_FAIL,
+  user: defaultTemplate(DEFAULT_SCORE),
+  verdict: DEFAULT_SCORE,
   deployment_id: "",
   inference_config_id: "",
+  send_images: false,
   notes: "",
 };
 // Variables every judge prompt gets, besides the record's own input fields.
@@ -76,9 +77,13 @@ const fromJudge = (j: Judge, v: JudgeVersion | undefined): Form => ({
   task_type: j.task_type ?? "",
   system: v?.system_prompt ?? "",
   user: v?.user_template ?? "",
-  verdict: v?.verdict ?? PASS_FAIL,
+  verdict:
+    v?.verdict.type === "score"
+      ? { type: "score", min: v.verdict.min, max: v.verdict.max }
+      : DEFAULT_SCORE,
   deployment_id: v?.deployment_id ?? "",
   inference_config_id: v?.inference_config_id ?? "",
+  send_images: v?.send_images ?? false,
   notes: "",
 });
 
@@ -88,6 +93,7 @@ const text = (f: Form): JudgeText => ({
   verdict: f.verdict,
   deployment_id: f.deployment_id || null,
   inference_config_id: f.inference_config_id || null,
+  send_images: f.send_images,
   notes: f.notes,
 });
 
@@ -202,7 +208,7 @@ export function JudgeEditorPage() {
   };
 
   // Changing the verdict also updates the reply-format line, if the prompt still has the old one.
-  const chooseVerdict = (v: JudgeVerdict) =>
+  const chooseVerdict = (v: ScoreVerdict) =>
     setForm((f) => {
       const old = replyFormat(f.verdict);
       return {
@@ -230,12 +236,7 @@ export function JudgeEditorPage() {
   const variables = check.data?.variables ?? [];
   const syntaxError = check.data?.error ?? null;
   const scoreError =
-    form.verdict.type === "score" &&
-    (form.verdict.min >= form.verdict.max ||
-      form.verdict.pass_at < form.verdict.min ||
-      form.verdict.pass_at > form.verdict.max)
-      ? "The pass mark must be between min and max, and min below max."
-      : null;
+    form.verdict.min >= form.verdict.max ? "Min must be below max." : null;
   const valid =
     !!form.name.trim() && !!form.user.trim() && !syntaxError && !scoreError;
 
@@ -469,6 +470,20 @@ export function JudgeEditorPage() {
                   />
                 </div>
               )}
+              <div className="sm:col-span-2">
+                <Toggle
+                  checked={form.send_images}
+                  onChange={(v) => set("send_images", v)}
+                  label={
+                    <span>
+                      Show the judge the record's images
+                      <span className="ml-1.5 text-xs text-stone-500">
+                        Off by default: comparing an answer with its reference rarely needs them, and images add cost.
+                      </span>
+                    </span>
+                  }
+                />
+              </div>
               {dep && !dep.d.credential_configured && (
                 <p className="text-xs text-amber-700 sm:col-span-2">
                   {dep.model.display_name} has no API key yet: add it on the{" "}
@@ -483,52 +498,25 @@ export function JudgeEditorPage() {
 
           <Card>
             <CardHeader
-              title="Verdict"
-              subtitle="What the judge returns for each answer, and what counts as correct."
+              title="Score"
+              subtitle="The scale the judge scores each answer on. A run's result is the mean score."
             />
             <div className="space-y-4 p-5">
-              <Tabs<JudgeVerdict["type"]>
-                tabs={[
-                  { value: "pass_fail", label: "Pass / fail" },
-                  { value: "score", label: "Score" },
-                ]}
-                value={form.verdict.type}
-                onChange={(t) =>
-                  chooseVerdict(t === "score" ? SCORE : PASS_FAIL)
-                }
-              />
-              {form.verdict.type === "score" && (
-                <div className="grid max-w-md grid-cols-3 gap-3">
-                  {(["min", "max", "pass_at"] as const).map((k) => (
-                    <Field
-                      key={k}
-                      label={
-                        k === "pass_at"
-                          ? "Pass at"
-                          : k === "min"
-                            ? "Min"
-                            : "Max"
+              <div className="grid max-w-xs grid-cols-2 gap-3">
+                {(["min", "max"] as const).map((k) => (
+                  <Field key={k} label={k === "min" ? "Min" : "Max"}>
+                    <input
+                      type="number"
+                      step={1}
+                      className={`${inputClass} w-full`}
+                      value={form.verdict[k]}
+                      onChange={(e) =>
+                        chooseVerdict({ ...form.verdict, [k]: Number(e.target.value) })
                       }
-                    >
-                      <input
-                        type="number"
-                        step={k === "pass_at" ? 0.5 : 1}
-                        className={`${inputClass} w-full`}
-                        value={
-                          form.verdict.type === "score" ? form.verdict[k] : 0
-                        }
-                        onChange={(e) => {
-                          if (form.verdict.type !== "score") return;
-                          chooseVerdict({
-                            ...form.verdict,
-                            [k]: Number(e.target.value),
-                          });
-                        }}
-                      />
-                    </Field>
-                  ))}
-                </div>
-              )}
+                    />
+                  </Field>
+                ))}
+              </div>
               {scoreError && (
                 <p className="text-sm text-rose-700">{scoreError}</p>
               )}
@@ -537,12 +525,8 @@ export function JudgeEditorPage() {
                 <code className="text-stone-700">
                   {replyFormat(form.verdict)}
                 </code>
-                {form.verdict.type === "score" && (
-                  <>
-                    {" "}
-                    · scores of {form.verdict.pass_at} or more count as correct
-                  </>
-                )}
+                {" "}
+                · a run's result is the mean score
               </p>
             </div>
           </Card>

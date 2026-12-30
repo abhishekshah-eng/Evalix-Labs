@@ -71,6 +71,7 @@ function Simple({ path, hex, title, className }: { path: string; hex: string; ti
 /** Display name of a deployment's adapter. */
 export const ADAPTER_NAMES: Record<string, string> = {
   vertex_ai: "Vertex AI",
+  bedrock: "AWS Bedrock",
   gemini: "Google AI Studio",
   azure_openai: "Azure OpenAI",
   anthropic: "Anthropic",
@@ -95,6 +96,8 @@ export function ProviderLogo({
   const mark =
     provider === "vertex_ai" ? (
       <VertexMark className={inner} />
+    ) : provider === "bedrock" ? (
+      <img src="/logos/providers/bedrock.svg" alt="AWS Bedrock" className={clsx(inner, "rounded-[3px]")} />
     ) : provider === "gemini" || provider === "google" ? (
       <GoogleMark className={inner} />
     ) : provider === "azure_openai" || provider === "azure" ? (

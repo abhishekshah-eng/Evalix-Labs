@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import asyncio
-import json
 from pathlib import Path
 
 import typer
@@ -12,8 +11,6 @@ from evalix.core.logging import configure_logging
 from evalix.infra.queue import Queue
 
 app = typer.Typer(help="Evalix Labs benchmarking platform", no_args_is_help=True)
-dataset_app = typer.Typer(help="Dataset management", no_args_is_help=True)
-app.add_typer(dataset_app, name="dataset")
 configs_app = typer.Typer(help="YAML inference configs (<model-id>--<variant>.yaml)", no_args_is_help=True)
 app.add_typer(configs_app, name="configs")
 external_app = typer.Typer(help="Results published by others (configs/external)", no_args_is_help=True)
@@ -226,48 +223,6 @@ def seed() -> None:
     configure_logging()
     asyncio.run(_run())
     typer.echo("Seed complete.")
-
-
-@dataset_app.command("import")
-def dataset_import(
-    loader: str = typer.Argument(..., help="Loader slug, e.g. mmlu"),
-    revision: str | None = typer.Option(None, help="Pin a source revision (git sha)"),
-) -> None:
-    """Import a public dataset synchronously (no worker needed)."""
-    from evalix.db.session import session_scope
-    from evalix.modules.datasets.models import DatasetVersion
-    from evalix.modules.datasets.service import DatasetService
-
-    async def _run() -> None:
-        options = {"revision": revision} if revision else {}
-        async with session_scope() as session:
-            svc = DatasetService(session)
-            ds = await svc.ensure_dataset(loader)
-            dv = DatasetVersion(
-                dataset_id=ds.id, version=await svc.repo.next_version_number(ds.id), import_options=options
-            )
-            session.add(dv)
-            await session.flush()
-            version_id = dv.id
-        async with session_scope() as session:
-            result = await DatasetService(session).run_import(version_id)
-            typer.echo(
-                json.dumps(
-                    {
-                        "dataset": loader,
-                        "version": result.version,
-                        "status": str(result.status),
-                        "samples": result.num_samples,
-                        "splits": result.splits,
-                        "checksum": result.checksum,
-                        "error": result.error,
-                    },
-                    indent=2,
-                )
-            )
-
-    configure_logging()
-    asyncio.run(_run())
 
 
 @users_app.command("create")

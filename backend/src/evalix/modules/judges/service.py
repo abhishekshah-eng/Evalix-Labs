@@ -46,6 +46,7 @@ def _checksum(body: JudgeVersionCreate) -> str:
             "verdict": body.verdict.model_dump(),
             "deployment_id": str(body.deployment_id or ""),
             "inference_config_id": str(body.inference_config_id or ""),
+            "send_images": body.send_images,
         }
     )
 
@@ -125,6 +126,7 @@ class JudgeService:
             verdict=body.verdict.model_dump(),
             deployment_id=body.deployment_id,
             inference_config_id=body.inference_config_id,
+            send_images=body.send_images,
             variables=_variables(body),
             notes=body.notes,
             checksum=digest,

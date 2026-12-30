@@ -54,17 +54,6 @@ export interface Dataset {
   deleted_at?: string | null;
 }
 
-export interface DatasetLoader {
-  slug: string;
-  name: string;
-  description: string;
-  task_type: string;
-  category: string;
-  default_eval_split: string;
-  default_fewshot_split: string | null;
-  default_evaluator: string;
-}
-
 export interface DatasetSample {
   id: UUID;
   split: string;
@@ -494,6 +483,9 @@ export interface InferenceConfig {
   first_created_at?: string | null;
   /** Experiments that ran this version; a used version can't change. */
   experiments?: number;
+  /** Experiments and runs that used any version (list responses only). */
+  used_experiments?: number;
+  used_runs?: number;
 }
 
 export interface InferenceConfigDetail {
@@ -558,6 +550,7 @@ export interface ExperimentCreate {
   protocol: Partial<BenchmarkProtocol>;
   targets: { deployment_id: UUID; inference_config_id: UUID }[];
   start?: boolean;
+  benchmark_id?: UUID | null;
 }
 
 export interface ModelBrief {
@@ -584,9 +577,10 @@ export interface Run {
 }
 
 export interface ManifestRunEntry {
-  model: { slug: string; display_name: string; provider: string; model_type: string };
-  deployment: { name: string; adapter: string; provider_model_id: string; pathway: string; rate_limit_rpm: number | null };
+  model: { id?: UUID; slug: string; display_name: string; provider: string; model_type: string };
+  deployment: { id?: UUID; name: string; adapter: string; provider_model_id: string; pathway: string; rate_limit_rpm: number | null };
   inference_config: {
+    id?: UUID;
     name: string;
     config_key?: string;
     version?: number;
@@ -601,10 +595,10 @@ export interface ManifestRunEntry {
 export interface Manifest {
   schema_version: number;
   platform_version: string;
-  dataset: { slug: string; name: string; version: number; checksum: string; source_revision: string };
-  prompt: { slug: string; version: number; checksum: string; system_prompt: string | null; user_template: string };
+  dataset: { slug: string; name: string; version: number; checksum: string; source_revision: string; version_id?: UUID };
+  prompt: { slug: string; version: number; checksum: string; system_prompt: string | null; user_template: string; version_id?: UUID };
   protocol: BenchmarkProtocol;
-  evaluator: { name: string; version: string };
+  evaluator: { name: string; version: string; config?: { judge?: { name: string; slug: string; version: number; version_id: UUID } } };
   runs: Record<UUID, ManifestRunEntry>;
 }
 
@@ -616,6 +610,7 @@ export interface Experiment {
   protocol: BenchmarkProtocol;
   manifest: Manifest;
   manifest_checksum: string;
+  benchmark_id?: UUID | null;
   created_at: string;
   started_at: string | null;
   finished_at: string | null;
@@ -647,7 +642,7 @@ export interface RunProgress {
   input_tokens: number;
   output_tokens: number;
   reasoning_tokens: number;
-  cost_usd: number;
+  cost_usd: number | null;
   avg_latency_ms: number | null;
   p95_latency_ms: number | null;
   paused_reason: string | null;
@@ -675,8 +670,20 @@ export interface EvaluationMetrics extends GroupMetrics {
   coverage: number;
   inference_failed: number;
   invalid_rate: number | null;
-  by_category: Record<string, GroupMetrics>;
   by_subset: Record<string, GroupMetrics>;
+  /** LLM-judge evaluations: per-field accuracy when the judge returns "fields". */
+  by_field?: Record<string, { correct: number; total: number; accuracy: number | null }>;
+  judge?: {
+    calls: number;
+    failed: number;
+    input_tokens: number;
+    output_tokens: number;
+    cost_usd: number | null;
+    avg_latency_ms?: number | null;
+    p95_latency_ms?: number | null;
+  };
+  progress?: { done: number; total: number };
+  score_bands?: { full: number; half_up: number; below_half: number };
   usage?: {
     results: number;
     input_tokens: number;
@@ -695,6 +702,7 @@ export interface EvaluationRun {
   evaluator: string;
   evaluator_version: string;
   status: "pending" | "running" | "completed" | "failed";
+  config: Record<string, unknown>;
   metrics: EvaluationMetrics;
   error: string | null;
   created_at: string;
@@ -720,21 +728,29 @@ export interface RunDetail {
 
 export type ScoreOutcome = "correct" | "incorrect" | "invalid" | "inference_failed";
 
+/** LLM-judge rows by score: full marks, at least half, below half. */
+export type ScoreBand = "full" | "half_up" | "below_half";
 export interface SampleRow {
   job_id: UUID;
   sample_id: UUID;
   external_id: string;
   subset: string | null;
-  category: string | null;
   question: string | null;
   expected_answer: string | null;
   extracted_answer: string | null;
   outcome: ScoreOutcome | null;
+  /** LLM-judge rows: the judge's score on its own scale. */
+  judge_score?: number | null;
   job_status: string;
   output_text: string | null;
   finish_reason: string | null;
   latency_ms: number | null;
+  input_tokens?: number | null;
   output_tokens: number | null;
+  reasoning_tokens?: number | null;
+  judge_input_tokens?: number | null;
+  judge_output_tokens?: number | null;
+  judge_latency_ms?: number | null;
   error_code: string | null;
 }
 
@@ -782,7 +798,6 @@ export interface LeaderboardRow {
   coverage: number;
   answered: number;
   planned: number;
-  by_category: Record<string, number | null>;
   conditions: Conditions;
   comparable: boolean;
   cost_usd: number | null;
@@ -819,7 +834,11 @@ export interface ModelScore {
   ci95: [number, number] | null;
   coverage: number;
   run_id: UUID;
+  experiment_id: UUID;
   experiment_name: string;
+  dataset_version: number | null;
+  dataset_version_id: UUID | null;
+  scored: boolean;
   conditions: Conditions;
   evaluated_at: string;
 }
@@ -1088,7 +1107,14 @@ export interface ReferencesPage extends Page<AssetReferenceRow> {
 }
 
 // ---- provider integrations ("Add model") ----------------------------------------------------------
-export type ProviderId = "gemini" | "vertex_ai" | "openai" | "anthropic" | "azure_openai" | "self_hosted";
+export type ProviderId =
+  | "gemini"
+  | "vertex_ai"
+  | "bedrock"
+  | "openai"
+  | "anthropic"
+  | "azure_openai"
+  | "self_hosted";
 
 export interface ProviderField {
   key:
@@ -1145,6 +1171,10 @@ export interface ProviderConnection {
   refresh_token?: string | null;
   project_id?: string | null;
   location?: string | null;
+  /** AWS Bedrock: access key pair (region in location) */
+  access_key_id?: string | null;
+  secret_access_key?: string | null;
+  session_token?: string | null;
   /** Self-hosted: what the server runs on (recorded, not used to connect) */
   engine?: string | null;
   gpu?: string | null;
@@ -1158,6 +1188,9 @@ export interface ProviderModel {
   label: string;
   context_window?: number | null;
   description?: string;
+  /** Vertex: "checked" when the catalogue was closed and known ids were tried one by one. */
+  source?: "catalogue" | "checked" | "directory";
+  global_only?: boolean;
 }
 
 export interface ConnectionTest {
@@ -1671,6 +1704,7 @@ export interface RunRow {
   status: RunStatus;
   experiment_id: UUID;
   experiment_name: string;
+  benchmark_id: UUID | null;
   benchmark_key: string | null;
   benchmark_name: string | null;
   benchmark_version: number | null;
@@ -1707,7 +1741,9 @@ export interface DeploymentConfigs {
 }
 
 // ---- LLM-as-judge evaluators ------------------------------------------------------------------
-export type JudgeVerdict = { type: "pass_fail" } | { type: "score"; min: number; max: number; pass_at: number };
+/** Judges score on a scale; older versions may still be pass/fail or carry a pass mark. */
+export type ScoreVerdict = { type: "score"; min: number; max: number; pass_at?: number };
+export type JudgeVerdict = { type: "pass_fail" } | ScoreVerdict;
 export interface JudgeVersion {
   id: UUID;
   version: number;
@@ -1716,6 +1752,7 @@ export interface JudgeVersion {
   verdict: JudgeVerdict;
   deployment_id: UUID | null;
   inference_config_id: UUID | null;
+  send_images: boolean;
   variables: string[];
   notes: string;
   checksum: string;
@@ -1738,6 +1775,7 @@ export interface JudgeText {
   verdict: JudgeVerdict;
   deployment_id: UUID | null;
   inference_config_id: UUID | null;
+  send_images: boolean;
   notes: string;
 }
 export interface JudgeDetails {
@@ -1749,4 +1787,33 @@ export interface JudgeRenderOut {
   variables: string[];
   error: string | null;
   messages: { role: string; content: string }[];
+}
+export interface JudgeEstimate {
+  evaluator: string;
+  version: string;
+  calls: number;
+  input_tokens: number;
+  output_tokens: number;
+  cost_usd: number | null;
+  judge_model: string;
+}
+export interface JudgeTrialRow {
+  sample_id: UUID;
+  external_id: string;
+  output: string | null;
+  expected: string | null;
+  correct: boolean | null;
+  verdict: unknown;
+  reasoning: string | null;
+  fields: Record<string, boolean> | null;
+  error: string | null;
+  reply: string | null;
+  input_tokens: number;
+  output_tokens: number;
+  cost_usd: number | null;
+}
+export interface JudgeTrial {
+  evaluator: string;
+  version: string;
+  rows: JudgeTrialRow[];
 }

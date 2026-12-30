@@ -38,14 +38,17 @@ async def list_configs(
     session: AsyncSession = Depends(get_session),
 ):
     """Latest version of every config, optionally filtered by model or provider."""
-    rows = await InferenceConfigService(session).repo.list_latest(
-        model_slug=model, provider=provider, include_legacy=include_legacy
-    )
+    svc = InferenceConfigService(session)
+    rows = await svc.repo.list_latest(model_slug=model, provider=provider, include_legacy=include_legacy)
+    used = await svc.usage([cfg.id for cfg, *_ in rows])
+    used_all = await svc.usage_by_key([cfg.config_key for cfg, *_ in rows])
     outs = []
     for cfg, n, first, uid in rows:
         out = _out(cfg, n)
         out.first_created_at = first
         out.config_uid = uid
+        out.experiments = used.get(cfg.id, 0)
+        out.used_experiments, out.used_runs = used_all.get(cfg.config_key, (0, 0))
         outs.append(out)
     return outs
 

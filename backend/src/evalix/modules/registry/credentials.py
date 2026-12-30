@@ -60,9 +60,13 @@ def hint(value: str) -> str:
     start, which is not secret; never any part of the client secret or refresh token."""
     if value.lstrip().startswith("{"):
         try:
-            client = str(json.loads(value).get("client_id") or "")
+            data = json.loads(value)
+            client = str(data.get("client_id") or "")
+            access = str(data.get("access_key_id") or "")
         except (ValueError, AttributeError):
-            client = ""
+            client = access = ""
+        if access:  # an AWS access key id is an identifier, not the secret
+            return f"{access[:8]}…"
         return f"OAuth {client[:12]}…" if client else "OAuth credentials"  # column holds 20
     return "••••" + value[-4:] if len(value) >= 8 else "••••"
 

@@ -2,6 +2,8 @@
 
 import { API_BASE, apiFetch } from "./client";
 import type {
+  JudgeEstimate,
+  JudgeTrial,
   Judge,
   JudgeDetails,
   JudgeRenderOut,
@@ -26,7 +28,6 @@ import type {
   ReferencesPage,
   DatasetImport,
   DatasetImportSummary,
-  DatasetLoader,
   DatasetTarget,
   HfDescribe,
   HfSearchResult,
@@ -37,7 +38,6 @@ import type {
   SamplingSpec,
   ValidationPolicy,
   DatasetSample,
-  DatasetVersion,
   EvaluationRun,
   Evaluator,
   Experiment,
@@ -68,6 +68,7 @@ import type {
   RunDetail,
   SampleDetail,
   SampleRow,
+  ScoreBand,
   ScoreOutcome,
   UUID,
   GpuMachine,
@@ -102,9 +103,6 @@ export const leaderboardApi = {
 export const datasetsApi = {
   list: () => apiFetch<Dataset[]>("/datasets"),
   get: (slug: string) => apiFetch<Dataset>(`/datasets/${slug}`),
-  loaders: () => apiFetch<DatasetLoader[]>("/datasets/loaders"),
-  import: (loader: string, options: Record<string, unknown> = {}) =>
-    apiFetch<DatasetVersion>("/datasets/import", { method: "POST", body: { loader, options } }),
   samples: (slug: string, version: number, q: { split?: string; subset?: string; q?: string; limit?: number; offset?: number }) =>
     apiFetch<Page<DatasetSample>>(`/datasets/${slug}/versions/${version}/samples`, { query: q }),
   files: (slug: string, q: FilesQuery) => apiFetch<FilesPage>(`/datasets/${slug}/files`, { query: q }),
@@ -206,9 +204,14 @@ export const judgesApi = {
 export const registryApi = {
   models: () => apiFetch<Model[]>("/models"),
   model: (slug: string) => apiFetch<Model>(`/models/${slug}`),
+  setPrices: (
+    slug: string,
+    body: { input_price_per_mtok: number | null; output_price_per_mtok: number | null; backfill: boolean },
+  ) => apiFetch<{ results_filled: number; judge_calls_filled: number }>(`/models/${slug}/prices`, { method: "PUT", body }),
   providers: () => apiFetch<ProviderInfo[]>("/providers"),
   providerModels: (body: ProviderConnection) =>
     apiFetch<ProviderModel[]>("/providers/models", { method: "POST", body }),
+  providerDirectory: (provider: string) => apiFetch<ProviderModel[]>(`/providers/${provider}/directory`),
   testConnection: (body: ProviderConnection) =>
     apiFetch<ConnectionTest>("/providers/test", { method: "POST", body }),
   createIntegration: (body: IntegrationCreate) =>
@@ -280,12 +283,18 @@ export const runsApi = {
   get: (id: UUID) => apiFetch<RunDetail>(`/runs/${id}`),
   samples: (
     id: UUID,
-    q: { subset?: string; outcome?: ScoreOutcome | ""; search?: string; limit?: number; offset?: number },
+    q: { subset?: string; outcome?: ScoreOutcome | ""; band?: ScoreBand | ""; search?: string; limit?: number; offset?: number },
   ) => apiFetch<Page<SampleRow>>(`/runs/${id}/samples`, { query: q }),
   sample: (id: UUID, jobId: UUID) => apiFetch<SampleDetail>(`/runs/${id}/samples/${jobId}`),
   evaluations: (id: UUID) => apiFetch<EvaluationRun[]>(`/runs/${id}/evaluations`),
   rescore: (id: UUID, evaluator?: string) =>
     apiFetch<EvaluationRun>(`/runs/${id}/evaluations`, { method: "POST", body: { evaluator } }),
+  estimateJudge: (id: UUID, evaluator: string) =>
+    apiFetch<JudgeEstimate>(`/runs/${id}/evaluations/estimate`, { query: { evaluator } }),
+  tryJudge: (id: UUID, evaluator: string, limit = 5) =>
+    apiFetch<JudgeTrial>(`/runs/${id}/evaluations/try`, { method: "POST", body: { evaluator, limit } }),
+  resumeEvaluation: (evaluationId: UUID) =>
+    apiFetch<EvaluationRun>(`/evaluations/${evaluationId}/resume`, { method: "POST" }),
 };
 
 export const evaluationApi = {

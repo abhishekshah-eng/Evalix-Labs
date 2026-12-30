@@ -15,6 +15,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { Button, buttonClass } from "@/components/ui/Button";
 import { CheckRow, FilterPanel, FilterSection } from "@/components/ui/Filters";
 import { flash } from "@/components/ui/Flash";
+import { HollowProgress } from "@/components/ui/HollowProgress";
 import { IdCell } from "@/components/ui/IdCell";
 import { MetaLine, PageHeader } from "@/components/ui/PageHeader";
 import { SearchInput } from "@/components/ui/SearchInput";
@@ -85,6 +86,7 @@ export function ExperimentsPage() {
         r.config_key,
         r.dataset_name,
         r.benchmark_name ?? "",
+        r.benchmark_id ?? "",
       ),
   );
   usePruneSelection(
@@ -148,7 +150,7 @@ export function ExperimentsPage() {
   return (
     <>
       <PageHeader
-        title="Experiments"
+        title="Experiment runs"
         meta={
           <MetaLine
             items={[
@@ -361,7 +363,7 @@ export function ExperimentsPage() {
                     <th>Config</th>
                     <th>Dataset</th>
                     <th>Prompt</th>
-                    <th>Benchmark</th>
+                    <th>Benchmark ID</th>
                     <th>Created</th>
                     <th>Finished</th>
                   </tr>
@@ -541,19 +543,8 @@ function RunTableRow({
         {r.prompt_slug}{" "}
         <span className="text-stone-500">v{r.prompt_version}</span>
       </td>
-      <td className="whitespace-nowrap text-sm">
-        {r.benchmark_key ? (
-          <Link
-            to={`/benchmarks/${r.benchmark_key}?v=${r.benchmark_version}`}
-            className="text-stone-800 hover:text-brand-700"
-            onClick={stop}
-          >
-            {r.benchmark_name ?? r.benchmark_key}{" "}
-            <span className="text-stone-500">v{r.benchmark_version}</span>
-          </Link>
-        ) : (
-          <span className="text-stone-400">—</span>
-        )}
+      <td title={r.benchmark_name ? `${r.benchmark_name} v${r.benchmark_version}` : undefined}>
+        <IdCell id={r.benchmark_id} />
       </td>
       <StampCell iso={r.created_at} />
       <StampCell iso={r.finished_at} empty="—" />
@@ -562,17 +553,3 @@ function RunTableRow({
 }
 
 /** Green outline with a black fill; failed items in red. */
-function HollowProgress({ total, done, failed }: { total: number; done: number; failed: number }) {
-  const pct = (n: number) => (total ? Math.min(100, (n / total) * 100) : 0);
-  return (
-    <div
-      className="flex h-2.5 w-full overflow-hidden rounded-full border-2 border-emerald-500"
-      role="progressbar"
-      aria-valuenow={done + failed}
-      aria-valuemax={total}
-    >
-      <div className="bg-black transition-all" style={{ width: `${pct(done)}%` }} />
-      <div className="bg-rose-500 transition-all" style={{ width: `${pct(failed)}%` }} />
-    </div>
-  );
-}

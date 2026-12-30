@@ -244,7 +244,7 @@ export function LeaderboardPage() {
             <ErrorState error={board.error} />
           ) : !benchmarks.data?.length ? (
             <div className="p-10 text-center text-sm text-stone-500">
-              No benchmarks yet. <Link className="link" to="/datasets">Import MMLU</Link> to get started.
+              No benchmarks yet. <Link className="link" to="/datasets">Import a dataset</Link> to get started.
             </div>
           ) : (
             <LeaderboardTable rows={rows} />

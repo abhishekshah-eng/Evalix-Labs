@@ -14,6 +14,7 @@ import { ModelLogo } from "@/components/ui/ModelLogo";
 import { ProviderLogo, adapterName } from "@/components/ui/ProviderLogo";
 import { flash } from "@/components/ui/Flash";
 import { Select } from "@/components/ui/Select";
+import { versionName } from "@/features/evaluators/verdict";
 import { ConfigSummary } from "@/features/configs/ConfigSummary";
 import { CollectionPicker, latestReady, type Selection } from "@/features/experiments/CollectionPicker";
 import { benchmarksApi, experimentsApi } from "@/lib/api/endpoints";
@@ -23,6 +24,7 @@ import {
   useCreateExperiment,
   useDatasets,
   useEvaluators,
+  useJudges,
   useInferenceConfigs,
   useModels,
   usePrompts,
@@ -31,7 +33,7 @@ import {
   queryKeys,
 } from "@/hooks/queries";
 import type { BenchmarkSave, InferenceConfig, SavedBenchmark } from "@/lib/api/types";
-import { fmtInt, humanize } from "@/lib/format";
+import { fmtInt, fmtStamp, humanize } from "@/lib/format";
 
 type Scope = "smoke" | "per_subject" | "full";
 type Target = { deployment_id: string; inference_config_id: string };
@@ -57,6 +59,7 @@ export function NewExperimentPage() {
   const models = useModels();
   const configs = useInferenceConfigs();
   const evaluators = useEvaluators();
+  const judges = useJudges();
   const create = useCreateExperiment();
   const fits = useConfigFits();
   const qc = useQueryClient();
@@ -111,7 +114,7 @@ export function NewExperimentPage() {
   const splits = useMemo(() => Object.keys(version?.splits ?? {}), [version]);
   const prompt = prompts.data?.find((p) => p.versions.some((v) => v.id === promptVersionId));
   const promptVersion = prompt?.versions.find((v) => v.id === promptVersionId);
-  // Few-shot exemplars come from another split (dev for MMLU); without one the prompt runs zero-shot.
+  // Few-shot exemplars come from another split (e.g. dev); without one the prompt runs zero-shot.
   const fewshotSplit = splits.includes("dev") && split !== "dev" ? "dev" : (splits.find((s) => s !== split && s !== "test") ?? null);
   const wantedShots = promptVersion?.default_num_shots ?? 0;
   const numShots = fewshotSplit ? wantedShots : 0;
@@ -361,8 +364,9 @@ export function NewExperimentPage() {
     create.mutate(
       {
         ...request(),
-        name: name || `${dataset?.name ?? datasetSlug} · ${new Date().toLocaleString()}`,
+        name: name || `${dataset?.name ?? datasetSlug} · ${fmtStamp(new Date().toISOString())}`,
         start: true,
+        benchmark_id: fromB && !copying ? fromB.id : null,
       },
       {
         onSuccess: (exp) => {
@@ -400,7 +404,7 @@ export function NewExperimentPage() {
   return (
     <>
       <PageHeader
-        back={{ to: "/experiments", label: "Back to experiments" }} title="Run an experiment" description="Everything you choose here is frozen into the experiment manifest, so the result is reproducible. Save it as a benchmark to run the same setup again later." />
+        back={{ to: "/experiments", label: "Back to experiment runs" }} title="Run an experiment" description="Everything you choose here is frozen into the experiment manifest, so the result is reproducible. Save it as a benchmark to run the same setup again later." />
       <Card className="mb-6 flex flex-wrap items-center gap-3 p-4">
         <span className="text-sm font-medium text-stone-800">Start from a saved benchmark</span>
         <Select
@@ -473,7 +477,7 @@ export function NewExperimentPage() {
             ) : (
             <div className="grid gap-4 p-5 sm:grid-cols-2">
               <Field label="Experiment name">
-                <input className={`${inputClass} w-full`} placeholder="e.g. MMLU baseline — Gemini 2.5" value={name} onChange={(e) => setName(e.target.value)} />
+                <input className={`${inputClass} w-full`} placeholder="e.g. Baseline — Gemini 2.5" value={name} onChange={(e) => setName(e.target.value)} />
               </Field>
               <Field
                 label="Dataset"
@@ -509,7 +513,16 @@ export function NewExperimentPage() {
               </Field>
               <Field label="Evaluator">
                 <Select className={`${inputClass} w-full`} value={evaluator} onChange={(e) => setEvaluator(e.target.value)}>
-                  {evaluators.data?.map((ev) => <option key={ev.name} value={ev.name}>{ev.name} v{ev.version}</option>)}
+                  <optgroup label="Built-in">
+                    {evaluators.data?.map((ev) => <option key={ev.name} value={ev.name}>{ev.name} v{ev.version}</option>)}
+                  </optgroup>
+                  {!!judges.data?.length && (
+                    <optgroup label="LLM judges">
+                      {judges.data.map((j) => (
+                        <option key={j.id} value={`judge:${j.slug}`}>{versionName(j.name, j.versions[0]?.version ?? 1)}</option>
+                      ))}
+                    </optgroup>
+                  )}
                 </Select>
               </Field>
             </div>

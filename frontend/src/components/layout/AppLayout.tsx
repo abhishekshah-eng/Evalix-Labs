@@ -76,9 +76,10 @@ export function AppLayout() {
   return (
     <div className="flex min-h-screen flex-col">
       <header className="sticky top-0 z-40 border-t-[3px] border-brand-700 bg-canvas/95 backdrop-blur">
+        <div className="relative">
         <div className="mx-auto flex h-14 max-w-[1240px] items-center gap-8 px-5">
           <Logo />
-          <nav className="hidden flex-1 items-center gap-0.5 xl:flex">
+          <nav className="hidden flex-1 items-center gap-2 xl:flex">
             {NAV.map((item) => (
               <NavLink key={item.to} to={item.to} end={item.end} className={navClass}>
                 {item.label}
@@ -102,13 +103,15 @@ export function AppLayout() {
             >
               <FlaskConical className="h-4 w-4" /> Run experiment
             </Link>
-            <span className="ml-1 flex">
+            {/* In the page margin on wide screens, leaving the bar's width to the nav */}
+            <span className="ml-1 flex min-[1380px]:absolute min-[1380px]:right-5 min-[1380px]:top-1/2 min-[1380px]:-translate-y-1/2">
               <UserMenu />
             </span>
             <button className="rounded-md border border-stone-300 bg-white p-2.5 xl:hidden" onClick={() => setMobileOpen((o) => !o)} aria-label="Menu">
               <Menu className="h-4 w-4" />
             </button>
           </div>
+        </div>
         </div>
         {mobileOpen && (
           <nav className="flex flex-wrap gap-1 border-t border-line px-5 py-2 xl:hidden">

@@ -82,6 +82,9 @@ export function barFraction(value: number, row: LedgerRow): number {
 }
 
 export function VersusBar({ row }: { row: LedgerRow }) {
+  // Off a 0–100 scale the bar is relative to the best row; with none there's nothing to draw against.
+  if (!row.best && !isPct(row.benchmark.unit))
+    return <span className="text-xs text-stone-400">No verified rows to compare with yet</span>;
   const self = barFraction(row.value, row);
   const best = row.best ? barFraction(row.best.value, row) : null;
   return (

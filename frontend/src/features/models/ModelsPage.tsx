@@ -15,7 +15,7 @@ import { Tabs } from "@/components/ui/Tabs";
 import { useInferenceConfigs, useModels, useProviders } from "@/hooks/queries";
 import type { Model } from "@/lib/api/types";
 import { fmtContext, fmtUsd } from "@/lib/format";
-import { blendedPrice, listingsOf, modeLabel, modeOf, type Listing } from "@/lib/models";
+import { blendedPrice, developerName, listingsOf, modeLabel, modeOf, type Listing } from "@/lib/models";
 
 import { SelfHostPanel } from "@/features/gpu/SelfHostPanel";
 import { RowCheck, SelectAll, usePruneSelection } from "@/components/ui/Selection";
@@ -124,7 +124,7 @@ export function ModelsPage() {
     return groups;
   }, [all]);
   const families = byFamily.size;
-  const month = new Date().toLocaleDateString(undefined, { month: "long", year: "numeric" });
+  const month = new Date().toLocaleDateString("en-GB", { timeZone: "Asia/Kolkata", month: "long", year: "numeric" });
 
   const [selected, setSelected] = useState<string[]>([]);
   usePruneSelection(sorted.map((x) => x.model.slug), selected, setSelected);
@@ -200,13 +200,13 @@ export function ModelsPage() {
                 />
               ))}
           </FilterSection>
-          <FilterSection title="Developer">
+          <FilterSection title="Provider">
             {developerCounts.map(([p, n]) => (
               <CheckRow
                 key={p}
                 checked={developers.includes(p)}
                 onChange={() => setDevelopers((l) => toggleIn(l, p))}
-                label={p}
+                label={developerName(p)}
                 count={n}
                 icon={<ModelLogo provider={p} size="sm" />}
               />
@@ -289,7 +289,7 @@ export function ModelsPage() {
                     <th className="rownum">#</th>
                     <th>ID</th>
                     <th>Model</th>
-                    <th>Provider</th>
+                    <th>Served via</th>
                     <th>Model ID</th>
                     <th>Context</th>
                     <th title="3:1 input:output blend, USD per 1M tokens">

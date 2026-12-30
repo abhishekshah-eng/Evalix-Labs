@@ -22,6 +22,7 @@ class RunRow(BaseModel):
     status: RunStatus
     experiment_id: uuid.UUID
     experiment_name: str
+    benchmark_id: uuid.UUID | None
     benchmark_key: str | None
     benchmark_name: str | None
     benchmark_version: int | None
@@ -103,6 +104,7 @@ async def list_runs(session: AsyncSession, limit: int = 500) -> list[RunRow]:
                 status=r.status,
                 experiment_id=e.id,
                 experiment_name=e.name,
+                benchmark_id=b.id if b else None,
                 benchmark_key=b.benchmark_key if b else None,
                 benchmark_name=b.name if b else None,
                 benchmark_version=b.version if b else None,
