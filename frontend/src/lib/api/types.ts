@@ -1107,7 +1107,14 @@ export interface ReferencesPage extends Page<AssetReferenceRow> {
 }
 
 // ---- provider integrations ("Add model") ----------------------------------------------------------
-export type ProviderId = "gemini" | "vertex_ai" | "openai" | "anthropic" | "azure_openai" | "self_hosted";
+export type ProviderId =
+  | "gemini"
+  | "vertex_ai"
+  | "bedrock"
+  | "openai"
+  | "anthropic"
+  | "azure_openai"
+  | "self_hosted";
 
 export interface ProviderField {
   key:
@@ -1164,6 +1171,10 @@ export interface ProviderConnection {
   refresh_token?: string | null;
   project_id?: string | null;
   location?: string | null;
+  /** AWS Bedrock: access key pair (region in location) */
+  access_key_id?: string | null;
+  secret_access_key?: string | null;
+  session_token?: string | null;
   /** Self-hosted: what the server runs on (recorded, not used to connect) */
   engine?: string | null;
   gpu?: string | null;
@@ -1178,7 +1189,7 @@ export interface ProviderModel {
   context_window?: number | null;
   description?: string;
   /** Vertex: "checked" when the catalogue was closed and known ids were tried one by one. */
-  source?: "catalogue" | "checked";
+  source?: "catalogue" | "checked" | "directory";
   global_only?: boolean;
 }
 

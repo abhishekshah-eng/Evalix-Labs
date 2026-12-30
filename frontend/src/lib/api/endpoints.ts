@@ -211,6 +211,7 @@ export const registryApi = {
   providers: () => apiFetch<ProviderInfo[]>("/providers"),
   providerModels: (body: ProviderConnection) =>
     apiFetch<ProviderModel[]>("/providers/models", { method: "POST", body }),
+  providerDirectory: (provider: string) => apiFetch<ProviderModel[]>(`/providers/${provider}/directory`),
   testConnection: (body: ProviderConnection) =>
     apiFetch<ConnectionTest>("/providers/test", { method: "POST", body }),
   createIntegration: (body: IntegrationCreate) =>
