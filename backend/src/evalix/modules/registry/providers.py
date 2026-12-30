@@ -694,11 +694,12 @@ def _raise(r: httpx.Response) -> None:
     try:
         body = r.json()
         err = body.get("error") if isinstance(body, dict) else None
-        msg = (err.get("message") if isinstance(err, dict) else err) or r.text[:300]
+        aws = body.get("message") if isinstance(body, dict) else None  # AWS: {"message": …}
+        msg = (err.get("message") if isinstance(err, dict) else err) or aws or r.text[:300]
     except ValueError:
         msg = r.text[:300]
     if r.status_code in (401, 403):
-        raise ValidationError(f"the provider rejected the API key: {msg}")
+        raise ValidationError(f"the provider rejected the credentials: {msg}")
     raise ValidationError(f"the provider answered {r.status_code}: {msg}")
 
 
