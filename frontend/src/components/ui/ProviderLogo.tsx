@@ -3,7 +3,6 @@ import { siClaude, siOpenai } from "simple-icons";
 
 import type { ProviderId } from "@/lib/api/types";
 
-import { MaskLogo } from "./CatalogLogo";
 
 /** The official multicolour Google "G" (Google sign-in branding), used for Gemini. */
 export function GoogleMark({ className }: { className?: string }) {
@@ -134,7 +133,7 @@ export function ProviderLogo({
         className={clsx(inner, "object-contain")}
       />
     ) : provider === "openrouter" ? (
-      <MaskLogo src="/logos/providers/openrouter.svg" label="OpenRouter" className={inner} onText={bare} />
+      <img src="/logos/providers/openrouter.svg" alt="OpenRouter" className={clsx(inner, "object-contain")} />
     ) : provider === "self_hosted" || provider === "gpu" ? (
       <img src="/logos/providers/vllm.png" alt="vLLM" className={inner} />
     ) : (
