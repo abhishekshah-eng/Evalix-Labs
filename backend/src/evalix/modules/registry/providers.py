@@ -5,6 +5,7 @@ its deployment (and encrypted key) in one step.
 
 from __future__ import annotations
 
+import asyncio
 import json
 import re
 import time
@@ -26,6 +27,7 @@ from evalix.modules.inference.adapters.vertex import (
     DEFAULT_LOCATION,
     TOKENS,
     api_host,
+    model_url,
     parse_credentials,
 )
 from evalix.modules.inference.types import DeploymentSpec, InferenceError, InferenceRequest
@@ -506,13 +508,23 @@ async def list_models(conn: Connection) -> list[dict[str, Any]]:
     return []  # Azure: deployments are named by the user
 
 
-# Shown when the publisher-model listing is not available to the account.
+# Checked one by one when Google's model catalogue is closed to the account (it needs a quota
+# project the caller may not be allowed to use). Keep up to date as Google ships models.
 VERTEX_GEMINI = [
-    ("gemini-2.5-pro", "Gemini 2.5 Pro", 1_048_576),
-    ("gemini-2.5-flash", "Gemini 2.5 Flash", 1_048_576),
-    ("gemini-2.5-flash-lite", "Gemini 2.5 Flash-Lite", 1_048_576),
-    ("gemini-2.0-flash-001", "Gemini 2.0 Flash", 1_048_576),
-    ("gemini-2.0-flash-lite-001", "Gemini 2.0 Flash-Lite", 1_048_576),
+    ("gemini-3.5-pro-preview", "Gemini 3.5 Pro (preview)"),
+    ("gemini-3.5-flash-preview", "Gemini 3.5 Flash (preview)"),
+    ("gemini-3.1-pro-preview", "Gemini 3.1 Pro (preview)"),
+    ("gemini-3.1-flash-preview", "Gemini 3.1 Flash (preview)"),
+    ("gemini-3.1-flash-lite-preview", "Gemini 3.1 Flash-Lite (preview)"),
+    ("gemini-3-pro", "Gemini 3 Pro"),
+    ("gemini-3-pro-preview", "Gemini 3 Pro (preview)"),
+    ("gemini-3-flash", "Gemini 3 Flash"),
+    ("gemini-3-flash-preview", "Gemini 3 Flash (preview)"),
+    ("gemini-2.5-pro", "Gemini 2.5 Pro"),
+    ("gemini-2.5-flash", "Gemini 2.5 Flash"),
+    ("gemini-2.5-flash-lite", "Gemini 2.5 Flash-Lite"),
+    ("gemini-2.0-flash-001", "Gemini 2.0 Flash"),
+    ("gemini-2.0-flash-lite-001", "Gemini 2.0 Flash-Lite"),
 ]
 
 
@@ -524,20 +536,56 @@ async def _vertex_models(conn: Connection, key: str, http: httpx.AsyncClient) ->
     except InferenceError as exc:
         raise ValidationError(exc.message) from exc
     location = conn.location or DEFAULT_LOCATION
+    auth = {"authorization": f"Bearer {token}"}
     r = await http.get(
         f"{api_host(location, creds['universe_domain'])}/v1beta1/publishers/google/models",
         params={"pageSize": 300, "listAllVersions": "false"},
-        headers={"authorization": f"Bearer {token}", "x-goog-user-project": conn.project_id or ""},
+        headers={**auth, "x-goog-user-project": conn.project_id or ""},
     )
     found: list[dict[str, Any]] = []
     if r.status_code == 200:
         for m in r.json().get("publisherModels", []):
             mid = str(m.get("name", "")).rsplit("/", 1)[-1]
             if mid.startswith("gemini") and "embedding" not in mid:
-                found.append({"id": mid, "label": mid})
+                found.append({"id": mid, "label": mid, "source": "catalogue"})
     if not found:
-        found = [{"id": i, "label": n, "context_window": c} for i, n, c in VERTEX_GEMINI]
+        found = await _vertex_checked(conn.project_id or "", location, creds["universe_domain"], auth, http)
     return sorted(found, key=lambda m: m["id"], reverse=True)
+
+
+async def _vertex_checked(
+    project: str, location: str, universe: str, auth: dict[str, str], http: httpx.AsyncClient
+) -> list[dict[str, Any]]:
+    """The known Gemini ids this project can call, tried with countTokens (free) in the region,
+    then in ``global``, where Google serves its newest models first."""
+
+    async def reaches(mid: str, where: str) -> bool:
+        url = model_url(project, where, mid, universe).rsplit(":", 1)[0] + ":countTokens"
+        body = {"contents": [{"role": "user", "parts": [{"text": "hi"}]}]}
+        try:
+            return (await http.post(url, json=body, headers=auth)).status_code == 200
+        except httpx.HTTPError:
+            return False
+
+    async def check(mid: str, label: str) -> dict[str, Any] | None:
+        if await reaches(mid, location):
+            return {"id": mid, "label": label, "source": "checked"}
+        if location != "global" and await reaches(mid, "global"):
+            return {
+                "id": mid,
+                "label": f"{label} · global region only",
+                "source": "checked",
+                "global_only": True,
+            }
+        return None
+
+    found = [m for m in await asyncio.gather(*(check(i, n) for i, n in VERTEX_GEMINI)) if m]
+    if not found:
+        raise ValidationError(
+            f"couldn't list models: Google's model catalogue needs the Service Usage Consumer role on "
+            f"project {project}, and none of the known Gemini models answered in {location} or global"
+        )
+    return found
 
 
 def _raise(r: httpx.Response) -> None:
