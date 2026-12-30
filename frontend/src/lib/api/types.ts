@@ -1189,7 +1189,7 @@ export interface ProviderModel {
   context_window?: number | null;
   description?: string;
   /** Vertex: "checked" when the catalogue was closed and known ids were tried one by one. */
-  source?: "catalogue" | "checked";
+  source?: "catalogue" | "checked" | "directory";
   global_only?: boolean;
 }
 

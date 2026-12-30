@@ -165,6 +165,8 @@ function ConfigureForm({ provider }: { provider: ProviderInfo }) {
   const [keyMode, setKeyMode] = useState<KeyMode>("paste");
   const [showKey, setShowKey] = useState(false);
   const [models, setModels] = useState<ProviderModel[] | null>(null);
+  // why the provider's own list couldn't be loaded, when the known list is shown instead
+  const [listFailure, setListFailure] = useState<string | null>(null);
   const [test, setTest] = useState<{ result: ConnectionTest; signature: string } | null>(null);
   const [touchedName, setTouchedName] = useState(false);
 
@@ -222,8 +224,19 @@ function ConfigureForm({ provider }: { provider: ProviderInfo }) {
   const tested = test?.signature === signature ? test.result : null;
 
   const listModels = useMutation({
-    mutationFn: () => registryApi.providerModels({ ...connection, model_id: "" }),
-    onSuccess: (list) => setModels(list),
+    mutationFn: async () => {
+      try {
+        return { list: await registryApi.providerModels({ ...connection, model_id: "" }), failed: null };
+      } catch (e) {
+        const known = await registryApi.providerDirectory(provider.id).catch(() => []);
+        if (!known.length) throw e;
+        return { list: known, failed: errorText(e) };
+      }
+    },
+    onSuccess: ({ list, failed }) => {
+      setModels(list);
+      setListFailure(failed);
+    },
   });
   const testConn = useMutation({
     mutationFn: () => registryApi.testConnection(connection),
@@ -325,6 +338,12 @@ function ConfigureForm({ provider }: { provider: ProviderInfo }) {
             </Button>
           </div>
           {listModels.error && <p className="mt-1.5 text-xs text-rose-700">{errorText(listModels.error)}</p>}
+          {listFailure && (
+            <p className="mt-1.5 text-xs text-amber-700">
+              Couldn't load the list from {provider.name} ({listFailure}). Showing all {models?.length} known
+              models instead; which ones work depends on your account and region.
+            </p>
+          )}
           {models?.some((m) => m.source === "checked") && (
             <p className="mt-1.5 text-xs text-amber-700">
               Google's model list is closed to this account (it needs the Service Usage Consumer role on the
