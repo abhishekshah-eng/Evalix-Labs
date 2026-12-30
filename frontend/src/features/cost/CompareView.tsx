@@ -152,6 +152,8 @@ export function CompareView({
   entries,
   onRemove,
   usage,
+  summary,
+  perRequest,
   settings,
   problem,
   onEditUsage,
@@ -159,6 +161,8 @@ export function CompareView({
   entries: CompareEntry[];
   onRemove: (key: string) => void;
   usage: UsageInputs | null;
+  summary: string;
+  perRequest: boolean;
   settings: CostCacheSettings | null;
   problem: string | null;
   onEditUsage: () => void;
@@ -264,9 +268,7 @@ export function CompareView({
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3 text-sm text-stone-600">
         <span>
-          {usage
-            ? `${fmtTokens(usage.requests)} request${usage.requests === 1 ? "" : "s"} of ${fmtTokens(usage.average.input_tokens)} input and ${fmtTokens(usage.average.output_tokens)} output tokens${settings ? `, ${Math.round(settings.prefix_share * 100)}% of each prompt cached` : ""}.`
-            : "Usage needs fixing on the calculator tab."}
+          {usage ? summary : "Usage needs fixing on the calculator tab."}
         </span>
         <button type="button" onClick={onEditUsage} className="link">
           Edit usage
@@ -278,7 +280,14 @@ export function CompareView({
           {problem ?? error}
         </p>
       ) : (
-        data && <Summary rows={data.rows} name={name} showCache={showCache} />
+        data && (
+          <Summary
+            rows={data.rows}
+            name={name}
+            showCache={showCache}
+            showDay={showDay}
+          />
+        )
       )}
 
       {aKey && bKey && !problem && (
@@ -289,7 +298,8 @@ export function CompareView({
           nameB={name(bKey)}
           providerA={providerName(aKey)}
           providerB={providerName(bKey)}
-          requests={data?.requests}
+          requests={perRequest ? data?.requests : undefined}
+          perRequest={perRequest}
           showDay={showDay}
           showCache={showCache}
           loading={result.isFetching}
@@ -324,13 +334,15 @@ export function CompareView({
                 />
                 {showCache && <th className="text-right">Cache read $/M</th>}
                 {showWrite && <th className="text-right">Cache write $/M</th>}
-                <SortTh
-                  label="Per request"
-                  col="per_request"
-                  sort={sort}
-                  onSort={setSort}
-                  right
-                />
+                {perRequest && (
+                  <SortTh
+                    label="Per request"
+                    col="per_request"
+                    sort={sort}
+                    onSort={setSort}
+                    right
+                  />
+                )}
                 <SortTh
                   label="Total"
                   col="total"
@@ -338,7 +350,8 @@ export function CompareView({
                   onSort={setSort}
                   right
                 />
-                {showDay && <th className="text-right">Per day</th>}
+                {showDay && <th className="text-right">Per month</th>}
+                {showDay && <th className="text-right">Per year</th>}
                 <th className="text-right">Compare</th>
                 <th className="w-10" />
               </tr>
@@ -388,15 +401,22 @@ export function CompareView({
                         {fmtCost(e.cache_write_price)}
                       </td>
                     )}
-                    <td className="text-right tabular-nums">
-                      {r ? fmtCost(r.estimate.per_request) : "—"}
-                    </td>
+                    {perRequest && (
+                      <td className="text-right tabular-nums">
+                        {r ? fmtCost(r.estimate.per_request) : "—"}
+                      </td>
+                    )}
                     <td className="text-right font-medium tabular-nums text-stone-900">
                       {r ? fmtCost(r.estimate.total) : "—"}
                     </td>
                     {showDay && (
                       <td className="text-right tabular-nums">
-                        {r ? fmtCost(r.estimate.per_day) : "—"}
+                        {r ? fmtCost(r.estimate.per_month) : "—"}
+                      </td>
+                    )}
+                    {showDay && (
+                      <td className="text-right tabular-nums">
+                        {r ? fmtCost(r.estimate.per_year) : "—"}
                       </td>
                     )}
                     <td className="text-right">
@@ -498,14 +518,18 @@ function Summary({
   rows,
   name,
   showCache,
+  showDay,
 }: {
   rows: CostCompareRow[];
   name: (k: string) => string;
   showCache: boolean;
+  showDay: boolean;
 }) {
   const cheap = rows[0];
   const dear = rows[rows.length - 1];
   const gap = dear.estimate.total - cheap.estimate.total;
+  const yearGap =
+    (dear.estimate.per_year ?? 0) - (cheap.estimate.per_year ?? 0);
   const more =
     cheap.estimate.total > 0 ? (gap / cheap.estimate.total) * 100 : null;
   const cached = rows.filter((r) => r.cached && r.estimate.cache_savings > 0);
@@ -538,7 +562,7 @@ function Summary({
         value={rows.length > 1 ? fmtCost(gap) : "—"}
         hint={
           rows.length > 1
-            ? `from ${name(dear.key)} to ${name(cheap.key)}`
+            ? `${showDay ? `${fmtCost(yearGap)} a year · ` : ""}from ${name(dear.key)} to ${name(cheap.key)}`
             : "Add another model"
         }
       />
@@ -594,6 +618,7 @@ function HeadToHead({
   providerA,
   providerB,
   requests,
+  perRequest,
   showDay,
   showCache,
   loading,
@@ -606,6 +631,7 @@ function HeadToHead({
   providerA: string;
   providerB: string;
   requests: number | undefined;
+  perRequest: boolean;
   showDay: boolean;
   showCache: boolean;
   loading: boolean;
@@ -632,8 +658,20 @@ function HeadToHead({
       />
       <div className="grid gap-5 p-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
         <div className="grid grid-cols-2 items-start gap-3">
-          <SideCard side="A" row={a} name={nameA} provider={providerA} />
-          <SideCard side="B" row={b} name={nameB} provider={providerB} />
+          <SideCard
+            side="A"
+            row={a}
+            name={nameA}
+            provider={providerA}
+            perRequest={perRequest}
+          />
+          <SideCard
+            side="B"
+            row={b}
+            name={nameB}
+            provider={providerB}
+            perRequest={perRequest}
+          />
         </div>
         <div className="space-y-4">
           <Bars a={a.estimate} b={b.estimate} />
@@ -668,6 +706,7 @@ function HeadToHead({
             b={b}
             nameA={nameA}
             nameB={nameB}
+            perRequest={perRequest}
             showDay={showDay}
             showCache={showCache}
           />
@@ -682,11 +721,13 @@ function SideCard({
   row,
   name,
   provider,
+  perRequest,
 }: {
   side: "A" | "B";
   row: CostCompareRow;
   name: string;
   provider: string;
+  perRequest: boolean;
 }) {
   const colour = side === "A" ? A : B;
   return (
@@ -709,9 +750,17 @@ function SideCard({
       <div className="mt-2 text-2xl font-semibold tabular-nums tracking-tight text-stone-900">
         {fmtCost(row.estimate.total)}
       </div>
-      <div className="text-xs text-stone-500">
-        {fmtCost(row.estimate.per_request)} per request
-      </div>
+      {perRequest && (
+        <div className="text-xs text-stone-500">
+          {fmtCost(row.estimate.per_request)} per request
+        </div>
+      )}
+      {row.estimate.per_month !== null && (
+        <div className="text-xs text-stone-500">
+          {fmtCost(row.estimate.per_month)} a month ·{" "}
+          {fmtCost(row.estimate.per_year)} a year
+        </div>
+      )}
     </div>
   );
 }
@@ -781,8 +830,11 @@ function Verdict({
   const saving = Math.abs(diff);
   const more =
     low.estimate.total > 0 ? (saving / low.estimate.total) * 100 : null;
-  const perDay = Math.abs(
-    (a.estimate.per_day ?? 0) - (b.estimate.per_day ?? 0),
+  const perMonth = Math.abs(
+    (a.estimate.per_month ?? 0) - (b.estimate.per_month ?? 0),
+  );
+  const perYear = Math.abs(
+    (a.estimate.per_year ?? 0) - (b.estimate.per_year ?? 0),
   );
   return (
     <div
@@ -811,8 +863,8 @@ function Verdict({
               : "more expensive"}{" "}
             ({fmtCost(high.estimate.total)} vs {fmtCost(low.estimate.total)}).
             {showDay &&
-              perDay > 0 &&
-              ` That's ${fmtCost(perDay)} a day at this pace.`}
+              perMonth > 0 &&
+              ` At this pace that's ${fmtCost(perMonth)} a month, ${fmtCost(perYear)} a year.`}
           </div>
         </>
       )}
@@ -826,6 +878,7 @@ function Details({
   b,
   nameA,
   nameB,
+  perRequest,
   showDay,
   showCache,
 }: {
@@ -833,6 +886,7 @@ function Details({
   b: CostCompareRow;
   nameA: string;
   nameB: string;
+  perRequest: boolean;
   showDay: boolean;
   showCache: boolean;
 }) {
@@ -861,12 +915,19 @@ function Details({
         ] as [string, (r: CostCompareRow) => string][])
       : []),
     ["Output", (r) => fmtCost(r.estimate.output_cost)],
-    ["Per request", (r) => fmtCost(r.estimate.per_request)],
+    ...(perRequest
+      ? ([["Per request", (r) => fmtCost(r.estimate.per_request)]] as [
+          string,
+          (r: CostCompareRow) => string,
+        ][])
+      : []),
     ["Total tokens", (r) => fmtTokens(r.estimate.total_tokens)],
     ...(showDay
       ? ([
           ["Per hour", (r) => fmtCost(r.estimate.per_hour)],
           ["Per day", (r) => fmtCost(r.estimate.per_day)],
+          ["Per month", (r) => fmtCost(r.estimate.per_month)],
+          ["Per year", (r) => fmtCost(r.estimate.per_year)],
         ] as [string, (r: CostCompareRow) => string][])
       : []),
     [

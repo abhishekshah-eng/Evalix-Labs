@@ -8,7 +8,7 @@ from pydantic import BaseModel, Field, model_validator
 
 Price = Decimal  # USD per 1M tokens
 MAX_PRICE = Decimal(100_000)
-MAX_TOKENS = 100_000_000
+MAX_TOKENS = 1_000_000_000_000  # high enough for a month of tokens sent as one request
 MAX_REQUESTS = 1_000_000_000_000
 MAX_MINUTES = Decimal(525_600 * 10)  # ten years
 

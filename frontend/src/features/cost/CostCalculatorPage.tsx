@@ -21,6 +21,7 @@ import {
   Unit,
   MINUTES,
   decimal,
+  digits,
   num,
   fmtCost,
   fmtTokens,
@@ -54,6 +55,19 @@ type Form = {
   max_in: string;
   max_out: string;
   requests: string;
+  basis: Basis;
+  period: Period;
+  rate: string; // requests per period
+  total_in: string; // tokens per period
+  total_out: string;
+};
+
+/** How usage is given: one run, a request rate, or token totals per day or month. */
+type Basis = "run" | "rate" | "total";
+type Period = "day" | "month";
+const PERIOD_MINUTES: Record<Period, number> = {
+  day: 1440,
+  month: (1440 * 365) / 12,
 };
 
 const EMPTY: Form = {
@@ -70,6 +84,11 @@ const EMPTY: Form = {
   max_in: "",
   max_out: "",
   requests: "1000",
+  basis: "run",
+  period: "day",
+  rate: "10000",
+  total_in: "",
+  total_out: "",
 };
 
 type Mode = "single" | "compare";
@@ -168,7 +187,13 @@ export function CostCalculatorPage() {
               />
             </Suffix>
           </Field>
-          {form.ttl !== "" && (
+          {form.basis === "total" && (
+            <p className="text-xs text-stone-500 sm:col-span-2">
+              With token totals the TTL is not used: there are no gaps between
+              requests to count rewrites from.
+            </p>
+          )}
+          {form.ttl !== "" && form.basis !== "total" && (
             <div className="sm:col-span-2">
               <Toggle
                 checked={refresh}
@@ -181,65 +206,161 @@ export function CostCalculatorPage() {
       )}
     </Card>
   );
+  const periodSelect = (
+    <select
+      className={clsx(inputClass, "w-28 shrink-0")}
+      value={form.period}
+      onChange={(e) => set("period", e.target.value)}
+      aria-label="Period"
+    >
+      <option value="day">per day</option>
+      <option value="month">per month</option>
+    </select>
+  );
+  const perRequestFields = (
+    <>
+      <TokenField
+        label="Average input tokens"
+        value={form.avg_in}
+        onChange={(v) => set("avg_in", v)}
+      />
+      <TokenField
+        label="Average output tokens"
+        value={form.avg_out}
+        onChange={(v) => set("avg_out", v)}
+      />
+      <TokenField
+        label="Maximum input tokens (optional)"
+        value={form.max_in}
+        placeholder={form.avg_in || "0"}
+        onChange={(v) => set("max_in", v)}
+      />
+      <TokenField
+        label="Maximum output tokens (optional)"
+        value={form.max_out}
+        placeholder={form.avg_out || "0"}
+        onChange={(v) => set("max_out", v)}
+      />
+    </>
+  );
   const usageCard = (
     <Card>
       <CardHeader
         title="Usage"
-        subtitle="Tokens per request. The maximum is optional and gives a worst case."
+        subtitle={
+          form.basis === "total"
+            ? "Tokens you send and get back over a day or a month."
+            : "Tokens per request. The maximum is optional and gives a worst case."
+        }
       />
       <div className="grid gap-4 p-5 sm:grid-cols-2">
-        <TokenField
-          label="Average input tokens"
-          value={form.avg_in}
-          onChange={(v) => set("avg_in", v)}
-        />
-        <TokenField
-          label="Average output tokens"
-          value={form.avg_out}
-          onChange={(v) => set("avg_out", v)}
-        />
-        <TokenField
-          label="Maximum input tokens (optional)"
-          value={form.max_in}
-          placeholder={form.avg_in || "0"}
-          onChange={(v) => set("max_in", v)}
-        />
-        <TokenField
-          label="Maximum output tokens (optional)"
-          value={form.max_out}
-          placeholder={form.avg_out || "0"}
-          onChange={(v) => set("max_out", v)}
-        />
-        <TokenField
-          label="Number of requests"
-          value={form.requests}
-          onChange={(v) => set("requests", v)}
-          hint="For example, the number of samples in a benchmark run."
-        />
-        <Field
-          label="Run duration (optional)"
-          hint="How long the requests are spread over. Gives the cost per hour and day, and is needed with a cache TTL."
-        >
-          <div className="flex gap-2">
-            <input
-              className={clsx(inputClass, "w-full min-w-0 tabular-nums")}
-              inputMode="decimal"
-              placeholder="1"
-              value={form.duration}
-              onChange={(e) => set("duration", decimal(e.target.value))}
-            />
-            <select
-              className={clsx(inputClass, "w-28 shrink-0")}
-              value={form.duration_unit}
-              onChange={(e) => set("duration_unit", e.target.value)}
-              aria-label="Duration unit"
-            >
-              <option value="minutes">minutes</option>
-              <option value="hours">hours</option>
-              <option value="days">days</option>
-            </select>
+        <div className="sm:col-span-2">
+          <div
+            role="radiogroup"
+            aria-label="Usage is given as"
+            className="inline-flex rounded-md border border-line p-0.5 text-sm"
+          >
+            {(
+              [
+                ["run", "One run"],
+                ["rate", "Requests per day or month"],
+                ["total", "Tokens per day or month"],
+              ] as const
+            ).map(([value, label]) => (
+              <button
+                key={value}
+                type="button"
+                role="radio"
+                aria-checked={form.basis === value}
+                onClick={() => set("basis", value)}
+                className={clsx(
+                  "rounded px-3 py-1",
+                  form.basis === value
+                    ? "bg-stone-900 font-medium text-white"
+                    : "text-stone-600 hover:text-stone-900",
+                )}
+              >
+                {label}
+              </button>
+            ))}
           </div>
-        </Field>
+        </div>
+        {form.basis !== "total" && perRequestFields}
+        {form.basis === "run" && (
+          <>
+            <TokenField
+              label="Number of requests"
+              value={form.requests}
+              onChange={(v) => set("requests", v)}
+              hint="For example, the number of samples in a benchmark run."
+            />
+            <Field
+              label="Run duration (optional)"
+              hint="How long the requests are spread over. Gives daily, monthly and yearly projections, and is needed with a cache TTL."
+            >
+              <div className="flex gap-2">
+                <input
+                  className={clsx(inputClass, "w-full min-w-0 tabular-nums")}
+                  inputMode="decimal"
+                  placeholder="1"
+                  value={form.duration}
+                  onChange={(e) => set("duration", decimal(e.target.value))}
+                />
+                <select
+                  className={clsx(inputClass, "w-28 shrink-0")}
+                  value={form.duration_unit}
+                  onChange={(e) => set("duration_unit", e.target.value)}
+                  aria-label="Duration unit"
+                >
+                  <option value="minutes">minutes</option>
+                  <option value="hours">hours</option>
+                  <option value="days">days</option>
+                </select>
+              </div>
+            </Field>
+          </>
+        )}
+        {form.basis === "rate" && (
+          <Field
+            label="Requests"
+            hint="Spread evenly over the period. A month is 365 / 12 days."
+          >
+            <div className="flex gap-2">
+              <input
+                className={clsx(inputClass, "w-full min-w-0 tabular-nums")}
+                inputMode="numeric"
+                value={form.rate}
+                onChange={(e) => set("rate", digits(e.target.value))}
+              />
+              {periodSelect}
+            </div>
+          </Field>
+        )}
+        {form.basis === "total" && (
+          <>
+            <Field label="Input tokens">
+              <div className="flex gap-2">
+                <input
+                  className={clsx(inputClass, "w-full min-w-0 tabular-nums")}
+                  inputMode="numeric"
+                  placeholder="40,000,000"
+                  value={form.total_in}
+                  onChange={(e) => set("total_in", digits(e.target.value))}
+                />
+                {periodSelect}
+              </div>
+            </Field>
+            <Field label="Output tokens" hint="Over the same period.">
+              <input
+                className={clsx(inputClass, "w-full min-w-0 tabular-nums")}
+                inputMode="numeric"
+                placeholder="10,000,000"
+                value={form.total_out}
+                onChange={(e) => set("total_out", digits(e.target.value))}
+              />
+            </Field>
+          </>
+        )}
       </div>
     </Card>
   );
@@ -286,6 +407,8 @@ export function CostCalculatorPage() {
             setEntries((es) => es.filter((e) => e.key !== key))
           }
           usage={shared.usage}
+          summary={shared.summary}
+          perRequest={shared.perRequest}
           settings={shared.settings}
           problem={shared.problem}
           onEditUsage={() => setMode("single")}
@@ -351,26 +474,31 @@ export function CostCalculatorPage() {
                   <>
                     <Breakdown
                       title="Estimate"
-                      subtitle="from the average tokens"
+                      subtitle={
+                        shared.perRequest
+                          ? "from the average tokens"
+                          : "from the token totals"
+                      }
                       cost={result.estimate}
+                      perRequest={shared.perRequest}
                     />
                     {result.worst_case && (
                       <Breakdown
                         title="Worst case"
                         subtitle="from the maximum tokens"
                         cost={result.worst_case}
+                        perRequest={shared.perRequest}
+                      />
+                    )}
+                    {result.estimate.per_day !== null && (
+                      <Projection
+                        cost={result.estimate}
+                        worst={result.worst_case}
                       />
                     )}
                     <p className="text-xs text-stone-500">
-                      {fmtTokens(result.requests)} request
-                      {result.requests === 1 ? "" : "s"} at{" "}
-                      {fmtCost(result.input_price)}/M input and{" "}
-                      {fmtCost(result.output_price)}/M output
-                      {result.duration_minutes &&
-                        ` over ${fmtMinutes(result.duration_minutes)}`}
-                      {result.caching &&
-                        `; ${pct(Number(result.caching.prefix_share))} of each prompt cached`}
-                      .
+                      {shared.summary} {fmtCost(result.input_price)}/M input and{" "}
+                      {fmtCost(result.output_price)}/M output.
                     </p>
                     <AddToCompare
                       current={currentEntry(
@@ -410,40 +538,73 @@ export type UsageInputs = Pick<
   "average" | "maximum" | "requests" | "duration_minutes"
 >;
 
-/** The usage and caching settings both views share; ``problem`` when they can't be priced yet. */
-function usageOf(
-  f: Form,
-  caching: boolean,
-  refresh: boolean,
-): {
+/** What both views need: the usage, caching, a line describing them, and ``problem`` when they can't be priced yet. */
+export type SharedUsage = {
   usage: UsageInputs | null;
   settings: CostCacheSettings | null;
   problem: string | null;
-} {
-  const fail = (problem: string) => ({ usage: null, settings: null, problem });
-  const average = {
+  summary: string;
+  perRequest: boolean; // false for token totals, where a request has no meaning
+};
+
+function usageOf(f: Form, caching: boolean, refresh: boolean): SharedUsage {
+  const perRequest = f.basis !== "total";
+  const period = f.period === "day" ? "a day" : "a month";
+  const fail = (problem: string): SharedUsage => ({
+    usage: null,
+    settings: null,
+    problem,
+    summary: "",
+    perRequest,
+  });
+
+  let average = {
     input_tokens: num(f.avg_in) ?? 0,
     output_tokens: num(f.avg_out) ?? 0,
   };
-  const hasMax = f.max_in !== "" || f.max_out !== "";
-  const maximum = hasMax
-    ? {
+  let maximum: UsageInputs["maximum"] = null;
+  let requests: number;
+  let duration_minutes: number | null;
+  let summary: string;
+  if (f.basis === "total") {
+    average = {
+      input_tokens: num(f.total_in) ?? 0,
+      output_tokens: num(f.total_out) ?? 0,
+    };
+    if (!average.input_tokens && !average.output_tokens)
+      return fail("Enter the input or output tokens.");
+    // the totals are priced as one request over the period
+    requests = 1;
+    duration_minutes = PERIOD_MINUTES[f.period];
+    summary = `${fmtTokens(average.input_tokens)} input and ${fmtTokens(average.output_tokens)} output tokens ${period}`;
+  } else {
+    if (f.max_in !== "" || f.max_out !== "") {
+      maximum = {
         input_tokens: num(f.max_in) ?? average.input_tokens,
         output_tokens: num(f.max_out) ?? average.output_tokens,
-      }
-    : null;
-  if (
-    maximum &&
-    (maximum.input_tokens < average.input_tokens ||
-      maximum.output_tokens < average.output_tokens)
-  )
-    return fail("The maximum tokens can't be lower than the average.");
-  const duration = num(f.duration);
-  const duration_minutes =
-    duration && duration > 0 ? duration * MINUTES[f.duration_unit] : null;
+      };
+      if (
+        maximum.input_tokens < average.input_tokens ||
+        maximum.output_tokens < average.output_tokens
+      )
+        return fail("The maximum tokens can't be lower than the average.");
+    }
+    if (f.basis === "rate") {
+      requests = num(f.rate) ?? 0;
+      duration_minutes = PERIOD_MINUTES[f.period];
+    } else {
+      requests = num(f.requests) ?? 0;
+      const d = num(f.duration);
+      duration_minutes = d && d > 0 ? d * MINUTES[f.duration_unit] : null;
+    }
+    if (requests < 1) return fail("Enter at least 1 request.");
+    summary = `${fmtTokens(requests)} request${requests === 1 ? "" : "s"}${f.basis === "rate" ? ` ${period}` : ""} of ${fmtTokens(average.input_tokens)} input and ${fmtTokens(average.output_tokens)} output tokens${duration_minutes && f.basis === "run" ? ` over ${fmtMinutes(duration_minutes)}` : ""}`;
+  }
+
   let settings: CostCacheSettings | null = null;
   if (caching) {
-    const ttl = num(f.ttl);
+    // a TTL needs the gaps between requests, which token totals don't have
+    const ttl = perRequest ? num(f.ttl) : null;
     if (ttl !== null && ttl <= 0)
       return fail("The cache TTL must be more than 0.");
     if (ttl !== null && duration_minutes === null)
@@ -455,20 +616,21 @@ function usageOf(
       ttl_minutes: ttl,
       refresh_on_hit: refresh,
     };
+    summary += `, ${pct(settings.prefix_share)} of ${perRequest ? "each prompt" : "the input"} cached`;
   }
-  const requests = num(f.requests) ?? 0;
-  if (requests < 1) return fail("Enter at least 1 request.");
   return {
     usage: { average, maximum, requests, duration_minutes },
     settings,
     problem: null,
+    summary: summary + ".",
+    perRequest,
   };
 }
 
 function toRequest(
   f: Form,
   model: CatalogModel | null,
-  shared: ReturnType<typeof usageOf>,
+  shared: SharedUsage,
 ): { body: CostEstimateRequest | null; problem: string | null } {
   if (shared.problem || !shared.usage)
     return { body: null, problem: shared.problem };
@@ -509,11 +671,14 @@ function Breakdown({
   title,
   subtitle,
   cost,
+  perRequest,
 }: {
   title: string;
   subtitle: string;
   cost: CostBreakdown;
+  perRequest: boolean;
 }) {
+  const per = perRequest ? " tokens/request" : " tokens";
   return (
     <div className="rounded-lg border border-line px-4 py-3">
       <div className="flex items-baseline justify-between gap-2">
@@ -524,11 +689,13 @@ function Breakdown({
         {fmtCost(cost.total)}
       </div>
       <dl className="mt-2 space-y-1 text-xs text-stone-600">
-        <Row label="Per request" value={fmtCost(cost.per_request)} />
+        {perRequest && (
+          <Row label="Per request" value={fmtCost(cost.per_request)} />
+        )}
         {cost.cached_prefix_tokens > 0 ? (
           <>
             <Row
-              label={`Input, not cached (${fmtTokens(Math.round(cost.input_tokens - cost.cached_prefix_tokens))} tokens/request)`}
+              label={`Input, not cached (${fmtTokens(Math.round(cost.input_tokens - cost.cached_prefix_tokens))}${per})`}
               value={fmtCost(cost.input_cost)}
             />
             <Row
@@ -544,24 +711,15 @@ function Breakdown({
           </>
         ) : (
           <Row
-            label={`Input (${fmtTokens(cost.input_tokens)} tokens/request)`}
+            label={`Input (${fmtTokens(cost.input_tokens)}${per})`}
             value={fmtCost(cost.input_cost)}
           />
         )}
         <Row
-          label={`Output (${fmtTokens(cost.output_tokens)} tokens/request)`}
+          label={`Output (${fmtTokens(cost.output_tokens)}${per})`}
           value={fmtCost(cost.output_cost)}
         />
         <Row label="Total tokens" value={fmtTokens(cost.total_tokens)} />
-        {cost.per_hour !== null && (
-          <>
-            <Row
-              label="Per hour, at this pace"
-              value={fmtCost(cost.per_hour)}
-            />
-            <Row label="Per day, at this pace" value={fmtCost(cost.per_day)} />
-          </>
-        )}
       </dl>
       {Math.abs(cost.cache_savings) > 1e-12 && (
         <div
@@ -580,6 +738,44 @@ function Breakdown({
           </span>
         </div>
       )}
+    </div>
+  );
+}
+
+/** The estimate's pace carried over a day, an average month and a year. */
+function Projection({
+  cost,
+  worst,
+}: {
+  cost: CostBreakdown;
+  worst: CostBreakdown | null;
+}) {
+  const cells: [string, number | null, number | null | undefined][] = [
+    ["Per day", cost.per_day, worst?.per_day],
+    ["Per month", cost.per_month, worst?.per_month],
+    ["Per year", cost.per_year, worst?.per_year],
+  ];
+  return (
+    <div className="rounded-lg border border-line px-4 py-3">
+      <div className="flex items-baseline justify-between gap-2">
+        <div className="text-sm font-medium text-stone-900">Projection</div>
+        <div className="text-xs text-stone-500">at the same pace</div>
+      </div>
+      <div className="mt-2 grid grid-cols-3 gap-2">
+        {cells.map(([label, v, w]) => (
+          <div key={label} className="min-w-0">
+            <div className="text-xs text-stone-500">{label}</div>
+            <div className="truncate text-base font-semibold tabular-nums text-stone-900">
+              {fmtCost(v)}
+            </div>
+            {worst && (
+              <div className="truncate text-xs tabular-nums text-stone-500">
+                up to {fmtCost(w)}
+              </div>
+            )}
+          </div>
+        ))}
+      </div>
     </div>
   );
 }

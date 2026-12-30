@@ -1981,6 +1981,8 @@ export interface CostBreakdown extends CostUsage {
   total_tokens: number;
   per_hour: number | null;
   per_day: number | null;
+  per_month: number | null;
+  per_year: number | null;
 }
 
 export interface CostEstimate {
