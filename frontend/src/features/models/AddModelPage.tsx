@@ -278,6 +278,7 @@ function ConfigureForm({ provider }: { provider: ProviderInfo }) {
               }))}
               value={form.model_id}
               onValueChange={(v) => set("model_id", v)}
+              searchable
             />
             <Button
               type="button"
@@ -292,6 +293,13 @@ function ConfigureForm({ provider }: { provider: ProviderInfo }) {
             </Button>
           </div>
           {listModels.error && <p className="mt-1.5 text-xs text-rose-700">{errorText(listModels.error)}</p>}
+          {models?.some((m) => m.source === "checked") && (
+            <p className="mt-1.5 text-xs text-amber-700">
+              Google's model list is closed to this account (it needs the Service Usage Consumer role on the
+              project), so these are known Gemini models we checked your project can call.
+              {models.some((m) => m.global_only) && " Models marked “global region only” need the region set to global."}
+            </p>
+          )}
         </Field>
       );
     }

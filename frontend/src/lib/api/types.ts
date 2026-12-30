@@ -1177,6 +1177,9 @@ export interface ProviderModel {
   label: string;
   context_window?: number | null;
   description?: string;
+  /** Vertex: "checked" when the catalogue was closed and known ids were tried one by one. */
+  source?: "catalogue" | "checked";
+  global_only?: boolean;
 }
 
 export interface ConnectionTest {
