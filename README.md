@@ -1,9 +1,16 @@
-# Evalix Labs
+<p align="center">
+  <img src="frontend/public/brand/evalix-mark.svg" alt="Evalix Labs logo" width="88" height="88">
+</p>
+
+<h1 align="center">Evalix Labs</h1>
+
+<p align="center">Reproducible benchmarks for API and GPU-hosted AI models.</p>
 
 <sub>Formerly FrontierLM. The Python package and CLI are `evalix`; the database, object-store bucket and Docker project keep the old `frontierlm` names so existing data stays in place.</sub>
 
-A benchmarking platform for frontier AI models — **API models** (Gemini today; OpenAI / Anthropic next) and
-**GPU-hosted open-weight models** (vLLM / SGLang through the OpenAI-compatible adapter).
+A benchmarking platform for frontier AI models — **API models** (Google Gemini, Vertex AI, AWS Bedrock, OpenAI,
+Azure OpenAI, Anthropic, OpenRouter, DeepSeek, Z.ai, Tencent TokenHub, MiniMax, Moonshot AI, NVIDIA NIM and Alibaba
+Model Studio) and **GPU-hosted open-weight models** (vLLM / SGLang through the OpenAI-compatible adapter).
 The UI follows the [BenchLM.ai](https://benchlm.ai) model: leaderboards, benchmark and model directories,
 compare and methodology — but every score comes from our own reproducible runs.
 
@@ -66,10 +73,11 @@ backend/src/evalix/
   modules/       one package per domain, each with models · schemas · service · router
     datasets/      loaders (MMLU), versioned import, sample browsing
     prompts/       versioned Jinja templates, sandboxed renderer, few-shot selection
-    registry/      models + capabilities · deployments (API/GPU, credential *ref*, RPM)
+    registry/      models + capabilities · deployments (API/GPU, credential *ref*, RPM) · provider cards
+    catalog/       model catalogue: daily sync from models.dev + LiteLLM, filters, logos
     inference_configs/  versioned YAML configs: parser, validation, sync, API
     experiments/   protocol, frozen manifest, lifecycle, progress, sample inspector
-    inference/     adapters (gemini, vertex, openai_compatible, anthropic), orchestrator, job executor
+    inference/     adapters (gemini, vertex, bedrock, openai_compatible, anthropic), orchestrator, job executor
     evaluation/    evaluators (mcq_letter, exact_match), metrics (Wilson CI), re-scoring
     leaderboard/   rankings, comparable-conditions check, model scores, overview
   workers/       queue consumers (control, inference, evaluation) + reconciler
@@ -98,14 +106,30 @@ frontend/src/
 ## Adding things
 
 - **A benchmark:** add a `DatasetLoader` in `modules/datasets/loaders/` and register it; add a prompt (seed or API) and, if needed, an evaluator.
-- **A provider:** add an `InferenceAdapter` in `modules/inference/adapters/` mapping to/from the standard request/response and error codes.
+- **A provider:** add an `InferenceAdapter` in `modules/inference/adapters/` mapping to/from the standard request/response and error codes. A provider that speaks the OpenAI or Anthropic API only needs a `Hosted` entry in `modules/registry/providers.py` (endpoints per region, default model, catalogue id) to get its own card on *Add model*.
+- **A provider logo:** put the file in `frontend/public/assets/logos/` (credit its source in that folder's README) and map the catalogue id in `frontend/src/lib/catalogLogos.ts`.
 - **A GPU model:** create a deployment with `adapter: openai_compatible`, `pathway: gpu`, `endpoint_url: http://<vllm-host>:8000/v1`.
 
 ## Roadmap
 
 1. More benchmarks (GSM8K, GPQA, HumanEval with sandboxed execution, MMLU-Pro) → BenchLM-style weighted overall score.
-2. OpenAI and Anthropic adapters; vLLM deployment automation.
+2. vLLM deployment automation.
 3. gRPC API alongside REST; auth/RBAC; Grafana dashboards on the existing Prometheus metrics.
+
+## Model catalog
+
+**More → Model catalog** lists every model that providers offer: about 15,000 listings from 400+ providers and ~100
+labs, with context window, max output, prices per 1M tokens, capabilities (reasoning, tool calls, structured output,
+temperature, open weights) and release dates. View it *by provider* (one row per listing) or *by model* (one row per
+model, with every provider that serves it and the cheapest price). Filter by lab, capability, input type, provider and
+hosting region; *Add model* on a listing opens the provider's card with the model and prices filled in.
+
+- **Data.** Merged from [models.dev](https://models.dev) and LiteLLM's model list. The control worker refreshes it
+  daily (`POST /api/v1/catalog/refresh` or *Refresh catalog* forces a sync); if a source is down, the last good copy
+  stays. API: `/api/v1/catalog` (see `/docs`).
+- **Logos.** A colour logo where one exists (LiteLLM's dashboard set, LobeHub's MIT icon set, or the provider's own
+  site icon), else models.dev's single-colour logo, else a placeholder. Sources and licences are in
+  `frontend/public/assets/logos/README.md`. Logos are their owners' trademarks, used only to identify the provider.
 
 ## Inference configs
 
