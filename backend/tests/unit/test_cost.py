@@ -40,57 +40,61 @@ def test_zero_tokens_cost_nothing() -> None:
     assert estimate(_req(average={})).estimate.total == 0
 
 
-def test_cache_hits_are_billed_at_the_cached_price() -> None:
-    # 2000 input tokens, 60% cached at $0.30/M, the rest at $3/M
-    r = estimate(_req(cache_read_price="0.3", cache_hit_rate="0.6", requests=100))
-    e = r.estimate
-    assert e.cached_input_tokens == pytest.approx(1200)
+CACHE = {"read_price": "0.3", "write_price": "3.75", "prefix_share": "0.6"}
+
+
+def test_no_ttl_ignores_the_write_overhead() -> None:
+    # 2000 input: a 1200-token prefix read at $0.30/M on every request, 800 at $3/M
+    e = estimate(_req(caching=CACHE, requests=100)).estimate
+    assert (e.cache_writes, e.cache_hits) == (0, 100)
+    assert e.cache_read_cost == pytest.approx(1200 * 0.3e-6 * 100)
     assert e.input_cost == pytest.approx(800 * 3e-6 * 100)
-    assert e.cached_input_cost == pytest.approx(1200 * 0.3e-6 * 100)
     assert e.cache_savings == pytest.approx(1200 * 2.7e-6 * 100)
-    assert e.total == pytest.approx(e.input_cost + e.cached_input_cost + e.output_cost)
+    assert e.total == pytest.approx(e.input_cost + e.cache_read_cost + e.output_cost)
 
 
-def test_cache_writes_are_billed_at_the_write_price() -> None:
-    # 2000 input: 50% read at $0.30/M, 25% written at $3.75/M, 25% at $3/M
-    caching = {"cache_read_price": "0.3", "cache_hit_rate": "0.5", "cache_write_price": "3.75"}
-    e = estimate(_req(**caching, cache_write_rate="0.25")).estimate
-    assert e.cache_write_tokens == pytest.approx(500)
-    assert e.cache_write_cost == pytest.approx(500 * 3.75e-6)
-    assert e.input_cost == pytest.approx(500 * 3e-6)
-    assert e.cached_input_cost == pytest.approx(1000 * 0.3e-6)
-    assert e.cache_savings == pytest.approx(2000 * 3e-6 - (500 * 3e-6 + 1000 * 0.3e-6 + 500 * 3.75e-6))
-    assert e.total == pytest.approx(e.input_cost + e.cached_input_cost + e.cache_write_cost + e.output_cost)
+def test_busy_traffic_writes_the_cache_once() -> None:
+    # 100 requests in 60 min: one every 36 s, inside a 5 min TTL that each hit refreshes
+    e = estimate(_req(caching={**CACHE, "ttl_minutes": 5}, requests=100, duration_minutes=60)).estimate
+    assert (e.cache_writes, e.cache_hits) == (1, 99)
+    assert e.cache_write_cost == pytest.approx(1200 * 3.75e-6)
+    assert e.cache_read_cost == pytest.approx(1200 * 0.3e-6 * 99)
 
 
-def test_writes_without_reads_cost_extra() -> None:
-    e = estimate(_req(cache_write_price="3.75", cache_write_rate="1")).estimate
+def test_fixed_ttl_rewrites_every_ttl() -> None:
+    caching = {**CACHE, "ttl_minutes": 5, "refresh_on_hit": False}
+    e = estimate(_req(caching=caching, requests=100, duration_minutes=60)).estimate
+    assert (e.cache_writes, e.cache_hits) == (12, 88)
+
+
+def test_sparse_traffic_misses_every_time() -> None:
+    # one request every 30 min against a 5 min TTL: every request writes, writes cost more than no caching
+    e = estimate(_req(caching={**CACHE, "ttl_minutes": 5}, requests=4, duration_minutes=120)).estimate
+    assert (e.cache_writes, e.cache_hits) == (4, 0)
     assert e.cache_savings < 0
 
 
-def test_reads_and_writes_over_100_percent_are_refused() -> None:
-    with pytest.raises(ValidationError, match="more than 100%"):
-        _req(cache_read_price="0.3", cache_hit_rate="0.7", cache_write_price="3.75", cache_write_rate="0.4")
+def test_write_without_a_write_price_costs_the_input_price() -> None:
+    caching = {"read_price": "0.3", "prefix_share": "0.6", "ttl_minutes": 5}
+    e = estimate(_req(caching=caching, requests=10, duration_minutes=10)).estimate
+    assert e.cache_write_cost == pytest.approx(1200 * 3e-6)
 
 
-def test_write_rate_needs_a_write_price() -> None:
-    with pytest.raises(ValidationError, match="cache write price"):
-        _req(cache_write_rate="0.2")
+def test_hourly_and_daily_cost_from_the_duration() -> None:
+    e = estimate(_req(requests=1000, duration_minutes=30)).estimate
+    assert e.per_hour == pytest.approx(13.5 * 2)
+    assert e.per_day == pytest.approx(13.5 * 48)
+    assert estimate(_req()).estimate.per_hour is None
 
 
-def test_no_cache_means_no_savings() -> None:
-    e = estimate(_req(cache_read_price="0.3")).estimate
-    assert e.cached_input_cost == 0 and e.cache_savings == 0
+def test_ttl_needs_a_duration() -> None:
+    with pytest.raises(ValidationError, match="run duration"):
+        _req(caching={**CACHE, "ttl_minutes": 5})
 
 
-def test_hit_rate_needs_a_cached_price() -> None:
-    with pytest.raises(ValidationError, match="cached input price"):
-        _req(cache_hit_rate="0.5")
-
-
-def test_hit_rate_above_one_is_refused() -> None:
+def test_prefix_share_above_one_is_refused() -> None:
     with pytest.raises(ValidationError):
-        _req(cache_read_price="0.3", cache_hit_rate="1.5")
+        _req(caching={**CACHE, "prefix_share": "1.5"})
 
 
 def test_maximum_below_average_is_refused() -> None:
