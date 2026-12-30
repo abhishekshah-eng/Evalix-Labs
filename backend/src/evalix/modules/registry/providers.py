@@ -32,6 +32,7 @@ from evalix.modules.inference.adapters.vertex import (
 )
 from evalix.modules.inference.types import DeploymentSpec, InferenceError, InferenceRequest
 from evalix.modules.registry import credentials, self_hosted
+from evalix.modules.registry.bedrock_models import BEDROCK_MODELS
 from evalix.modules.registry.capabilities import known_capabilities
 from evalix.modules.registry.models import Deployment, Model, ModelType, Pathway
 
@@ -564,8 +565,9 @@ async def list_models(conn: Connection) -> list[dict[str, Any]]:
 
 
 # Checked one by one when Google's model catalogue is closed to the account (it needs a quota
-# project the caller may not be allowed to use). Chat models from Google's model list (Dec 2026):
-# https://docs.cloud.google.com/vertex-ai/generative-ai/docs/learn/model-versions
+# project the caller may not be allowed to use). Every current Gemini model with a published id on
+# https://docs.cloud.google.com/vertex-ai/generative-ai/docs/learn/model-versions (Dec 2026); the two
+# previews are on the models page without an id and were confirmed through the API.
 VERTEX_GEMINI = [
     ("gemini-helium", "Gemini Helium"),
     ("gemini-4-neon", "Gemini Neon"),
@@ -583,7 +585,36 @@ VERTEX_GEMINI = [
     ("gemini-2.5-pro", "Gemini 2.5 Pro"),
     ("gemini-2.5-flash", "Gemini 2.5 Flash"),
     ("gemini-2.5-flash-lite", "Gemini 2.5 Flash-Lite"),
+    ("gemini-omni-1.2-flash", "Gemini Omni 1.2 Flash · omni"),
+    ("gemini-3-pro-image", "Gemini 3 Pro Image · image"),
+    ("gemini-3.1-flash-image", "Gemini 3.1 Flash Image · image"),
+    ("gemini-3.1-flash-lite-image", "Gemini 3.1 Flash-Lite Image · image"),
+    ("gemini-2.5-flash-image", "Gemini 2.5 Flash Image · image"),
+    ("gemini-nano-banana-3", "Gemini Nano Banana 3 · image"),
+    ("gemini-nano-banana-2.1", "Gemini Nano Banana 2.1 · image"),
+    ("gemini-3.8-live", "Gemini 3.8 Live · live audio"),
+    ("gemini-live-2.5-flash-native-audio", "Gemini 2.5 Flash Native Audio · live audio"),
+    ("gemini-4-live-translate", "Gemini 4 Live Translate · live audio"),
+    ("gemini-3.8-flash-cyber", "Gemini 3.8 Flash Cyber"),
+    ("gemini-helium-cyber-permissive", "Gemini Helium Cyber Permissive · allowlist only"),
+    ("gemini-4-neon-cyber-permissive", "Gemini Neon Cyber Permissive · allowlist only"),
+    ("gemini-4-carbon-cyber-permissive", "Gemini Carbon Cyber Permissive · allowlist only"),
+    ("gemini-4-argon-cyber-permissive", "Gemini Argon Cyber Permissive · allowlist only"),
+    ("gemini-embedding-2", "Gemini Embedding 2 · embedding"),
+    ("gemini-embedding-001", "Gemini Embedding 001 · embedding"),
 ]
+
+
+def directory(provider: str) -> list[dict[str, Any]]:
+    """The maintained list of a provider's models, unchecked; empty when there is none."""
+    rows: list[tuple[str, str, int | None]] = (
+        [(i, n, None) for i, n in VERTEX_GEMINI]
+        if provider == "vertex_ai"
+        else BEDROCK_MODELS
+        if provider == "bedrock"
+        else []
+    )
+    return [{"id": i, "label": n, "context_window": c, "source": "directory"} for i, n, c in rows]
 
 
 async def _vertex_models(conn: Connection, key: str, http: httpx.AsyncClient) -> list[dict[str, Any]]:
