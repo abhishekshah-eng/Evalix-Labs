@@ -1,6 +1,6 @@
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import clsx from "clsx";
-import { useMemo, useState } from "react";
+import { Fragment, useMemo, useState } from "react";
 
 import { Card, CardHeader } from "@/components/ui/Card";
 import { Field, inputClass } from "@/components/ui/Field";
@@ -761,21 +761,26 @@ function Projection({
         <div className="text-sm font-medium text-stone-900">Projection</div>
         <div className="text-xs text-stone-500">at the same pace</div>
       </div>
-      <div className="mt-2 grid grid-cols-3 gap-2">
+      <dl
+        className={clsx(
+          "mt-2 grid items-baseline gap-x-3 gap-y-1.5 whitespace-nowrap",
+          worst ? "grid-cols-[1fr_auto_auto]" : "grid-cols-[1fr_auto]",
+        )}
+      >
         {cells.map(([label, v, w]) => (
-          <div key={label} className="min-w-0">
-            <div className="text-xs text-stone-500">{label}</div>
-            <div className="truncate text-base font-semibold tabular-nums text-stone-900">
+          <Fragment key={label}>
+            <dt className="text-xs text-stone-500">{label}</dt>
+            <dd className="text-right text-base font-semibold tabular-nums text-stone-900">
               {fmtCost(v)}
-            </div>
+            </dd>
             {worst && (
-              <div className="truncate text-xs tabular-nums text-stone-500">
+              <dd className="text-right text-xs tabular-nums text-stone-500">
                 up to {fmtCost(w)}
-              </div>
+              </dd>
             )}
-          </div>
+          </Fragment>
         ))}
-      </div>
+      </dl>
     </div>
   );
 }
