@@ -3,6 +3,8 @@ import { siClaude, siOpenai } from "simple-icons";
 
 import type { ProviderId } from "@/lib/api/types";
 
+import { MaskLogo } from "./CatalogLogo";
+
 /** The official multicolour Google "G" (Google sign-in branding), used for Gemini. */
 export function GoogleMark({ className }: { className?: string }) {
   return (
@@ -77,6 +79,7 @@ export const ADAPTER_NAMES: Record<string, string> = {
   anthropic: "Anthropic",
   openai: "OpenAI",
   openai_compatible: "OpenAI-compatible",
+  openrouter: "OpenRouter",
   self_hosted: "Self-hosted",
 };
 export const adapterName = (a: string) => ADAPTER_NAMES[a] ?? a;
@@ -106,6 +109,8 @@ export function ProviderLogo({
       <Simple path={siClaude.path} hex={siClaude.hex} title="Claude" className={inner} />
     ) : provider === "openai" ? (
       <Simple path={siOpenai.path} hex={bare ? "" : "1c1917"} title="OpenAI" className={clsx(inner, bare && "fill-current text-stone-900")} />
+    ) : provider === "openrouter" ? (
+      <MaskLogo src="/logos/providers/openrouter.svg" label="OpenRouter" className={inner} onText={bare} />
     ) : provider === "self_hosted" || provider === "gpu" ? (
       <img src="/logos/providers/vllm.png" alt="vLLM" className={inner} />
     ) : (
