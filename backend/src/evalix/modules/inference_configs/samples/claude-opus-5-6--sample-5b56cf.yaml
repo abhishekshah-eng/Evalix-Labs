@@ -1,0 +1,25 @@
+# Sample config for Claude Opus 5.6. Copy it, change the id's variant and the values, then register it.
+# Sources (checked 2026-12-31):
+#   platform.claude.com/docs/en/build-with-claude/effort
+#   platform.claude.com/docs/en/build-with-claude/thinking/reference/configuration
+#
+# Claude Opus 5.6: adaptive thinking is always on; effort (low | medium | high | xhigh | max) sets how
+# much it thinks. The API default is medium. Sending thinking.type disabled is a 400 error.
+# Evalix's anthropic adapter can't send effort yet, so runs use the medium default.
+
+id: claude-opus-5-6--sample-5b56cf
+model: claude-opus-5-6
+name: Claude Opus 5.6 · sample
+description: Default effort (medium), room for thinking in the output cap
+tags: [sample]
+
+generation:
+  max_output_tokens: 32000   # Thinking and the answer share this cap · model max 128000
+  # stop_sequences: []       # Matched only outside thinking · up to 8
+  # Not accepted: temperature and top_p are fixed (1 and 0.99) on Claude 4.7 and later with
+  # API version 2023-06-01, and sending both is a 400 error. top_k and seed: not supported.
+
+# provider_options:
+#   anthropic:
+#     thinking_budget is extended thinking (thinking.type: enabled), which returns a 400 error
+#     on Claude Opus 5.6. Leave it out.

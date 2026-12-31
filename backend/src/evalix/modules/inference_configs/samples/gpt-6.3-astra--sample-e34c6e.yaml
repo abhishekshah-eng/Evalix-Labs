@@ -1,0 +1,24 @@
+# Sample config for GPT-6.3 Astra. Copy it, change the id's variant and the values, then register it.
+# Sources (checked 2026-12-31):
+#   developers.openai.com/api/docs/models/gpt-6.3-astra
+#   developers.openai.com/api/reference/resources/chat/subresources/completions/methods/create
+#
+# GPT-6.3 Astra always reasons: effort low | medium | high | xhigh on Chat Completions (max only
+# on the Responses API), default medium. Evalix's openai_compatible adapter accepts up to high.
+# It takes max_completion_tokens, not max_tokens; set the deployment's max_tokens_param.
+
+id: gpt-6.3-astra--sample-e34c6e
+model: gpt-6.3-astra
+name: GPT-6.3 Astra · sample
+description: Medium reasoning effort
+tags: [sample]
+
+generation:
+  max_output_tokens: 32000   # Reasoning and the answer share this cap · model max 128000
+  # Not accepted: temperature and top_p (reasoning is always on), and stop: the API reference
+  # says to omit stop for gpt-6.3-astra.
+  # seed: 0                  # Beta on OpenAI
+
+provider_options:
+  openai_compatible:
+    reasoning_effort: medium   # low | medium | high (xhigh not in the adapter yet)

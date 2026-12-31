@@ -1,0 +1,24 @@
+# Sample config for DeepSeek Flash. Copy it, change the id's variant and the values, then register it.
+# Sources (checked 2026-12-31):
+#   api-docs.deepseek.com/guides/thinking_mode
+#   api-docs.deepseek.com/quick_start/pricing (1M context, 384K max output)
+#
+# DeepSeek Flash: thinking is on by default at high effort. reasoning_effort takes low | high | max
+# (medium is treated as high). Turning thinking off needs thinking: {type: disabled} in the
+# request body, which Evalix's openai_compatible adapter can't send yet.
+# In thinking mode temperature, presence_penalty and frequency_penalty are ignored (no error).
+# top_p works only in thinking mode, 0.95–1.
+
+id: deepseek-flash--sample-b57e0b
+model: deepseek-flash
+name: DeepSeek Flash · sample
+description: Thinking on, high effort (the default)
+tags: [sample]
+
+generation:
+  max_output_tokens: 32000   # Thinking and the answer share this cap · model max 393216
+  # stop_sequences: []       # Up to 8
+
+provider_options:
+  openai_compatible:
+    reasoning_effort: high     # low | high (max: not in the adapter yet)

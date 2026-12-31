@@ -1,0 +1,26 @@
+# Sample config for GPT-6.1 Terra. Copy it, change the id's variant and the values, then register it.
+# Sources (checked 2026-12-31):
+#   developers.openai.com/api/docs/models/gpt-6.1-terra
+#   developers.openai.com/api/reference/resources/chat/subresources/completions/methods/create
+#
+# GPT-6.1 Terra: effort none | low | medium | high | xhigh | max, default medium.
+# Evalix's openai_compatible adapter accepts minimal to high (none, xhigh and max: not yet).
+# With reasoning on, a custom temperature or top_p can be rejected; leave them out.
+# It takes max_completion_tokens, not max_tokens; set the deployment's max_tokens_param.
+
+id: gpt-6.1-terra--sample-17debb
+model: gpt-6.1-terra
+name: GPT-6.1 Terra · sample
+description: Low reasoning effort for quick, cheaper answers
+tags: [sample]
+
+generation:
+  max_output_tokens: 16000   # Reasoning and the answer share this cap · model max 128000
+  # stop_sequences: []
+  # seed: 0                  # Beta on OpenAI
+
+provider_options:
+  openai_compatible:
+    reasoning_effort: low      # low | medium | high
+    # presence_penalty: 0      # -2 to 2
+    # frequency_penalty: 0     # -2 to 2

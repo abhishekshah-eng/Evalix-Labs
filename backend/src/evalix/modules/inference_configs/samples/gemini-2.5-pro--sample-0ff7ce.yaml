@@ -1,0 +1,28 @@
+# Sample config for Gemini 2.5 Pro. Copy it, change the id's variant and the values, then register it.
+# Sources (checked 2026-12-31):
+#   models.dev/api.json (budget 128–32768, output 65536)
+#   Evalix registry capabilities for gemini-2.5-pro (thinking required)
+#
+# Gemini 2.5 Pro: thinking can't be turned off. Set it with thinking_budget:
+# 128–32768 tokens, or -1 for a dynamic budget. 0 (off) is rejected.
+
+id: gemini-2.5-pro--sample-0ff7ce
+model: gemini-2.5-pro
+name: Gemini 2.5 Pro · sample
+description: 1024-token thinking budget, greedy sampling
+tags: [sample]
+
+generation:
+  temperature: 0             # 0 = greedy · 0–2
+  # top_p: 0.95              # Nucleus sampling · 0–1
+  # top_k: 40                # Sample from the k most likely tokens
+  max_output_tokens: 8192    # Thinking tokens count toward it · model max 65536
+  # stop_sequences: []       # Up to 8
+  # seed: 0                  # Fixed seed for more repeatable sampling
+
+provider_options:
+  gemini:
+    thinking_budget: 1024                # -1 = dynamic · 128–32768 tokens
+    # include_thoughts: false            # Return thought summaries (not scored)
+    # response_mime_type: application/json
+    # safety_settings: []                # [{category: HARM_CATEGORY_..., threshold: BLOCK_NONE}]

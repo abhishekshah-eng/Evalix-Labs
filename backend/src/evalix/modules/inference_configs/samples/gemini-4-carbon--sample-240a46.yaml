@@ -1,0 +1,28 @@
+# Sample config for Gemini 4 Carbon. Copy it, change the id's variant and the values, then register it.
+# Sources (checked 2026-12-31):
+#   aistudio.google.com/docs/thinking
+#   models.dev/api.json (limits)
+#
+# Gemini 4 Carbon: thinking is on by default (medium) and set with thinking_level:
+# low | medium | high.
+
+id: gemini-4-carbon--sample-240a46
+model: gemini-4-carbon
+name: Gemini 4 Carbon · sample
+description: Default thinking level (medium), greedy sampling
+tags: [sample]
+
+generation:
+  temperature: 0             # 0 = greedy · 0–2
+  # top_p: 0.95              # Nucleus sampling · 0–1
+  # top_k: 40                # Sample from the k most likely tokens
+  max_output_tokens: 16384   # Thinking tokens count toward it · model max 65536
+  # stop_sequences: []       # Up to 8
+  # seed: 0                  # Fixed seed for more repeatable sampling
+
+provider_options:
+  gemini:
+    thinking_level: medium               # low | medium | high
+    # include_thoughts: false            # Return thought summaries (not scored)
+    # response_mime_type: application/json
+    # safety_settings: []                # [{category: HARM_CATEGORY_..., threshold: BLOCK_NONE}]
