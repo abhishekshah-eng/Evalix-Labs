@@ -2,24 +2,25 @@
 # Sources (checked 2026-12-31):
 #   aistudio.google.com/docs/thinking
 #   models.dev/api.json (limits)
+#   ai.google.dev/gemini-api/docs/whats-new-gemini-3.6 (sampling parameter deprecation)
 #
 # Gemini Helium: thinking is on by default (high) and set with thinking_level:
 # minimal | low | medium | high | xhigh.
 # minimal is near-off thinking, not off.
+# Gemini 3.5 Flash and later (3.8 Flash and all Gemini 4 models included) deprecate temperature,
+# top_p and top_k: in-range temperature and top_p are silently ignored, top_k returns a 400 error.
 
 id: gemini-helium--sample-41f4ec
 model: gemini-helium
 name: Gemini Helium · sample
-description: Default thinking level (high), greedy sampling
+description: Default thinking level (high)
 tags: [sample]
 
 generation:
-  temperature: 0             # 0 = greedy · 0–2
-  # top_p: 0.95              # Nucleus sampling · 0–1
-  # top_k: 40                # Sample from the k most likely tokens
   max_output_tokens: 16384   # Thinking tokens count toward it · model max 65536
-  # stop_sequences: []       # Up to 8
+  # stop_sequences: []       # Up to 5 on generateContent
   # seed: 0                  # Fixed seed for more repeatable sampling
+  # Not accepted: temperature and top_p (ignored), top_k (400 error).
 
 provider_options:
   gemini:
