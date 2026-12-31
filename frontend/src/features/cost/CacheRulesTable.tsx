@@ -28,16 +28,28 @@ const MARK: Record<string, string> = {
   mistral: "mistral",
 };
 
-function SupportTd({ s }: { s: Support }) {
+/** Offered: Yes, No, or Not documented. */
+function OfferedTd({ s }: { s: Support }) {
   return (
     <td className={s ? "text-sm text-stone-900" : "text-sm text-stone-500"}>
-      {s === false
-        ? "No"
-        : s === null
-          ? "Not documented"
-          : s.min === null
-            ? "Yes, no published minimum"
-            : `From ${fmtTokens(s.min)} tokens`}
+      {s === false ? "No" : s === null ? "Not documented" : "Yes"}
+    </td>
+  );
+}
+
+/** The minimum when offered: tokens, or "No minimum" when none is published; a dash otherwise. */
+function MinTd({ s }: { s: Support }) {
+  return (
+    <td className="text-right text-sm tabular-nums text-stone-700">
+      {s ? (
+        s.min === null ? (
+          "No minimum"
+        ) : (
+          fmtTokens(s.min)
+        )
+      ) : (
+        <span className="text-stone-400">—</span>
+      )}
     </td>
   );
 }
@@ -95,7 +107,9 @@ export function CacheRulesTable() {
                   <th>Models</th>
                   <th>Lab</th>
                   <th>Implicit caching</th>
+                  <th className="text-right">Implicit min tokens</th>
                   <th>Explicit caching</th>
+                  <th className="text-right">Explicit min tokens</th>
                   <th>Docs</th>
                   <th>Notes</th>
                 </tr>
@@ -124,8 +138,10 @@ export function CacheRulesTable() {
                           {r.lab}
                         </span>
                       </td>
-                      <SupportTd s={r.implicit} />
-                      <SupportTd s={r.explicit} />
+                      <OfferedTd s={r.implicit} />
+                      <MinTd s={r.implicit} />
+                      <OfferedTd s={r.explicit} />
+                      <MinTd s={r.explicit} />
                       <td>
                         <a
                           href={r.docs}
