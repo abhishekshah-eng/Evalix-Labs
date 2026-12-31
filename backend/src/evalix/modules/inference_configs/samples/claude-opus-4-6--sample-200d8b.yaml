@@ -1,0 +1,34 @@
+# Sample config for Claude Opus 4.6. Copy it, change the id's variant and the values, then register it.
+# Sources (checked 2026-12-31):
+#   platform.claude.com/docs/en/models/opus-4-6/overview
+#   platform.claude.com/docs/en/build-with-claude/effort
+#   platform.claude.com/docs/en/build-with-claude/thinking/reference/configuration
+#   github.com/vercel/ai packages/anthropic/src/anthropic-model-catalog.ts (efforts, sampling)
+#   models.dev/api.json, LiteLLM model_prices_and_context_window.json (limits)
+#
+# Claude Opus 4.6 (legacy): thinking is off unless you send thinking: adaptive (recommended) or
+# thinking_budget (extended thinking, deprecated on this model). Effort low | medium | high |
+# max (no xhigh); the API default is high. 1M context, 128K max output, text and images in.
+# With API version 2023-06-01: thinking on: temperature only 1, top_p 0.95–1, no top_k ·
+# thinking off: temperature 0–1, top_p 0–1, top_k ≥ 0. Sending both temperature and top_p
+# is a 400 error.
+
+id: claude-opus-4-6--sample-200d8b
+model: claude-opus-4-6
+name: Claude Opus 4.6 · sample
+description: Adaptive thinking at high effort (the default effort)
+tags: [sample]
+
+generation:
+  max_output_tokens: 32000   # Thinking and the answer share this cap · model max 128000
+  # stop_sequences: []       # Matched only outside thinking · up to 8
+  # temperature: 1           # Only 1 with thinking · 0–1 without
+  # top_p: 0.95              # 0.95–1 with thinking · not together with temperature
+  # top_k: 40                # Only without thinking
+  # Not accepted: seed.
+
+provider_options:
+  anthropic:
+    effort: high                      # low | medium | high | max
+    thinking: adaptive                # Off when left out · or disabled
+    # thinking_budget: 8000           # Instead of thinking: ≥ 1024, below max_output_tokens

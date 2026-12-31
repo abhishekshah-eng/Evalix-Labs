@@ -1,0 +1,35 @@
+# Sample config for Claude Opus 4.1 on Bedrock. Copy it, change the id's variant and the values, then register it.
+# Sources (checked 2026-12-31):
+#   docs.aws.amazon.com/bedrock/latest/userguide/model-card-anthropic-claude-opus-4-1.html
+#   docs.aws.amazon.com/bedrock/latest/userguide/model-parameters-anthropic-claude-messages-request-response.html
+#   docs.aws.amazon.com/bedrock/latest/userguide/claude-messages-extended-thinking.html
+#   platform.claude.com/docs/en/about-claude/model-deprecations (retired on the Claude API)
+#   github.com/vercel/ai packages/anthropic/src/anthropic-model-catalog.ts (budget thinking)
+#   LiteLLM model_prices_and_context_window.json (200000 context, 32000 output, reasoning)
+#
+# Bedrock model id: anthropic.claude-opus-4-1-20250805-v1:0 (the model slug drops the ':').
+# No In-Region endpoint: deploy it as us.anthropic.claude-opus-4-1-20250805-v1:0 (US only).
+# Retired on the Claude API 2026-08-05; Bedrock Legacy, end of life 2027-01-08.
+# Claude Opus 4.1: 200K context, 32K max output, text and images in. No effort, no adaptive
+# thinking. The AWS card says reasoning is supported and LiteLLM and Vercel list a thinking
+# budget, but Bedrock's extended-thinking page doesn't list Opus 4.1: thinking_budget is
+# left commented out as unverified. temperature 0–1, top_p 0–1, top_k 0–500; the
+# "not both temperature and top_p" rule doesn't apply to it on Bedrock.
+
+id: anthropic.claude-opus-4-1-20250805-v1-0--sample-7ca9bf
+model: anthropic.claude-opus-4-1-20250805-v1-0
+name: Claude Opus 4.1 (Bedrock) · sample
+description: No thinking, deterministic-leaning sampling
+tags: [sample]
+
+generation:
+  temperature: 0             # 0–1, default 1 · only without thinking
+  # top_p: 0.999             # 0–1 · only without thinking
+  # top_k: 250               # 0–500 (the adapter sends it in additionalModelRequestFields)
+  max_output_tokens: 8192    # Model max 32000
+  # stop_sequences: []       # Up to 8
+  # Not accepted: seed (the adapter never sends it).
+
+provider_options:
+  bedrock: {}
+  # thinking_budget: 4096             # ≥ 1024, below max_output_tokens · unverified on Bedrock
