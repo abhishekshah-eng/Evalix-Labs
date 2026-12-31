@@ -41,6 +41,7 @@ import {
   type CompareEntry,
 } from "./CompareView";
 import { Banner } from "@/components/ui/Banner";
+import { cacheRule, KIND_LABEL, otherHost, skipReason } from "./cacheRules";
 
 type Form = {
   input_price: string;
@@ -121,9 +122,16 @@ export function CostCalculatorPage() {
     () => usageOf(form, caching, refresh),
     [form, caching, refresh],
   );
+  const rule = cacheRule(model);
+  // tokens of each prompt that would be cached; token totals have no per-request prompt
+  const prefixTokens =
+    shared.settings && shared.perRequest
+      ? shared.settings.prefix_share * (num(form.avg_in) ?? 0)
+      : null;
+  const skip = shared.settings ? skipReason(rule, prefixTokens) : null;
   const { body, problem } = useMemo(
-    () => toRequest(form, model, shared),
-    [form, model, shared],
+    () => toRequest(form, model, skip ? { ...shared, settings: null } : shared),
+    [form, model, shared, skip],
   );
   const debounced = useDebounced(body, 300);
   const estimate = useQuery({
@@ -149,6 +157,11 @@ export function CostCalculatorPage() {
           <Toggle checked={caching} onChange={setCaching} label="Use caching" />
         }
       />
+      {model && (
+        <div className="px-5 pt-4">
+          <CacheRuleBanner model={model} caching={caching} />
+        </div>
+      )}
       {!caching ? (
         <p className="px-5 py-4 text-sm text-stone-500">
           Off: every input token is billed at the input price.
@@ -170,7 +183,7 @@ export function CostCalculatorPage() {
           />
           <Percent
             label="Cached prefix"
-            hint="Share of each prompt that is the same every time and gets cached, e.g. the system prompt and few-shot examples."
+            hint="Share of each prompt before its first part that changes, e.g. the system prompt and few-shot examples. Caching reuses only a matching start."
             value={form.prefix}
             onChange={(v) => set("prefix", v)}
           />
@@ -188,6 +201,13 @@ export function CostCalculatorPage() {
               />
             </Suffix>
           </Field>
+          {skip && rule && (
+            <Banner tone="warning" compact className="sm:col-span-2">
+              {skip === "none"
+                ? `${model?.name ?? "This model"} gives no cache discount, so the estimate is priced without caching.`
+                : `About ${fmtTokens(Math.round(prefixTokens ?? 0))} tokens would be cached per request, below ${rule.lab}'s minimum of ${fmtTokens(rule.min ?? 0)}, so nothing is cached. The estimate is priced without caching.`}
+            </Banner>
+          )}
           {form.basis === "total" && (
             <p className="text-xs text-stone-500 sm:col-span-2">
               With token totals the TTL is not used: there are no gaps between
@@ -463,6 +483,13 @@ export function CostCalculatorPage() {
                 actions={estimate.isFetching && body ? <Spinner /> : undefined}
               />
               <div className="space-y-4 p-5">
+                {skip && !problem && !serverProblem && (
+                  <Banner tone="warning" compact>
+                    {skip === "none"
+                      ? "No cache discount for this model: priced without caching."
+                      : "The cached prefix is under the model's minimum: priced without caching."}
+                  </Banner>
+                )}
                 {problem || serverProblem ? (
                   <Banner tone="warning" compact>
                     {problem ?? serverProblem}
@@ -783,5 +810,52 @@ function Projection({
         ))}
       </dl>
     </div>
+  );
+}
+
+/** What the chosen model's provider does with caching, shown above the caching settings. */
+function CacheRuleBanner({
+  model,
+  caching,
+}: {
+  model: CatalogModel;
+  caching: boolean;
+}) {
+  const rule = cacheRule(model);
+  if (!rule)
+    return (
+      <Banner tone="info" compact>
+        No caching rules are on file for {model.name}. Check{" "}
+        {model.provider_name}'s docs for whether and how it caches.
+      </Banner>
+    );
+  const implicit = rule.kind === "implicit" || rule.kind === "both";
+  return (
+    <Banner
+      tone="info"
+      compact
+      title={`${rule.lab} uses ${KIND_LABEL[rule.kind]}`}
+    >
+      <p>
+        {rule.note}
+        {rule.min !== null &&
+          ` A prefix needs at least ${fmtTokens(rule.min)} tokens to be cached.`}
+        {rule.min === null &&
+          rule.kind !== "none" &&
+          " No minimum is listed for this model."}
+      </p>
+      {!caching && implicit && (
+        <p>
+          Turn on caching to estimate with cache hits; until then every input
+          token is billed in full.
+        </p>
+      )}
+      {otherHost(rule, model.provider) && (
+        <p>
+          These are {rule.lab}'s own rules: {model.provider_name} may cache
+          differently.
+        </p>
+      )}
+    </Banner>
   );
 }
