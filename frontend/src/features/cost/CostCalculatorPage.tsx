@@ -43,6 +43,7 @@ import {
 import { Banner } from "@/components/ui/Banner";
 import { CacheSkipNote } from "./CacheSkipNote";
 import { CacheBanners, useDismissed } from "./CacheBanners";
+import { CacheRulesTable } from "./CacheRulesTable";
 import { cacheRule, cacheStatus, minText, priceWithout } from "./cacheRules";
 
 type Form = {
@@ -95,7 +96,7 @@ const EMPTY: Form = {
   total_out: "",
 };
 
-type Mode = "single" | "compare";
+type Mode = "single" | "compare" | "rules";
 
 export function CostCalculatorPage() {
   const [model, setModel] = useState<CatalogModel | null>(null);
@@ -408,6 +409,7 @@ export function CostCalculatorPage() {
           [
             ["single", "Cost calculator"],
             ["compare", "Compare"],
+            ["rules", "Caching rules"],
           ] as const
         ).map(([value, label]) => (
           <button
@@ -432,7 +434,9 @@ export function CostCalculatorPage() {
           </button>
         ))}
       </div>
-      {mode === "compare" ? (
+      {mode === "rules" ? (
+        <CacheRulesTable />
+      ) : mode === "compare" ? (
         <CompareView
           entries={entries}
           onRemove={(key) =>
