@@ -1,0 +1,41 @@
+# Sample config for Nemotron 3 Nano Omni 30B A3B Reasoning. Copy it, change the id's variant and the values, then register it.
+# Hugging Face repo: nvidia/Nemotron-3-Nano-Omni-30B-A3B-Reasoning-BF16 (also FP8, NVFP4).
+# NVIDIA NIM API id: nvidia/nemotron-3-nano-omni-30b-a3b-reasoning. Self-hosted on vLLM/SGLang.
+# Sources (checked 2026-12-31):
+#   huggingface.co/nvidia/Nemotron-3-Nano-Omni-30B-A3B-Reasoning-BF16 (README, parameter table)
+#   build.nvidia.com/nvidia/nemotron-3-nano-omni-30b-a3b-reasoning/apireference.md (NIM schema)
+#   models.dev/api.json (nvidia: 256000 context, 65536 output)
+#   openrouter.ai/api/v1/models (nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free)
+#
+# Nemotron 3 Nano Omni: video, audio, image and text in, text out; 256k context.
+# Thinking is on by default; chat_template_kwargs: {enable_thinking: false} turns it off.
+# Thinking: temperature 0.6, top_p 0.95, max_tokens 20480, reasoning_budget 16384.
+# Instruct (thinking off): temperature 0.2, top_k 1, max_tokens 1024.
+# NIM limits: temperature 0–2 (default 0.6), top_p >0 to 1 (default 0.95),
+# max_tokens 1–65536 (default 65536), reasoning_budget -1 (off) to 32768 (default 16384), seed.
+# NIM reads reasoning_budget top level or in chat_template_kwargs (its own example).
+# NIM's schema lists no stop, top_k or penalties; vLLM self-hosting accepts them.
+
+id: nemotron-3-nano-omni-30b-a3b-reasoning--sample-79c6a5
+model: nemotron-3-nano-omni-30b-a3b-reasoning
+name: Nemotron 3 Nano Omni 30B A3B Reasoning · sample
+description: Thinking on with a 16K reasoning budget, NVIDIA's thinking sampling
+tags: [sample]
+
+generation:
+  temperature: 0.6           # Thinking 0.6 · instruct 0.2 · 0–2
+  top_p: 0.95                # Thinking 0.95 · 0–1
+  # top_k: 1                 # Instruct mode (vLLM; not in NIM's schema)
+  max_output_tokens: 20480   # NVIDIA's thinking value · NIM max 65536 · context 256k
+  # seed: 0                  # Per-request seed
+  # Not accepted on NIM: stop_sequences (not in its schema)
+
+provider_options:
+  openai_compatible:
+    chat_template_kwargs:
+      enable_thinking: true    # false = instruct mode
+      reasoning_budget: 16384  # -1 (no cap) to 32768 · NIM default 16384
+    # Not accepted on NIM: presence_penalty, frequency_penalty, min_p, repetition_penalty
+    # Not accepted: reasoning_effort, thinking (use chat_template_kwargs)
+    # thinking_token_budget: not sendable through Evalix's openai_compatible adapter yet
+    #   (vLLM field in the HF card's example, budget + 1024 grace)

@@ -1,0 +1,42 @@
+# Sample config for Ling 3.3 Flash. Copy it, change the id's variant and the values, then register it.
+# Hugging Face repo: inclusionAI/Ling-3.3-flash (open weights). Ant Ling API id: Ling-3.3-flash.
+# Sources (checked 2026-12-31):
+#   developer.ant-ling.com/en/docs/api-reference/chat/openai/ (request fields and ranges)
+#   developer.ant-ling.com/en/docs/models/ling/ (1M context, 560B total, 25B active)
+#   developer.ant-ling.com/en/docs/models/deprecation/ (available models)
+#   huggingface.co/inclusionAI/Ling-3.3-flash (README: sampling, enable_thinking, SGLang)
+#   models.dev/api.json (deepinfra, novita-ai: 262144 output; Ant's bailing entry lacks 3.3)
+#
+# Register under self_hosted with the lab's API key (https://api.ant-ling.com/v1), or self-host on SGLang.
+# Ling 3.3 Flash: text and image in (the HF card also lists video; Ant's API says text and
+# image), text out; context up to 1M.
+# Thinking is on by default (HF chat template). Ant's API reference lists the thinking field
+# for the 3.0 to 3.2 series only, so thinking: disabled on Ant's API is unverified for 3.3.
+# Ant API: temperature 0–1 (default 1), top_p (0, 1] (default 1). Its reference lists no
+# max_tokens, stop, seed or penalty fields. Ant publishes no output cap for 3.3.
+# Ant's sampling tutorial says temperature 0–2 (default 0.7); the API reference says 0–1.
+# HF card (generation_config.json): temperature 1.0, top_p 0.95, top_k 20.
+# Self-hosted SGLang: chat_template_kwargs {enable_thinking: false} turns thinking off;
+# --reasoning-parser ling3, vLLM/SGLang sampling params work there.
+# Ant's recommended replacement for retired Ling-3.0-flash and the Ling/Ring 1T models.
+
+id: ling-3.3-flash--sample-99c468
+model: ling-3.3-flash
+name: Ling 3.3 Flash · sample
+description: Thinking on (the default), recommended sampling
+tags: [sample]
+
+generation:
+  temperature: 1             # HF card 1.0 · Ant API 0–1
+  top_p: 0.95                # HF card 0.95 · (0, 1]
+  # top_k: 20                # HF card 20 (self-hosted; not in Ant's API reference)
+  max_output_tokens: 16384   # Hosts cap 262144 · Ant cap unpublished · context up to 1M
+  # stop_sequences: []       # Self-hosted only (not in Ant's API reference)
+  # seed: 0                  # Self-hosted only
+
+provider_options:
+  openai_compatible:
+    # thinking: disabled       # Ant API; listed for 3.0–3.2 only, unverified for 3.3
+    # chat_template_kwargs:    # Self-hosted SGLang
+    #   enable_thinking: false
+    # Not accepted: reasoning_effort (no effort levels); penalties not in Ant's API

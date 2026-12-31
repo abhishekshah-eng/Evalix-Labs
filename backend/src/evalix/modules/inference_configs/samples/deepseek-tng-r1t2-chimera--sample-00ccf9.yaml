@@ -1,0 +1,37 @@
+# Sample config for DeepSeek-TNG R1T2 Chimera. Copy it, change the id's variant and the values, then register it.
+# Hugging Face repo: tngtech/DeepSeek-TNG-R1T2-Chimera (MIT; 671B, deepseek_v3 architecture).
+# OpenRouter id: tngtech/deepseek-r1t2-chimera. Self-host on vLLM or SGLang.
+# Sources (checked 2026-12-31):
+#   huggingface.co/tngtech/DeepSeek-TNG-R1T2-Chimera (card: parents, runtime settings, tools)
+#   huggingface.co/api/models/tngtech/DeepSeek-TNG-R1T2-Chimera
+#   openrouter.ai/api/v1/models (tngtech/deepseek-r1t2-chimera: 131072 context, 32768 output)
+#   models.dev/api.json (openrouter, huggingface: 131072 / 32768; others 65536 or 130000)
+#
+# R1T2: Assembly-of-Experts merge of DeepSeek R1-0528, R1 and V3-0324 (July 2025). Text only.
+# Always reasons in <think> (R1 style); no switch or effort control is documented.
+# TNG evaluated at temperature 0.6, mostly with 60,000-token context; 130,000 also worked.
+# SGLang: >= v0.4.8 with --reasoning-parser qwen3 (handles a skipped <think>).
+# Function calling needs TNG's updated chat template and its own vLLM tool parser.
+# Context and output caps vary by host (OpenRouter 131072 / 32768).
+
+id: deepseek-tng-r1t2-chimera--sample-00ccf9
+model: deepseek-tng-r1t2-chimera
+name: DeepSeek-TNG R1T2 Chimera · sample
+description: TNG's evaluation temperature, always-on reasoning
+tags: [sample]
+
+generation:
+  temperature: 0.6           # TNG's evaluation setting · 0–2
+  # top_p: 1                 # 0–1 (no TNG value published)
+  # top_k: 0
+  max_output_tokens: 32768   # OpenRouter's host cap · context 131072
+  # stop_sequences: []       # Up to 8
+  # seed: 0
+
+provider_options:
+  openai_compatible:
+    # presence_penalty: 0      # -2 to 2
+    # frequency_penalty: 0     # -2 to 2
+    # min_p: 0                 # 0–1
+    # repetition_penalty: 1    # >0, 1 = off
+    # Not accepted: reasoning_effort, thinking (always reasons; no control documented)

@@ -1,0 +1,36 @@
+# Sample config for Beam 1.0 501B A23B. Copy it, change the id's variant and the values, then register it.
+# Reflection API id: Beam-1.0-501B-A23B (case-sensitive). Hugging Face repo:
+# reflection/Beam-1.0-501B-A23B (Apache 2.0; also FP8, NVFP4).
+# Sources (checked 2026-12-31):
+#   developers.reflection.ai/models.md (1M context, 128K max output, model object example)
+#   developers.reflection.ai/reasoning.md (always reasons, effort levels)
+#   developers.reflection.ai/openai-compatibility.md (fixed and ignored parameters, top_k)
+#   huggingface.co/api/models/reflection/Beam-1.0-501B-A23B
+#   models.dev/api.json (reflection), openrouter.ai/api/v1/models (reflection/beam-1.0-501b-a23b)
+#
+# Register under self_hosted with the lab's API key (https://api.reflection.ai/openai/v1).
+# Beam 1.0: text only; context 1048576, max output 131072. Always reasons:
+# reasoning_effort low | medium | high | xhigh | max; none and minimal return 400.
+# Reflection's example model object: default effort max, temperature 0.7, top_p 0.99,
+# max_tokens 32768. Defaults can differ by organization; GET /models shows yours.
+# The model acts on temperature, top_p, top_k and max_tokens. stop and seed are accepted
+# but have no effect. Penalties are accepted by the API but Beam doesn't list them.
+
+id: beam-1.0-501b-a23b--sample-f812fe
+model: beam-1.0-501b-a23b
+name: Beam 1.0 501B A23B · sample
+description: High reasoning effort, Reflection's default sampling
+tags: [sample]
+
+generation:
+  temperature: 0.7           # Reflection default (example) · 0–2
+  top_p: 0.99                # Reflection default (example) · 0–1
+  # top_k: 50                # Accepted by Beam (no default published)
+  max_output_tokens: 32768   # Reflection default · model max 131072 · context 1048576
+  # Ignored by Reflection: stop_sequences, seed.
+
+provider_options:
+  openai_compatible:
+    reasoning_effort: high     # low | medium | high | xhigh | max (default max)
+    # Not acted on by Beam: presence_penalty, frequency_penalty
+    # Not accepted: thinking on Chat Completions (always reasons), min_p, repetition_penalty

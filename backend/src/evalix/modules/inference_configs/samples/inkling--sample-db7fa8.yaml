@@ -1,0 +1,44 @@
+# Sample config for Inkling. Copy it, change the id's variant and the values, then register it.
+# Hugging Face repo: thinkingmachines/Inkling (Apache 2.0; also NVFP4). Self-host: vLLM/SGLang.
+# Not on Tinker Serving (only Inkling 2 Small and Mini are served there).
+# Sources (checked 2026-12-31):
+#   huggingface.co/thinkingmachines/Inkling (README: text, image and audio in)
+#   docs.sglang.io/cookbook/autoregressive/ThinkingMachines/Inkling (reasoning_effort levels)
+#   recipes.vllm.ai/thinkingmachines/Inkling.md (--reasoning-parser inkling, up to 1M context)
+#   tinker-docs.thinkingmachines.ai/tinker/models/models_and_pricing/index.md (Tinker ids)
+#   tinker-docs.thinkingmachines.ai/cookbook/inkling/thinking-effort/index.md (effort scale)
+#   openrouter.ai/api/v1/models (thinkingmachines/inkling...), models.dev/api.json
+#
+# Inkling: text, image and audio (16 kHz WAV, ideally under 2 min) in, text out.
+# reasoning_effort none | minimal | low | medium | high | xhigh | max (default high); SGLang
+# maps them to 0.0, 0.1, 0.2, 0.7, 0.9, 0.99, 0.99. Serve with --reasoning-parser inkling.
+# SGLang's example also sends chat_template_kwargs {thinking: true}.
+# No fixed output cap: prompt plus output must fit the served context.
+# 975B total, 41B active MoE (SGLang), 1M context. Retired from Tinker on 2026-12-14
+# (tinker models page); still on OpenRouter as thinkingmachines/inkling (1048576 / 262144).
+# Sampling defaults aren't published.
+
+id: inkling--sample-db7fa8
+model: inkling
+name: Inkling · sample
+description: High reasoning effort (the default)
+tags: [sample]
+
+generation:
+  max_output_tokens: 32000   # No fixed cap · context up to 1M (set by the server)
+  # temperature: 1           # 0–2
+  # top_p: 1                 # 0–1
+  # top_k: 0                 # 0 = off in vLLM
+  # stop_sequences: []       # Up to 8
+  # seed: 0                  # Per-request seed (vLLM)
+
+provider_options:
+  openai_compatible:
+    reasoning_effort: high     # none | minimal | low | medium | high | xhigh | max
+    # chat_template_kwargs:
+    #   thinking: true         # As in SGLang's reasoning example
+    # presence_penalty: 0      # -2 to 2 (vLLM)
+    # frequency_penalty: 0     # -2 to 2 (vLLM)
+    # min_p: 0                 # 0–1 (vLLM)
+    # repetition_penalty: 1    # >0, 1 = off (vLLM)
+    # Not accepted: thinking (top-level; use reasoning_effort)

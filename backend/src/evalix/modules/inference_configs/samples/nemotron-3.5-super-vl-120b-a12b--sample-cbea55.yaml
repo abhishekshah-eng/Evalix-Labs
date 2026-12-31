@@ -1,0 +1,39 @@
+# Sample config for Nemotron 3.5 Super VL 120B A12B. Copy it, change the id's variant and the values, then register it.
+# Hugging Face repo: nvidia/NVIDIA-Nemotron-3.5-Super-VL-120B-A12B-BF16 (also NVFP4).
+# NVIDIA NIM API id: nvidia/nemotron-3.5-super-vl-120b-a12b. Self-hosted on vLLM/SGLang.
+# Sources (checked 2026-12-31):
+#   huggingface.co/nvidia/NVIDIA-Nemotron-3.5-Super-VL-120B-A12B-BF16 (README)
+#   build.nvidia.com/nvidia/nemotron-3.5-super-vl-120b-a12b/apireference.md (NIM schema)
+#   models.dev/api.json (nvidia: 1048576 context, 131072 output; deepinfra, fireworks-ai)
+#   openrouter.ai/api/v1/models (nvidia/nemotron-3.5-super-vl)
+#
+# Nemotron 3.5 Super VL: text, image and video in (one image and one video per request in
+# NVIDIA's recipe), text out. Up to 1M context; hosts serve 262144 to 1048576.
+# NIM: reasoning_effort none | low | high (default high), turned into the chat template.
+# Self-hosted vLLM/SGLang instead take chat_template_kwargs: enable_thinking true | false,
+# plus medium_effort true for fewer tokens (HF card). Thinking and the answer share max_tokens.
+# NVIDIA sampling: text temperature 1.0 top_p 0.95; vision temperature 0.6 top_p 0.95.
+# NIM limits: temperature 0–2, top_p to 1, max_tokens 1–131072 (default 16384), seed, stop.
+
+id: nemotron-3.5-super-vl-120b-a12b--sample-cbea55
+model: nemotron-3.5-super-vl-120b-a12b
+name: Nemotron 3.5 Super VL 120B A12B · sample
+description: Full reasoning on NIM (the default), NVIDIA's text sampling
+tags: [sample]
+
+generation:
+  temperature: 1             # Text 1.0 · vision 0.6 · 0–2
+  top_p: 0.95                # Text and vision 0.95 · 0–1
+  max_output_tokens: 16384   # NIM default · NIM max 131072 · context up to 1048576
+  # stop_sequences: []       # Up to 8
+  # seed: 42                 # NIM default 42, best effort
+  # Not accepted on NIM: top_k (not in its schema)
+
+provider_options:
+  openai_compatible:
+    reasoning_effort: high     # NIM: none | low | high (default high)
+    # chat_template_kwargs:    # Self-hosted vLLM/SGLang instead of reasoning_effort
+    #   enable_thinking: true  # true (default) | false
+    #   medium_effort: true    # Fewer reasoning tokens
+    # Not accepted on NIM: presence_penalty, frequency_penalty, min_p, repetition_penalty
+    # Not accepted: thinking (use reasoning_effort or chat_template_kwargs)

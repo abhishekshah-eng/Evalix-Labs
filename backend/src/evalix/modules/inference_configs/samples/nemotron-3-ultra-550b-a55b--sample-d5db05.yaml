@@ -1,0 +1,44 @@
+# Sample config for Nemotron 3 Ultra 550B A55B. Copy it, change the id's variant and the values, then register it.
+# Hugging Face repo: nvidia/NVIDIA-Nemotron-3-Ultra-550B-A55B-BF16 (also NVFP4).
+# NVIDIA NIM API id: nvidia/nemotron-3-ultra-550b-a55b. Self-hosted on vLLM/SGLang.
+# Sources (checked 2026-12-31):
+#   huggingface.co/nvidia/NVIDIA-Nemotron-3-Ultra-550B-A55B-BF16 (README)
+#   build.nvidia.com/nvidia/nemotron-3-ultra-550b-a55b/apireference.md (NIM schema)
+#   docs.api.nvidia.com/nim/reference/nvidia-nemotron-3-ultra-550b-a55b
+#   models.dev/api.json (nvidia, deepinfra, fireworks-ai), openrouter.ai/api/v1/models
+#
+# Nemotron 3 Ultra: text only, 262144 context as shipped, up to 1M with
+# VLLM_ALLOW_LONG_MAX_MODEL_LEN=1 and --max-model-len 1048576.
+# Thinking is on by default; chat_template_kwargs switches it: enable_thinking true | false,
+# medium_effort true for far fewer reasoning tokens (HF card, NIM request example).
+# NIM's schema also lists reasoning_effort none | medium | high (default high) and says
+# its snippets turn it into chat_template_kwargs; this sample uses chat_template_kwargs.
+# NVIDIA: temperature 1.0 and top_p 0.95. NIM limits: temperature >0 to 1, top_p >0 to 1,
+# max_tokens 1–32768 (default 16384), seed (default 42), stop; no top_k or penalties.
+# Hosts differ on output caps (Fireworks 32768, OpenRouter 235929).
+# With tools on SGLang, NVIDIA requires force_nonempty_content: true.
+
+id: nemotron-3-ultra-550b-a55b--sample-d5db05
+model: nemotron-3-ultra-550b-a55b
+name: Nemotron 3 Ultra 550B A55B · sample
+description: Medium-effort thinking, NVIDIA's recommended sampling
+tags: [sample]
+
+generation:
+  temperature: 1             # NVIDIA recommends 1.0 · NIM allows >0 to 1
+  top_p: 0.95                # NVIDIA recommends 0.95 · >0 to 1
+  max_output_tokens: 16000   # Card example · NIM max 32768 · context 262144 (up to 1M)
+  # stop_sequences: []       # Up to 8
+  # seed: 42                 # NIM default 42, best effort
+  # Not accepted on NIM: top_k
+
+provider_options:
+  openai_compatible:
+    chat_template_kwargs:
+      enable_thinking: true    # true (default) | false
+      medium_effort: true      # Fewer reasoning tokens (default false)
+      # force_nonempty_content: true # Needed with tools on SGLang
+    # Not accepted on NIM: presence_penalty, frequency_penalty, min_p, repetition_penalty
+    # Not accepted: thinking (use chat_template_kwargs)
+    # reasoning_budget: not sendable through Evalix's openai_compatible adapter yet
+    #   (HF card: a client-side two-call loop, not a request field)

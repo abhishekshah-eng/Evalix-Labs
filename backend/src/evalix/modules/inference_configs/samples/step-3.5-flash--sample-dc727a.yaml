@@ -1,0 +1,38 @@
+# Sample config for Step 3.5 Flash. Copy it, change the id's variant and the values, then register it.
+# Sources (checked 2026-12-31):
+#   platform.stepfun.ai/docs/en/guides/models/step-3.5-flash.md (256K context, variants)
+#   huggingface.co/stepfun-ai/Step-3.5-Flash (README: sampling, 196B total, 11B active)
+#   platform.stepfun.ai/docs/en/api-reference/chat/chat-completion-create.md (request fields)
+#   platform.stepfun.ai/docs/en/guides/developer/reasoning.md (effort levels per model)
+#   models.dev/api.json (stepfun), openrouter.ai/api/v1/models (stepfun/...)
+#
+# Register under self_hosted with the lab's API key (https://api.stepfun.ai/v1; China: api.stepfun.com/v1).
+# Step 3.5 Flash: text only, 256K context. Open weights. Agent-tuned variant: step-3.5-flash-2603.
+# reasoning_effort low | high per the reasoning guide; the API reference names only
+# step-3.5-flash-2603 for it, so effort on the base id is not fully confirmed.
+# HF card: temperature 0.6, top_p 0.95 for chat; 1.0 and 0.95 for reasoning and agents.
+# StepFun doesn't publish a max output; models.dev says 256000.
+# API: temperature 0–2, top_p, stop, frequency_penalty 0–1 (default 0). max_tokens defaults to
+# no limit; input plus output must fit the context. No top_k, seed or presence_penalty field.
+# reasoning_format deepseek-style returns reasoning_content (default general: a reasoning
+# field); Evalix can't set it.
+
+id: step-3.5-flash--sample-dc727a
+model: step-3.5-flash
+name: Step 3.5 Flash · sample
+description: High reasoning effort, StepFun's agent sampling
+tags: [sample]
+
+generation:
+  temperature: 1             # Agents 1.0 · chat 0.6 · 0–2
+  top_p: 0.95                # Both 0.95 (HF card)
+  max_output_tokens: 32000   # Reasoning and the answer share this · no published cap
+  # stop_sequences: []       # Up to 8
+  # Not accepted: top_k, seed (not in StepFun's API reference).
+
+provider_options:
+  openai_compatible:
+    reasoning_effort: high     # low | high (see note above)
+    # frequency_penalty: 0     # 0–1 on StepFun
+    # Not accepted: thinking (no off switch documented), presence_penalty
+    # reasoning_format: not sendable through Evalix's openai_compatible adapter yet

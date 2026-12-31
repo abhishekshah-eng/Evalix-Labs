@@ -1,0 +1,39 @@
+# Sample config for Muse Glimmer 30B. Copy it, change the id's variant and the values, then register it.
+# Hugging Face repo: meta-models/Muse-Glimmer-30B (Muse Glimmer 1.0; also GGUF). Apache 2.0.
+# DeepInfra id: meta-models/Muse-Glimmer-30B; OpenRouter meta/muse-glimmer-30b. Self-host on vLLM.
+# Sources (checked 2026-12-31):
+#   dev.meta.ai/docs/muse-glimmer.md (30B dense; text and image in; 128K default context)
+#   dev.meta.ai/docs/muse-glimmer/settings.md (sampling, reasoning_strength, parsers)
+#   dev.meta.ai/docs/muse-glimmer/deploy.md (chat_template_kwargs reasoning_strength per request)
+#   huggingface.co/api/models/meta-models/Muse-Glimmer-30B
+#   openrouter.ai/api/v1/models (meta/muse-glimmer-30b: 131072 context, 16384 output)
+#
+# Muse Glimmer 1.0: text and image in, text out; 128K context by default (longer supported).
+# Reasoning is always on; chat_template_kwargs reasoning_strength low | medium | high | xhigh
+# (default high) sets how much. Meta: temperature 1.0, top_p 0.95, top_k 64.
+# vLLM: --reasoning-parser muse_glimmer --tool-call-parser muse_glimmer (underscore).
+# Stop on <|eot|> and <|end_of_text|>, never on <|eom|>. Muse Glimmer 1.5 is the newer version.
+
+id: muse-glimmer-30b--sample-16239a
+model: muse-glimmer-30b
+name: Muse Glimmer 30B · sample
+description: Medium reasoning strength, Meta's recommended sampling
+tags: [sample]
+
+generation:
+  temperature: 1             # Meta recommends 1.0 · 0–2
+  top_p: 0.95                # Meta recommends 0.95 · 0–1
+  top_k: 64                  # Meta recommends 64
+  max_output_tokens: 16384   # OpenRouter's host cap · context 131072 by default
+  # stop_sequences: []       # Up to 8; never <|eom|>
+  # seed: 0                  # Per-request seed (vLLM)
+
+provider_options:
+  openai_compatible:
+    chat_template_kwargs:
+      reasoning_strength: medium # low | medium | high (default) | xhigh
+    # presence_penalty: 0      # -2 to 2 (vLLM)
+    # frequency_penalty: 0     # -2 to 2 (vLLM)
+    # min_p: 0                 # 0–1 (vLLM)
+    # repetition_penalty: 1    # >0, 1 = off (vLLM)
+    # Not accepted: reasoning_effort (1.0 uses reasoning_strength), thinking

@@ -1,0 +1,36 @@
+# Sample config for Step 5. Copy it, change the id's variant and the values, then register it.
+# Sources (checked 2026-12-31):
+#   platform.stepfun.ai/docs/en/guides/models/step-5.md (1M context, 64K output, input types)
+#   platform.stepfun.ai/docs/en/guides/pricing/details.md (model ids)
+#   platform.stepfun.ai/docs/en/api-reference/chat/chat-completion-create.md (request fields)
+#   platform.stepfun.ai/docs/en/guides/developer/reasoning.md (effort levels per model)
+#   models.dev/api.json (stepfun), openrouter.ai/api/v1/models (stepfun/...)
+#
+# Register under self_hosted with the lab's API key (https://api.stepfun.ai/v1; China: api.stepfun.com/v1).
+# Step 5: text, image (up to 60) and video in, text out; 1M context, max_tokens up to 64K.
+# reasoning_effort low | medium | high | xhigh | max. StepFun recommends high for everyday
+# use, xhigh for complex tasks. The default level isn't documented. Closed weights
+# (Step-5-Preview is on Hugging Face).
+# API: temperature 0–2, top_p, stop, frequency_penalty 0–1 (default 0). max_tokens defaults to
+# no limit; input plus output must fit the context. No top_k, seed or presence_penalty field.
+# reasoning_format deepseek-style returns reasoning_content (default general: a reasoning
+# field); Evalix can't set it.
+
+id: step-5--sample-8ba75b
+model: step-5
+name: Step 5 · sample
+description: High reasoning effort, StepFun's everyday pick
+tags: [sample]
+
+generation:
+  # temperature: 1           # 0–2 (no recommended value published)
+  max_output_tokens: 32000   # Reasoning and the answer share this · max 64K (65536)
+  # stop_sequences: []       # Up to 8
+  # Not accepted: top_k, seed (not in StepFun's API reference).
+
+provider_options:
+  openai_compatible:
+    reasoning_effort: high     # low | medium | high | xhigh | max
+    # frequency_penalty: 0     # 0–1 on StepFun
+    # Not accepted: thinking (no off switch documented), presence_penalty
+    # reasoning_format: not sendable through Evalix's openai_compatible adapter yet

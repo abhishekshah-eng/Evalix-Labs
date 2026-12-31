@@ -1,0 +1,38 @@
+# Sample config for MiMo-V2.6-Pro-UltraSpeed. Copy it, change the id's variant and the values, then register it.
+# Sources (checked 2026-12-31):
+#   mimo.mi.com/docs/en-US/api/chat/openai-api-post.md (Chat Completions fields and ranges)
+#   mimo.mi.com/docs/en-US/quick-start/usage-guide/text-generation/deep-thinking
+#   mimo.mi.com/docs/en-US/api/guidance/model-hyperparameters (defaults, thinking overrides)
+#   mimo.mi.com/docs/zh-CN/price/pay-as-you-go (model ids)
+#   models.dev/api.json (xiaomi: 1048576 context, 131072 output)
+#   openrouter.ai/api/v1/models (xiaomi/mimo-v2.6-pro-ultraspeed)
+#   LiteLLM model_prices_and_context_window.json (empiriolabs: 1048576 in, 131072 out)
+#
+# Register under self_hosted with the lab's API key (https://api.xiaomimimo.com/v1), or via OpenRouter as
+# xiaomi/mimo-v2.6-pro-ultraspeed.
+# Thinking on by default; thinking: disabled turns it off. No effort levels or budget.
+# In thinking mode temperature and top_p are forced to 1.0 and 0.95 (values sent are overridden).
+# Text, image, audio and video input. Context 1048576; max_completion_tokens 1–131072
+# (default 131072) covers reasoning and the answer.
+# The fast tier of MiMo-V2.6-Pro (10x the price); no batch inference.
+# OpenRouter lists no top_k/seed/min_p for it either.
+
+id: mimo-v2.6-pro-ultraspeed--sample-823c92
+model: mimo-v2.6-pro-ultraspeed
+name: MiMo-V2.6-Pro-UltraSpeed · sample
+description: Thinking on (the default), Xiaomi's fixed sampling
+tags: [sample]
+
+generation:
+  max_output_tokens: 32000   # Thinking and the answer share this cap · model max 131072
+  # temperature: 1           # 0–1.5, default 1.0 · non-thinking only
+  # top_p: 0.95              # 0.01–1, default 0.95 · non-thinking only
+  # stop_sequences: []       # Up to 4
+  # Not accepted: top_k, seed (not in Xiaomi's API reference).
+
+provider_options:
+  openai_compatible:
+    thinking: enabled          # enabled (default) | disabled
+    # presence_penalty: 0      # -2 to 2
+    # frequency_penalty: 0     # -2 to 2
+    # Not accepted: reasoning_effort (no effort levels), min_p, repetition_penalty.
