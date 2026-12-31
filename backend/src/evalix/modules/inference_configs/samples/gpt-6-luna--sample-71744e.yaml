@@ -4,7 +4,6 @@
 #   developers.openai.com/api/reference/resources/chat/subresources/completions/methods/create
 #
 # GPT-6 Luna: effort none | low | medium | high | xhigh | max, default medium (models.dev).
-# Evalix's openai_compatible adapter accepts minimal to high (none, xhigh and max: not yet).
 # The API reference says to omit stop for gpt-6-luna. With reasoning on, a custom temperature
 # or top_p can be rejected. It takes max_completion_tokens; set the deployment's max_tokens_param.
 
@@ -20,4 +19,4 @@ generation:
 
 provider_options:
   openai_compatible:
-    reasoning_effort: medium   # low | medium | high
+    reasoning_effort: medium   # none | low | medium | high | xhigh | max

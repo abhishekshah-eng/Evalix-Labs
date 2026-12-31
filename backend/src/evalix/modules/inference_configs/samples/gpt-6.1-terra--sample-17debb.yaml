@@ -4,7 +4,6 @@
 #   developers.openai.com/api/reference/resources/chat/subresources/completions/methods/create
 #
 # GPT-6.1 Terra: effort none | low | medium | high | xhigh | max, default medium.
-# Evalix's openai_compatible adapter accepts minimal to high (none, xhigh and max: not yet).
 # With reasoning on, a custom temperature or top_p can be rejected; leave them out.
 # It takes max_completion_tokens, not max_tokens; set the deployment's max_tokens_param.
 
@@ -21,6 +20,6 @@ generation:
 
 provider_options:
   openai_compatible:
-    reasoning_effort: low      # low | medium | high
+    reasoning_effort: low      # none | low | medium | high | xhigh | max
     # presence_penalty: 0      # -2 to 2
     # frequency_penalty: 0     # -2 to 2

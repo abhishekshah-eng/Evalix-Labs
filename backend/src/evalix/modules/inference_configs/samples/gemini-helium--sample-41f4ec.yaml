@@ -5,7 +5,6 @@
 #
 # Gemini Helium: thinking is on by default (high) and set with thinking_level:
 # minimal | low | medium | high | xhigh.
-# Evalix's gemini adapter doesn't accept xhigh yet.
 # minimal is near-off thinking, not off.
 
 id: gemini-helium--sample-41f4ec
@@ -24,7 +23,7 @@ generation:
 
 provider_options:
   gemini:
-    thinking_level: high                 # minimal | low | medium | high
+    thinking_level: high                 # minimal | low | medium | high | xhigh
     # include_thoughts: false            # Return thought summaries (not scored)
     # response_mime_type: application/json
     # safety_settings: []                # [{category: HARM_CATEGORY_..., threshold: BLOCK_NONE}]

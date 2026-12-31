@@ -3,14 +3,13 @@
 #   platform.claude.com/docs/en/build-with-claude/effort
 #   platform.claude.com/docs/en/build-with-claude/thinking/reference/configuration
 #
-# Claude Haiku 5.5: adaptive thinking is always on; effort (low | medium | high | xhigh | max) sets how
+# Claude Haiku 5.5: adaptive thinking is on by default; effort (low | medium | high | xhigh | max) sets how
 # much it thinks. The API default is medium. Thinking can be turned off at high effort or below.
-# Evalix's anthropic adapter can't send effort yet, so runs use the medium default.
 
 id: claude-haiku-5-5--sample-83f2ac
 model: claude-haiku-5-5
 name: Claude Haiku 5.5 · sample
-description: Default effort (medium), room for thinking in the output cap
+description: Medium effort (the default), room for thinking in the output cap
 tags: [sample]
 
 generation:
@@ -19,7 +18,8 @@ generation:
   # Not accepted: temperature and top_p are fixed (1 and 0.99) on Claude 4.7 and later with
   # API version 2023-06-01, and sending both is a 400 error. top_k and seed: not supported.
 
-# provider_options:
-#   anthropic:
-#     thinking_budget is extended thinking (thinking.type: enabled), which returns a 400 error
-#     on Claude Haiku 5.5. Leave it out.
+provider_options:
+  anthropic:
+    effort: medium                    # low | medium | high | xhigh | max
+    # thinking: disabled              # No thinking; only at high effort or below
+    # Not thinking_budget: extended thinking returns a 400 error on Claude Haiku 5.5.

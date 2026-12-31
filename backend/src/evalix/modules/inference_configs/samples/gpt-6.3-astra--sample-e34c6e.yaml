@@ -4,7 +4,7 @@
 #   developers.openai.com/api/reference/resources/chat/subresources/completions/methods/create
 #
 # GPT-6.3 Astra always reasons: effort low | medium | high | xhigh on Chat Completions (max only
-# on the Responses API), default medium. Evalix's openai_compatible adapter accepts up to high.
+# on the Responses API, which Evalix doesn't use), default medium.
 # It takes max_completion_tokens, not max_tokens; set the deployment's max_tokens_param.
 
 id: gpt-6.3-astra--sample-e34c6e
@@ -21,4 +21,4 @@ generation:
 
 provider_options:
   openai_compatible:
-    reasoning_effort: medium   # low | medium | high (xhigh not in the adapter yet)
+    reasoning_effort: medium   # low | medium | high | xhigh

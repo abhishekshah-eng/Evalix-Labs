@@ -5,12 +5,11 @@
 #
 # Claude Fable 5.2: adaptive thinking is always on; effort (low | medium | high | xhigh | max) sets how
 # much it thinks. The API default is high. Sending thinking.type disabled is a 400 error.
-# Evalix's anthropic adapter can't send effort yet, so runs use the high default.
 
 id: claude-fable-5-2--sample-186dc4
 model: claude-fable-5-2
 name: Claude Fable 5.2 · sample
-description: Default effort (high), room for thinking in the output cap
+description: High effort (the default), room for thinking in the output cap
 tags: [sample]
 
 generation:
@@ -19,7 +18,8 @@ generation:
   # Not accepted: temperature and top_p are fixed (1 and 0.99) on Claude 4.7 and later with
   # API version 2023-06-01, and sending both is a 400 error. top_k and seed: not supported.
 
-# provider_options:
-#   anthropic:
-#     thinking_budget is extended thinking (thinking.type: enabled), which returns a 400 error
-#     on Claude Fable 5.2. Leave it out.
+provider_options:
+  anthropic:
+    effort: high                    # low | medium | high | xhigh | max
+    # thinking: adaptive              # The default; disabled is a 400 error on this model
+    # Not thinking_budget: extended thinking returns a 400 error on Claude Fable 5.2.

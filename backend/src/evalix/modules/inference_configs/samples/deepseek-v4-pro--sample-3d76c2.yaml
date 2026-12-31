@@ -4,8 +4,7 @@
 #   api-docs.deepseek.com/quick_start/pricing (1M context, 384K max output)
 #
 # DeepSeek V4 Pro: thinking is on by default at high effort. reasoning_effort takes low | high | max
-# (medium is treated as high). Turning thinking off needs thinking: {type: disabled} in the
-# request body, which Evalix's openai_compatible adapter can't send yet.
+# (medium is treated as high). thinking: disabled turns thinking off.
 # In thinking mode temperature, presence_penalty and frequency_penalty are ignored (no error).
 # top_p works only outside thinking mode.
 
@@ -21,4 +20,5 @@ generation:
 
 provider_options:
   openai_compatible:
-    reasoning_effort: high     # low | high (max: not in the adapter yet)
+    reasoning_effort: high     # low | high | max
+    # thinking: disabled       # Non-thinking mode; drop reasoning_effort with it

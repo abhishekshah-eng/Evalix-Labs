@@ -47,8 +47,9 @@ def test_sample_is_valid(path: Path) -> None:
 
 
 @pytest.mark.parametrize("path", [p for p in FILES if p.name.startswith("claude-")], ids=lambda p: p.stem)
-def test_claude_samples_send_no_sampling_or_budget(path: Path) -> None:
+def test_claude_samples_use_effort_not_a_budget(path: Path) -> None:
     # Claude 5.x rejects a thinking budget, and temperature with top_p (Anthropic docs, Dec 2026).
     spec = parse_spec(path.read_text())
     assert spec.generation.temperature is None and spec.generation.top_p is None
-    assert "anthropic" not in spec.provider_options
+    opts = spec.provider_options["anthropic"]
+    assert "thinking_budget" not in opts and opts["effort"]
