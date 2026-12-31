@@ -175,6 +175,7 @@ export function CostCalculatorPage() {
             caching={caching}
             status={status}
             prefixTokens={prefixTokens}
+            inputTokens={shared.perRequest ? (num(form.avg_in) ?? 0) : null}
             dismissed={dismissed}
           />
         </div>

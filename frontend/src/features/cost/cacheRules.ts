@@ -72,7 +72,7 @@ const RULES: [RegExp, CacheRule][] = [
       implicit: { min: 4096 },
       explicit: false,
       hosts: GOOGLE,
-      note: "Repeated prefixes are cached automatically with no storage fee, but savings aren't guaranteed.",
+      note: "Implicit caching has no storage fee.",
     },
   ],
   [
@@ -82,7 +82,7 @@ const RULES: [RegExp, CacheRule][] = [
       implicit: { min: 4096 },
       explicit: { min: null },
       hosts: GOOGLE,
-      note: "Implicit savings aren't guaranteed. Explicit caches (cachedContents) have a minimum that varies by model and bill storage per hour, which this calculator leaves out.",
+      note: "Explicit caches (cachedContents) have a minimum that varies by model and bill storage per hour, which this calculator leaves out.",
     },
   ],
   [
@@ -92,7 +92,7 @@ const RULES: [RegExp, CacheRule][] = [
       implicit: { min: 2048 },
       explicit: { min: null },
       hosts: GOOGLE,
-      note: "Implicit savings aren't guaranteed. Explicit caches (cachedContents) have a minimum that varies by model and bill storage per hour, which this calculator leaves out.",
+      note: "Explicit caches (cachedContents) have a minimum that varies by model and bill storage per hour, which this calculator leaves out.",
     },
   ],
 

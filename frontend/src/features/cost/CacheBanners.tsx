@@ -57,12 +57,14 @@ export function CacheBanners({
   caching,
   status,
   prefixTokens,
+  inputTokens,
   dismissed,
 }: {
   model: CatalogModel;
   caching: boolean;
   status: CacheStatus | null;
   prefixTokens: number | null;
+  inputTokens: number | null; // per request; null for token totals
   dismissed: Dismissed;
 }) {
   const rule = cacheRule(model);
@@ -88,33 +90,63 @@ export function CacheBanners({
   );
 
   if (!caching) {
-    if (!shown(key("rule"))) return null;
     const { implicit: i, explicit: e } = rule;
-    return wrap(
-      <Banner
-        tone="info"
-        compact
-        title={`${model.name} ${i || e ? "offers" : "gives"} ${offers(rule)}`}
-        onDismiss={hide(key("rule"))}
-      >
-        <p>
-          {thresholds(rule)} {rule.note}
-        </p>
-        <p>
-          {i
-            ? "Implicit caching runs on its own and isn't guaranteed, so the estimate leaves it out."
-            : i === null
-              ? "Implicit caching isn't documented."
-              : "It doesn't cache implicitly."}
-          {e
-            ? " Turn on explicit caching to include cache hits."
-            : e === null
-              ? " Explicit caching isn't documented."
-              : ""}
-        </p>
-        {host}
-      </Banner>,
+    const out: ReactNode[] = [];
+    if (shown(key("rule")))
+      out.push(
+        <Banner
+          key="rule"
+          tone="info"
+          compact
+          title={`${model.name} ${i || e ? "offers" : "gives"} ${offers(rule)}`}
+          onDismiss={hide(key("rule"))}
+        >
+          {thresholds(rule)}
+          {i === null && " Implicit caching isn't documented."}
+          {e === null && " Explicit caching isn't documented."}
+          {e && " Turn on explicit caching to include cache hits."}
+        </Banner>,
+      );
+    // implicit caching reuses the start of the whole prompt, so the input size decides it
+    const ik = key(
+      `implicit:${inputTokens === null ? "-" : i && i.min !== null && inputTokens < i.min ? "short" : "ok"}`,
     );
+    if (i && inputTokens !== null && shown(ik))
+      out.push(
+        i.min !== null && inputTokens < i.min ? (
+          <CacheSkipNote key="implicit" onDismiss={hide(ik)}>
+            No implicit caching: prompts of {fmtTokens(inputTokens)} tokens are
+            under the {fmtTokens(i.min)}-token minimum.
+          </CacheSkipNote>
+        ) : (
+          <Banner
+            key="implicit"
+            tone="success"
+            compact
+            title="Implicit caching can apply"
+            onDismiss={hide(ik)}
+          >
+            {i.min !== null
+              ? `Prompts of ${fmtTokens(inputTokens)} tokens meet the ${fmtTokens(i.min)}-token minimum. `
+              : "No minimum is published. "}
+            Hits aren't guaranteed, so the estimate leaves them out.
+          </Banner>
+        ),
+      );
+    if (shown(key("note")))
+      out.push(
+        <Banner
+          key="note"
+          tone="info"
+          compact
+          icon={false}
+          onDismiss={hide(key("note"))}
+        >
+          <p>{rule.note}</p>
+          {host}
+        </Banner>,
+      );
+    return out.length ? wrap(out) : null;
   }
 
   const sk = key(`explicit:${status}`);
