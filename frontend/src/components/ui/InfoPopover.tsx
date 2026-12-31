@@ -77,7 +77,7 @@ export function InfoPopover({
             ref={tip}
             role="tooltip"
             style={{ top: pos.top, left: pos.left }}
-            className="fixed z-50 w-72 rounded-lg border-2 border-[#8b5cf6] bg-[#f5f3ff] px-3 py-2 text-xs leading-relaxed text-[#4c1d95] shadow-lg dark:bg-[#1c1530] dark:text-[#ddd6fe]"
+            className="fixed z-50 w-72 rounded-lg border-2 border-[#3b82f6] bg-[#eff6ff] px-3 py-2 text-xs leading-relaxed text-[#1e3a8a] shadow-lg dark:bg-[#0f1a33] dark:text-[#bfdbfe]"
           >
             {children}
           </div>,
