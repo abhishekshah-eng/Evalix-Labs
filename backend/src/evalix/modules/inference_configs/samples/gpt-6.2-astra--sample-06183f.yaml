@@ -1,0 +1,33 @@
+# Sample config for GPT-6.2 Astra. Copy it, change the id's variant and the values, then register it.
+# Sources (checked 2026-12-31):
+#   developers.openai.com/api/docs/models/gpt-6.2-astra
+#   developers.openai.com/api/docs/guides/reasoning (reasoning effort)
+#   github.com/livekit/agents livekit-agents/livekit/agents/inference/llm.py
+#     (GPT-6 parameters rejected while reasoning, probed 2026-10-20)
+#   learn.microsoft.com/en-us/azure/foundry/openai/how-to/reasoning (none fails)
+#   github.com/vercel/ai packages/openai/src/openai-model-catalog.ts (efforts, no temperature)
+#   models.dev/api.json (effort values), LiteLLM model_prices_and_context_window.json (limits)
+#
+# GPT-6.2 Astra always reasons: OpenAI rejects reasoning_effort none (400). OpenAI's page doesn't
+# list the other values or the default; models.dev and Vercel AI SDK list low | medium | high |
+# xhigh | max.
+# max may be Responses-only (as on GPT-6.3 Astra), so it is left out; medium is set explicitly.
+# While it reasons GPT-6 rejects temperature, top_p, stop_sequences, presence_penalty and
+# frequency_penalty, so they are never accepted here (LiveKit probed other GPT-6 models).
+# It takes max_completion_tokens, not max_tokens; set the deployment's max_tokens_param.
+
+id: gpt-6.2-astra--sample-06183f
+model: gpt-6.2-astra
+name: GPT-6.2 Astra · sample
+description: Medium reasoning effort
+tags: [sample]
+
+generation:
+  max_output_tokens: 32000   # Reasoning and the answer share this cap · model max 128000
+  # seed: 0                  # Beta, best effort: not guaranteed to repeat
+  # Not accepted: temperature, top_p and stop_sequences.
+
+provider_options:
+  openai_compatible:
+    reasoning_effort: medium   # low | medium | high | xhigh
+    # Not accepted: reasoning_effort none (400 error), presence_penalty, frequency_penalty.

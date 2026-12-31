@@ -1,0 +1,36 @@
+# Sample config for Seed 2.1 Turbo. Copy it, change the id's variant and the values,
+# then register it.
+# Sources (checked 2026-12-31):
+#   docs.byteplus.com/docs/en/modelark/model-list.md (256K context, 256K max output incl. CoT)
+#   docs.byteplus.com/docs/en/modelark/deep-thinking.md (thinking, reasoning_effort)
+#   docs.byteplus.com/docs/en/modelark/chat-api.md (parameter ranges and limits)
+#   tanstack.com/ai/latest/docs/adapters/byteplus-advanced.md (per TanStack: thinking/effort)
+#   openrouter.ai/api/v1/models (bytedance-seed/seed-2-1-turbo), models.dev/api.json
+#
+# Register under self_hosted with base URL https://ark.ap-southeast.bytepluses.com/api/v3
+# (BytePlus ModelArk), or via OpenRouter as bytedance-seed/seed-2-1-turbo. China: Volcengine Ark
+# serves it as doubao-seed-2-1-turbo-260628.
+# Thinking on by default; thinking: disabled turns it off. reasoning_effort: none turns it off;
+# BytePlus maps minimal to low, medium and xhigh to high, so low | high | max are the real levels.
+# The default level is blank in BytePlus's table (unverified).
+# Ark's max_tokens caps the answer only (default 4096); max_completion_tokens caps answer plus
+# thinking but is documented as [1, 65536]. Set the deployment's max_tokens_param to choose.
+
+id: dola-seed-2-1-turbo-260628--sample-a02c96
+model: dola-seed-2-1-turbo-260628
+name: Seed 2.1 Turbo · sample
+description: Thinking on, high effort
+tags: [sample]
+
+generation:
+  max_output_tokens: 32000   # See the max_tokens note above · model max 262144
+  # temperature: 1           # 0–2, default 1.0
+  # top_p: 0.7               # 0–1, default 0.7
+  # stop_sequences: []       # Up to 4; only with thinking disabled
+  # Not accepted: top_k and seed (not in Ark's Chat API).
+
+provider_options:
+  openai_compatible:
+    reasoning_effort: high     # none | low | high | max
+    # thinking: disabled       # Non-thinking mode; drop reasoning_effort with it
+    # Not accepted: presence_penalty and frequency_penalty (not supported from Seed 2.0 on).

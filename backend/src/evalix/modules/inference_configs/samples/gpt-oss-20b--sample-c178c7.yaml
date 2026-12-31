@@ -1,0 +1,37 @@
+# Sample config for gpt-oss-20b. Copy it, change the id's variant and the values, then register it.
+# Hugging Face repo: openai/gpt-oss-20b. Self-hosted on vLLM/SGLang.
+# Sources (checked 2026-12-31):
+#   huggingface.co/api/models?author=openai&sort=downloads (4.6M downloads)
+#   huggingface.co/openai/gpt-oss-20b (README, config.json, chat_template.jinja)
+#   github.com/openai/gpt-oss README.md (recommended temperature 1.0, top_p 1.0)
+#   github.com/vllm-project/recipes OpenAI/GPT-OSS.md (vllm serve openai/gpt-oss-20b)
+#   console.groq.com/docs/reasoning.md (reasoning_effort low | medium | high)
+#   models.dev/api.json (131072 context; hosts allow up to 131072 output)
+#
+# gpt-oss-20b (21B total, 3.6B active) always reasons. reasoning_effort takes low | medium |
+# high; the chat template defaults to medium and writes it as "Reasoning: <effort>".
+# There is no off switch. Text only, 131072 context (max_position_embeddings).
+# Must be served in the harmony format; vLLM's chat template does that for you.
+
+id: gpt-oss-20b--sample-c178c7
+model: gpt-oss-20b
+name: gpt-oss-20b · sample
+description: Low reasoning for fast answers, OpenAI's recommended sampling
+tags: [sample]
+
+generation:
+  temperature: 1             # OpenAI recommends 1.0 · 0–2
+  top_p: 1                   # OpenAI recommends 1.0 · 0–1
+  # top_k: 0                 # 0 = off in vLLM
+  max_output_tokens: 16384   # Reasoning and the answer share this · context 131072
+  # stop_sequences: []       # Up to 8
+  # seed: 0                  # Per-request seed (vLLM)
+
+provider_options:
+  openai_compatible:
+    reasoning_effort: low      # low | medium (default) | high
+    # presence_penalty: 0      # -2 to 2
+    # frequency_penalty: 0     # -2 to 2
+    # min_p: 0                 # 0–1 (vLLM)
+    # repetition_penalty: 1    # >0, 1 = off (vLLM)
+    # Not accepted: thinking (reasoning cannot be turned off); none | minimal | xhigh | max

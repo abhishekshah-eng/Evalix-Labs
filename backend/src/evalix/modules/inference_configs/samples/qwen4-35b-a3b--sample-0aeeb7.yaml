@@ -1,0 +1,36 @@
+# Sample config for Qwen4 35B A3B. Copy it, change the id's variant and the values,
+# then register it.
+# Sources (checked 2026-12-31):
+#   www.alibabacloud.com/help/en/model-studio/qwen-api-via-openai-chat-completions
+#   www.alibabacloud.com/help/en/model-studio/deep-thinking
+#   www.alibabacloud.com/help/en/model-studio/text-generation-model (1M context)
+#   huggingface.co/Qwen/Qwen4-35B-A3B (README, generation_config.json)
+#   openrouter.ai/api/v1/models (qwen/qwen4-35b-a3b), models.dev/api.json
+#
+# Register under provider key alibaba (Model Studio, DashScope compatible-mode), or via
+# OpenRouter as qwen/qwen4-35b-a3b. Open weights: Qwen/Qwen4-35B-A3B on vLLM/SGLang.
+# Hybrid thinking, on by default at reasoning_effort high. Alibaba maps minimal/low -> low,
+# medium/high -> high, xhigh/max -> xhigh; none turns thinking off (the HF card calls it off).
+# Recommended sampling (HF card): thinking temperature 1.0, top_p 0.95, top_k 20;
+# non-thinking 0.7, 0.8, top_k 20, presence_penalty 1.5. Text, image and video input.
+# Alibaba's tables give no max output for this model; OpenRouter lists 65536 (unverified).
+
+id: qwen4-35b-a3b--sample-0aeeb7
+model: qwen4-35b-a3b
+name: Qwen4 35B A3B · sample
+description: Thinking on, low effort for quick, cheaper answers
+tags: [sample]
+
+generation:
+  temperature: 1             # Thinking 1.0 · non-thinking 0.7 · 0 to under 2
+  top_p: 0.95                # Thinking 0.95 · non-thinking 0.8 · over 0, up to 1
+  top_k: 20                  # Both modes
+  max_output_tokens: 16000   # Thinking and the answer share this cap · 65536 per OpenRouter
+  # stop_sequences: []
+  # seed: 1234               # 0 to 2^31-1 · best effort
+
+provider_options:
+  openai_compatible:
+    reasoning_effort: low      # low | high | xhigh (others map to these) · none = no thinking
+    # presence_penalty: 0      # -2 to 2 · 1.5 recommended with thinking off
+    # frequency_penalty: 0     # -2 to 2

@@ -1,0 +1,35 @@
+# Sample config for Hy4.1 Flash. Copy it, change the id's variant and the values, then register it.
+# Sources (checked 2026-12-31):
+#   cloud.tencent.com/document/product/1823/132252 (Hunyuan guide: 1024k context, 64k output)
+#   cloud.tencent.com/document/product/1823/131208 (thinking and reasoning_effort per model)
+#   cloud.tencent.com/document/product/1823/135872 (Chat Completions fields and ranges)
+#   cloud.tencent.com/document/product/1823/130051 (model list: Hy4.1 flash is model hy4-flash)
+#   openrouter.ai/api/v1/models (tencent/hy4.1-flash), models.dev/api.json (tencent-tokenhub)
+#
+# Register under provider key tencent (TokenHub, https://tokenhub.tencentmaas.com/v1),
+# or via OpenRouter as tencent/hy4.1-flash. TokenHub serves Hy4.1 flash under the id hy4-flash;
+# OpenRouter lists hy4-flash and hy4.1-flash as two models.
+# Thinking on by default; thinking: disabled turns it off. reasoning_effort default high;
+# Tencent lists only high and no_think (no_think is outside Evalix's enum: use thinking).
+# Text, image and video input. Max input 960k. TokenHub silently ignores top_k.
+
+id: hy4-flash--sample-c9e29b
+model: hy4-flash
+name: Hy4.1 Flash · sample
+description: Thinking off, for fast cheap answers
+tags: [sample]
+
+generation:
+  temperature: 0.7           # 0–2, default 1.0
+  # top_p: 1                 # (0, 1], default 1.0
+  max_output_tokens: 8000    # model max 65536
+  # stop_sequences: []       # Up to 4
+  # seed: 0                  # Best effort
+  # Not accepted: top_k (TokenHub ignores it).
+
+provider_options:
+  openai_compatible:
+    thinking: disabled         # enabled (default) | disabled
+    # reasoning_effort: high   # high only, with thinking on
+    # presence_penalty: 0      # -2 to 2
+    # frequency_penalty: 0     # -2 to 2

@@ -1,0 +1,36 @@
+# Sample config for ERNIE 5.5 Flash Preview. Copy it, change the id's variant and the values,
+# then register it.
+# Sources (checked 2026-12-31):
+#   intl.cloud.baidu.com/en/doc/qianfan/s/7m95lyy43-intl-en (model list: 1M context, 1M output)
+#   intl.cloud.baidu.com/en/doc/qianfan/s/3m7of64lb-intl-en (Chat API, updated 2026-11-10)
+#   cloud.baidu.com/doc/qianfan-docs/s/Wm95lyynv (deep thinking, updated 2026-12-14)
+#   openrouter.ai/api/v1/models (baidu/ernie-5.5-flash-preview), models.dev/api.json
+#
+# Register under self_hosted with base URL https://api.baiduqianfan.ai/v1 (Qianfan
+# international) or https://qianfan.baidubce.com/v2 (China), or via OpenRouter as
+# baidu/ernie-5.5-flash-preview.
+# Always thinks: Baidu's API reference says thinking can't be disabled and reasoning_effort
+# can't be adjusted (fixed at high). The China deep-thinking page lists low | medium | high
+# (default high) but also says low and medium map to high, so leave it unset.
+# max_tokens caps thinking plus answer. No thinking_budget. Text input only.
+# Baidu gives no temperature or top_p range. OpenRouter lists no stop, seed or penalties.
+
+id: ernie-5.5-flash-preview--sample-b6510d
+model: ernie-5.5-flash-preview
+name: ERNIE 5.5 Flash Preview · sample
+description: Always thinks at high effort
+tags: [sample]
+
+generation:
+  max_output_tokens: 32000   # Thinking and the answer share this cap · model max 1000000
+  # temperature: 1           # Accepted; Baidu documents no range or default
+  # top_p: 1                 # Accepted; Baidu documents no range or default
+  # stop_sequences: []       # Up to 4 in Qianfan's API (not listed by OpenRouter)
+  # seed: 1                  # 1–2147483647 in Qianfan's API (not listed by OpenRouter)
+  # Not accepted: top_k (not in Qianfan's API).
+
+provider_options:
+  openai_compatible:
+    thinking: enabled          # The only value; disabled is not supported
+    # Not accepted: reasoning_effort (fixed at high, per Baidu's API reference).
+    # presence_penalty and frequency_penalty: in Qianfan's API, range not documented.
