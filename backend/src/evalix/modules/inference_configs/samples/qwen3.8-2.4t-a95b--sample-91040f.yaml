@@ -1,0 +1,42 @@
+# Sample config for Qwen3.8 2.4T A95B. Copy it, change the id's variant and the values,
+# then register it.
+# Hugging Face repo: Qwen/Qwen3.8-2.4T-A95B. Self-hosted on vLLM/SGLang.
+# Sources (checked 2026-12-31):
+#   huggingface.co/Qwen/Qwen3.8-2.4T-A95B (README, config.json, generation_config.json,
+#   chat_template.jinja)
+#   github.com/vllm-project/recipes models/Qwen/Qwen3.8-2.4T-A95B.yaml (262144 context)
+#   www.alibabacloud.com/help/en/model-studio/qwen3-8-2-4t-a95b (same id, 1M context)
+#   www.alibabacloud.com/help/en/model-studio/qwen-api-via-openai-chat-completions
+#   openrouter.ai/api/v1/models (qwen/qwen3.8-2.4t-a95b)
+#
+# Qwen3.8 2.4T A95B (open Qwen3.8 Max base): text only; 262144 native context (1010000 YaRN).
+# Always thinks: chat_template_kwargs {enable_thinking: false} raises an error.
+# reasoning_effort takes xhigh (default) | medium | low; the template raises an error otherwise.
+# preserve_thinking is on by default. Sampling: temperature 1.0, top_p 0.95, top_k 20,
+# min_p 0, presence_penalty 0, repetition_penalty 1.
+# Card: up to 262144 reasoning + 131072 answer tokens where a framework splits them.
+# Model Studio (provider alibaba, same id): 1M context, 131072 max output and thinking,
+# effort low | medium | xhigh (minimal -> low, high/max -> xhigh); thinking-only there too.
+
+id: qwen3.8-2.4t-a95b--sample-91040f
+model: qwen3.8-2.4t-a95b
+name: Qwen3.8 2.4T A95B · sample
+description: Always thinks, medium effort, Qwen's recommended sampling
+tags: [sample]
+
+generation:
+  temperature: 1             # Recommended 1.0 · 0–2
+  top_p: 0.95                # Recommended 0.95 · 0–1
+  top_k: 20                  # Recommended 20
+  max_output_tokens: 65536   # Thinking and the answer share this · context 262144
+  # stop_sequences: []       # Up to 8
+  # seed: 0                  # Per-request seed (vLLM)
+
+provider_options:
+  openai_compatible:
+    reasoning_effort: medium   # low | medium | xhigh (default)
+    min_p: 0                   # Recommended 0 · 0–1 (vLLM)
+    presence_penalty: 0        # Recommended 0 · -2 to 2
+    repetition_penalty: 1      # Recommended 1 · >0 (vLLM)
+    # frequency_penalty: 0     # -2 to 2
+    # Not accepted: reasoning_effort none, high, max; enable_thinking false; thinking

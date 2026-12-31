@@ -1,0 +1,35 @@
+# Sample config for Qwen3 Coder Flash. Copy it, change the id's variant and the values,
+# then register it.
+# Sources (checked 2026-12-31):
+#   www.alibabacloud.com/help/en/model-studio/qwen-api-via-openai-chat-completions
+#   www.alibabacloud.com/help/en/model-studio/qwen3-coder-flash (1M context, 65536 output)
+#   www.alibabacloud.com/help/en/model-studio/deep-thinking (not in the thinking-model list)
+#   openrouter.ai/api/v1/models (qwen/qwen3-coder-flash), models.dev/api.json (alibaba)
+#
+# Register under provider key alibaba (Model Studio, DashScope compatible-mode).
+# Qwen3 Coder Flash: text only, code and tool use; 1M context, 65536 max output.
+# Same as snapshot qwen3-coder-flash-2025-07-28. No thinking mode: models.dev and OpenRouter
+# list no reasoning, and Alibaba's thinking list leaves it out.
+# Conflict: Alibaba's model table marks thinking "Supported"; its thinking docs do not.
+# Defaults: temperature 0.7, top_p 0.8 (Qwen3-Coder series), top_k 20.
+
+id: qwen3-coder-flash--sample-d4fa66
+model: qwen3-coder-flash
+name: Qwen3 Coder Flash · sample
+description: No thinking, Alibaba's default sampling
+tags: [sample]
+
+generation:
+  max_output_tokens: 16000   # Model max 65536
+  # temperature: 0.7         # Default 0.7 · 0 to under 2
+  # top_p: 0.8               # Default 0.8 · over 0, up to 1
+  # top_k: 20                # Default 20 · over 100 turns top_k off
+  # stop_sequences: []
+  # seed: 1234               # 0 to 2^31-1 · best effort
+
+provider_options:
+  openai_compatible:
+    # presence_penalty: 0      # -2 to 2
+    # frequency_penalty: 0     # -2 to 2
+    # repetition_penalty: 1.05 # >0 · 1.0 = no penalty
+    # Not accepted: reasoning_effort, thinking (no thinking mode)

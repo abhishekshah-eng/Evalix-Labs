@@ -1,0 +1,36 @@
+# Sample config for DeepSeek V3.1. Copy it, change the id's variant and the values,
+# then register it.
+# Hugging Face repo: deepseek-ai/DeepSeek-V3.1. Self-hosted on vLLM/SGLang.
+# Sources (checked 2026-12-31):
+#   huggingface.co/deepseek-ai/DeepSeek-V3.1 (README, config.json, generation_config.json,
+#   tokenizer_config.json chat template)
+#   github.com/vllm-project/recipes DeepSeek/DeepSeek-V3_1.md, models/deepseek-ai/DeepSeek-V3.1.yaml
+#   openrouter.ai/api/v1/models (deepseek/deepseek-chat-v3.1)
+#   models.dev/api.json (163840 context on hosts)
+#
+# DeepSeek V3.1 (671B MoE): text only, 163840 context. Hybrid thinking: off unless
+# chat_template_kwargs: {thinking: true} is sent (the template defaults thinking to false).
+# Tool calls work in non-thinking mode. No effort levels.
+# generation_config.json sets temperature 0.6, top_p 0.95.
+
+id: deepseek-v3.1--sample-570f3a
+model: deepseek-v3.1
+name: DeepSeek V3.1 · sample
+description: Thinking on through the chat template, default sampling
+tags: [sample]
+
+generation:
+  temperature: 0.6           # generation_config.json 0.6 · 0–2
+  top_p: 0.95                # generation_config.json 0.95 · 0–1
+  max_output_tokens: 32768   # No separate cap · context 163840 shared with the prompt
+  # stop_sequences: []       # Up to 8
+  # seed: 0                  # Per-request seed (vLLM)
+
+provider_options:
+  openai_compatible:
+    chat_template_kwargs:
+      thinking: true           # true | false (default false)
+    # presence_penalty: 0      # -2 to 2
+    # frequency_penalty: 0     # -2 to 2
+    # min_p: 0                 # 0–1 (vLLM)
+    # Not accepted: thinking (official API shape), reasoning_effort (no effort levels)

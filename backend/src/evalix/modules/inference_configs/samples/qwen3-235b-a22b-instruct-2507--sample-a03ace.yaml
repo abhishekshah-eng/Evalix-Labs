@@ -1,0 +1,36 @@
+# Sample config for Qwen3 235B A22B Instruct 2507. Copy it, change the id's variant and the values,
+# then register it.
+# Hugging Face repo: Qwen/Qwen3-235B-A22B-Instruct-2507. Self-hosted on vLLM/SGLang.
+# Sources (checked 2026-12-31):
+#   huggingface.co/Qwen/Qwen3-235B-A22B-Instruct-2507 (README, config.json, generation_config.json)
+#   github.com/vllm-project/recipes models/Qwen/Qwen3-235B-A22B-Instruct-2507.yaml (262144 context)
+#   openrouter.ai/api/v1/models (qwen/qwen3-235b-a22b-2507, 16384 max output)
+#   models.dev/api.json (deepinfra: 262144 context, 16384 output)
+#
+# Qwen3 235B A22B Instruct 2507 (non-thinking update of Qwen3-235B-A22B): text only,
+# 262144 native context (up to 1010000 with DCA + sparse attention).
+# No thinking mode: it never writes <think> blocks and needs no enable_thinking switch.
+# Recommended sampling: temperature 0.7, top_p 0.8, top_k 20, min_p 0.
+# presence_penalty 0–2 cuts endless repeats; high values can mix languages.
+
+id: qwen3-235b-a22b-instruct-2507--sample-a03ace
+model: qwen3-235b-a22b-instruct-2507
+name: Qwen3 235B A22B Instruct 2507 · sample
+description: No thinking, Qwen's recommended sampling
+tags: [sample]
+
+generation:
+  temperature: 0.7           # Recommended 0.7 · 0–2
+  top_p: 0.8                 # Recommended 0.8 · 0–1
+  top_k: 20                  # Recommended 20
+  max_output_tokens: 16384   # Recommended 16384 · context 262144
+  # stop_sequences: []       # Up to 8
+  # seed: 0                  # Per-request seed (vLLM)
+
+provider_options:
+  openai_compatible:
+    min_p: 0                   # Recommended 0 · 0–1 (vLLM)
+    # presence_penalty: 0      # 0–2 cuts repeats
+    # frequency_penalty: 0     # -2 to 2
+    # repetition_penalty: 1    # >0, 1 = off (vLLM)
+    # Not accepted: reasoning_effort, thinking, chat_template_kwargs enable_thinking (no thinking)

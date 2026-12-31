@@ -1,0 +1,35 @@
+# Sample config for Qwen3 Coder Next. Copy it, change the id's variant and the values,
+# then register it.
+# Hugging Face repo: Qwen/Qwen3-Coder-Next. Self-hosted on vLLM/SGLang.
+# Sources (checked 2026-12-31):
+#   huggingface.co/Qwen/Qwen3-Coder-Next (README, config.json, generation_config.json)
+#   openrouter.ai/api/v1/models (qwen/qwen3-coder-next)
+#   models.dev/api.json (262144 context, 65536 output)
+#
+# Qwen3 Coder Next (Qwen3-Next based coding MoE): text only, 262144 native context.
+# Built for coding agents and IDE tools.
+# No thinking mode: it never writes <think> blocks and needs no enable_thinking switch.
+# Recommended sampling: temperature 1.0, top_p 0.95, top_k 40.
+# The card gives no presence_penalty advice for this model.
+
+id: qwen3-coder-next--sample-03d1d4
+model: qwen3-coder-next
+name: Qwen3 Coder Next · sample
+description: No thinking, Qwen's recommended sampling
+tags: [sample]
+
+generation:
+  temperature: 1.0           # Recommended 1.0 · 0–2
+  top_p: 0.95                # Recommended 0.95 · 0–1
+  top_k: 40                  # Recommended 40
+  max_output_tokens: 32768   # Context 262144 · 65536 per models.dev
+  # stop_sequences: []       # Up to 8
+  # seed: 0                  # Per-request seed (vLLM)
+
+provider_options:
+  openai_compatible:
+    # presence_penalty: 0      # 0–2 cuts repeats
+    # frequency_penalty: 0     # -2 to 2
+    # min_p: 0                 # 0–1 (vLLM)
+    # repetition_penalty: 1    # >0, 1 = off (vLLM)
+    # Not accepted: reasoning_effort, thinking, chat_template_kwargs enable_thinking (no thinking)

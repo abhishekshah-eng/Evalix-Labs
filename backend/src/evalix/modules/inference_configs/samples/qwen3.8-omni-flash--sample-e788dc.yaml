@@ -1,0 +1,37 @@
+# Sample config for Qwen3.8 Omni Flash. Copy it, change the id's variant and the values,
+# then register it.
+# Sources (checked 2026-12-31):
+#   www.alibabacloud.com/help/en/model-studio/qwen-api-via-openai-chat-completions
+#   www.alibabacloud.com/help/en/model-studio/deep-thinking
+#   www.alibabacloud.com/help/en/model-studio/qwen-omni (thinking mode, reasoning_effort)
+#   www.alibabacloud.com/help/en/model-studio/qwen3-8-omni-flash (1M context, 131072 output)
+#   openrouter.ai/api/v1/models (qwen/qwen3.8-omni-flash), models.dev/api.json (alibaba)
+#
+# Register under provider key alibaba (Model Studio, DashScope compatible-mode).
+# Qwen3.8 Omni Flash: text, image, audio and video in; text out (Chat Completions).
+# Hybrid thinking, on by default at reasoning_effort xhigh. Levels low | medium | xhigh;
+# minimal -> low, high/max -> xhigh; none turns thinking off.
+# Defaults: temperature 0.6, top_p 0.95, presence_penalty 0 while thinking;
+# 0.7, 0.8, 1.5 with thinking off. preserve_thinking is on by default.
+# Evalix sends text and images only; audio and video inputs are not used here.
+# thinking_budget: not sendable through Evalix's openai_compatible adapter yet.
+
+id: qwen3.8-omni-flash--sample-e788dc
+model: qwen3.8-omni-flash
+name: Qwen3.8 Omni Flash · sample
+description: Thinking on, medium effort for quicker, cheaper answers
+tags: [sample]
+
+generation:
+  max_output_tokens: 16000   # Model max 131072
+  # temperature: 0.6         # 0 to under 2 · default 0.7 with thinking off
+  # top_p: 0.95              # Over 0, up to 1 · default 0.8 with thinking off
+  # top_k: 20                # Integer · over 100 turns top_k off
+  # stop_sequences: []
+  # seed: 1234               # 0 to 2^31-1 · best effort
+
+provider_options:
+  openai_compatible:
+    reasoning_effort: medium   # low | medium | xhigh (others map to these) · none = no thinking
+    # presence_penalty: 0      # -2 to 2 · default 1.5 with thinking off
+    # frequency_penalty: 0     # -2 to 2
