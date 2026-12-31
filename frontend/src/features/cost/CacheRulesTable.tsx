@@ -3,6 +3,7 @@ import { ExternalLink } from "lucide-react";
 import { useMemo, useState } from "react";
 
 import { CatalogLogo } from "@/components/ui/CatalogLogo";
+import { InfoPopover } from "@/components/ui/InfoPopover";
 import { ModelMark } from "@/components/ui/ModelMark";
 import { Pagination } from "@/components/ui/Pagination";
 import { SearchInput } from "@/components/ui/SearchInput";
@@ -111,7 +112,7 @@ export function CacheRulesTable() {
                   <th>Explicit caching</th>
                   <th className="text-right">Explicit min tokens</th>
                   <th>Docs</th>
-                  <th>Notes</th>
+                  <th>Key note</th>
                 </tr>
               </thead>
               <tbody>
@@ -152,8 +153,13 @@ export function CacheRulesTable() {
                           Docs <ExternalLink className="h-3.5 w-3.5" />
                         </a>
                       </td>
-                      <td className="min-w-[18rem] whitespace-normal text-xs leading-relaxed text-stone-600">
-                        {r.note}
+                      <td>
+                        <span className="flex items-center gap-1.5 text-sm text-stone-700">
+                          {r.key}
+                          <InfoPopover label={`Notes on ${r.models}`}>
+                            {r.note}
+                          </InfoPopover>
+                        </span>
                       </td>
                     </tr>
                   );

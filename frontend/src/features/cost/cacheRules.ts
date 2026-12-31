@@ -13,6 +13,7 @@ export type CacheRule = {
   implicit: Support;
   explicit: Support;
   note: string;
+  key: string; // the note in a few words, for one table line
   hosts: string[]; // provider ids these rules are documented for
 };
 
@@ -30,6 +31,7 @@ const claude = (min: number | null, models: string): CacheRule => ({
   implicit: false,
   explicit: { min },
   note: CLAUDE_NOTE,
+  key: "Writes 1.25× (5 min) · 2× (1 h)",
   hosts: ANTHROPIC,
 });
 // a Claude version: family-major-minor, where the minor is one digit (not a date)
@@ -57,6 +59,7 @@ const RULES: [RegExp, CacheRule][] = [
     /(?:^|[./-])gpt-(?:5\.[6-9]|[6-9])/,
     {
       models: "GPT-5.6 and later",
+      key: "Writes 1.25× (30 min) · 2.5× (12 h)",
       lab: "OpenAI",
       labId: "openai",
       docs: "https://developers.openai.com/api/docs/guides/prompt-caching",
@@ -70,6 +73,7 @@ const RULES: [RegExp, CacheRule][] = [
     /(?:^|[./-])gpt-(?!oss)\d/,
     {
       models: "GPT-5.5 and earlier",
+      key: "No write fee",
       lab: "OpenAI",
       labId: "openai",
       docs: "https://developers.openai.com/api/docs/guides/prompt-caching",
@@ -84,6 +88,7 @@ const RULES: [RegExp, CacheRule][] = [
     /gemini-[4-9]/,
     {
       models: "Gemini 4",
+      key: "No storage fee",
       lab: "Google",
       labId: "google",
       docs: "https://aistudio.google.com/docs/caching",
@@ -97,6 +102,7 @@ const RULES: [RegExp, CacheRule][] = [
     /gemini-3/,
     {
       models: "Gemini 3.x",
+      key: "Explicit storage billed hourly",
       lab: "Google",
       labId: "google",
       docs: "https://aistudio.google.com/docs/caching",
@@ -110,6 +116,7 @@ const RULES: [RegExp, CacheRule][] = [
     /gemini-2\.5/,
     {
       models: "Gemini 2.5",
+      key: "Explicit storage billed hourly",
       lab: "Google",
       labId: "google",
       docs: "https://aistudio.google.com/docs/caching",
@@ -124,6 +131,7 @@ const RULES: [RegExp, CacheRule][] = [
     /amazon\.nova-(2-lite|pro|lite|micro)-v/,
     {
       models: "Nova 2 Lite, Nova Pro, Lite, Micro",
+      key: "Caches up to 20K tokens",
       lab: "Amazon",
       labId: "amazon",
       docs: "https://docs.aws.amazon.com/bedrock/latest/userguide/prompt-caching.html",
@@ -137,6 +145,7 @@ const RULES: [RegExp, CacheRule][] = [
     /amazon\.ergo-1\.0/,
     {
       models: "Ergo 1.0",
+      key: "System prompt and tools only",
       lab: "Amazon",
       labId: "amazon",
       docs: "https://docs.aws.amazon.com/bedrock/latest/userguide/prompt-caching.html",
@@ -150,6 +159,7 @@ const RULES: [RegExp, CacheRule][] = [
     /amazon\.nova/,
     {
       models: "Other Nova models",
+      key: "No cache discount",
       lab: "Amazon",
       labId: "amazon",
       docs: "https://docs.aws.amazon.com/bedrock/latest/userguide/prompt-caching.html",
@@ -163,6 +173,7 @@ const RULES: [RegExp, CacheRule][] = [
     /deepseek/,
     {
       models: "DeepSeek",
+      key: "No write or storage fee",
       lab: "DeepSeek",
       labId: "deepseek",
       docs: "https://api-docs.deepseek.com/guides/kv_cache",
@@ -176,6 +187,7 @@ const RULES: [RegExp, CacheRule][] = [
     /qwen/,
     {
       models: "Qwen",
+      key: "Explicit writes billed",
       lab: "Alibaba",
       labId: "alibaba",
       docs: "https://www.alibabacloud.com/help/en/model-studio/context-cache",
@@ -189,6 +201,7 @@ const RULES: [RegExp, CacheRule][] = [
     /glm/,
     {
       models: "GLM",
+      key: "No write fee",
       lab: "Z.ai",
       labId: "zhipuai",
       docs: "https://docs.z.ai/guides/capabilities/cache",
@@ -202,6 +215,7 @@ const RULES: [RegExp, CacheRule][] = [
     /kimi/,
     {
       models: "Kimi",
+      key: "First write billed",
       lab: "Moonshot",
       labId: "moonshotai",
       docs: "https://platform.kimi.ai/docs/guide/context-caching",
@@ -215,6 +229,7 @@ const RULES: [RegExp, CacheRule][] = [
     /minimax/,
     {
       models: "MiniMax",
+      key: "Only hits discounted",
       lab: "MiniMax",
       labId: "minimax",
       docs: "https://platform.minimax.io/docs/api-reference/text-prompt-caching",
@@ -228,6 +243,7 @@ const RULES: [RegExp, CacheRule][] = [
     /grok/,
     {
       models: "Grok",
+      key: "Matches whole leading messages",
       lab: "xAI",
       labId: "xai",
       docs: "https://docs.grok.com/developers/advanced-api-usage/prompt-caching",
@@ -241,6 +257,7 @@ const RULES: [RegExp, CacheRule][] = [
     /mistral|magistral|devstral|codestral|ministral|pixtral/,
     {
       models: "Mistral models",
+      key: "Reads at 10% of input",
       lab: "Mistral",
       labId: "mistral",
       docs: "https://docs.mistral.ai/inference/conversations/advanced/prompt-caching",
