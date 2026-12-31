@@ -11,6 +11,7 @@ import {
 } from "react-router-dom";
 
 import { Badge } from "@/components/ui/Badge";
+import { confirm, useConfirmLeave } from "@/components/ui/Confirm";
 import { Button, buttonClass } from "@/components/ui/Button";
 import { Card, CardHeader } from "@/components/ui/Card";
 import { Field, inputClass } from "@/components/ui/Field";
@@ -137,13 +138,7 @@ export function PromptEditorPage() {
     ({ currentLocation, nextLocation }) =>
       dirty && !busy && currentLocation.pathname !== nextLocation.pathname,
   );
-  useEffect(() => {
-    if (blocker.state === "blocked") {
-      if (window.confirm("You have unsaved changes. Leave without saving?"))
-        blocker.proceed();
-      else blocker.reset();
-    }
-  }, [blocker]);
+  useConfirmLeave(blocker);
   useEffect(() => {
     const warn = (e: BeforeUnloadEvent) => {
       if (dirty) e.preventDefault();
@@ -266,10 +261,15 @@ export function PromptEditorPage() {
       model_id: form.model_id || null,
     });
 
-  const switchVersion = (n: number) => {
+  const switchVersion = async (n: number) => {
     if (
       textDirty &&
-      !window.confirm("Discard your unsaved edits to this version?")
+      !(await confirm({
+        title: "Discard your edits?",
+        message: "Switching versions drops the unsaved edits to this one.",
+        confirmLabel: "Discard",
+        danger: true,
+      }))
     )
       return;
     setParams({ v: String(n) }, { replace: true });
@@ -281,9 +281,11 @@ export function PromptEditorPage() {
     setError(null);
     if (
       form[field].trim() &&
-      !window.confirm(
-        `Replace the current ${field === "system" ? "system prompt" : "user template"} with ${file.name}?`,
-      )
+      !(await confirm({
+        title: `Replace the ${field === "system" ? "system prompt" : "user template"}?`,
+        message: `Its current text will be replaced with the contents of ${file.name}.`,
+        confirmLabel: "Replace",
+      }))
     )
       return;
     await run("import", async () => {

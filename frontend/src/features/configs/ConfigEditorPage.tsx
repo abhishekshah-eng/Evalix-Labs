@@ -9,6 +9,7 @@ import {
 } from "react-router-dom";
 
 import { useCrumb } from "@/components/layout/crumbs";
+import { confirm } from "@/components/ui/Confirm";
 import { Badge } from "@/components/ui/Badge";
 import { Button, buttonClass } from "@/components/ui/Button";
 import { Card, CardHeader } from "@/components/ui/Card";
@@ -69,14 +70,17 @@ export function ConfigEditorPage() {
   const loaded = useRef<string | null>(null);
   const fileInput = useRef<HTMLInputElement>(null);
   const [fileNote, setFileNote] = useState<string | null>(null);
-  const replaceYaml = (text: string) => {
+  const replaceYaml = async (text: string) => {
     const edited =
       yaml !== null && yaml.trim() !== "" && yaml !== loaded.current;
     if (
       edited &&
-      !window.confirm(
-        "Replace what's in the editor? Your changes there will be lost.",
-      )
+      !(await confirm({
+        title: "Replace the editor's contents?",
+        message: "Your changes in the editor will be lost.",
+        confirmLabel: "Replace",
+        danger: true,
+      }))
     )
       return false;
     loaded.current = text;
@@ -90,7 +94,8 @@ export function ConfigEditorPage() {
       );
       return;
     }
-    if (replaceYaml(await file.text())) setFileNote(`Loaded ${file.name}.`);
+    if (await replaceYaml(await file.text()))
+      setFileNote(`Loaded ${file.name}.`);
   };
   const validate = useValidateConfig();
   const create = useCreateConfig();
@@ -371,8 +376,8 @@ export function ConfigEditorPage() {
         <div className="xl:sticky xl:top-6">
           <SamplePanel
             model={modelOf(yaml ?? "")}
-            onUse={(text) => {
-              if (replaceYaml(text)) setFileNote(null);
+            onUse={async (text) => {
+              if (await replaceYaml(text)) setFileNote(null);
             }}
           />
         </div>
