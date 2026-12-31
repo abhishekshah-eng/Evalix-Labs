@@ -83,10 +83,15 @@ export function CacheBanners({
       : null;
 
   const host = otherHost(rule, model.provider) && (
-    <p>
-      These are {rule.lab}'s own rules: {model.provider_name} may cache
-      differently.
-    </p>
+    <>
+      {" "}
+      <strong>
+        <em>
+          These are {rule.lab}'s own rules: {model.provider_name} may cache
+          differently.
+        </em>
+      </strong>
+    </>
   );
 
   if (!caching) {
@@ -104,7 +109,8 @@ export function CacheBanners({
           {thresholds(rule)}
           {i === null && " Implicit caching isn't documented."}
           {e === null && " Explicit caching isn't documented."}
-          {e && " Turn on explicit caching to include cache hits."}
+          {e && " Turn on explicit caching to include cache hits."} {rule.note}
+          {host}
         </Banner>,
       );
     // implicit caching reuses the start of the whole prompt, so the input size decides it
@@ -133,19 +139,6 @@ export function CacheBanners({
           </Banner>
         ),
       );
-    if (shown(key("note")))
-      out.push(
-        <Banner
-          key="note"
-          tone="info"
-          compact
-          icon={false}
-          onDismiss={hide(key("note"))}
-        >
-          <p>{rule.note}</p>
-          {host}
-        </Banner>,
-      );
     return out.length ? wrap(out) : null;
   }
 
@@ -171,8 +164,8 @@ export function CacheBanners({
           {e && e.min !== null
             ? `${model.name} needs at least ${fmtTokens(e.min)} cached tokens.`
             : "No minimum is published to check against."}
+          {host}
         </p>
-        {host}
       </Banner>,
     );
   return wrap(
