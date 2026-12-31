@@ -1,112 +1,117 @@
 /** How each lab's own API caches prompts. Checked against the providers' docs on 2026-12-31. */
 
-/** implicit: automatic and best effort; explicit: only what the request marks; none: no cache discount. */
-export type CacheKind = "implicit" | "explicit" | "both" | "none";
+export type CacheMode = "implicit" | "explicit";
+
+/** Offered with a minimum (null: none published), not offered (false), or not documented (null). */
+export type Support = { min: number | null } | false | null;
 
 export type CacheRule = {
   lab: string;
-  kind: CacheKind;
-  min: number | null; // tokens the cached prefix needs; null when none is published
-  minFor?: string; // which caching the minimum is for, when not every kind the rule names
+  implicit: Support;
+  explicit: Support;
   note: string;
   hosts: string[]; // provider ids these rules are documented for
 };
 
 const ANTHROPIC = ["anthropic", "amazon-bedrock", "google-vertex-anthropic"];
 const OPENAI = ["openai", "amazon-bedrock"];
+const GOOGLE = ["google", "google-vertex"];
 
-function claude(id: string): CacheRule | null {
-  const m =
-    /claude-(fable|mythos|opus|sonnet|haiku)-(\d)(?:[-.](\d)(?!\d))?/.exec(id);
-  const base = {
-    lab: "Anthropic",
-    kind: "explicit" as const,
-    hosts: ANTHROPIC,
-    note: "Only a prefix you mark with cache_control is cached (a top-level cache_control marks it for you). Writes cost 1.25× input for 5 minutes or 2× for 1 hour.",
-  };
-  if (/claude-mythos-preview/.test(id)) return { ...base, min: 2048 };
-  if (!m) return { ...base, min: null };
-  const [, family, major, minor = "0"] = m;
-  const v = `${family} ${major}.${minor}`;
-  const MIN: Record<string, number> = {
-    "sonnet 5.0": 1024,
-    "opus 4.8": 1024,
-    "opus 4.1": 1024,
-    "sonnet 4.6": 1024,
-    "opus 4.7": 2048,
-    "opus 4.6": 4096,
-    "opus 4.5": 4096,
-    "haiku 4.5": 4096,
-  };
-  const min = MIN[v] ?? (Number(major) >= 5 ? 512 : null);
-  return { ...base, min };
-}
+const CLAUDE_NOTE =
+  "Only a prefix you mark with cache_control is cached (a top-level cache_control marks it for you). Writes cost 1.25× input for 5 minutes or 2× for 1 hour.";
+const claude = (min: number | null): CacheRule => ({
+  lab: "Anthropic",
+  implicit: false,
+  explicit: { min },
+  note: CLAUDE_NOTE,
+  hosts: ANTHROPIC,
+});
+// a Claude version: family-major-minor, where the minor is one digit (not a date)
+const cv = (family: string, major: number, minor: number) =>
+  new RegExp(`claude-${family}-${major}[-.]${minor}(?!\\d)`);
 
-function gpt(id: string): CacheRule | null {
-  const m = /(?:^|[./-])gpt-(\d+)(?:\.(\d+))?/.exec(id);
-  if (!m || /gpt-oss/.test(id)) return null;
-  const v = Number(m[1]) + Number(m[2] ?? 0) / 10;
-  if (v >= 5.6)
-    return {
+/** First match wins, so specific rows come before general ones. */
+const RULES: [RegExp, CacheRule][] = [
+  [/claude-mythos-preview/, claude(2048)],
+  [cv("opus", 4, 8), claude(1024)],
+  [cv("opus", 4, 1), claude(1024)],
+  [cv("sonnet", 4, 6), claude(1024)],
+  [cv("opus", 4, 7), claude(2048)],
+  [cv("opus", 4, 6), claude(4096)],
+  [cv("opus", 4, 5), claude(4096)],
+  [cv("haiku", 4, 5), claude(4096)],
+  [/claude-sonnet-5(?![-.]\d(?!\d))/, claude(1024)], // Sonnet 5, not 5.x
+  [/claude-(fable|mythos|opus|sonnet|haiku)-[5-9]/, claude(512)],
+  [/claude/, claude(null)],
+
+  [
+    /(?:^|[./-])gpt-(?:5\.[6-9]|[6-9])/,
+    {
       lab: "OpenAI",
-      kind: "both",
-      min: 1024,
+      implicit: { min: 1024 },
+      explicit: { min: 1024 },
       hosts: OPENAI,
-      note: "Caching is on by default. Implicit mode reuses a prompt only when it starts with a whole earlier request, so for one-off prompts mark the shared part with a prompt_cache_breakpoint (explicit). Writes cost 1.25× input (30 min) or 2.5× (12 h).",
-    };
-  return {
-    lab: "OpenAI",
-    kind: "implicit",
-    min: 1024,
-    hosts: OPENAI,
-    note: "Caching is automatic for repeated prefixes; writes are free. On these models the minimum can shift with tools, images and other settings.",
-  };
-}
+      note: "Implicit caching is on by default but reuses a prompt only when it starts with a whole earlier request, so one-off prompts need a prompt_cache_breakpoint (explicit) after the shared part. Writes cost 1.25× input (30 min) or 2.5× (12 h).",
+    },
+  ],
+  [
+    /(?:^|[./-])gpt-(?!oss)\d/,
+    {
+      lab: "OpenAI",
+      implicit: { min: 1024 },
+      explicit: false,
+      hosts: OPENAI,
+      note: "Caching is automatic for repeated prefixes and writes are free. The minimum can shift with tools, images and other settings.",
+    },
+  ],
 
-function gemini(id: string): CacheRule | null {
-  const m = /gemini-(\d+)(?:\.(\d+))?/.exec(id);
-  if (!m) return null;
-  const major = Number(m[1]);
-  const base = {
-    lab: "Google",
-    hosts: ["google", "google-vertex"],
-  };
-  if (major >= 4)
-    return {
-      ...base,
-      kind: "implicit",
-      min: 4096,
-      note: "Repeated prefixes are cached automatically with no storage fee, but savings aren't guaranteed. Gemini 4 has no explicit caching.",
-    };
-  if (major === 3 || (major === 2 && m[2] === "5"))
-    return {
-      ...base,
-      kind: "both",
-      min: major === 3 ? 4096 : 2048,
-      minFor: "implicit caching", // explicit minimums vary by model
-      note: "Repeated prefixes are cached automatically, but savings aren't guaranteed. Explicit caches (cachedContents) also bill storage per hour, which this calculator leaves out.",
-    };
-  return null;
-}
+  [
+    /gemini-[4-9]/,
+    {
+      lab: "Google",
+      implicit: { min: 4096 },
+      explicit: false,
+      hosts: GOOGLE,
+      note: "Repeated prefixes are cached automatically with no storage fee, but savings aren't guaranteed.",
+    },
+  ],
+  [
+    /gemini-3/,
+    {
+      lab: "Google",
+      implicit: { min: 4096 },
+      explicit: { min: null },
+      hosts: GOOGLE,
+      note: "Implicit savings aren't guaranteed. Explicit caches (cachedContents) have a minimum that varies by model and bill storage per hour, which this calculator leaves out.",
+    },
+  ],
+  [
+    /gemini-2\.5/,
+    {
+      lab: "Google",
+      implicit: { min: 2048 },
+      explicit: { min: null },
+      hosts: GOOGLE,
+      note: "Implicit savings aren't guaranteed. Explicit caches (cachedContents) have a minimum that varies by model and bill storage per hour, which this calculator leaves out.",
+    },
+  ],
 
-type Simple = [RegExp, CacheRule];
-const SIMPLE: Simple[] = [
   [
     /amazon\.nova-(2-lite|pro|lite|micro)-v/,
     {
       lab: "Amazon",
-      kind: "explicit",
-      min: 1000,
+      implicit: false,
+      explicit: { min: 1000 },
       hosts: ["amazon-bedrock"],
-      note: "Only prefixes before a cachePoint are cached, up to 20K tokens. Nova's implicit reuse isn't billed as cache reads.",
+      note: "Only prefixes before a cachePoint are cached, up to 20K tokens. Nova's implicit reuse speeds requests up but isn't billed as cache reads.",
     },
   ],
   [
     /amazon\.ergo-1\.0/,
     {
       lab: "Amazon",
-      kind: "explicit",
-      min: 1024,
+      implicit: null,
+      explicit: { min: 1024 },
       hosts: ["amazon-bedrock"],
       note: "Only the system prompt and tools can be marked for caching.",
     },
@@ -115,18 +120,18 @@ const SIMPLE: Simple[] = [
     /amazon\.nova/,
     {
       lab: "Amazon",
-      kind: "none",
-      min: null,
+      implicit: false,
+      explicit: false,
       hosts: ["amazon-bedrock"],
-      note: "This Nova model reuses prefixes implicitly for speed, but that isn't billed as cache reads, so there is no cache discount.",
+      note: "This Nova model reuses prefixes for speed, but that isn't billed as cache reads, so there is no cache discount.",
     },
   ],
   [
     /deepseek/,
     {
       lab: "DeepSeek",
-      kind: "implicit",
-      min: null,
+      implicit: { min: null },
+      explicit: false,
       hosts: ["deepseek"],
       note: "Caching is on for everyone and best effort; there is no write or storage fee.",
     },
@@ -135,8 +140,8 @@ const SIMPLE: Simple[] = [
     /qwen/,
     {
       lab: "Alibaba",
-      kind: "both",
-      min: 1024,
+      implicit: { min: 1024 },
+      explicit: { min: 1024 },
       hosts: ["alibaba", "alibaba-cn"],
       note: "Implicit caching can't be turned off and hits aren't guaranteed. Explicit breakpoints last 5 minutes and bill writes separately.",
     },
@@ -145,18 +150,18 @@ const SIMPLE: Simple[] = [
     /glm/,
     {
       lab: "Z.ai",
-      kind: "implicit",
-      min: null,
+      implicit: { min: null },
+      explicit: null,
       hosts: ["zai", "zhipuai"],
-      note: "Repeated context is cached automatically; there is no write fee. On Alibaba's Model Studio the minimum is 512 tokens.",
+      note: "Repeated context is cached automatically with no write fee. On Alibaba's Model Studio the implicit minimum is 512 tokens.",
     },
   ],
   [
     /kimi/,
     {
       lab: "Moonshot",
-      kind: "implicit",
-      min: null,
+      implicit: { min: null },
+      explicit: false,
       hosts: ["moonshotai", "moonshotai-cn"],
       note: "Prefixes are cached automatically in blocks. Unlike most implicit caches, the first write is billed (5-minute or 1-hour TTL).",
     },
@@ -165,8 +170,8 @@ const SIMPLE: Simple[] = [
     /minimax/,
     {
       lab: "MiniMax",
-      kind: "implicit",
-      min: null,
+      implicit: { min: null },
+      explicit: null,
       hosts: ["minimax", "minimax-cn"],
       note: "Repeated context is cached automatically; only cache hits are priced differently.",
     },
@@ -175,8 +180,8 @@ const SIMPLE: Simple[] = [
     /grok/,
     {
       lab: "xAI",
-      kind: "implicit",
-      min: null,
+      implicit: { min: null },
+      explicit: null,
       hosts: ["xai"],
       note: "Requests that start with the same messages as an earlier one read the cache. A prompt_cache_key or x-grok-conv-id header raises the hit rate.",
     },
@@ -185,8 +190,8 @@ const SIMPLE: Simple[] = [
     /mistral|magistral|devstral|codestral|ministral|pixtral/,
     {
       lab: "Mistral",
-      kind: "implicit",
-      min: 64,
+      implicit: { min: 64 },
+      explicit: null,
       hosts: ["mistral"],
       note: "Cached in 64-token blocks and billed at 10% of input. A prompt_cache_key raises the hit rate but doesn't guarantee hits.",
     },
@@ -199,31 +204,38 @@ export function cacheRule(
 ): CacheRule | null {
   if (!model) return null;
   const id = model.model_id.toLowerCase();
-  if (id.includes("claude")) return claude(id);
-  const r = gpt(id) ?? gemini(id);
-  if (r) return r;
-  const hit = SIMPLE.find(([re]) => re.test(id));
-  return hit ? hit[1] : null;
+  return RULES.find(([re]) => re.test(id))?.[1] ?? null;
 }
 
-export const KIND_LABEL: Record<CacheKind, string> = {
-  implicit: "implicit caching",
-  explicit: "explicit caching",
-  both: "implicit and explicit caching",
-  none: "no cache discount",
-};
+/** What the model offers, e.g. "implicit and explicit caching". */
+export function offers(rule: CacheRule): string {
+  const kinds = [rule.implicit && "implicit", rule.explicit && "explicit"];
+  const on = kinds.filter(Boolean);
+  return on.length ? `${on.join(" and ")} caching` : "no cache discount";
+}
 
-/** Why caching doesn't apply to this prompt: no discount, or a prefix under the minimum. */
-export function skipReason(
+/**
+ * Whether caching in this mode applies to a prompt with this cached prefix:
+ * applies; short (under the minimum); unsupported (not offered); undocumented.
+ */
+export type CacheStatus = "applies" | "short" | "unsupported" | "undocumented";
+export function cacheStatus(
   rule: CacheRule | null,
+  mode: CacheMode,
   prefixTokens: number | null,
-): "none" | "short" | null {
+): CacheStatus | null {
   if (!rule) return null;
-  if (rule.kind === "none") return "none";
-  return rule.min !== null && prefixTokens !== null && prefixTokens < rule.min
+  const s = rule[mode];
+  if (s === false) return "unsupported";
+  if (s === null) return "undocumented";
+  return s.min !== null && prefixTokens !== null && prefixTokens < s.min
     ? "short"
-    : null;
+    : "applies";
 }
+
+/** Statuses that price the estimate without caching. */
+export const priceWithout = (s: CacheStatus | null) =>
+  s === "short" || s === "unsupported";
 
 /** A host other than the lab's own API may cache differently. */
 export function otherHost(
@@ -233,7 +245,8 @@ export function otherHost(
   return !!provider && !rule.hosts.includes(provider);
 }
 
-/** "implicit caching", "explicit caching" or both: what the minimum applies to. */
-export function minLabel(rule: CacheRule): string {
-  return rule.minFor ?? KIND_LABEL[rule.kind];
+/** The minimum for a mode, as words: "4,096 tokens", or "not published". */
+export function minText(s: Support, fmt: (n: number) => string): string {
+  if (!s) return "";
+  return s.min === null ? "no published minimum" : `${fmt(s.min)} tokens`;
 }
