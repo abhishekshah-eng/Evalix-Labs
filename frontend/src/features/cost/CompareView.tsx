@@ -29,6 +29,7 @@ import { providerLogo } from "@/lib/catalogLogos";
 
 import type { UsageInputs } from "./CostCalculatorPage";
 import { fmtCost, fmtTokens, num } from "./shared";
+import { Banner } from "@/components/ui/Banner";
 
 export const MAX_COMPARE = 10;
 // Okabe–Ito sky blue and orange: colour-blind safe, fixed so they match in light and dark mode.
@@ -276,9 +277,9 @@ export function CompareView({
       </div>
 
       {problem || error ? (
-        <p className="rounded-md bg-amber-50 px-3 py-2 text-sm text-amber-800">
+        <Banner tone="warning" compact>
           {problem ?? error}
-        </p>
+        </Banner>
       ) : (
         data && (
           <Summary

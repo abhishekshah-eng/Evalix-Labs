@@ -13,6 +13,7 @@ import { fmtBytes, fmtInt, matchesQuery } from "@/lib/format";
 
 import { countProblems, MATCH, STATUS_ORDER } from "./matchStatus";
 import { StatStrip } from "./StructureStep";
+import { Banner } from "@/components/ui/Banner";
 
 const STAGES = ["fetching", "resolving", "hashing", "uploading", "datasets", "linking", "finalizing"] as const;
 type Stage = (typeof STAGES)[number];
@@ -129,11 +130,11 @@ export function CollectionReportView({ imp }: { imp: DatasetImport }) {
   return (
     <div className="space-y-5">
       {imp.status === "failed" && (
-        <div className="rounded-lg border border-rose-200 bg-rose-50 px-5 py-4 text-sm text-rose-800">
+        <Banner tone="error" compact>
           <div className="font-medium">Import failed{imp.error_code ? ` · ${imp.error_code}` : ""}</div>
           <div className="mt-1">{imp.error}</div>
           <div className="mt-1 text-xs text-rose-700">Uploaded files and finished datasets are kept. Fix the settings and retry — it resumes where it stopped.</div>
-        </div>
+        </Banner>
       )}
       {t && (
         <StatStrip

@@ -26,6 +26,7 @@ import { MappingStep } from "./MappingStep";
 import { PreviewStep } from "./PreviewStep";
 import { defaultSampling, SamplingStep } from "./SamplingStep";
 import { TargetStep } from "./TargetStep";
+import { Banner } from "@/components/ui/Banner";
 
 type Step = "mapping" | "preview" | "sampling" | "target";
 const STEPS: { value: Step; label: string; hint: string }[] = [
@@ -276,15 +277,15 @@ function ReportView({ imp }: { imp: DatasetImport }) {
   return (
     <div className="space-y-5">
       {imp.status === "failed" && (
-        <div className="rounded-lg border border-rose-200 bg-rose-50 px-5 py-4 text-sm text-rose-800">
+        <Banner tone="error" compact>
           <div className="font-medium">Import failed{imp.error_code ? ` · ${imp.error_code}` : ""}</div>
           <div className="mt-1">{imp.error}</div>
-        </div>
+        </Banner>
       )}
       {r.identical_to_version && (
-        <div className="rounded-lg border border-sky-200 bg-sky-50 px-5 py-3 text-sm text-sky-800">
+        <Banner tone="info" compact>
           The result was identical to existing version v{r.identical_to_version}, so that version was reused — no duplicate was stored.
-        </div>
+        </Banner>
       )}
       {r.rows_read !== undefined && (
         <div className="grid gap-px overflow-hidden rounded-lg border border-line bg-line sm:grid-cols-5">

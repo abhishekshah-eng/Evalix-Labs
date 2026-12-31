@@ -8,6 +8,7 @@ import { fmtInt } from "@/lib/format";
 
 import { taskLabel } from "../datasets/taskTypes";
 import { DEFAULT_SEED } from "./SamplingStep";
+import { Banner } from "@/components/ui/Banner";
 
 export const slugify = (s: string) =>
   s
@@ -183,12 +184,12 @@ export function ValidationCard({
       </div>
       <p className="mt-3 text-xs text-stone-500">Duplicate IDs are always rejected, because every sample needs a unique ID.</p>
       {previewInvalidPercent !== null && previewInvalidPercent > 0 && (validation.on_invalid === "fail" || previewInvalidPercent > validation.max_invalid_percent) && (
-        <p className="mt-3 rounded-md border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-800">
+        <Banner tone="warning" compact className="mt-3">
           {previewInvalidPercent.toFixed(0)}% {invalidLabel} —{" "}
           {validation.on_invalid === "fail"
             ? "with “Fail the import” the import will stop at the first invalid row."
             : `above the ${validation.max_invalid_percent}% limit, so the import will likely fail. Fix the mapping or references, or raise the limit.`}
-        </p>
+        </Banner>
       )}
     </div>
   );
