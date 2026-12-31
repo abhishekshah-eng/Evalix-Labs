@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from typing import Literal
+from typing import Any, Literal
 
 from pydantic import BaseModel, Field
 
@@ -145,6 +145,12 @@ KNOWN_CAPABILITIES: dict[str, ModelCapabilities] = {
         max_output_tokens=393216,
     ),
 }
+
+
+def effective_capabilities(stored: dict[str, Any] | None, model_id: str) -> ModelCapabilities:
+    """A model's saved capabilities; when they were saved blank, the known ones for its id, if any."""
+    caps = ModelCapabilities.model_validate(stored or {})
+    return known_capabilities(model_id) if caps == ModelCapabilities() else caps
 
 
 def known_capabilities(model_id: str) -> ModelCapabilities:

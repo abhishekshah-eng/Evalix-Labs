@@ -18,7 +18,7 @@ from evalix.modules.inference_configs.validation import (
     validate_against_capabilities,
     validate_provider_options,
 )
-from evalix.modules.registry.capabilities import ModelCapabilities
+from evalix.modules.registry.capabilities import effective_capabilities
 from evalix.modules.registry.models import Model
 
 log = get_logger(__name__)
@@ -79,7 +79,7 @@ class InferenceConfigService:
         if model is None:
             errors.append(f"model: '{spec.model}' is not in the model registry")
         else:
-            caps = ModelCapabilities.model_validate(model.capabilities or {})
+            caps = effective_capabilities(model.capabilities, model.slug)
             if not errors:
                 errors += validate_against_capabilities(spec, caps)
         if errors:

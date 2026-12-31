@@ -72,3 +72,13 @@ def test_gemini_xhigh_only_where_listed() -> None:
         )
         == []
     )
+
+
+def test_blank_saved_capabilities_fall_back_to_known() -> None:
+    from evalix.modules.registry.capabilities import effective_capabilities
+
+    blank = ModelCapabilities().model_dump()
+    assert effective_capabilities(blank, "gemini-3.8-flash").thinking_control == "level"
+    saved = ModelCapabilities(thinking="optional").model_dump()
+    assert effective_capabilities(saved, "gemini-3.8-flash").thinking == "optional"
+    assert effective_capabilities(None, "unknown-model") == ModelCapabilities()
