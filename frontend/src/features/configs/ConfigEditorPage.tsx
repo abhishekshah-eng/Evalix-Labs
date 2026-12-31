@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Lock, Upload } from "lucide-react";
+import { Info, Lock, Upload } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
   Link,
@@ -312,11 +312,14 @@ export function ConfigEditorPage() {
               Press <span className="kbd">Ctrl Space</span> for suggestions.
             </p>
             {!!v?.warnings?.length && (
-              <ul className="space-y-1 rounded-lg border border-amber-200 bg-amber-50 p-3 text-xs text-amber-800">
-                {v.warnings.map((w) => (
-                  <li key={w}>{w}</li>
-                ))}
-              </ul>
+              <div className="flex gap-2.5 rounded-lg border-2 border-[#8b5cf6] bg-[#f5f3ff] p-3 text-sm text-[#4c1d95] dark:border-[#8b5cf6] dark:bg-[#1c1530] dark:text-[#ddd6fe]">
+                <Info className="mt-0.5 h-4 w-4 shrink-0 text-[#7c3aed] dark:text-[#a78bfa]" />
+                <ul className="space-y-1">
+                  {v.warnings.map((w) => (
+                    <li key={w}>{w}</li>
+                  ))}
+                </ul>
+              </div>
             )}
             {v && !v.valid && (
               <ul className="space-y-1 rounded-lg border border-rose-200 bg-rose-50 p-3 text-xs text-rose-700">
