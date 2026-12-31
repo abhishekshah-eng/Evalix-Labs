@@ -12,31 +12,59 @@ import { configsApi } from "@/lib/api/endpoints";
 import type { ConfigSample } from "@/lib/api/types";
 
 const LAB: [RegExp, string][] = [
+  [/^(amazon|meta|mistral)\./, "Amazon Bedrock"],
   [/^claude/, "Anthropic"],
-  [/^gemini/, "Google"],
-  [/^gpt|^o\d/, "OpenAI"],
+  [/^(gemini|gemma)/, "Google"],
+  [/^(gpt|o\d)/, "OpenAI"],
   [/^deepseek/, "DeepSeek"],
+  [/^qwen/, "Alibaba Qwen"],
+  [/^kimi/, "Moonshot"],
+  [/^glm/, "Z.ai"],
+  [/^minimax/, "MiniMax"],
+  [/^grok/, "xAI"],
+  [/^mistral/, "Mistral"],
+  [/^command/, "Cohere"],
+  [/^llama/, "Meta"],
+  [/^nemotron/, "NVIDIA"],
 ];
+// Marks with no background; black ones flip to white in dark mode.
+const LOGO: [RegExp, string, boolean?][] = [
+  [/^claude/, "/assets/logos/claude.svg"],
+  [/^gemini/, "/logos/labs/gemini.svg"],
+  [/^gemma/, "/logos/labs/google.svg"],
+  [/^(gpt|o\d)/, "/logos/labs/openai.svg", true],
+  [/^deepseek/, "/logos/labs/deepseek.png"],
+  [/^qwen/, "/logos/labs/qwen.png"],
+  [/^kimi/, "/logos/labs/moonshot.png", true],
+  [/^glm/, "/logos/labs/zai.svg"],
+  [/^minimax/, "/logos/labs/minimax.png"],
+  [/^grok/, "/logos/labs/xai-mark.svg", true],
+  [/^(mistral|mistral\.)/, "/logos/labs/mistral.svg"],
+  [/^command/, "/logos/labs/cohere.png"],
+  [/^(llama|meta\.)/, "/logos/labs/meta.svg"],
+  [/^nemotron/, "/logos/labs/nvidia.svg"],
+  [/^amazon\./, "/logos/labs/amazon.svg"],
+];
+
+function SampleLogo({ model }: { model: string }) {
+  const hit = LOGO.find(([re]) => re.test(model));
+  if (!hit) return <span className="h-4 w-4" />;
+  return (
+    <img
+      src={hit[1]}
+      alt=""
+      draggable={false}
+      className={`h-4 w-4 object-contain ${hit[2] ? "dark:invert" : ""}`}
+    />
+  );
+}
+
 const labOf = (model: string) =>
   LAB.find(([re]) => re.test(model))?.[1] ?? "Other";
 
 /** The editor's model, read from its ``model:`` line. */
 export function modelOf(yaml: string): string | null {
   return /^model:\s*([^\s#]+)/m.exec(yaml)?.[1] ?? null;
-}
-
-/** A sample rewritten for another model: its ``model`` and the model part of its ``id``. */
-function retarget(sample: ConfigSample, model: string | null): string {
-  if (!model || model === sample.model) return sample.yaml;
-  return sample.yaml
-    .replace(/^model:.*$/m, `model: ${model}`)
-    .replace(
-      new RegExp(
-        `^id:\\s*${sample.model.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}--`,
-        "m",
-      ),
-      `id: ${model}--`,
-    );
 }
 
 /** Reference configs written for each model, to copy from or start with. */
@@ -100,18 +128,16 @@ export function SamplePanel({
               className={`${inputClass} w-full`}
               value={sample.file}
               onChange={(e) => setPicked(e.target.value)}
-            >
-              {groups.map(([lab, items]) => (
-                <optgroup key={lab} label={lab}>
-                  {items.map((s) => (
-                    <option key={s.file} value={s.file}>
-                      {s.model}
-                      {s === match ? " (this config's model)" : ""}
-                    </option>
-                  ))}
-                </optgroup>
-              ))}
-            </Select>
+              options={groups.flatMap(([lab, items]) =>
+                items.map((s) => ({
+                  value: s.file,
+                  label: s.model,
+                  group: lab,
+                  hint: s === match ? "this config's model" : undefined,
+                  icon: <SampleLogo model={s.model} />,
+                })),
+              )}
+            />
             <CodeEditor value={sample.yaml} readOnly height="26rem" />
             <div className="flex flex-wrap items-center justify-between gap-2">
               <button
@@ -130,17 +156,14 @@ export function SamplePanel({
                 )}
                 {copied ? "Copied" : "Copy"}
               </button>
-              <Button
-                variant="secondary"
-                onClick={() => onUse(retarget(sample, model))}
-              >
+              <Button variant="secondary" onClick={() => onUse(sample.yaml)}>
                 Use this sample
               </Button>
             </div>
             {model && sample.model !== model && (
               <p className="text-xs text-stone-500">
-                Using it sets <code className="font-mono">model</code> to{" "}
-                {model}. Check the values: they were written for {sample.model}.
+                Using it replaces the editor with this sample, so the config
+                switches from {model} to {sample.model}.
               </p>
             )}
           </>
