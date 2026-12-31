@@ -1,0 +1,30 @@
+# Sample config for Gemini 3.5 Flash-Lite. Copy it, change the id's variant and the values, then register it.
+# Sources (checked 2026-12-31):
+#   ai.google.dev/gemini-api/docs/models/gemini-3.5-flash-lite
+#   ai.google.dev/gemini-api/docs/thinking
+#   ai.google.dev/gemini-api/docs/whats-new-gemini-3.6 (sampling deprecation)
+#   ai.google.dev/api/generate-content
+#
+# Gemini 3.5 Flash-Lite: thinking is on by default (minimal) and set with thinking_level:
+# minimal | low | medium | high. Use thinking_level, not thinking_budget.
+# temperature and top_p are deprecated: in-range values are silently ignored, and top_k or
+# out-of-range values return a 400 error.
+
+id: gemini-3.5-flash-lite--sample-479963
+model: gemini-3.5-flash-lite
+name: Gemini 3.5 Flash-Lite · sample
+description: Default thinking level (minimal) for high-volume tasks
+tags: [sample]
+
+generation:
+  max_output_tokens: 8192    # Thinking tokens count toward it · model max 65536
+  # stop_sequences: []       # Up to 5
+  # seed: 0                  # Fixed seed for more repeatable sampling
+  # Not accepted: temperature and top_p are ignored; top_k is a 400 error.
+
+provider_options:
+  gemini:
+    thinking_level: minimal              # minimal | low | medium | high
+    # include_thoughts: false            # Return thought summaries (not scored)
+    # response_mime_type: application/json
+    # safety_settings: []                # [{category: HARM_CATEGORY_..., threshold: BLOCK_NONE}]

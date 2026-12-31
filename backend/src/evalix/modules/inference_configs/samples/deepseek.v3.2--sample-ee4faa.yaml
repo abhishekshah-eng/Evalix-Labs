@@ -1,0 +1,35 @@
+# Sample config for DeepSeek V3.2 on Bedrock. Copy it, change the id's variant and the values, then register it.
+# Sources (checked 2026-12-31):
+#   docs.aws.amazon.com/bedrock/latest/userguide/model-card-deepseek-deepseek-v3-2.html
+#   docs.aws.amazon.com/bedrock/latest/userguide/model-parameters-deepseek.html (R1 and V3.1)
+#   huggingface.co/deepseek-ai/DeepSeek-V3.2 (recommended temperature 1.0, top_p 0.95)
+#   github.com/BerriAI/litellm model_prices_and_context_window.json (deepseek.v3.2)
+#   github.com/BerriAI/litellm litellm/llms/bedrock/chat/converse_transformation.py
+#   github.com/vercel/ai packages/amazon-bedrock/src/amazon-bedrock-model-catalog.ts
+#   models.dev/api.json (amazon-bedrock deepseek.v3.2)
+#
+# Bedrock model id: deepseek.v3.2, In-Region only (no Geo or Global profile).
+# DeepSeek V3.2: 164K context, 8K max output, text only. Lifecycle Active.
+# Sources disagree: models.dev says 81920 output; the AWS card and LiteLLM say 8K. 8K used.
+# The parameters page covers R1 and V3.1 only: temperature 0–1, top_p ≤1, ≤10 stop items.
+# Reasoning: LiteLLM sends a raw reasoning_effort for DeepSeek V3 on Converse and drops
+# thinking (V3 ignores it). AWS documents neither for V3.2, and the Vercel AI SDK doesn't
+# list the model, so reasoning is left out here.
+
+id: deepseek.v3.2--sample-ee4faa
+model: deepseek.v3.2
+name: DeepSeek V3.2 (Bedrock) · sample
+description: DeepSeek's recommended sampling, output cap at the 8K max
+tags: [sample]
+
+generation:
+  temperature: 1             # DeepSeek recommends 1.0 · 0–1 on Bedrock (V3.1 page)
+  top_p: 0.95                # DeepSeek recommends 0.95 · 0–1
+  max_output_tokens: 8192    # Model max 8K (AWS card)
+  # stop_sequences: []       # Up to 8 (Bedrock allows 10)
+  # Not accepted: top_k and seed (not in DeepSeek's Bedrock schema; the adapter sends neither).
+
+provider_options:
+  bedrock: {}
+  # additional_model_request_fields: {reasoning_effort: ...} is LiteLLM's shape; unverified
+  # for V3.2, values undocumented. Not thinking_budget: that is Claude only.

@@ -1,0 +1,31 @@
+# Sample config for Claude Sonnet 5.5. Copy it, change the id's variant and the values, then register it.
+# Sources (checked 2026-12-31):
+#   platform.claude.com/docs/en/models/sonnet-5-5/overview
+#   platform.claude.com/docs/en/build-with-claude/effort
+#   platform.claude.com/docs/en/build-with-claude/thinking/reference/configuration
+#   docs.aws.amazon.com/bedrock/latest/userguide/model-card-anthropic-claude-sonnet-5-5.html
+#   github.com/vercel/ai packages/anthropic/src/anthropic-model-catalog.ts (efforts, no sampling)
+#
+# Claude Sonnet 5.5 (legacy; Sonnet 5.6 is current): adaptive thinking is on by default; effort
+# (low | medium | high | xhigh | max) sets how much it thinks. The API default is high.
+# thinking.type disabled is a 400 error. To skip up-front thinking Anthropic uses
+# thinking.type between_tools (low to high effort only).
+
+id: claude-sonnet-5-5--sample-ef0801
+model: claude-sonnet-5-5
+name: Claude Sonnet 5.5 · sample
+description: High effort (the default), room for thinking in the output cap
+tags: [sample]
+
+generation:
+  max_output_tokens: 32000   # Thinking and the answer share this cap · model max 128000
+  # stop_sequences: []       # Matched only outside thinking · up to 8
+  # Not accepted: temperature, top_p and top_k (400 error, per the model page). seed: not
+  # supported.
+
+provider_options:
+  anthropic:
+    effort: high                      # low | medium | high | xhigh | max
+    # thinking: adaptive              # The default; disabled is a 400 error on this model
+    # thinking between_tools: not sendable through Evalix's anthropic adapter yet
+    # Not thinking_budget: extended thinking returns a 400 error on Claude Sonnet 5.5.

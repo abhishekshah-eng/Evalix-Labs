@@ -1,0 +1,34 @@
+# Sample config for GPT-6.1 Terra. Copy it, change the id's variant and the values, then register it.
+# Sources (checked 2026-12-31):
+#   developers.openai.com/api/docs/models/gpt-6.1-terra
+#   developers.openai.com/api/reference/resources/chat/subresources/completions/methods/create
+#   github.com/livekit/agents livekit-agents/livekit/agents/inference/llm.py
+#     (GPT-6 parameters rejected while reasoning, probed 2026-10-20)
+#
+# GPT-6.1 Terra: effort none | low | medium | high | xhigh | max, default medium.
+# While it reasons (any effort but none), GPT-6 rejects temperature, top_p, stop_sequences,
+# presence_penalty and frequency_penalty. At reasoning_effort: none it accepts them again.
+# LiveKit tested that on GPT-6 Luna and Sol, not Terra; Terra is expected to match, as its
+# lowest effort is also none.
+# It takes max_completion_tokens, not max_tokens; set the deployment's max_tokens_param.
+
+id: gpt-6.1-terra--sample-17debb
+model: gpt-6.1-terra
+name: GPT-6.1 Terra · sample
+description: Low reasoning effort for quick, cheaper answers
+tags: [sample]
+
+generation:
+  max_output_tokens: 16000   # Reasoning and the answer share this cap · model max 128000
+  # seed: 0                  # Beta, best effort: not guaranteed to repeat
+  # Only with reasoning_effort: none:
+  # temperature: 1           # 0–2
+  # top_p: 1                 # 0–1
+  # stop_sequences: []
+
+provider_options:
+  openai_compatible:
+    reasoning_effort: low      # none | low | medium | high | xhigh | max
+    # Only with reasoning_effort: none:
+    # presence_penalty: 0      # -2 to 2
+    # frequency_penalty: 0     # -2 to 2

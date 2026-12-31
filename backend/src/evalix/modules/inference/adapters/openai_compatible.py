@@ -45,7 +45,12 @@ def _message(m: dict[str, Any], media: dict[str, bytes]) -> dict[str, Any]:
 class OpenAICompatibleOptions(ProviderOptions):
     """``provider_options.openai_compatible`` — OpenAI-style / vLLM / SGLang settings."""
 
-    reasoning_effort: Literal["minimal", "low", "medium", "high"] | None = None
+    reasoning_effort: Literal["none", "minimal", "low", "medium", "high", "xhigh", "max"] | None = Field(
+        None, description="Values differ by model, e.g. GPT-6.x: none to max · DeepSeek: low, high, max"
+    )
+    thinking: Literal["enabled", "disabled"] | None = Field(
+        None, description='DeepSeek: sent as thinking: {type: ...}; "disabled" turns thinking off'
+    )
     presence_penalty: float | None = Field(None, ge=-2, le=2)
     frequency_penalty: float | None = Field(None, ge=-2, le=2)
     min_p: float | None = Field(None, ge=0, le=1, description="vLLM sampling extension")
@@ -55,9 +60,15 @@ class OpenAICompatibleOptions(ProviderOptions):
     )
 
     def capability_errors(self, caps: ModelCapabilities) -> list[str]:
-        if caps.thinking == "none" and self.reasoning_effort:
-            return ["this model has no reasoning mode; remove reasoning_effort"]
-        return []
+        errors: list[str] = []
+        if caps.thinking == "none" and (self.reasoning_effort or self.thinking == "enabled"):
+            errors.append("this model has no reasoning mode; remove reasoning_effort")
+        if caps.thinking == "required" and (self.reasoning_effort == "none" or self.thinking == "disabled"):
+            errors.append("reasoning cannot be turned off on this model")
+        effort = self.reasoning_effort
+        if caps.thinking_levels and effort and effort not in caps.thinking_levels:
+            errors.append(f"reasoning_effort must be one of {caps.thinking_levels}")
+        return errors
 
 
 _FINISH = {
@@ -98,7 +109,6 @@ class OpenAICompatibleAdapter(InferenceAdapter):
             "model": self.deployment.provider_model_id,
             "messages": [_message(m, request.media) for m in request.messages],
             self.token_param: p.get("max_output_tokens", 1024),
-            "n": 1,
         }
         for key in ("temperature", "top_p", "seed"):
             if p.get(key) is not None:
@@ -107,7 +117,10 @@ class OpenAICompatibleAdapter(InferenceAdapter):
             payload["top_k"] = p["top_k"]  # vLLM extension
         if p.get("stop_sequences"):
             payload["stop"] = p["stop_sequences"]
-        payload.update({k: v for k, v in request.options.items() if v is not None})
+        opts = {k: v for k, v in request.options.items() if v is not None}
+        if "thinking" in opts:
+            opts["thinking"] = {"type": opts["thinking"]}
+        payload.update(opts)
         return payload
 
     async def generate(self, request: InferenceRequest) -> InferenceResponse:

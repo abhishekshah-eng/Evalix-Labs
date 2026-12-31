@@ -1,0 +1,30 @@
+# Sample config for GLM-5.3-Flash. Copy it, change the id's variant and the values, then register it.
+# Sources (checked 2026-12-31):
+#   docs.z.ai/guides/vlm/glm-5.3-flash.md (1M context, 128K max output)
+#   docs.z.ai/guides/capabilities/thinking-mode.md
+#   docs.z.ai/api-reference/llm/chat-completion.md
+#
+# GLM-5.3-Flash: thinking is forced on; thinking: disabled returns an error. reasoning_effort
+# takes low | high | max, default max. Defaults: temperature 1.0, top_p 0.95; tune only one.
+# Z.ai's API reference lists no seed, top_k or penalty fields (OpenRouter lists them for
+# other hosts). The reference allows up to 4 stop strings but says only 1 is supported.
+# glm-5.3-flashx is the faster (200 tokens/s) variant with the same parameters.
+
+id: glm-5.3-flash--sample-d57b83
+model: glm-5.3-flash
+name: GLM-5.3-Flash · sample
+description: Thinking on, low effort for quick, cheaper answers
+tags: [sample]
+
+generation:
+  max_output_tokens: 16000   # Thinking and the answer share this cap · model max 131072
+  # temperature: 1           # 0–1
+  # top_p: 0.95              # 0.01–1
+  # stop_sequences: []       # One stop word supported
+  # Not accepted: top_k and seed (not in Z.ai's API).
+
+provider_options:
+  openai_compatible:
+    reasoning_effort: low      # low | high | max
+    # thinking: enabled        # The default; disabled is an error
+    # Not accepted: presence_penalty and frequency_penalty (not in Z.ai's API).

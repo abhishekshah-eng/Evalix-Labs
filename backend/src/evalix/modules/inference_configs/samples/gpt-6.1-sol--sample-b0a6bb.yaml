@@ -1,0 +1,33 @@
+# Sample config for GPT-6.1 Sol. Copy it, change the id's variant and the values, then register it.
+# Sources (checked 2026-12-31):
+#   developers.openai.com/api/docs/models/gpt-6.1-sol
+#   developers.openai.com/api/docs/guides/reasoning (reasoning effort)
+#   developers.openai.com/api/docs/guides/latest-model/gpt-6-astra (GPT-6 migration notes)
+#   github.com/livekit/agents livekit-agents/livekit/agents/inference/llm.py
+#     (GPT-6 parameters rejected while reasoning, probed 2026-10-20 on gpt-6.1-sol)
+#   learn.microsoft.com/en-us/azure/foundry/openai/how-to/reasoning (default medium, none fails)
+#   github.com/vercel/ai packages/openai/src/openai-model-catalog.ts (efforts, no temperature)
+#   models.dev/api.json, LiteLLM model_prices_and_context_window.json (limits)
+#
+# GPT-6.1 Sol always reasons: no none or minimal effort. OpenAI's page lists low | medium |
+# high | xhigh | max, default medium (Azure agrees). Vercel AI SDK lists max too, but whether
+# Chat Completions takes it is unverified (GPT-6.3 Astra: Responses only), so it is left out.
+# While it reasons GPT-6 rejects temperature, top_p, stop_sequences, presence_penalty and
+# frequency_penalty, so they are never accepted here. Tool calling needs the Responses API.
+# It takes max_completion_tokens, not max_tokens; set the deployment's max_tokens_param.
+
+id: gpt-6.1-sol--sample-b0a6bb
+model: gpt-6.1-sol
+name: GPT-6.1 Sol · sample
+description: Medium reasoning effort (the default)
+tags: [sample]
+
+generation:
+  max_output_tokens: 32000   # Reasoning and the answer share this cap · model max 128000
+  # seed: 0                  # Beta, best effort: not guaranteed to repeat
+  # Not accepted: temperature, top_p and stop_sequences.
+
+provider_options:
+  openai_compatible:
+    reasoning_effort: medium   # low | medium | high | xhigh
+    # Not accepted: reasoning_effort none or minimal, presence_penalty, frequency_penalty.

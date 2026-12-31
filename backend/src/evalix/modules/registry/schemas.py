@@ -5,10 +5,10 @@ from datetime import date, datetime
 from decimal import Decimal
 from typing import Any
 
-from pydantic import BaseModel, Field, field_validator
+from pydantic import BaseModel, Field, field_validator, model_validator
 
 from evalix.core.schemas import ORMModel
-from evalix.modules.registry.capabilities import ModelCapabilities
+from evalix.modules.registry.capabilities import ModelCapabilities, effective_capabilities
 from evalix.modules.registry.models import ModelType, Pathway
 
 
@@ -77,5 +77,11 @@ class ModelOut(ORMModel):
     description: str
     capabilities: dict[str, Any]
     created_at: datetime
+
+    @model_validator(mode="after")
+    def _fill_blank_capabilities(self) -> ModelOut:
+        self.capabilities = effective_capabilities(self.capabilities, self.slug).model_dump()
+        return self
+
     deleted_at: datetime | None = None
     deployments: list[DeploymentOut] = []

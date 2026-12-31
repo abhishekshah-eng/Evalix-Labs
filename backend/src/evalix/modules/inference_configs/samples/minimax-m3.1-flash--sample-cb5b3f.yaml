@@ -1,0 +1,28 @@
+# Sample config for MiniMax-M3.1-Flash. Copy it, change the id's variant and the values, then register it.
+# The API model id is MiniMax-M3.1-Flash (mixed case): use it as the provider model id.
+# Sources (checked 2026-12-31):
+#   platform.minimax.io/docs/guides/text-models-matrix.md (1M context, 128K default / 512K max)
+#   platform.minimax.io/docs/api-reference/text-chat-openai.md
+#   platform.minimax.io/docs/api-reference/text-openai-api.md
+#
+# MiniMax-M3.1-Flash: always thinks (thinking type adaptive only). reasoning_effort takes
+# low | medium | high | xhigh | max, default max; none or thinking: disabled is an error.
+# temperature (1) and top_p (0.95) are fixed; presence_penalty and frequency_penalty are ignored.
+# The API reference has no stop, seed or top_k field.
+# max_tokens is deprecated: set the deployment's max_tokens_param to max_completion_tokens.
+
+id: minimax-m3.1-flash--sample-cb5b3f
+model: minimax-m3.1-flash
+name: MiniMax-M3.1-Flash · sample
+description: Low reasoning effort for quick, cheaper answers
+tags: [sample]
+
+generation:
+  max_output_tokens: 16000   # Thinking and the answer share this cap · model max 512K
+  # Not accepted: temperature and top_p (fixed), stop_sequences, top_k and seed.
+
+provider_options:
+  openai_compatible:
+    reasoning_effort: low      # low | medium | high | xhigh | max
+    # Not accepted: thinking (only adaptive, which Evalix can't send; it is the default).
+    # Not accepted: presence_penalty and frequency_penalty (ignored).

@@ -1,0 +1,34 @@
+# Sample config for Hy4. Copy it, change the id's variant and the values, then register it.
+# Sources (checked 2026-12-31):
+#   cloud.tencent.com/document/product/1823/132252 (Hunyuan guide: 1024k context, 64k output)
+#   cloud.tencent.com/document/product/1823/131208 (thinking and reasoning_effort per model)
+#   cloud.tencent.com/document/product/1823/135872 (Chat Completions fields and ranges)
+#   cloud.tencent.com/document/product/1823/130051 (model list)
+#   openrouter.ai/api/v1/models (tencent/hy4), models.dev/api.json (tencent-tokenhub)
+#
+# Register under provider key tencent (TokenHub, https://tokenhub.tencentmaas.com/v1),
+# or via OpenRouter as tencent/hy4.
+# Hy4: thinking on by default; thinking: disabled turns it off. reasoning_effort default high;
+# Tencent lists only high and no_think (no_think is outside Evalix's enum: use thinking).
+# Text, image and video input. Max input 960k. TokenHub silently ignores top_k.
+
+id: hy4--sample-cbd3b1
+model: hy4
+name: Hy4 · sample
+description: Thinking on, high effort (the default)
+tags: [sample]
+
+generation:
+  max_output_tokens: 32000   # Thinking and the answer share this cap · model max 65536
+  # temperature: 1           # 0–2, default 1.0
+  # top_p: 1                 # (0, 1], default 1.0
+  # stop_sequences: []       # Up to 4
+  # seed: 0                  # Best effort
+  # Not accepted: top_k (TokenHub ignores it).
+
+provider_options:
+  openai_compatible:
+    reasoning_effort: high     # high only (no_think: use thinking: disabled)
+    # thinking: disabled       # Non-thinking mode; drop reasoning_effort with it
+    # presence_penalty: 0      # -2 to 2
+    # frequency_penalty: 0     # -2 to 2

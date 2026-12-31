@@ -1,0 +1,32 @@
+# Sample config for GPT-5.4 mini. Copy it, change the id's variant and the values, then register it.
+# Sources (checked 2026-12-31):
+#   developers.openai.com/api/docs/models/gpt-5.4-mini
+#   developers.openai.com/api/docs/guides/reasoning (reasoning effort)
+#   developers.openai.com/api/reference/resources/chat/subresources/completions/methods/create
+#   github.com/livekit/agents livekit-agents/livekit/agents/inference/llm.py
+#     (gpt-5 sampling params accepted only at effort none)
+#
+# GPT-5.4 mini: effort none (default) | low | medium | high | xhigh. minimal is rejected on GPT-5.4.
+# At none it accepts temperature and top_p; at any other effort they are a 400 error.
+# LiveKit strips presence_penalty and frequency_penalty on every gpt-5 model; OpenAI doesn't say.
+# stop_sequences: not listed as rejected, but unverified on this model.
+# It takes max_completion_tokens, not max_tokens; set the deployment's max_tokens_param.
+
+id: gpt-5.4-mini--sample-16d6b1
+model: gpt-5.4-mini
+name: GPT-5.4 mini · sample
+description: No reasoning (the default), fast and cheap
+tags: [sample]
+
+generation:
+  max_output_tokens: 8192    # Reasoning and the answer share this cap · model max 128000
+  # seed: 0                  # Beta, best effort: not guaranteed to repeat
+  # stop_sequences: []       # Up to 4 · unverified on this model
+  # Only with reasoning_effort: none:
+  # temperature: 1           # 0–2
+  # top_p: 1                 # 0–1
+
+provider_options:
+  openai_compatible:
+    reasoning_effort: none     # none | low | medium | high | xhigh
+    # Not accepted: presence_penalty and frequency_penalty (per LiveKit, unverified with OpenAI).

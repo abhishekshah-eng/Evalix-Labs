@@ -1,0 +1,24 @@
+# Sample config for DeepSeek V4 Pro. Copy it, change the id's variant and the values, then register it.
+# Sources (checked 2026-12-31):
+#   api-docs.deepseek.com/guides/thinking_mode
+#   api-docs.deepseek.com/quick_start/pricing (1M context, 384K max output)
+#
+# DeepSeek V4 Pro: thinking is on by default at high effort. reasoning_effort takes low | high | max
+# (medium is treated as high). thinking: disabled turns thinking off.
+# In thinking mode temperature, presence_penalty and frequency_penalty are ignored (no error).
+# top_p works only outside thinking mode.
+
+id: deepseek-v4-pro--sample-3d76c2
+model: deepseek-v4-pro
+name: DeepSeek V4 Pro · sample
+description: Thinking on, high effort (the default)
+tags: [sample]
+
+generation:
+  max_output_tokens: 32000   # Thinking and the answer share this cap · model max 393216
+  # stop_sequences: []       # Up to 8
+
+provider_options:
+  openai_compatible:
+    reasoning_effort: high     # low | high | max
+    # thinking: disabled       # Non-thinking mode; drop reasoning_effort with it

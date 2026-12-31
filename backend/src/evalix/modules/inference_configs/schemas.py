@@ -51,6 +51,7 @@ class ConfigYaml(BaseModel):
 class ConfigValidation(BaseModel):
     valid: bool
     errors: list[str] = []
+    warnings: list[str] = []
     config_key: str | None = None
     model: str | None = None
     normalized: dict[str, Any] | None = None

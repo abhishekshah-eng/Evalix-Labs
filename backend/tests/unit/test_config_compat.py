@@ -11,15 +11,21 @@ from evalix.modules.registry.capabilities import known_capabilities
 
 PRO = SimpleNamespace(
     id=uuid.uuid4(),
+    slug="gemini-2.5-pro",
     display_name="Gemini 2.5 Pro",
     capabilities=known_capabilities("gemini-2.5-pro").model_dump(),
 )
 GEN = {"temperature": 0, "max_output_tokens": 1024}
 
 
-def cfg(po=None, params=None, model=None):
+def cfg(po=None, params=None, model=None, key="any--v1", source=None):
     return SimpleNamespace(
-        model_id=model.id if model else None, model=model, params=params or GEN, provider_options=po or {}
+        model_id=model.id if model else None,
+        model=model,
+        params=params or GEN,
+        provider_options=po or {},
+        config_key=key,
+        source=source or ("api" if model else "legacy"),  # no model: an old any-model config
     )
 
 
@@ -61,3 +67,10 @@ def test_refuses_options_the_deployment_would_ignore() -> None:
 def test_refuses_another_models_config() -> None:
     other = SimpleNamespace(id=uuid.uuid4(), display_name="Gemini 2.5 Flash")
     assert compat_errors(cfg(model=other), PRO, "gemini") == ["made for Gemini 2.5 Flash"]
+
+
+def test_config_waiting_for_its_model_runs_only_on_that_model() -> None:
+    waiting = cfg(key=f"{PRO.slug}--v1", source="api")
+    assert compat_errors(waiting, PRO, "gemini") == []
+    other = cfg(key="gpt-6.1-terra--v1", source="api")
+    assert compat_errors(other, PRO, "gemini") == ["made for gpt-6.1-terra"]

@@ -1,0 +1,46 @@
+# Sample config for Nemotron 3 Super 120B A12B. Copy it, change the id's variant and the values, then register it.
+# Hugging Face repo: nvidia/NVIDIA-Nemotron-3-Super-120B-A12B-BF16 (also FP8 and NVFP4).
+# NVIDIA NIM API id: nvidia/nemotron-3-super-120b-a12b. Self-hosted on vLLM/SGLang.
+# Sources (checked 2026-12-31):
+#   huggingface.co/api/models?author=nvidia&sort=downloads (641K BF16, 569K NVFP4)
+#   huggingface.co/nvidia/NVIDIA-Nemotron-3-Super-120B-A12B-BF16 (README, config, chat_template)
+#   build.nvidia.com/nvidia/nemotron-3-super-120b-a12b/modelcard (NIM id)
+#   docs.api.nvidia.com/nim/reference/nvidia-nemotron-3-super-120b-a12b
+#   docs.sglang.io/cookbook/autoregressive/NVIDIA/Nemotron3-Super
+#   together.ai/models/nvidia-nemotron-3-super (1M context, text only)
+#
+# Nemotron 3 Super: text only, 262144 context as shipped, up to 1M with
+# VLLM_ALLOW_LONG_MAX_MODEL_LEN=1 and --max-model-len 1048576.
+# Thinking is on by default; chat_template_kwargs switches it: enable_thinking true | false,
+# low_effort true for far fewer reasoning tokens. Sources name the reasoning parser
+# differently (nemotron_v3, nemotron_3, super_v3); use the one your engine version lists.
+# NVIDIA: use temperature 1.0 and top_p 0.95 for all tasks.
+# No fixed output cap; the card's examples use max_tokens 16000 to 32000.
+
+id: nemotron-3-super-120b-a12b--sample-4eea58
+model: nemotron-3-super-120b-a12b
+name: Nemotron 3 Super 120B A12B · sample
+description: Low-effort thinking, NVIDIA's recommended sampling
+tags: [sample]
+
+generation:
+  temperature: 1             # NVIDIA recommends 1.0 · 0–2
+  top_p: 0.95                # NVIDIA recommends 0.95 · 0–1
+  # top_k: 0                 # 0 = off in vLLM
+  max_output_tokens: 16000   # Card example · no fixed cap · context 262144 (up to 1M)
+  # stop_sequences: []       # Up to 8
+  # seed: 0                  # Per-request seed (vLLM)
+
+provider_options:
+  openai_compatible:
+    chat_template_kwargs:
+      enable_thinking: true    # true (default) | false
+      low_effort: true         # Fewer reasoning tokens (default false)
+      # force_nonempty_content: true # NVIDIA's advice for coding agents
+    # presence_penalty: 0      # -2 to 2
+    # frequency_penalty: 0     # -2 to 2
+    # min_p: 0                 # 0–1 (vLLM)
+    # repetition_penalty: 1    # >0, 1 = off (vLLM)
+    # Not accepted: reasoning_effort, thinking (use chat_template_kwargs)
+    # reasoning_budget: not sendable through Evalix's openai_compatible adapter yet
+    #   (HF card and SGLang: a client-side two-call loop, not a request field)

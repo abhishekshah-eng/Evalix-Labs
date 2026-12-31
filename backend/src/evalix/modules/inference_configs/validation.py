@@ -8,7 +8,7 @@ from pydantic import ValidationError as PydanticValidationError
 
 from evalix.modules.inference.adapters import ADAPTERS
 from evalix.modules.inference_configs.domain import GenerationSettings, InferenceConfigSpec
-from evalix.modules.registry.capabilities import ModelCapabilities
+from evalix.modules.registry.capabilities import ModelCapabilities, effective_capabilities
 
 
 def validate_provider_options(spec: InferenceConfigSpec) -> tuple[InferenceConfigSpec, list[str]]:
@@ -62,6 +62,12 @@ def compat_errors(config: Any, model: Any, adapter: str) -> list[str]:
     if config.model_id is not None and config.model_id != model.id:
         made_for = config.model.display_name if config.model else "another model"
         return [f"made for {made_for}"]
+    if (
+        config.model_id is None
+        and config.source != "legacy"
+        and not config.config_key.startswith(f"{model.slug}--")
+    ):
+        return [f"made for {config.config_key.split('--')[0]}"]
     errors: list[str] = []
     po = config.provider_options or {}
     cls = ADAPTERS.get(adapter)
@@ -76,7 +82,7 @@ def compat_errors(config: Any, model: Any, adapter: str) -> list[str]:
     except PydanticValidationError as exc:
         return [f"generation: {e['msg']}" for e in exc.errors()]
     known = {k: v for k, v in po.items() if k in ADAPTERS}
-    caps = ModelCapabilities.model_validate(model.capabilities or {})
+    caps = effective_capabilities(model.capabilities, getattr(model, "slug", ""))
     try:
         errors += check_settings(gen, known, caps)
     except PydanticValidationError as exc:

@@ -1,0 +1,36 @@
+# Sample config for Amazon Ergo 1.0. Copy it, change the id's variant and the values, then register it.
+# Sources (checked 2026-12-31):
+#   docs.aws.amazon.com/bedrock/latest/userguide/model-card-amazon-ergo-1-0.html
+#   huggingface.co/Amazon-FMR/Ergo (README, generation_config.json)
+#   docs.sglang.io/cookbook/autoregressive/Amazon/Ergo
+#   recipes.vllm.ai/Amazon-FMR/Ergo
+#   github.com/vercel/ai packages/amazon-bedrock/src/amazon-bedrock-model-catalog.ts
+#   github.com/BerriAI/litellm model_prices_and_context_window.json (global.amazon.ergo-1.0)
+#   github.com/BerriAI/litellm litellm/llms/bedrock/chat/converse_transformation.py
+#   models.dev/api.json (amazon-bedrock: temperature false)
+#
+# Bedrock model id: amazon.ergo-1.0. No In-Region endpoint: deploy it as us.amazon.ergo-1.0
+# (US Regions) or global.amazon.ergo-1.0. Launched 2026-12-01, lifecycle Active.
+# Ergo 1.0 (1.1T MoE, 55B active): 1M context, 131072 max output, text only.
+# Always reasons at a fixed effort. Effort low to max is accepted but changes nothing;
+# none returns a 400. AWS advises an output cap of at least 8192 (reasoning shares it).
+# On Bedrock, temperature, top_p and stop sequences are rejected (Vercel AI SDK, LiteLLM,
+# models.dev); the AWS card is silent. The HF card's temperature 1.0 and top_p 0.99 are for
+# self-hosting. LiteLLM caps input at 868928; AWS, HF and SGLang say 1M.
+
+id: amazon.ergo-1.0--sample-c5c830
+model: amazon.ergo-1.0
+name: Amazon Ergo 1.0 · sample
+description: Fixed reasoning, room for reasoning in the output cap
+tags: [sample]
+
+generation:
+  max_output_tokens: 32768   # Reasoning and the answer share this · AWS: ≥8192 · max 131072
+  # Not accepted: temperature, top_p, stop_sequences (per Vercel AI SDK and LiteLLM).
+  # Not accepted: top_k and seed (the adapter sends neither for non-Claude models).
+
+provider_options:
+  bedrock: {}
+  # additional_model_request_fields: {reasoning: {effort: medium}} is how LiteLLM and the
+  # Vercel AI SDK send effort; it has no effect on Ergo, so it is left out.
+  # Not thinking_budget: that is Claude only.

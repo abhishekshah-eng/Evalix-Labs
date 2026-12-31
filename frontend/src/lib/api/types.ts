@@ -515,6 +515,8 @@ export interface ConfigEditorSchema {
 export interface ConfigValidation {
   valid: boolean;
   errors: string[];
+  /** Saved anyway, e.g. the model isn't registered yet. */
+  warnings?: string[];
   config_key: string | null;
   model: string | null;
   normalized: Record<string, unknown> | null;
@@ -2041,4 +2043,13 @@ export interface CostCompare {
   cheapest: string;
   requests: number;
   duration_minutes: number | null;
+}
+
+/** A hand-written sample inference config for one model. */
+export interface ConfigSample {
+  file: string;
+  id: string;
+  model: string;
+  name: string;
+  yaml: string;
 }

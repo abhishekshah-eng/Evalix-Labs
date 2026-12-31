@@ -3,10 +3,10 @@
 from __future__ import annotations
 
 import time
-from typing import Any
+from typing import Any, Literal
 
 import httpx
-from pydantic import Field
+from pydantic import Field, model_validator
 
 from evalix.modules.inference.adapters.base import (
     InferenceAdapter,
@@ -32,14 +32,36 @@ API_VERSION = "2023-06-01"
 class AnthropicOptions(ProviderOptions):
     """``provider_options.anthropic`` — Claude-specific settings."""
 
+    effort: Literal["low", "medium", "high", "xhigh", "max"] | None = Field(
+        None, description="How much work goes into the answer, thinking included (output_config.effort)"
+    )
+    thinking: Literal["adaptive", "disabled"] | None = Field(
+        None, description="adaptive: the model decides when to think · disabled: no thinking"
+    )
     thinking_budget: int | None = Field(
-        None, ge=1024, description="Extended thinking: token budget (must be below max_output_tokens)"
+        None,
+        ge=1024,
+        description="Extended thinking token budget, below max_output_tokens. Older models only: "
+        "Claude 5 and later reject it",
     )
 
+    @model_validator(mode="after")
+    def _one_thinking_mode(self) -> AnthropicOptions:
+        if self.thinking_budget is not None and self.thinking is not None:
+            raise ValueError("set either thinking or thinking_budget, not both")
+        return self
+
     def capability_errors(self, caps: ModelCapabilities) -> list[str]:
-        if caps.thinking == "none" and self.thinking_budget:
-            return ["this model has no extended thinking; remove thinking_budget"]
-        return []
+        errors: list[str] = []
+        if caps.thinking == "none" and (self.thinking_budget or self.thinking == "adaptive"):
+            errors.append("this model has no thinking mode; remove the thinking options")
+        if caps.thinking == "required" and self.thinking == "disabled":
+            errors.append("thinking cannot be turned off on this model")
+        if self.thinking_budget and caps.thinking_control == "level":
+            errors.append("this model is controlled by effort; it rejects thinking_budget")
+        if caps.thinking_levels and self.effort and self.effort not in caps.thinking_levels:
+            errors.append(f"effort must be one of {caps.thinking_levels}")
+        return errors
 
 
 _FINISH = {
@@ -85,9 +107,13 @@ def build_payload(model: str, request: InferenceRequest) -> dict[str, Any]:
             payload[key] = p[key]
     if p.get("stop_sequences"):
         payload["stop_sequences"] = p["stop_sequences"]
-    budget = request.options.get("thinking_budget")
-    if budget:
-        payload["thinking"] = {"type": "enabled", "budget_tokens": budget}
+    opts = request.options
+    if opts.get("thinking_budget"):
+        payload["thinking"] = {"type": "enabled", "budget_tokens": opts["thinking_budget"]}
+    elif opts.get("thinking"):
+        payload["thinking"] = {"type": opts["thinking"]}
+    if opts.get("effort"):
+        payload["output_config"] = {"effort": opts["effort"]}
     return payload
 
 

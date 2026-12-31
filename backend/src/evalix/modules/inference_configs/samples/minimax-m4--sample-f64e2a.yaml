@@ -1,0 +1,29 @@
+# Sample config for MiniMax-M4. Copy it, change the id's variant and the values, then register it.
+# The API model id is MiniMax-M4 (mixed case): put that in the deployment's provider model id.
+# Sources (checked 2026-12-31):
+#   platform.minimax.io/docs/guides/text-models-matrix.md (1M context, 128K default / 256K max)
+#   platform.minimax.io/docs/api-reference/text-chat-openai.md
+#   platform.minimax.io/docs/api-reference/text-openai-api.md
+#
+# MiniMax-M4: always thinks (thinking type adaptive only). reasoning_effort takes
+# low | medium | high | xhigh | max, default max; none or thinking: disabled is error 2013.
+# temperature (1) and top_p (0.95) are fixed; presence_penalty and frequency_penalty are ignored.
+# The API reference has no stop, seed or top_k field.
+# max_tokens is deprecated: set the deployment's max_tokens_param to max_completion_tokens.
+# OpenRouter lists 524288 max output; MiniMax's docs say 256K, used here.
+
+id: minimax-m4--sample-f64e2a
+model: minimax-m4
+name: MiniMax-M4 · sample
+description: High reasoning effort, a step below the max default
+tags: [sample]
+
+generation:
+  max_output_tokens: 32000   # Thinking and the answer share this cap · model max 256K
+  # Not accepted: temperature and top_p (fixed), stop_sequences, top_k and seed.
+
+provider_options:
+  openai_compatible:
+    reasoning_effort: high     # low | medium | high | xhigh | max
+    # Not accepted: thinking (only adaptive, which Evalix can't send; it is the default).
+    # Not accepted: presence_penalty and frequency_penalty (ignored).

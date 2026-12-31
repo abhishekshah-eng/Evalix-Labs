@@ -1,0 +1,31 @@
+# Sample config for Llama 4 Maverick 17B Instruct. Copy it, change the id's variant and the values, then register it.
+# Sources (checked 2026-12-31):
+#   docs.aws.amazon.com/bedrock/latest/userguide/model-card-meta-llama-4-maverick-17b-instruct.html
+#   docs.aws.amazon.com/bedrock/latest/userguide/model-parameters-meta.html
+#   docs.aws.amazon.com/bedrock/latest/APIReference/API_runtime_InferenceConfiguration.html
+#   github.com/BerriAI/litellm model_prices_and_context_window.json (8192 max output, vision)
+#
+# Bedrock model id: meta.llama4-maverick-17b-instruct-v1:0 (the model slug drops the ':').
+# No In-Region endpoint: deploy it as us.meta.llama4-maverick-17b-instruct-v1:0 (US Regions only).
+# Legacy since 2026-09-30, end of life 2027-03-30. Geofenced by account and caller country.
+# Llama 4 Maverick: 1M context, text and image in, no reasoning mode.
+# temperature 0–1 (default 0.5), top_p 0–1 (default 0.9).
+# Docs disagree on max output: the model card and LiteLLM say 8K, the Meta parameters page
+# says max_gen_len ≤ 2048 (that page covers Llama 3 to 4 together). This stays at 2048.
+
+id: meta.llama4-maverick-17b-instruct-v1-0--sample-dee53d
+model: meta.llama4-maverick-17b-instruct-v1-0
+name: Llama 4 Maverick 17B Instruct · sample
+description: Default sampling, output cap at the documented 2048
+tags: [sample]
+
+generation:
+  max_output_tokens: 2048    # Model max 8192 (card) or 2048 (parameters page)
+  # temperature: 0.5         # 0–1, default 0.5
+  # top_p: 0.9               # 0–1, default 0.9 · 1 turns it off
+  # stop_sequences: []       # Unverified: Meta's native request has no stop field
+  # Not accepted: top_k and seed (not in Meta's request schema on Bedrock).
+
+provider_options:
+  bedrock: {}
+  # No model-specific fields documented for Llama on Bedrock. Not thinking_budget: no thinking.

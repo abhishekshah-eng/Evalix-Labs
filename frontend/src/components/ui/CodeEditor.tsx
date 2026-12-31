@@ -30,8 +30,20 @@ const C = {
   cursor: "#4ade80",
 };
 
-function themeFor() {
-  const c = C;
+/** Same black background, neon pink, yellow and cyan text: tells a sample apart from the editor. */
+const SYNTH: typeof C = {
+  ...C,
+  sel: "#4b2a7a",
+  key: "#ff7edb",
+  str: "#fede5d",
+  num: "#f97e72",
+  kw: "#36f9f6",
+  comment: "#8b84a8",
+  cursor: "#ff7edb",
+};
+
+function themeFor(palette: "default" | "synthwave") {
+  const c = palette === "synthwave" ? SYNTH : C;
   return [
     EditorView.theme(
       {
@@ -96,22 +108,24 @@ export function CodeEditor({
   readOnly,
   height,
   completions,
+  palette = "default",
 }: {
   value: string;
   onChange?: (v: string) => void;
   readOnly?: boolean;
   height?: string;
   completions?: CompletionSource;
+  palette?: "default" | "synthwave";
 }) {
   const extensions = useMemo(
     () => [
       yaml(),
       indentUnit.of("  "),
       EditorView.lineWrapping,
-      ...themeFor(),
+      ...themeFor(palette),
       ...(completions ? [autocompletion({ override: [completions] })] : []),
     ],
-    [completions],
+    [completions, palette],
   );
   return (
     <div className="overflow-hidden rounded-lg border border-[#262626]">

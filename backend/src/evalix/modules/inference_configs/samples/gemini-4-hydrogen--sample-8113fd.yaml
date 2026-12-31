@@ -1,0 +1,36 @@
+# Sample config for Gemini Hydrogen. Copy it, change the id's variant and the values, then register it.
+# Sources (checked 2026-12-31):
+#   ai.google.dev/gemini-api/docs/models/gemini-4-hydrogen
+#   ai.google.dev/gemini-api/docs/whats-new-gemini-4-hydrogen
+#   aistudio.google.com/docs/thinking
+#   ai.google.dev/gemini-api/docs/whats-new-gemini-3.6 (sampling parameter deprecation)
+#   docs.cloud.google.com/vertex-ai/generative-ai/docs/models/gemini/4-hydrogen
+#   github.com/vercel/ai packages/google/src/google-model-catalog.ts (thinking levels)
+#
+# Gemini Hydrogen: thinking is on by default (high) and set with thinking_level:
+# low | medium | high | xhigh. minimal and thinking_budget return a 400 error (Vertex docs).
+# Gemini 3.5 Flash and later (all Gemini 4 models included) deprecate temperature, top_p and
+# top_k: in-range temperature and top_p are silently ignored, top_k returns a 400 error
+# (Vertex says top_k is ignored too).
+# Input, thinking and output share one 1,048,576-token window. A synchronous request returns
+# up to 65,536 tokens; more needs background mode (long decode).
+
+id: gemini-4-hydrogen--sample-8113fd
+model: gemini-4-hydrogen
+name: Gemini Hydrogen · sample
+description: Default thinking level (high)
+tags: [sample]
+
+generation:
+  max_output_tokens: 16384   # Thinking tokens count toward it · max 65536 per synchronous request
+  # stop_sequences: []       # Up to 5 on generateContent
+  # seed: 0                  # Fixed seed for more repeatable sampling
+  # Not accepted: temperature and top_p (ignored), top_k (400 error).
+
+provider_options:
+  gemini:
+    thinking_level: high                 # low | medium | high | xhigh
+    # include_thoughts: false            # Return thought summaries (not scored)
+    # Not thinking_budget: 400 error on Gemini Hydrogen.
+    # response_mime_type: application/json
+    # safety_settings: []                # [{category: HARM_CATEGORY_..., threshold: BLOCK_NONE}]

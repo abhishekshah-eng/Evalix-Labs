@@ -3,10 +3,11 @@ from __future__ import annotations
 import uuid
 from typing import Any
 
-from sqlalchemy import ForeignKey, Integer, String, Text, UniqueConstraint
+from sqlalchemy import ForeignKey, Integer, String, Text, UniqueConstraint, event, update
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from evalix.db.base import Base, CreatedAt, Trashable, UUIDPrimaryKey
+from evalix.modules.registry.models import Model
 
 
 class InferenceConfig(UUIDPrimaryKey, CreatedAt, Trashable, Base):
@@ -33,4 +34,19 @@ class InferenceConfig(UUIDPrimaryKey, CreatedAt, Trashable, Base):
     source: Mapped[str] = mapped_column(String(300), default="api")  # repo:<path> | api | legacy
     checksum: Mapped[str] = mapped_column(String(64))
 
-    model: Mapped["Model | None"] = relationship()  # type: ignore[name-defined]  # noqa: F821, UP037
+    model: Mapped[Model | None] = relationship()
+
+
+@event.listens_for(Model, "after_insert")
+def _link_waiting_configs(_mapper: Any, connection: Any, model: Model) -> None:
+    """Configs saved before their model was registered link to it when it's added."""
+    t = InferenceConfig.__table__
+    connection.execute(
+        update(t)
+        .where(
+            t.c.model_id.is_(None),
+            t.c.source != "legacy",
+            t.c.config_key.startswith(f"{model.slug}--", autoescape=True),
+        )
+        .values(model_id=model.id)
+    )

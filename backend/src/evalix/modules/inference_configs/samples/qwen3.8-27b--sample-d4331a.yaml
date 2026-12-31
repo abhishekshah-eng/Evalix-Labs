@@ -1,0 +1,39 @@
+# Sample config for Qwen3.8 27B. Copy it, change the id's variant and the values, then register it.
+# Hugging Face repo: Qwen/Qwen3.8-27B. Self-hosted on vLLM/SGLang.
+# Sources (checked 2026-12-31):
+#   huggingface.co/Qwen/Qwen3.8-27B (README, generation_config.json, chat_template.jinja)
+#   github.com/vllm-project/vllm vllm/entrypoints/openai/chat_completion/protocol.py (params)
+#
+# Qwen3.8 27B: text, image and video in; 262144 native context (up to 1M with YaRN).
+# Thinking is on by default; chat_template_kwargs: {enable_thinking: false} turns it off.
+# reasoning_effort takes xhigh (default) | medium | low; the template raises an error otherwise.
+# Recommended sampling, thinking: temperature 1.0, top_p 0.95, top_k 20, min_p 0,
+# presence_penalty 0, repetition_penalty 1.
+# Non-thinking: temperature 0.7, top_p 0.8, top_k 20, min_p 0, presence_penalty 1.5.
+# No fixed output cap; the card suggests up to 262144 reasoning + 131072 answer tokens at 1M.
+
+id: qwen3.8-27b--sample-d4331a
+model: qwen3.8-27b
+name: Qwen3.8 27B · sample
+description: Thinking on at medium effort, Qwen's thinking-mode sampling
+tags: [sample]
+
+generation:
+  temperature: 1             # Thinking 1.0 · non-thinking 0.7 · 0–2
+  top_p: 0.95                # Thinking 0.95 · non-thinking 0.8 · 0–1
+  top_k: 20                  # Both modes
+  max_output_tokens: 32768   # Thinking and the answer share this · context 262144
+  # stop_sequences: []       # Up to 8
+  # seed: 0                  # Per-request seed (vLLM)
+
+provider_options:
+  openai_compatible:
+    reasoning_effort: medium   # low | medium | xhigh (default)
+    min_p: 0                   # Recommended 0 · 0–1 (vLLM)
+    presence_penalty: 0        # Thinking 0 · non-thinking 1.5 · 0–2 recommended
+    repetition_penalty: 1      # Recommended 1 · >0 (vLLM)
+    # chat_template_kwargs:
+    #   enable_thinking: false # Non-thinking; drop reasoning_effort and use its sampling
+    #   preserve_thinking: false # Keep only the latest turn's thinking (default true)
+    # frequency_penalty: 0     # -2 to 2
+    # Not accepted: thinking (use chat_template_kwargs); reasoning_effort high, none, max

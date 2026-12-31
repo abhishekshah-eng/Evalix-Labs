@@ -393,6 +393,16 @@ export function ConfigsPage() {
                               {c.model.display_name}
                             </span>
                           </span>
+                        ) : c.source !== "legacy" ? (
+                          <span
+                            className="text-sm text-stone-600"
+                            title="Not registered yet; links when it's added"
+                          >
+                            {c.config_key.split("--")[0]}
+                            <span className="ml-1.5 text-xs text-amber-700">
+                              not registered
+                            </span>
+                          </span>
                         ) : (
                           <span className="text-stone-400">—</span>
                         )}

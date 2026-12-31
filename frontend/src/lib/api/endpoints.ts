@@ -45,6 +45,7 @@ import type {
   ExperimentProgress,
   ExperimentSummary,
   ConfigEditorSchema,
+  ConfigSample,
   ConfigValidation,
   ConnectionTest,
   CatalogGroup,
@@ -296,6 +297,7 @@ export const configsApi = {
   editVersion: (key: string, version: number, yaml: string) =>
     apiFetch<InferenceConfig>(`/inference-configs/${key}/versions/${version}`, { method: "PUT", body: { yaml } }),
   editorSchema: () => apiFetch<ConfigEditorSchema>("/inference-configs/editor-schema"),
+  samples: () => apiFetch<ConfigSample[]>("/inference-configs/samples"),
 };
 
 export const experimentsApi = {

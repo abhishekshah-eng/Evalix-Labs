@@ -1,0 +1,32 @@
+# Sample config for Gemini 2.5 Flash-Lite. Copy it, change the id's variant and the values, then register it.
+# Sources (checked 2026-12-31):
+#   ai.google.dev/gemini-api/docs/models/gemini-2.5-flash-lite
+#   ai.google.dev/gemini-api/docs/thinking
+#   ai.google.dev/api/generate-content
+#   models.dev/api.json (budget 512–24576)
+#
+# Gemini 2.5 Flash-Lite: thinking is off by default. Turn it on with thinking_budget,
+# 512–24576 tokens (models.dev). Google's thinking guide lists thinking_level low | medium | high
+# for it, but the generateContent reference says thinkingLevel errors on pre-Gemini 3 models,
+# so this sample uses the budget. Still served, but limited to past users of 2.5 models.
+
+id: gemini-2.5-flash-lite--sample-00efe6
+model: gemini-2.5-flash-lite
+name: Gemini 2.5 Flash-Lite · sample
+description: 1024-token thinking budget, greedy sampling
+tags: [sample]
+
+generation:
+  temperature: 0             # 0 = greedy · 0–2
+  # top_p: 0.95              # Nucleus sampling · 0–1
+  # top_k: 40                # Sample from the k most likely tokens
+  max_output_tokens: 8192    # Thinking tokens count toward it · model max 65536
+  # stop_sequences: []       # Up to 5
+  # seed: 0                  # Fixed seed for more repeatable sampling
+
+provider_options:
+  gemini:
+    thinking_budget: 1024                # 512–24576 tokens · leave out for no thinking
+    # include_thoughts: false            # Return thought summaries (not scored)
+    # response_mime_type: application/json
+    # safety_settings: []                # [{category: HARM_CATEGORY_..., threshold: BLOCK_NONE}]

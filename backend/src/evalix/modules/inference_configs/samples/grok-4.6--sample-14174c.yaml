@@ -1,0 +1,36 @@
+# Sample config for Grok 4.6. Copy it, change the id's variant and the values, then register it.
+# Sources (checked 2026-12-31):
+#   docs.grok.com/developers/models/grok-4.6 (500K context, reasoning efforts, text+image input)
+#   docs.grok.com/docs/guides/reasoning
+#   docs.grok.com/developers/rest-api-reference/inference/chat-completions.md
+#   openrouter.ai/api/v1/models (x-ai/grok-4.6: max output 450000)
+#   github.com/vercel/ai packages/xai/src/xai-model-catalog.ts (reasoning efforts)
+#   github.com/livekit/agents livekit-agents/livekit/agents/inference/llm.py (xAI: no stop)
+#   models.dev/api.json, LiteLLM model_prices_and_context_window.json (limits)
+#
+# xAI's Chat Completions endpoint is OpenAI-compatible (legacy; Responses is preferred).
+# Base URL api.grok.com/v1, or OpenRouter as x-ai/grok-4.6.
+# Grok 4.6 always reasons. reasoning_effort: low | medium | high | xhigh, default high;
+# none returns 400. Reasoning models reject stop, presence_penalty and frequency_penalty (400).
+# OpenRouter lists stop and top_k for this model; xAI's docs say no stop, so both are left out.
+# Use max_tokens_param: max_completion_tokens (max_tokens is deprecated). It caps visible
+# output only, not reasoning; default 128000. xAI states no max; OpenRouter 450000,
+# models.dev and LiteLLM 500000.
+
+id: grok-4.6--sample-14174c
+model: grok-4.6
+name: Grok 4.6 · sample
+description: Medium reasoning effort, below the default high
+tags: [sample]
+
+generation:
+  max_output_tokens: 16000   # Visible output only, not reasoning · max unverified (see above)
+  # temperature: 1           # 0–2; values above 1 are sampled at 1
+  # top_p: 0.95              # 0–1; values above 0.95 are sampled at 0.95
+  # seed: 0                  # Best effort, not guaranteed to repeat
+  # Not accepted: stop_sequences (reasoning model). top_k is not in xAI's docs.
+
+provider_options:
+  openai_compatible:
+    reasoning_effort: medium   # low | medium | high | xhigh
+    # Not accepted: presence_penalty and frequency_penalty (reasoning model).

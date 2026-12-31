@@ -18,7 +18,7 @@ from evalix.modules.inference_configs.validation import (
     validate_against_capabilities,
     validate_provider_options,
 )
-from evalix.modules.registry.capabilities import ModelCapabilities
+from evalix.modules.registry.capabilities import effective_capabilities
 from evalix.modules.registry.models import Model
 
 log = get_logger(__name__)
@@ -27,7 +27,7 @@ log = get_logger(__name__)
 @dataclass(slots=True)
 class ValidatedConfig:
     spec: InferenceConfigSpec
-    model: Model
+    model: Model | None
     checksum: str
 
 
@@ -76,15 +76,12 @@ class InferenceConfigService:
         spec = parse_spec(yaml_text)
         spec, errors = validate_provider_options(spec)
         model = await self.session.scalar(select(Model).where(Model.slug == spec.model))
-        if model is None:
-            errors.append(f"model: '{spec.model}' is not in the model registry")
-        else:
-            caps = ModelCapabilities.model_validate(model.capabilities or {})
-            if not errors:
-                errors += validate_against_capabilities(spec, caps)
+        # A model that isn't registered yet is fine: the config links to it once it is.
+        if model is not None and not errors:
+            caps = effective_capabilities(model.capabilities, model.slug)
+            errors += validate_against_capabilities(spec, caps)
         if errors:
             raise ConfigError(errors)
-        assert model is not None
         return ValidatedConfig(spec=spec, model=model, checksum=spec.content_checksum())
 
     # ---- commands ---------------------------------------------------------------------------
@@ -101,7 +98,7 @@ class InferenceConfigService:
             return RegisterResult(config=latest, created=False)
         cfg = InferenceConfig(
             config_key=spec.id,
-            model_id=validated.model.id,
+            model_id=validated.model.id if validated.model else None,
             version=(latest.version + 1) if latest else 1,
             name=spec.name,
             description=spec.description,

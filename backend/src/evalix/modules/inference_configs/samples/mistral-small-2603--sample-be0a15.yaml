@@ -1,0 +1,32 @@
+# Sample config for Mistral Small 4. Copy it, change the id's variant and the values, then register it.
+# Sources (checked 2026-12-31):
+#   docs.mistral.ai/models/mistral-small-4-0-26-03 (256K context, multimodal input, GA)
+#   docs.mistral.ai/capabilities/reasoning
+#   docs.mistral.ai/api/endpoint/chat
+#   openrouter.ai/api/v1/models, models.dev/api.json (max output)
+#
+# Mistral's API is Chat Completions-style at api.mistral.ai/v1 (docs don't call it
+# OpenAI-compatible), or use OpenRouter as mistralai/mistral-small-2603.
+# Mistral Small 4 is hybrid: reasoning_effort high gives full thinking, none turns it
+# (almost) off. Other levels and the default are not documented. Recommended temperature 0–0.7.
+# Mistral names its seed random_seed; Evalix sends seed, which only OpenRouter documents.
+# Max output is not in Mistral's docs: models.dev says 256000, OpenRouter 209715.
+
+id: mistral-small-2603--sample-be0a15
+model: mistral-small-2603
+name: Mistral Small 4 · sample
+description: Reasoning off, for fast and cheap answers
+tags: [sample]
+
+generation:
+  temperature: 0.3           # 0–2; Mistral recommends 0–0.7
+  # top_p: 1                 # 0–1
+  max_output_tokens: 8000    # Thinking and the answer share this cap · max unverified
+  # stop_sequences: []
+  # seed: 0                  # OpenRouter only; direct Mistral takes random_seed (not sendable)
+
+provider_options:
+  openai_compatible:
+    reasoning_effort: none     # none | high
+    # presence_penalty: 0      # -2 to 2 (range not stated by Mistral)
+    # frequency_penalty: 0     # -2 to 2 (range not stated by Mistral)

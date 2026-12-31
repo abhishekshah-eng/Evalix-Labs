@@ -1,0 +1,34 @@
+# Sample config for Llama 3.1 8B Instruct. Copy it, change the id's variant and the values, then register it.
+# Hugging Face repo: meta-llama/Llama-3.1-8B-Instruct (gated). Self-hosted on vLLM/SGLang.
+# Sources (checked 2026-12-31):
+#   huggingface.co/api/models?author=meta-llama&sort=downloads (most-downloaded Llama)
+#   github.com/meta-llama/llama-models models/llama3_1/MODEL_CARD.md (128k context, text only)
+#   github.com/meta-llama/llama-models models/llama3/generation.py (temperature 0.6, top_p 0.9)
+#   github.com/vllm-project/vllm vllm/entrypoints/openai/chat_completion/protocol.py (params)
+#
+# Llama 3.1 8B Instruct: no reasoning mode, text in and text out, 128k context.
+# The HF card is gated, so the sampling defaults come from Meta's reference generation code.
+# vLLM accepts temperature, top_p, top_k, seed, stop, min_p, repetition_penalty and penalties.
+# No separate output cap: prompt plus output must fit the served --max-model-len.
+
+id: llama-3.1-8b-instruct--sample-383d2a
+model: llama-3.1-8b-instruct
+name: Llama 3.1 8B Instruct · sample
+description: Meta's reference sampling (temperature 0.6, top_p 0.9)
+tags: [sample]
+
+generation:
+  temperature: 0.6           # Meta reference default · 0–2
+  top_p: 0.9                 # Meta reference default · 0–1
+  # top_k: 50                # Sample from the k most likely tokens (vLLM)
+  max_output_tokens: 4096    # No separate cap · context 131072 (128k) shared with the prompt
+  # stop_sequences: []       # Up to 8
+  # seed: 0                  # Per-request seed (vLLM)
+
+provider_options:
+  openai_compatible:
+    # presence_penalty: 0      # -2 to 2
+    # frequency_penalty: 0     # -2 to 2
+    # min_p: 0                 # 0–1 (vLLM)
+    # repetition_penalty: 1    # >0, 1 = off (vLLM)
+    # Not accepted: reasoning_effort, thinking (no reasoning mode)

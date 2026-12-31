@@ -33,7 +33,7 @@ class GeminiOptions(ProviderOptions):
     thinking_budget: int | None = Field(
         None, ge=-1, description="Gemini 2.5: reasoning tokens. 0 = off, -1 = dynamic, >0 = budget"
     )
-    thinking_level: Literal["minimal", "low", "medium", "high"] | None = Field(
+    thinking_level: Literal["minimal", "low", "medium", "high", "xhigh"] | None = Field(
         None, description="Gemini 3: reasoning level (instead of a budget)"
     )
     include_thoughts: bool = Field(False, description="Return thought summaries (not scored)")
