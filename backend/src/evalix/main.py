@@ -18,6 +18,7 @@ from evalix.modules.auth.deps import current_user
 from evalix.modules.auth.router import router as auth_router
 from evalix.modules.benchmarks.router import router as benchmarks_router
 from evalix.modules.catalog.router import router as catalog_router
+from evalix.modules.cost.router import router as cost_router
 from evalix.modules.dataset_imports.router import assets_router
 from evalix.modules.dataset_imports.router import router as imports_router
 from evalix.modules.datasets.explorer import collections_router, explorer_router
@@ -83,6 +84,7 @@ def create_app() -> FastAPI:
         judges_router,
         trash_router,
         catalog_router,
+        cost_router,
     ):
         # Everything else needs a signed-in user.
         app.include_router(router, prefix=API_PREFIX, dependencies=[Depends(current_user)])

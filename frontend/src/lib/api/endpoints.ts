@@ -54,6 +54,10 @@ import type {
   CatalogProvider,
   CatalogQuery,
   CatalogStatus,
+  CostCompare,
+  CostCompareRequest,
+  CostEstimate,
+  CostEstimateRequest,
   IntegrationCreate,
   ProviderConnection,
   ProviderInfo,
@@ -231,6 +235,13 @@ export const catalogApi = {
   logoUrl: (provider: string) => `${API_BASE}/catalog/providers/${encodeURIComponent(provider)}/logo.svg`,
   status: () => apiFetch<CatalogStatus>("/catalog/status"),
   refresh: () => apiFetch<CatalogStatus>("/catalog/refresh", { method: "POST" }),
+};
+
+export const costApi = {
+  estimate: (body: CostEstimateRequest) =>
+    apiFetch<CostEstimate>("/cost/estimate", { method: "POST", body }),
+  compare: (body: CostCompareRequest) =>
+    apiFetch<CostCompare>("/cost/compare", { method: "POST", body }),
 };
 
 export const registryApi = {
