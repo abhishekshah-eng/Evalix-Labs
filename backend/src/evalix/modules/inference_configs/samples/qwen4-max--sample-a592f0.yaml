@@ -1,0 +1,34 @@
+# Sample config for Qwen4 Max. Copy it, change the id's variant and the values, then register it.
+# Sources (checked 2026-12-31):
+#   www.alibabacloud.com/help/en/model-studio/qwen-api-via-openai-chat-completions
+#   www.alibabacloud.com/help/en/model-studio/deep-thinking
+#   www.alibabacloud.com/help/en/model-studio/text-generation-model (1M context, max output)
+#
+# Qwen4 Max: hybrid thinking, on by default at reasoning_effort high. reasoning_effort maps
+# minimal/low -> low, medium/high -> high, xhigh/max -> xhigh; none turns thinking off.
+# Defaults: temperature 1.0 and top_p 0.95 while thinking, 0.7 and 0.8 with thinking off.
+# Max output 131072 with thinking off, 262144 for thinking + answer.
+# thinking_budget, enable_thinking and preserve_thinking: not sendable through Evalix's
+# openai_compatible adapter yet (use reasoning_effort: none to turn thinking off).
+# max_tokens is being deprecated; Alibaba advises max_completion_tokens for thinking models.
+
+id: qwen4-max--sample-a592f0
+model: qwen4-max
+name: Qwen4 Max · sample
+description: Thinking on, high effort (the default)
+tags: [sample]
+
+generation:
+  max_output_tokens: 32000   # Thinking and the answer share this cap · model max 262144
+  # temperature: 1           # 0 to under 2
+  # top_p: 0.95              # Over 0, up to 1
+  # top_k: 20                # Default 20 · over 100 turns top_k off
+  # stop_sequences: []
+  # seed: 1234               # 0 to 2^31-1 · best effort
+
+provider_options:
+  openai_compatible:
+    reasoning_effort: high     # low | high | xhigh (others map to these) · none = no thinking
+    # presence_penalty: 0      # -2 to 2 · default 1.5 with thinking off
+    # frequency_penalty: 0     # -2 to 2
+    # repetition_penalty: 1.0  # >0 · 1.0 = no penalty

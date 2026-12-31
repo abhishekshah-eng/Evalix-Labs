@@ -1,0 +1,31 @@
+# Sample config for Command R7B. Copy it, change the id's variant and the values, then register it.
+# Sources (checked 2026-12-31):
+#   docs.cohere.com/docs/models (128K context, 4K max output, text only)
+#   docs.cohere.com/docs/compatibility-api
+#   docs.cohere.com/reference/chat (ranges and defaults)
+#
+# Cohere's Compatibility API is OpenAI Chat Completions at api.cohere.ai/compatibility/v1.
+# It takes temperature, top_p, max_tokens, stop, seed, presence/frequency_penalty; it does
+# not take n, logit_bias or Cohere-only fields. top_k isn't listed.
+# Command R7B is Cohere's small, cheap model. It does not reason: no reasoning_effort.
+# Ranges below are from Cohere's native Chat API.
+
+id: command-r7b-12-2024--sample-a32f97
+model: command-r7b-12-2024
+name: Command R7B · sample
+description: Small and fast, Cohere's default temperature
+tags: [sample]
+
+generation:
+  temperature: 0.3           # Cohere default 0.3 · 0–2 in Evalix
+  # top_p: 0.75              # 0.01–0.99, Cohere default 0.75
+  max_output_tokens: 4000    # Model max 4000
+  # stop_sequences: []       # Up to 5
+  # seed: 0                  # Best effort, not guaranteed to repeat
+  # Not accepted: top_k (not listed by the Compatibility API).
+
+provider_options:
+  openai_compatible:
+    # Not accepted: reasoning_effort (not a reasoning model).
+    # presence_penalty: 0      # 0–1
+    # frequency_penalty: 0     # 0–1

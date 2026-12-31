@@ -1,0 +1,30 @@
+# Sample config for Mistral Large 3. Copy it, change the id's variant and the values, then register it.
+# Sources (checked 2026-12-31):
+#   docs.aws.amazon.com/bedrock/latest/userguide/model-card-mistral-ai-mistral-large-3.html
+#   docs.aws.amazon.com/bedrock/latest/userguide/model-parameters-mistral-chat-completion.html
+#   docs.aws.amazon.com/bedrock/latest/APIReference/API_runtime_InferenceConfiguration.html
+#   github.com/BerriAI/litellm model_prices_and_context_window.json (32000 max output, vision)
+#
+# Bedrock model id: mistral.mistral-large-3-675b-instruct. In-Region only (us-east-1, us-east-2,
+# us-west-2 and others); no cross-Region profile.
+# Mistral Large 3: 256K context, 32K max output, text and image in, no reasoning mode.
+# temperature and top_p are 0–1 in Converse. Bedrock's Mistral page gives defaults
+# 0.7 and 1 for "Mistral Large"; it doesn't name Large 3, so those defaults are unverified here.
+
+id: mistral.mistral-large-3-675b-instruct--sample-a4368a
+model: mistral.mistral-large-3-675b-instruct
+name: Mistral Large 3 · sample
+description: Low temperature for steadier answers
+tags: [sample]
+
+generation:
+  max_output_tokens: 8192    # Model max 32000
+  temperature: 0.3           # 0–1
+  # top_p: 1                 # 0–1
+  # stop_sequences: []
+  # Not sendable: top_k and seed. Bedrock documents neither for Mistral Large 3, and the
+  # adapter sends top_k only for Claude and never sends seed.
+
+provider_options:
+  bedrock: {}
+  # No model-specific fields documented for Mistral Large 3. Not thinking_budget: no thinking.

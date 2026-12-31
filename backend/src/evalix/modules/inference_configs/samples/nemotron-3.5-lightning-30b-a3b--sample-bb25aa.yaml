@@ -1,0 +1,38 @@
+# Sample config for Nemotron 3.5 Lightning 30B A3B. Copy it, change the id's variant and the values, then register it.
+# Hugging Face repo: nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16 (NVFP4 for serving).
+# NVIDIA NIM API id: nvidia/nemotron-3.5-lightning-30b-a3b.
+# Sources (checked 2026-12-31):
+#   huggingface.co/nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16 (README)
+#   build.nvidia.com/nvidia/nemotron-3.5-lightning-30b-a3b/apireference.md (NIM schema)
+#
+# Nemotron 3.5 Lightning: text only, up to 1M context. Thinking is on by default and is
+# switched with chat_template_kwargs: {enable_thinking: true | false}.
+# NVIDIA recommends temperature 1.0 and top_p 0.95.
+# NIM API limits: temperature >0 to 1, top_p >0 to 1, max_tokens 1–32768 (default 16384),
+# seed, stop. Its schema has no top_k, min_p, repetition_penalty or penalties and sets
+# additionalProperties false. reasoning_budget (-1 to 32768, default 16384) caps thinking;
+# NIM also reads it from chat_template_kwargs.reasoning_budget, which takes precedence.
+# Self-hosted on vLLM (--reasoning-parser nemotron_v3) the vLLM sampling params also work;
+# whether vLLM's chat template reads reasoning_budget is unverified.
+
+id: nemotron-3.5-lightning-30b-a3b--sample-bb25aa
+model: nemotron-3.5-lightning-30b-a3b
+name: Nemotron 3.5 Lightning 30B A3B · sample
+description: Thinking on with an 8K reasoning budget, NVIDIA's recommended sampling
+tags: [sample]
+
+generation:
+  temperature: 1             # NVIDIA recommends 1.0 · NIM allows >0 to 1
+  top_p: 0.95                # NVIDIA recommends 0.95 · >0 to 1
+  max_output_tokens: 16384   # Thinking and the answer share this · NIM max 32768
+  # stop_sequences: []       # Up to 8
+  # seed: 42                 # NIM default 42, best effort
+  # Not accepted on NIM: top_k
+
+provider_options:
+  openai_compatible:
+    chat_template_kwargs:
+      enable_thinking: true    # false = direct answers
+      reasoning_budget: 8192   # -1 (no cap) to 32768 · NIM default 16384
+    # Not accepted on NIM: presence_penalty, frequency_penalty, min_p, repetition_penalty
+    # Not accepted: reasoning_effort, thinking (use chat_template_kwargs)

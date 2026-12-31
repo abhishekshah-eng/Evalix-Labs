@@ -1,0 +1,29 @@
+# Sample config for Kimi K3.2 Flash. Copy it, change the id's variant and the values, then register it.
+# Sources (checked 2026-12-31):
+#   platform.kimi.ai/docs/api/models-overview.md
+#   platform.kimi.ai/docs/guide/use-reasoning-effort.md
+#   platform.kimi.ai/docs/guide/kimi-k3-2-flash-quickstart.md (1M context, output limits)
+#   platform.kimi.ai/docs/api/chat.md (stop, max_completion_tokens)
+#
+# Kimi K3.2 Flash: always thinks (with Preserved Thinking); the thinking field is not supported.
+# reasoning_effort takes low | medium | high | xhigh | max, default max. Moonshot advises
+# high for everyday work, as it tends to overthink at max.
+# temperature (1.0), top_p (0.95), presence_penalty and frequency_penalty (0) are fixed:
+# any other value is an error, so leave them out. seed and top_k are not in the API reference.
+# max_tokens is deprecated: set the deployment's max_tokens_param to max_completion_tokens.
+
+id: kimi-k3.2-flash--sample-447e79
+model: kimi-k3.2-flash
+name: Kimi K3.2 Flash · sample
+description: High reasoning effort, Moonshot's pick for everyday work
+tags: [sample]
+
+generation:
+  max_output_tokens: 16000   # Thinking and the answer share this cap · model max 1048576
+  # stop_sequences: []       # Up to 5, each up to 32 bytes
+  # Not accepted: temperature and top_p (fixed), top_k and seed (not supported).
+
+provider_options:
+  openai_compatible:
+    reasoning_effort: high     # low | medium | high | xhigh | max
+    # Not accepted: thinking, presence_penalty and frequency_penalty.

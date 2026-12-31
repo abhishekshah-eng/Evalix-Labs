@@ -1,0 +1,34 @@
+# Sample config for Command A+. Copy it, change the id's variant and the values, then register it.
+# Sources (checked 2026-12-31):
+#   docs.cohere.com/docs/models (128K context, 64K max output, text+image input)
+#   docs.cohere.com/docs/compatibility-api
+#   docs.cohere.com/reference/chat (ranges and defaults)
+#   docs.cohere.com/docs/reasoning
+#
+# Cohere's Compatibility API is OpenAI Chat Completions at api.cohere.ai/compatibility/v1.
+# It takes temperature, top_p, max_tokens, stop, seed, presence/frequency_penalty and
+# reasoning_effort; it does not take n, logit_bias or Cohere-only fields. top_k isn't listed.
+# Reasoning is on by default. reasoning_effort: none | high only (low and medium rejected).
+# A thinking token budget exists only in Cohere's own API: not sendable here.
+# Ranges below are from Cohere's native Chat API. OpenRouter lists 192000 context; Cohere
+# says 128K, used here.
+
+id: command-a-plus-05-2026--sample-d1d766
+model: command-a-plus-05-2026
+name: Command A+ · sample
+description: Reasoning on (the default), Cohere's default temperature
+tags: [sample]
+
+generation:
+  temperature: 0.3           # Cohere default 0.3 · 0–2 in Evalix
+  # top_p: 0.75              # 0.01–0.99, Cohere default 0.75
+  max_output_tokens: 16000   # Reasoning and the answer share this cap · model max 64000
+  # stop_sequences: []       # Up to 5
+  # seed: 0                  # Best effort, not guaranteed to repeat
+  # Not accepted: top_k (not listed by the Compatibility API).
+
+provider_options:
+  openai_compatible:
+    reasoning_effort: high     # none | high
+    # presence_penalty: 0      # 0–1
+    # frequency_penalty: 0     # 0–1

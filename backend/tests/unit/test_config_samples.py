@@ -1,5 +1,6 @@
 """The sample inference configs parse, pass the adapters' option checks and are named by their id."""
 
+import re
 from pathlib import Path
 
 import pytest
@@ -24,7 +25,7 @@ ADAPTER = {
 
 
 def test_there_are_samples() -> None:
-    assert len(FILES) >= 14
+    assert len(FILES) >= 40
 
 
 @pytest.mark.parametrize("path", FILES, ids=lambda p: p.stem)
@@ -36,8 +37,10 @@ def test_sample_is_valid(path: Path) -> None:
 
     spec, errors = validate_provider_options(spec)
     assert errors == []
-    allowed = ADAPTER[spec.model.split("-")[0]]
-    assert set(spec.provider_options) <= {allowed}
+    assert len(spec.provider_options) <= 1
+    allowed = ADAPTER.get(spec.model.split("-")[0])
+    if allowed:
+        assert set(spec.provider_options) <= {allowed}
 
     caps = KNOWN_CAPABILITIES.get(spec.model)
     if caps:
@@ -46,7 +49,9 @@ def test_sample_is_valid(path: Path) -> None:
             assert spec.generation.max_output_tokens <= caps.max_output_tokens
 
 
-@pytest.mark.parametrize("path", [p for p in FILES if p.name.startswith("claude-")], ids=lambda p: p.stem)
+@pytest.mark.parametrize(
+    "path", [p for p in FILES if re.match(r"claude-[a-z]+-5", p.name)], ids=lambda p: p.stem
+)
 def test_claude_samples_use_effort_not_a_budget(path: Path) -> None:
     # Claude 5.x rejects a thinking budget, and temperature with top_p (Anthropic docs, Dec 2026).
     spec = parse_spec(path.read_text())

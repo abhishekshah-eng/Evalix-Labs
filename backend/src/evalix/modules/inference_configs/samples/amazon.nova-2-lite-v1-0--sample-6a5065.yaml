@@ -1,0 +1,42 @@
+# Sample config for Amazon Nova 2 Lite. Copy it, change the id's variant and the values, then register it.
+# Sources (checked 2026-12-31):
+#   docs.aws.amazon.com/bedrock/latest/userguide/model-card-amazon-nova-2-lite.html
+#   docs.aws.amazon.com/nova/latest/nova2-userguide/extended-thinking.md
+#   docs.aws.amazon.com/nova/latest/nova2-userguide/using-converse-api.html
+#   docs.aws.amazon.com/nova/latest/nova2-userguide/request-response-schema.md
+#   docs.aws.amazon.com/nova/latest/nova2-userguide/code-library.md (topK shape)
+#   docs.aws.amazon.com/bedrock/latest/APIReference/API_runtime_InferenceConfiguration.html
+#
+# Bedrock model id: amazon.nova-2-lite-v1:0 (the model slug drops the ':'). It has no In-Region
+# endpoint, so deploy it with a profile: us.amazon.nova-2-lite-v1:0, eu., jp. or global.
+# Nova 2 Lite: 1M context, 64K max output. Reasoning is off by default; turn it on with
+# reasoningConfig (type enabled, maxReasoningEffort low | medium | high), sent in
+# additional_model_request_fields. Reasoning text comes back as [REDACTED] but is billed.
+# At high effort temperature, topP, topK and maxTokens must be unset, or the call fails.
+# Evalix always sends maxTokens, so high effort is not usable through the bedrock adapter yet.
+# Docs disagree: the Nova 2 schema page says maxTokens ≤ 5000 and no images; the model card
+# (64K, image and video in) and the Converse page (up to 65,000) are newer and used here.
+
+id: amazon.nova-2-lite-v1-0--sample-6a5065
+model: amazon.nova-2-lite-v1-0
+name: Amazon Nova 2 Lite · sample
+description: Reasoning on at medium effort, room for reasoning in the output cap
+tags: [sample]
+
+generation:
+  max_output_tokens: 16000   # Reasoning and the answer share this cap · model max 64000
+  # temperature: 0.7         # 0–1, default 0.7 · not with high effort
+  # top_p: 0.9               # 0–1, default 0.9 · not with high effort; change it or temperature
+  # stop_sequences: []
+  # top_k: the adapter sends it only for Claude; use inferenceConfig.topK below instead.
+  # Not accepted: seed (not in the Nova request schema; the adapter doesn't send it either).
+
+provider_options:
+  bedrock:
+    additional_model_request_fields:
+      reasoningConfig:
+        type: enabled                 # enabled | disabled (default disabled)
+        maxReasoningEffort: medium    # low | medium · high needs maxTokens unset, see above
+      # inferenceConfig:
+      #   topK: 50                    # 0–128, default unused · not with high effort
+    # Not thinking_budget: that is Claude's extended thinking; Nova uses reasoningConfig.

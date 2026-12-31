@@ -1,0 +1,31 @@
+# Sample config for GPT-6.2 Sol. Copy it, change the id's variant and the values, then register it.
+# Sources (checked 2026-12-31):
+#   developers.openai.com/api/docs/models/gpt-6.2-sol
+#   developers.openai.com/api/docs/guides/reasoning (reasoning effort)
+#   developers.openai.com/api/reference/resources/chat/subresources/completions/methods/create
+#   github.com/livekit/agents livekit-agents/livekit/agents/inference/llm.py
+#     (GPT-6 parameters rejected while reasoning, probed 2026-10-20)
+#   models.dev/api.json (effort values)
+#
+# GPT-6.2 Sol always reasons: OpenAI rejects reasoning_effort none. models.dev lists
+# low | medium | high | xhigh | max; OpenAI's page doesn't list them, and max may be
+# Responses-only (as on GPT-6.3 Astra), so it is left out. The Chat Completions default is medium.
+# While it reasons GPT-6 rejects temperature, top_p, stop_sequences, presence_penalty and
+# frequency_penalty, so they are never accepted here (LiveKit probed GPT-6 Sol, not 6.2 Sol).
+# It takes max_completion_tokens, not max_tokens; set the deployment's max_tokens_param.
+
+id: gpt-6.2-sol--sample-ce961a
+model: gpt-6.2-sol
+name: GPT-6.2 Sol · sample
+description: Medium reasoning effort
+tags: [sample]
+
+generation:
+  max_output_tokens: 32000   # Reasoning and the answer share this cap · model max 128000
+  # seed: 0                  # Beta, best effort: not guaranteed to repeat
+  # Not accepted: temperature, top_p and stop_sequences.
+
+provider_options:
+  openai_compatible:
+    reasoning_effort: medium   # low | medium | high | xhigh
+    # Not accepted: reasoning_effort none (400 error), presence_penalty, frequency_penalty.

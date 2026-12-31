@@ -1,0 +1,31 @@
+# Sample config for Claude Haiku 4.5. Copy it, change the id's variant and the values, then register it.
+# Sources (checked 2026-12-31):
+#   platform.claude.com/docs/en/models/haiku-4-5/overview
+#   platform.claude.com/docs/en/build-with-claude/extended-thinking/reference
+#   platform.claude.com/docs/en/build-with-claude/thinking/reference/configuration
+#
+# Claude Haiku 4.5 (legacy; alias claude-haiku-4-5): thinking is off by default. Turn it on with
+# thinking_budget (extended thinking): at least 1024 and below max_output_tokens.
+# No effort parameter and no adaptive thinking. With API version 2023-06-01:
+# thinking on: temperature only 1, top_p 0.95–1, no top_k · thinking off: temperature 0–1,
+# top_p 0–1, top_k ≥ 0. Sending both temperature and top_p is a 400 error.
+
+id: claude-haiku-4-5-20251001--sample-fa2f15
+model: claude-haiku-4-5-20251001
+name: Claude Haiku 4.5 · sample
+description: 4096-token extended thinking budget
+tags: [sample]
+
+generation:
+  max_output_tokens: 16000   # Thinking and the answer share this cap · model max 64000
+  # stop_sequences: []       # Matched only outside thinking · up to 8
+  # temperature: 1           # Only 1 with thinking · 0–1 without
+  # top_p: 0.95              # 0.95–1 with thinking · not together with temperature
+  # top_k: 40                # Only without thinking
+  # Not accepted: seed.
+
+provider_options:
+  anthropic:
+    thinking_budget: 4096             # ≥ 1024, below max_output_tokens
+    # thinking: disabled              # No thinking (also the default without a budget)
+    # Not accepted: effort, and thinking: adaptive (400 error on Claude Haiku 4.5).
