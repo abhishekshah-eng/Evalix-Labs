@@ -1,0 +1,36 @@
+# Sample config for Ministral 3 14B. Copy it, change the id's variant and the values,
+# then register it.
+# Sources (checked 2026-12-31):
+#   docs.mistral.ai/models/ministral-3-14b-25-12.md (GA, 256K context, text+image in)
+#   docs.mistral.ai/api/endpoint/chat.md (random_seed, temperature advice)
+#   huggingface.co/mistralai/Ministral-3-14B-Instruct-2512 (sampling advice)
+#   openrouter.ai/api/v1/models (mistralai/ministral-14b-2512), models.dev/api.json, LiteLLM
+#
+# Register under self_hosted with base URL https://api.mistral.ai/v1, or via OpenRouter as
+# mistralai/ministral-14b-2512. Alias ministral-14b-latest. Open weights (Apache 2.0):
+# mistralai/Ministral-3-14B-Instruct-2512 on vLLM; a separate Reasoning-2512 checkpoint exists,
+# but the API id is the instruct model.
+# No reasoning mode. The HF card advises temperature below 0.1 for production use.
+# Mistral names its seed random_seed; Evalix sends seed, which only OpenRouter documents.
+# Same model as ministral-14b-latest. Max output is not in Mistral's docs: models.dev and
+# LiteLLM 262144, OpenRouter 209715.
+
+id: ministral-14b-2512--sample-605900
+model: ministral-14b-2512
+name: Ministral 3 14B · sample
+description: Low temperature, as the model card advises
+tags: [sample]
+
+generation:
+  temperature: 0.05          # 0–2; HF card advises below 0.1
+  # top_p: 1                 # 0–1
+  max_output_tokens: 8000    # Max unverified (see above)
+  # stop_sequences: []
+  # seed: 0                  # OpenRouter only; direct Mistral takes random_seed (not sendable)
+  # Not accepted: top_k (Vercel AI SDK flags it unsupported for Mistral).
+
+provider_options:
+  openai_compatible:
+    # presence_penalty: 0      # -2 to 2 (range not stated by Mistral)
+    # frequency_penalty: 0     # -2 to 2 (range not stated by Mistral)
+    # Not accepted: reasoning_effort, thinking (no reasoning mode)

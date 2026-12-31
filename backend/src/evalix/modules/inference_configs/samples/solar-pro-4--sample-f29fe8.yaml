@@ -1,0 +1,35 @@
+# Sample config for Solar Pro 4. Copy it, change the id's variant and the values, then register it.
+# Sources (checked 2026-12-31):
+#   console.upstage.ai/docs/models/solar-pro-4.md (512K context, 128K max output, versions)
+#   console.upstage.ai/docs/models/history.md (solar-pro-4-260806, released 2026-08-06)
+#   console.upstage.ai/docs/capabilities/generate/reasoning.md (reasoning_effort table)
+#   console.upstage.ai/api/chat.md (request parameters and defaults)
+#   openrouter.ai/api/v1/models (upstage/solar-pro4), models.dev/api.json (limits)
+#
+# Upstage's Chat Completions API is OpenAI-compatible: register under self_hosted with base URL
+# https://api.upstage.ai/v1, or via OpenRouter as upstage/solar-pro4. solar-pro-4 is the alias
+# of solar-pro-4-260806; solar-pro-4-contributor is the same model in contributor mode.
+# Text only (English, Korean, Japanese). Reasoning is off unless you set reasoning_effort:
+# low | medium | high | xhigh | max turn it on; none or minimal (or omitting it) keep it off.
+# Reasoning tokens count toward max_tokens.
+# Upstage's API defaults: temperature 1.0, top_p 1, frequency_penalty 1.1, presence_penalty 0.
+# Upstage documents no stop or seed; OpenRouter lists stop, seed and top_k for its route.
+
+id: solar-pro-4--sample-f29fe8
+model: solar-pro-4
+name: Solar Pro 4 · sample
+description: Medium reasoning effort
+tags: [sample]
+
+generation:
+  max_output_tokens: 16384   # Reasoning and the answer share this cap · model max 128K
+  # temperature: 1           # 0–2, default 1.0
+  # top_p: 1                 # 0–1, default 1
+  # stop_sequences: []       # OpenRouter only (not in Upstage's docs)
+  # seed: 0                  # OpenRouter only (not in Upstage's docs)
+
+provider_options:
+  openai_compatible:
+    reasoning_effort: medium   # none | minimal (off) | low | medium | high | xhigh | max
+    # frequency_penalty: 1.1   # -2 to 2, Upstage default 1.1
+    # presence_penalty: 0      # -2 to 2, default 0

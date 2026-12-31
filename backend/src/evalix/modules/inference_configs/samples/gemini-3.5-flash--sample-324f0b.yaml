@@ -1,0 +1,35 @@
+# Sample config for Gemini 3.5 Flash. Copy it, change the id's variant and the values, then register it.
+# Sources (checked 2026-12-31):
+#   ai.google.dev/gemini-api/docs/deprecations (Gemini API routes it to gemini-3.6-flash)
+#   aistudio.google.com/docs/whats-new-gemini-3.5?generate-content=true (levels, default medium)
+#   cloud.google.com/vertex-ai/generative-ai/docs/models/gemini/3-5-flash (GA, retires ≥ 2027-05-19)
+#   ai.google.dev/gemini-api/docs/whats-new-gemini-3.6 (sampling parameter deprecation)
+#   github.com/vercel/ai packages/google/src/google-model-catalog.ts (thinking levels)
+#   openrouter.ai/api/v1/models, models.dev/api.json, LiteLLM (limits)
+#
+# Register under vertex_ai. On the Gemini API, gemini-3.5-flash is deprecated and requests
+# are routed to gemini-3.6-flash, so a Gemini API run would not measure 3.5 Flash.
+# 1M context, 64K max output, text/image/video/audio/PDF in.
+# Thinking is on by default (medium), set with thinking_level: minimal | low | medium | high.
+# Gemini 3.5 Flash deprecates temperature, top_p and top_k: in-range values are ignored.
+# (Vertex's model page still lists temperature 0–2 as a parameter default; Google's
+# deprecation note is followed here.)
+
+id: gemini-3.5-flash--sample-324f0b
+model: gemini-3.5-flash
+name: Gemini 3.5 Flash · sample
+description: Default thinking level (medium), on Vertex AI
+tags: [sample]
+
+generation:
+  max_output_tokens: 16384   # Thinking tokens count toward it · model max 65536
+  # stop_sequences: []       # Up to 5 on generateContent
+  # seed: 0                  # Fixed seed for more repeatable sampling
+  # Not accepted: temperature, top_p and top_k (deprecated, ignored).
+
+provider_options:
+  gemini:
+    thinking_level: medium               # minimal | low | medium | high
+    # include_thoughts: false            # Return thought summaries (not scored)
+    # response_mime_type: application/json
+    # safety_settings: []                # [{category: HARM_CATEGORY_..., threshold: BLOCK_NONE}]

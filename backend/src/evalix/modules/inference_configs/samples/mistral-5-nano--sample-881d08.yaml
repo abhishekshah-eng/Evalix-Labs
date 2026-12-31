@@ -1,0 +1,37 @@
+# Sample config for Mistral 5 Nano. Copy it, change the id's variant and the values,
+# then register it.
+# Sources (checked 2026-12-31):
+#   docs.mistral.ai/models/mistral-5-nano.md (public preview, 1M context, 256K max output)
+#   docs.mistral.ai/api/endpoint/chat.md (random_seed, temperature advice)
+#   huggingface.co/mistralai/NemoChonk-Nano-95B-A7B-Preview (effort levels, sampling)
+#   openrouter.ai/api/v1/models (mistralai/mistral-5-nano), models.dev/api.json, LiteLLM
+#
+# Register under self_hosted with base URL https://api.mistral.ai/v1, or via OpenRouter as
+# mistralai/mistral-5-nano. Open weights: vLLM serves mistralai/NemoChonk-Nano-95B-A7B-Preview.
+# 95B MoE, 6.7B active. Text and image input. Alias mistral-5-0-nano.
+# Always reasons. reasoning_effort: low | high | max, default high (per the HF card;
+# Mistral's reasoning page doesn't cover this model yet).
+# The HF card recommends temperature 1.0, top_p 1.0, min_p 0.005. OpenRouter lists no
+# temperature for it (conflict; Mistral's API accepts temperature in general).
+# Mistral names its seed random_seed; Evalix sends seed, which only OpenRouter takes.
+
+id: mistral-5-nano--sample-881d08
+model: mistral-5-nano
+name: Mistral 5 Nano · sample
+description: Low reasoning effort, for fast and cheap answers
+tags: [sample]
+
+generation:
+  # temperature: 1           # 0–2; HF card recommends 1.0 (not listed by OpenRouter)
+  # top_p: 1                 # 0–1; HF card recommends 1.0
+  max_output_tokens: 16000   # Thinking and the answer share this cap · model max 256000
+  # stop_sequences: []
+  # seed: 0                  # OpenRouter only; direct Mistral takes random_seed (not sendable)
+  # Not accepted: top_k (Vercel AI SDK flags it unsupported for Mistral).
+
+provider_options:
+  openai_compatible:
+    reasoning_effort: low      # low | high (default) | max
+    # min_p: 0.005             # 0–1, vLLM self-hosted only (HF card recommendation)
+    # presence_penalty: 0      # -2 to 2 (range not stated by Mistral)
+    # frequency_penalty: 0     # -2 to 2 (range not stated by Mistral)

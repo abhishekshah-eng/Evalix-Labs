@@ -1,0 +1,40 @@
+# Sample config for Gemma 4 26B A4B IT. Copy it, change the id's variant and the values, then register it.
+# Hugging Face repo: google/gemma-4-26B-A4B-it. Self-hosted on vLLM/SGLang, or a hosted copy.
+# Sources (checked 2026-12-31):
+#   huggingface.co/google/gemma-4-26B-A4B-it (README, generation_config.json, chat_template.jinja)
+#   github.com/vllm-project/recipes Google/Gemma4.md (thinking via chat_template_kwargs)
+#   models.dev/api.json (Google API gemma-4-26b-a4b-it: 262144 context, 32768 output;
+#     Vertex MaaS google/gemma-4-26b-a4b-it-maas; Bedrock google.gemma-4-26b-a4b; DeepInfra)
+#   openrouter.ai/api/v1/models (google/gemma-4-26b-a4b-it: params), LiteLLM (limits)
+#
+# Gemma 4 26B A4B: MoE, 4B active. Text and image in, 256K context.
+# Thinking is optional and off by default (the chat template defaults enable_thinking to
+# false). Turn it on with chat_template_kwargs: {enable_thinking: true}; no levels or budgets.
+# Needs vLLM's --reasoning-parser gemma4 to split the thoughts from the answer.
+# On OpenRouter thinking is set with its own reasoning field (not sendable yet).
+# Google recommends temperature 1.0, top_p 0.95, top_k 64 for all uses.
+# Max output differs by host: Google API 32768, Vertex 128000, OpenRouter 235929.
+
+id: gemma-4-26b-a4b-it--sample-f48ddd
+model: gemma-4-26b-a4b-it
+name: Gemma 4 26B A4B IT · sample
+description: Thinking on, Google's recommended sampling
+tags: [sample]
+
+generation:
+  temperature: 1             # Google recommends 1.0 · 0–2
+  top_p: 0.95                # Google recommends 0.95 · 0–1
+  top_k: 64                  # Google recommends 64
+  max_output_tokens: 16384   # Thoughts and the answer share this · context 262144
+  # stop_sequences: []       # Up to 8
+  # seed: 0                  # Per-request seed (vLLM)
+
+provider_options:
+  openai_compatible:
+    chat_template_kwargs:
+      enable_thinking: true    # false (default) = no thinking
+    # presence_penalty: 0      # -2 to 2
+    # frequency_penalty: 0     # -2 to 2
+    # min_p: 0                 # 0–1 (vLLM)
+    # repetition_penalty: 1    # >0, 1 = off (vLLM)
+    # Not accepted: reasoning_effort, thinking (use chat_template_kwargs)
