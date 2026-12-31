@@ -29,6 +29,8 @@ import { providerLogo } from "@/lib/catalogLogos";
 
 import type { UsageInputs } from "./CostCalculatorPage";
 import { fmtCost, fmtTokens, num } from "./shared";
+import { CacheSkipNote } from "./CacheSkipNote";
+import { cacheRule, cacheStatus, minText, priceWithout } from "./cacheRules";
 import { Banner } from "@/components/ui/Banner";
 
 export const MAX_COMPARE = 10;
@@ -189,9 +191,29 @@ export function CompareView({
     [providers.data],
   );
 
+  // a model whose minimum the cached prefix misses is priced without caching
+  const prefixTokens =
+    settings && perRequest
+      ? settings.prefix_share * usage!.average.input_tokens
+      : null;
+  const ruleOf = (e: CompareEntry) =>
+    e.model_id ? cacheRule({ model_id: e.model_id }) : null;
+  const skipped = settings
+    ? entries.filter((e) =>
+        priceWithout(cacheStatus(ruleOf(e), "explicit", prefixTokens)),
+      )
+    : [];
+  const [noteClosed, setNoteClosed] = useState("");
+  const noteKey = `${skipped.map((e) => e.key).join(",")}`;
   const body: CostCompareRequest | null =
     usage && entries.length
-      ? { ...usage, caching: settings, models: entries }
+      ? {
+          ...usage,
+          caching: settings,
+          models: entries.map((e) =>
+            skipped.includes(e) ? { ...e, cache_read_price: null } : e,
+          ),
+        }
       : null;
   const debounced = useDebounced(body, 300);
   const result = useQuery({
@@ -276,6 +298,20 @@ export function CompareView({
         </button>
       </div>
 
+      {skipped.length > 0 && !problem && noteClosed !== noteKey && (
+        <CacheSkipNote onDismiss={() => setNoteClosed(noteKey)}>
+          Priced without caching:{" "}
+          {skipped
+            .map((e) => {
+              const s = ruleOf(e)?.explicit ?? false;
+              return s === false
+                ? `${e.name} (no explicit caching)`
+                : `${e.name} (explicit caching needs at least ${minText(s, fmtTokens)} cached per request)`;
+            })
+            .join("; ")}
+          .
+        </CacheSkipNote>
+      )}
       {problem || error ? (
         <Banner tone="warning" compact>
           {problem ?? error}

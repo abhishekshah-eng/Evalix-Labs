@@ -41,6 +41,10 @@ import {
   type CompareEntry,
 } from "./CompareView";
 import { Banner } from "@/components/ui/Banner";
+import { CacheSkipNote } from "./CacheSkipNote";
+import { CacheBanners, useDismissed } from "./CacheBanners";
+import { CacheRulesTable } from "./CacheRulesTable";
+import { cacheRule, cacheStatus, minText, priceWithout } from "./cacheRules";
 
 type Form = {
   input_price: string;
@@ -92,13 +96,14 @@ const EMPTY: Form = {
   total_out: "",
 };
 
-type Mode = "single" | "compare";
+type Mode = "single" | "compare" | "rules";
 
 export function CostCalculatorPage() {
   const [model, setModel] = useState<CatalogModel | null>(null);
   const [form, setForm] = useState<Form>(EMPTY);
   const [caching, setCaching] = useState(false);
   const [refresh, setRefresh] = useState(true);
+  const dismissed = useDismissed();
   const set = (k: keyof Form, v: string) => setForm((f) => ({ ...f, [k]: v }));
 
   const pick = (m: CatalogModel) => {
@@ -121,9 +126,20 @@ export function CostCalculatorPage() {
     () => usageOf(form, caching, refresh),
     [form, caching, refresh],
   );
+  const rule = cacheRule(model);
+  // tokens of each prompt that would be cached; token totals have no per-request prompt
+  const prefixTokens =
+    shared.settings && shared.perRequest
+      ? shared.settings.prefix_share * (num(form.avg_in) ?? 0)
+      : null;
+  const status = shared.settings
+    ? cacheStatus(rule, "explicit", prefixTokens)
+    : null;
+  const skip = priceWithout(status);
+  const noteKey = `cost-note|${model?.model_id}|${status}`;
   const { body, problem } = useMemo(
-    () => toRequest(form, model, shared),
-    [form, model, shared],
+    () => toRequest(form, model, skip ? { ...shared, settings: null } : shared),
+    [form, model, shared, skip],
   );
   const debounced = useDebounced(body, 300);
   const estimate = useQuery({
@@ -146,9 +162,25 @@ export function CostCalculatorPage() {
         title="Prompt caching (optional)"
         subtitle="Input tokens read from the provider's cache, or written to it, are billed at their own prices."
         actions={
-          <Toggle checked={caching} onChange={setCaching} label="Use caching" />
+          <Toggle
+            checked={caching}
+            onChange={setCaching}
+            label="Explicit caching"
+          />
         }
       />
+      {model && (
+        <div className="px-5 pt-4">
+          <CacheBanners
+            model={model}
+            caching={caching}
+            status={status}
+            prefixTokens={prefixTokens}
+            inputTokens={shared.perRequest ? (num(form.avg_in) ?? 0) : null}
+            dismissed={dismissed}
+          />
+        </div>
+      )}
       {!caching ? (
         <p className="px-5 py-4 text-sm text-stone-500">
           Off: every input token is billed at the input price.
@@ -170,7 +202,7 @@ export function CostCalculatorPage() {
           />
           <Percent
             label="Cached prefix"
-            hint="Share of each prompt that is the same every time and gets cached, e.g. the system prompt and few-shot examples."
+            hint="Share of each prompt before its first part that changes, e.g. the system prompt and few-shot examples. Caching reuses only a matching start."
             value={form.prefix}
             onChange={(v) => set("prefix", v)}
           />
@@ -377,6 +409,7 @@ export function CostCalculatorPage() {
           [
             ["single", "Cost calculator"],
             ["compare", "Compare"],
+            ["rules", "Caching rules"],
           ] as const
         ).map(([value, label]) => (
           <button
@@ -401,7 +434,9 @@ export function CostCalculatorPage() {
           </button>
         ))}
       </div>
-      {mode === "compare" ? (
+      {mode === "rules" ? (
+        <CacheRulesTable />
+      ) : mode === "compare" ? (
         <CompareView
           entries={entries}
           onRemove={(key) =>
@@ -463,6 +498,17 @@ export function CostCalculatorPage() {
                 actions={estimate.isFetching && body ? <Spinner /> : undefined}
               />
               <div className="space-y-4 p-5">
+                {skip &&
+                  dismissed.shown(noteKey) &&
+                  !problem &&
+                  !serverProblem && (
+                    <CacheSkipNote onDismiss={dismissed.hide(noteKey)}>
+                      Priced without caching:{" "}
+                      {status === "unsupported"
+                        ? "this model doesn't offer explicit caching."
+                        : `explicit caching needs at least ${minText(rule?.explicit ?? null, fmtTokens)} cached per request.`}
+                    </CacheSkipNote>
+                  )}
                 {problem || serverProblem ? (
                   <Banner tone="warning" compact>
                     {problem ?? serverProblem}
