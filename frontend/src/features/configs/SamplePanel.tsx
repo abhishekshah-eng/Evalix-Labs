@@ -166,7 +166,7 @@ export function SamplePanel({
               value={sample.yaml}
               readOnly
               height="26rem"
-              palette="synthwave"
+              palette="sample"
             />
             <div className="flex flex-wrap items-center justify-between gap-2">
               <button
