@@ -62,6 +62,12 @@ def compat_errors(config: Any, model: Any, adapter: str) -> list[str]:
     if config.model_id is not None and config.model_id != model.id:
         made_for = config.model.display_name if config.model else "another model"
         return [f"made for {made_for}"]
+    if (
+        config.model_id is None
+        and config.source != "legacy"
+        and not config.config_key.startswith(f"{model.slug}--")
+    ):
+        return [f"made for {config.config_key.split('--')[0]}"]
     errors: list[str] = []
     po = config.provider_options or {}
     cls = ADAPTERS.get(adapter)

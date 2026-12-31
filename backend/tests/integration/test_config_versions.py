@@ -42,3 +42,20 @@ async def test_usage_by_key_counts_every_version(session) -> None:  # noqa: F811
     key = w["cfg"].config_key  # type: ignore[attr-defined]
     svc = InferenceConfigService(session)
     assert await svc.usage_by_key([key, "no-such-config"]) == {key: (1, 1)}
+
+
+async def test_config_for_unregistered_model_saves_and_links_later(session) -> None:  # noqa: F811
+    import uuid
+
+    from evalix.modules.registry.models import Model
+
+    slug = f"later-{uuid.uuid4().hex[:8]}"
+    svc = InferenceConfigService(session)
+    res = await svc.register(_yaml(f"{slug}--v1", slug, 512))
+    assert res.created and res.config.model_id is None
+
+    model = Model(slug=slug, display_name="Later", provider="test")
+    session.add(model)
+    await session.flush()
+    await session.refresh(res.config)
+    assert res.config.model_id == model.id

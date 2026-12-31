@@ -74,7 +74,7 @@ async def compatibility(session: AsyncSession = Depends(get_session)):
     out = []
     for d in deployments:
         own = [(cfg, n) for cfg, n, _, _ in rows if cfg.model_id == d.model_id]
-        anyone = [(cfg, n) for cfg, n, _, _ in rows if cfg.model_id is None]
+        anyone = [(cfg, n) for cfg, n, _, _ in rows if cfg.model_id is None and cfg.source == "legacy"]
         fits = [
             ConfigFit(config=_out(cfg, n), errors=compat_errors(cfg, d.model, d.adapter))
             for cfg, n in own + anyone
@@ -105,6 +105,9 @@ async def validate_config(body: ConfigYaml, session: AsyncSession = Depends(get_
         valid=True,
         config_key=v.spec.id,
         model=v.spec.model,
+        warnings=[]
+        if v.model
+        else [f"{v.spec.model} isn't registered yet. The config saves now and links to it once you add it."],
         normalized=v.spec.model_dump(mode="json"),
         current_version=latest.version if latest else None,
         changed=latest is None or latest.checksum != v.checksum,

@@ -4,7 +4,7 @@ import uuid
 from collections.abc import Sequence
 from datetime import datetime
 
-from sqlalchemy import func, select
+from sqlalchemy import func, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
@@ -70,7 +70,7 @@ class InferenceConfigRepository:
             .order_by(Model.provider, Model.slug, InferenceConfig.config_key)
         )
         if not include_legacy:
-            stmt = stmt.where(InferenceConfig.model_id.is_not(None))
+            stmt = stmt.where(or_(InferenceConfig.model_id.is_not(None), InferenceConfig.source != "legacy"))
         if model_slug:
             stmt = stmt.where(Model.slug == model_slug)
         if provider:
