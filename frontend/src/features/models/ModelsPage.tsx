@@ -1,4 +1,4 @@
-import { ArrowUpRight, FileCode2, Info, Link2, Plug, Plus } from "lucide-react";
+import { ArrowUpRight, CircleDollarSign, FileCode2, Info, Link2, Plug, Plus } from "lucide-react";
 import { useMemo, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 
@@ -145,6 +145,9 @@ export function ModelsPage() {
             </Link>
             <Link to="/datasets" className={buttonClass("secondary")}>
               <Plug className="h-4 w-4" /> Datasets <ArrowUpRight className="h-3.5 w-3.5 text-stone-500" />
+            </Link>
+            <Link to="/cost" className={buttonClass("secondary")}>
+              <CircleDollarSign className="h-4 w-4" /> Cost calculator <ArrowUpRight className="h-3.5 w-3.5 text-stone-500" />
             </Link>
           </>
         }
