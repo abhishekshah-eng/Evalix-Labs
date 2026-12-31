@@ -42,13 +42,8 @@ import {
 } from "./CompareView";
 import { Banner } from "@/components/ui/Banner";
 import { CacheSkipNote } from "./CacheSkipNote";
-import {
-  cacheRule,
-  KIND_LABEL,
-  minLabel,
-  otherHost,
-  skipReason,
-} from "./cacheRules";
+import { CacheBanners, useDismissed } from "./CacheBanners";
+import { cacheRule, cacheStatus, minText, priceWithout } from "./cacheRules";
 
 type Form = {
   input_price: string;
@@ -107,6 +102,7 @@ export function CostCalculatorPage() {
   const [form, setForm] = useState<Form>(EMPTY);
   const [caching, setCaching] = useState(false);
   const [refresh, setRefresh] = useState(true);
+  const dismissed = useDismissed();
   const set = (k: keyof Form, v: string) => setForm((f) => ({ ...f, [k]: v }));
 
   const pick = (m: CatalogModel) => {
@@ -135,7 +131,11 @@ export function CostCalculatorPage() {
     shared.settings && shared.perRequest
       ? shared.settings.prefix_share * (num(form.avg_in) ?? 0)
       : null;
-  const skip = shared.settings ? skipReason(rule, prefixTokens) : null;
+  const status = shared.settings
+    ? cacheStatus(rule, "explicit", prefixTokens)
+    : null;
+  const skip = priceWithout(status);
+  const noteKey = `cost-note|${model?.model_id}|${status}`;
   const { body, problem } = useMemo(
     () => toRequest(form, model, skip ? { ...shared, settings: null } : shared),
     [form, model, shared, skip],
@@ -161,19 +161,22 @@ export function CostCalculatorPage() {
         title="Prompt caching (optional)"
         subtitle="Input tokens read from the provider's cache, or written to it, are billed at their own prices."
         actions={
-          <Toggle checked={caching} onChange={setCaching} label="Use caching" />
+          <Toggle
+            checked={caching}
+            onChange={setCaching}
+            label="Explicit caching"
+          />
         }
       />
       {model && (
-        <div className="space-y-3 px-5 pt-4">
-          <CacheRuleBanner model={model} caching={caching} />
-          {skip && rule && (
-            <CacheSkipNote>
-              {skip === "none"
-                ? `${model.name} gives no cache discount, so the estimate is priced without caching.`
-                : `${rule.lab} needs at least ${fmtTokens(rule.min ?? 0)} cached tokens per request for ${minLabel(rule)}, so the estimate is priced without caching.`}
-            </CacheSkipNote>
-          )}
+        <div className="px-5 pt-4">
+          <CacheBanners
+            model={model}
+            caching={caching}
+            status={status}
+            prefixTokens={prefixTokens}
+            dismissed={dismissed}
+          />
         </div>
       )}
       {!caching ? (
@@ -490,14 +493,17 @@ export function CostCalculatorPage() {
                 actions={estimate.isFetching && body ? <Spinner /> : undefined}
               />
               <div className="space-y-4 p-5">
-                {skip && !problem && !serverProblem && (
-                  <CacheSkipNote>
-                    Priced without caching:{" "}
-                    {skip === "none" || !rule
-                      ? "this model gives no cache discount."
-                      : `${minLabel(rule)} needs at least ${fmtTokens(rule.min ?? 0)} cached tokens per request.`}
-                  </CacheSkipNote>
-                )}
+                {skip &&
+                  dismissed.shown(noteKey) &&
+                  !problem &&
+                  !serverProblem && (
+                    <CacheSkipNote onDismiss={dismissed.hide(noteKey)}>
+                      Priced without caching:{" "}
+                      {status === "unsupported"
+                        ? "this model doesn't offer explicit caching."
+                        : `explicit caching needs at least ${minText(rule?.explicit ?? null, fmtTokens)} cached per request.`}
+                    </CacheSkipNote>
+                  )}
                 {problem || serverProblem ? (
                   <Banner tone="warning" compact>
                     {problem ?? serverProblem}
@@ -818,52 +824,5 @@ function Projection({
         ))}
       </dl>
     </div>
-  );
-}
-
-/** What the chosen model's provider does with caching, shown above the caching settings. */
-function CacheRuleBanner({
-  model,
-  caching,
-}: {
-  model: CatalogModel;
-  caching: boolean;
-}) {
-  const rule = cacheRule(model);
-  if (!rule)
-    return (
-      <Banner tone="info" compact>
-        No caching rules are on file for {model.name}. Check{" "}
-        {model.provider_name}'s docs for whether and how it caches.
-      </Banner>
-    );
-  const implicit = rule.kind === "implicit" || rule.kind === "both";
-  return (
-    <Banner
-      tone="info"
-      compact
-      title={`${rule.lab} uses ${KIND_LABEL[rule.kind]}`}
-    >
-      <p>
-        {rule.note}
-        {rule.min !== null &&
-          ` A prefix needs at least ${fmtTokens(rule.min)} tokens to be cached.`}
-        {rule.min === null &&
-          rule.kind !== "none" &&
-          " No minimum is listed for this model."}
-      </p>
-      {!caching && implicit && (
-        <p>
-          Turn on caching to estimate with cache hits; until then every input
-          token is billed in full.
-        </p>
-      )}
-      {otherHost(rule, model.provider) && (
-        <p>
-          These are {rule.lab}'s own rules: {model.provider_name} may cache
-          differently.
-        </p>
-      )}
-    </Banner>
   );
 }

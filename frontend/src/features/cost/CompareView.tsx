@@ -30,7 +30,7 @@ import { providerLogo } from "@/lib/catalogLogos";
 import type { UsageInputs } from "./CostCalculatorPage";
 import { fmtCost, fmtTokens, num } from "./shared";
 import { CacheSkipNote } from "./CacheSkipNote";
-import { cacheRule, minLabel, skipReason } from "./cacheRules";
+import { cacheRule, cacheStatus, minText, priceWithout } from "./cacheRules";
 import { Banner } from "@/components/ui/Banner";
 
 export const MAX_COMPARE = 10;
@@ -196,14 +196,15 @@ export function CompareView({
     settings && perRequest
       ? settings.prefix_share * usage!.average.input_tokens
       : null;
+  const ruleOf = (e: CompareEntry) =>
+    e.model_id ? cacheRule({ model_id: e.model_id }) : null;
   const skipped = settings
     ? entries.filter((e) =>
-        skipReason(
-          e.model_id ? cacheRule({ model_id: e.model_id }) : null,
-          prefixTokens,
-        ),
+        priceWithout(cacheStatus(ruleOf(e), "explicit", prefixTokens)),
       )
     : [];
+  const [noteClosed, setNoteClosed] = useState("");
+  const noteKey = `${skipped.map((e) => e.key).join(",")}`;
   const body: CostCompareRequest | null =
     usage && entries.length
       ? {
@@ -297,15 +298,15 @@ export function CompareView({
         </button>
       </div>
 
-      {skipped.length > 0 && !problem && (
-        <CacheSkipNote>
+      {skipped.length > 0 && !problem && noteClosed !== noteKey && (
+        <CacheSkipNote onDismiss={() => setNoteClosed(noteKey)}>
           Priced without caching:{" "}
           {skipped
             .map((e) => {
-              const r = cacheRule({ model_id: e.model_id! })!;
-              return r.kind === "none"
-                ? `${e.name} (no cache discount)`
-                : `${e.name} (${minLabel(r)} needs at least ${fmtTokens(r.min ?? 0)} cached tokens per request)`;
+              const s = ruleOf(e)?.explicit ?? false;
+              return s === false
+                ? `${e.name} (no explicit caching)`
+                : `${e.name} (explicit caching needs at least ${minText(s, fmtTokens)} cached per request)`;
             })
             .join("; ")}
           .
