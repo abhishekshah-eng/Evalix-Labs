@@ -14,6 +14,7 @@ import { useRun, useRunSample, useRunSamples } from "@/hooks/queries";
 import { assetThumbUrl, assetUrl } from "@/lib/api/endpoints";
 import type { ScoreBand, ScoreOutcome } from "@/lib/api/types";
 import { fmtCompact, fmtMs, fmtUsd, humanize } from "@/lib/format";
+import { Banner } from "@/components/ui/Banner";
 
 const OUTCOME: Record<ScoreOutcome, { tone: Tone; label: string }> = {
   correct: { tone: "green", label: "Correct" },
@@ -320,7 +321,7 @@ function JudgeVerdict({ details: d }: { details: Record<string, unknown> }) {
     <section>
       <h3 className="mb-1.5 text-xs font-semibold uppercase tracking-wide text-stone-500">Judge</h3>
       {error ? (
-        <p className="rounded-lg bg-amber-50 px-3 py-2 text-xs text-amber-900">The judge couldn't grade this row: {error}</p>
+        <Banner tone="warning" compact>The judge couldn't grade this row: {error}</Banner>
       ) : (
         d.reasoning ? <p className="whitespace-pre-wrap text-stone-800">{String(d.reasoning)}</p> : null
       )}

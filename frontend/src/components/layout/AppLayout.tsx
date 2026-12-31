@@ -1,4 +1,5 @@
 import clsx from "clsx";
+import { ConfirmHost } from "@/components/ui/Confirm";
 import { BookOpen, ChevronDown, FlaskConical, Menu, Moon, Search, Sun } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { Link, NavLink, Outlet, useLocation } from "react-router-dom";
@@ -134,6 +135,7 @@ export function AppLayout() {
 
       <main className="mx-auto w-full max-w-[1240px] flex-1 px-5 py-10">
         <FlashBar />
+        <ConfirmHost />
         <Outlet />
       </main>
 

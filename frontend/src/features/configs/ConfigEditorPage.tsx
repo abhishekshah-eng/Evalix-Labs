@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Info, Lock, Upload } from "lucide-react";
+import { Lock, Upload } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
   Link,
@@ -9,7 +9,9 @@ import {
 } from "react-router-dom";
 
 import { useCrumb } from "@/components/layout/crumbs";
+import { confirm } from "@/components/ui/Confirm";
 import { Badge } from "@/components/ui/Badge";
+import { Banner } from "@/components/ui/Banner";
 import { Button, buttonClass } from "@/components/ui/Button";
 import { Card, CardHeader } from "@/components/ui/Card";
 import { CodeEditor } from "@/components/ui/CodeEditor";
@@ -69,17 +71,24 @@ export function ConfigEditorPage() {
   const loaded = useRef<string | null>(null);
   const fileInput = useRef<HTMLInputElement>(null);
   const [fileNote, setFileNote] = useState<string | null>(null);
-  const replaceYaml = (text: string) => {
+  const replaceYaml = async (text: string) => {
     const edited =
       yaml !== null && yaml.trim() !== "" && yaml !== loaded.current;
+    // Broken YAML isn't worth keeping: replace it without asking.
+    const broken = validate.data?.valid === false;
     if (
       edited &&
-      !window.confirm(
-        "Replace what's in the editor? Your changes there will be lost.",
-      )
+      !broken &&
+      !(await confirm({
+        title: "Replace the editor's contents?",
+        message: "Your changes in the editor will be lost.",
+        confirmLabel: "Replace",
+        danger: true,
+      }))
     )
       return false;
     loaded.current = text;
+    validate.reset(); // drop the old result so its errors don't linger
     setYaml(text);
     return true;
   };
@@ -90,7 +99,8 @@ export function ConfigEditorPage() {
       );
       return;
     }
-    if (replaceYaml(await file.text())) setFileNote(`Loaded ${file.name}.`);
+    if (await replaceYaml(await file.text()))
+      setFileNote(`Loaded ${file.name}.`);
   };
   const validate = useValidateConfig();
   const create = useCreateConfig();
@@ -299,6 +309,13 @@ export function ConfigEditorPage() {
             }
           />
           <div className="space-y-4 p-5">
+            {!!v?.warnings?.length && (
+              <Banner tone="info" compact>
+                {v.warnings.map((w) => (
+                  <div key={w}>{w}</div>
+                ))}
+              </Banner>
+            )}
             <CodeEditor
               value={yaml ?? ""}
               onChange={setYaml}
@@ -311,22 +328,14 @@ export function ConfigEditorPage() {
               Remove the <code className="font-mono">#</code> to use a setting.
               Press <span className="kbd">Ctrl Space</span> for suggestions.
             </p>
-            {!!v?.warnings?.length && (
-              <div className="flex gap-2.5 rounded-lg border-2 border-[#8b5cf6] bg-[#f5f3ff] p-3 text-sm text-[#4c1d95] dark:border-[#8b5cf6] dark:bg-[#1c1530] dark:text-[#ddd6fe]">
-                <Info className="mt-0.5 h-4 w-4 shrink-0 text-[#7c3aed] dark:text-[#a78bfa]" />
+            {v && !v.valid && (
+              <Banner tone="error" compact>
                 <ul className="space-y-1">
-                  {v.warnings.map((w) => (
-                    <li key={w}>{w}</li>
+                  {v.errors.map((e) => (
+                    <li key={e}>{e}</li>
                   ))}
                 </ul>
-              </div>
-            )}
-            {v && !v.valid && (
-              <ul className="space-y-1 rounded-lg border border-rose-200 bg-rose-50 p-3 text-xs text-rose-700">
-                {v.errors.map((e) => (
-                  <li key={e}>{e}</li>
-                ))}
-              </ul>
+              </Banner>
             )}
             {error && <ErrorState error={error} />}
             <div className="flex flex-wrap items-center justify-between gap-3">
@@ -371,8 +380,8 @@ export function ConfigEditorPage() {
         <div className="xl:sticky xl:top-6">
           <SamplePanel
             model={modelOf(yaml ?? "")}
-            onUse={(text) => {
-              if (replaceYaml(text)) setFileNote(null);
+            onUse={async (text) => {
+              if (await replaceYaml(text)) setFileNote(null);
             }}
           />
         </div>

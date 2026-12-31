@@ -2,6 +2,7 @@ import { ArrowUpRight, KeyRound } from "lucide-react";
 import { useState, type FormEvent } from "react";
 
 import { Button } from "@/components/ui/Button";
+import { confirm } from "@/components/ui/Confirm";
 import { Dialog } from "@/components/ui/Dialog";
 import { Field, inputClass } from "@/components/ui/Field";
 import { useRemoveSourceKey, useSaveSourceKey } from "@/hooks/queries";
@@ -40,9 +41,13 @@ export function SourceKey({ source }: { source: ExternalSource }) {
               type="button"
               className="font-medium text-rose-700 hover:underline disabled:opacity-50"
               disabled={remove.isPending}
-              onClick={() =>
-                confirm(`Remove the API key for ${source.name}?`) &&
-                remove.mutate(source.slug)
+              onClick={async () =>
+                (await confirm({
+                  title: `Remove the API key for ${source.name}?`,
+                  message: "The key stored for this source is deleted.",
+                  confirmLabel: "Remove",
+                  danger: true,
+                })) && remove.mutate(source.slug)
               }
             >
               Remove

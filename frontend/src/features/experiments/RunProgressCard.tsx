@@ -4,6 +4,7 @@ import { Card } from "@/components/ui/Card";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import type { ManifestRunEntry, Run, RunProgress } from "@/lib/api/types";
 import { fmtCompact, fmtInt, fmtMs, fmtUsd } from "@/lib/format";
+import { Banner } from "@/components/ui/Banner";
 
 const fmtLeft = (s: number) =>
   s < 60
@@ -73,15 +74,15 @@ export function RunProgressCard({
       </div>
 
       {run.paused_reason && (
-        <div className="mt-3 rounded-lg bg-amber-50 px-3 py-2 text-xs text-amber-900">
+        <Banner tone="warning" compact className="mt-3">
           <span className="font-semibold">Paused: </span>
           {run.paused_reason}
-        </div>
+        </Banner>
       )}
       {run.error && (
-        <div className="mt-3 rounded-lg bg-rose-50 px-3 py-2 text-xs text-rose-800">
+        <Banner tone="error" compact className="mt-3">
           {run.error}
-        </div>
+        </Banner>
       )}
 
       <div className="mt-5 flex items-end justify-between gap-4">

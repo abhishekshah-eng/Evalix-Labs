@@ -9,6 +9,7 @@ import {
 } from "react-router-dom";
 
 import { Button } from "@/components/ui/Button";
+import { confirm, useConfirmLeave } from "@/components/ui/Confirm";
 import { Card, CardHeader } from "@/components/ui/Card";
 import { Field, inputClass } from "@/components/ui/Field";
 import { useCrumb } from "@/components/layout/crumbs";
@@ -146,13 +147,7 @@ export function JudgeEditorPage() {
     ({ currentLocation, nextLocation }) =>
       dirty && !busy && currentLocation.pathname !== nextLocation.pathname,
   );
-  useEffect(() => {
-    if (blocker.state === "blocked") {
-      if (window.confirm("You have unsaved changes. Leave without saving?"))
-        blocker.proceed();
-      else blocker.reset();
-    }
-  }, [blocker]);
+  useConfirmLeave(blocker);
 
   // Judge model: active deployments, then the configs that fit the chosen one.
   const deployments = useMemo(
@@ -301,10 +296,15 @@ export function JudgeEditorPage() {
       );
     });
 
-  const switchVersion = (n: number) => {
+  const switchVersion = async (n: number) => {
     if (
       textDirty &&
-      !window.confirm("Discard your unsaved edits to this version?")
+      !(await confirm({
+        title: "Discard your edits?",
+        message: "Switching versions drops the unsaved edits to this one.",
+        confirmLabel: "Discard",
+        danger: true,
+      }))
     )
       return;
     setParams({ v: String(n) }, { replace: true });

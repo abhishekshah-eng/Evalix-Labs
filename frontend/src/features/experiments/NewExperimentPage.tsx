@@ -34,6 +34,7 @@ import {
 } from "@/hooks/queries";
 import type { BenchmarkSave, InferenceConfig, SavedBenchmark } from "@/lib/api/types";
 import { fmtInt, fmtStamp, humanize } from "@/lib/format";
+import { Banner } from "@/components/ui/Banner";
 
 type Scope = "smoke" | "per_subject" | "full";
 type Target = { deployment_id: string; inference_config_id: string };
@@ -737,16 +738,16 @@ export function NewExperimentPage() {
               ))}
             </dl>
             {missingCreds.length > 0 && (
-              <div className="mx-5 mb-3 rounded-lg bg-amber-50 p-3 text-xs text-amber-800">
+              <Banner tone="warning" compact className="mx-5 mb-3">
                 {missingCreds.map(({ d }) => d.credential_ref).filter((v, i, a) => a.indexOf(v) === i).join(", ")} not set — those runs will
                 auto-pause until you add the key to <code>.env</code> and restart the workers, then press Resume.
-              </div>
+              </Banner>
             )}
             {create.error && <ErrorState error={create.error} />}
             {creating?.error && (
-              <div className="mx-5 mb-3 rounded-lg bg-rose-50 p-3 text-xs text-rose-800">
+              <Banner tone="error" compact className="mx-5 mb-3">
                 Created {creating.done} of {creating.total}: {creating.error}
-              </div>
+              </Banner>
             )}
             <div className="p-5 pt-0">
               <Button
@@ -798,7 +799,7 @@ export function NewExperimentPage() {
           <Field label="Description" hint="Optional">
             <textarea className={`${inputClass} h-20 w-full py-2`} value={saveDesc} onChange={(e) => setSaveDesc(e.target.value)} />
           </Field>
-          {saveError && <p className="rounded-md bg-rose-50 px-3 py-2 text-sm text-rose-800">{saveError}</p>}
+          {saveError && <Banner tone="error" compact>{saveError}</Banner>}
           <div className="flex justify-end gap-2">
             <Button variant="secondary" onClick={() => setSaving(null)}>
               Cancel

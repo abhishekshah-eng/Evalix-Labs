@@ -18,7 +18,7 @@ export function Notice({
   return (
     <div
       className={clsx(
-        "flex flex-wrap items-center gap-x-4 gap-y-2 rounded-lg border px-5 py-3.5 text-sm",
+        "flex flex-wrap items-center gap-x-4 gap-y-2 rounded-lg border-2 px-5 py-3.5 text-sm",
         tone === "amber" ? "border-amber-200 bg-amber-50/70" : "border-brand-200 bg-brand-50/60",
       )}
     >

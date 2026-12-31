@@ -9,6 +9,7 @@ import { versionName } from "@/features/evaluators/verdict";
 import { runsApi } from "@/lib/api/endpoints";
 import type { EvaluationRun } from "@/lib/api/types";
 import { fmtCompact, fmtInt, fmtMs, fmtUsd } from "@/lib/format";
+import { Banner } from "@/components/ui/Banner";
 
 type Snapshot = {
   judge?: { name?: string };
@@ -104,7 +105,7 @@ export function JudgeProgressCard({
             <Stat label="p95 latency" value={fmtMs(u?.p95_latency_ms)} />
           </dl>
           {e.status === "failed" ? (
-            <div className="mt-4 rounded-lg bg-rose-50 px-3 py-2.5 text-xs text-rose-800">
+            <Banner tone="error" compact className="mt-4">
               <div className="line-clamp-3 break-words" title={e.error ?? ""}>
                 {e.error}
               </div>
@@ -121,7 +122,7 @@ export function JudgeProgressCard({
                   Resume
                 </Button>
               </div>
-            </div>
+            </Banner>
           ) : e.status === "completed" ? null : (
             <p className="mt-4 text-xs text-stone-500">
               Rows are saved as they're graded. Scores appear below when it

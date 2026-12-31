@@ -27,6 +27,7 @@ import { queryKeys, useSavedBenchmarks } from "@/hooks/queries";
 import { benchmarksApi } from "@/lib/api/endpoints";
 import type { SavedBenchmark } from "@/lib/api/types";
 import { fmtStamp, matchesQuery } from "@/lib/format";
+import { Banner } from "@/components/ui/Banner";
 
 type Selection = { selected: string[]; setSelected: (s: string[]) => void };
 
@@ -567,9 +568,9 @@ export function RunDialog({
           ))}
         </ul>
         {error && (
-          <p className="rounded-md bg-rose-50 px-3 py-2 text-rose-800">
+          <Banner tone="error" compact>
             {error}
-          </p>
+          </Banner>
         )}
         <div className="flex justify-end gap-2">
           <Button variant="secondary" onClick={onClose}>
