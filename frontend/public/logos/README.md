@@ -18,6 +18,8 @@ benchmark ledger. Each is a trademark of its owner, used only to identify that o
 | `labs/gemini.svg` | Google Gemini icon (2025), Wikimedia Commons `Google_Gemini_icon_2025.svg` |
 | `labs/microsoft.svg` | Microsoft four-square mark |
 | `labs/openai.svg`, `anthropic.svg`, `meta.svg`, `nvidia.svg`, `amazon.svg` | [Simple Icons](https://simpleicons.org) (official brand marks) |
+| `labs/aws.svg`, `labs/aws-dark.svg` | Amazon "a" mark from `public/assets/logos/aws_mark.svg`; the dark copy has white text |
+| `labs/xai-mark.svg` | Simple Icons X mark |
 | `labs/mistral.svg`, `zai.svg` | mistral.ai, z.ai site icons |
 | `labs/xai.png`, `deepseek.png`, `qwen.png`, `moonshot.png`, `minimax.png`, `cohere.png` | each developer's site icon |
 

@@ -43,12 +43,30 @@ const LOGO: [RegExp, string, boolean?][] = [
   [/^command/, "/logos/labs/cohere.png"],
   [/^(llama|meta\.)/, "/logos/labs/meta.svg"],
   [/^nemotron/, "/logos/labs/nvidia.svg"],
-  [/^amazon\./, "/logos/labs/amazon.svg"],
+  [/^amazon\./, "/logos/labs/aws.svg"],
 ];
 
 function SampleLogo({ model }: { model: string }) {
   const hit = LOGO.find(([re]) => re.test(model));
   if (!hit) return <span className="h-4 w-4" />;
+  // Amazon's "a" is dark grey: a white copy stands in on dark backgrounds.
+  if (hit[1] === "/logos/labs/aws.svg")
+    return (
+      <>
+        <img
+          src={hit[1]}
+          alt=""
+          draggable={false}
+          className="h-4 w-4 object-contain dark:hidden"
+        />
+        <img
+          src="/logos/labs/aws-dark.svg"
+          alt=""
+          draggable={false}
+          className="hidden h-4 w-4 object-contain dark:block"
+        />
+      </>
+    );
   return (
     <img
       src={hit[1]}
