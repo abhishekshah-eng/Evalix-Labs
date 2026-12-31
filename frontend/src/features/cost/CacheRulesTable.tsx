@@ -3,12 +3,30 @@ import { ExternalLink } from "lucide-react";
 import { useMemo, useState } from "react";
 
 import { CatalogLogo } from "@/components/ui/CatalogLogo";
+import { ModelMark } from "@/components/ui/ModelMark";
+import { Pagination } from "@/components/ui/Pagination";
 import { SearchInput } from "@/components/ui/SearchInput";
 import { catalogApi } from "@/lib/api/endpoints";
 import { labLogo } from "@/lib/catalogLogos";
 
 import { CACHE_RULES, CHECKED, type Support } from "./cacheRules";
 import { fmtTokens } from "./shared";
+
+const PAGE = 20;
+// a model id from each lab, to pick the model's own logo
+const MARK: Record<string, string> = {
+  anthropic: "claude",
+  openai: "gpt",
+  google: "gemini",
+  amazon: "amazon.nova",
+  deepseek: "deepseek",
+  alibaba: "qwen",
+  zhipuai: "glm",
+  moonshotai: "kimi",
+  minimax: "minimax",
+  xai: "grok",
+  mistral: "mistral",
+};
 
 function SupportTd({ s }: { s: Support }) {
   return (
@@ -27,6 +45,7 @@ function SupportTd({ s }: { s: Support }) {
 /** The caching table behind the calculator's banners, laid out like the model catalogue. */
 export function CacheRulesTable() {
   const [q, setQ] = useState("");
+  const [offset, setOffset] = useState(0);
   const providers = useQuery({
     queryKey: ["catalog-providers"],
     queryFn: catalogApi.providers,
@@ -51,7 +70,10 @@ export function CacheRulesTable() {
         <SearchInput
           className="min-w-[16rem] flex-1"
           value={q}
-          onChange={setQ}
+          onChange={(v) => {
+            setQ(v);
+            setOffset(0);
+          }}
           placeholder="Search models or labs"
         />
       </div>
@@ -65,60 +87,71 @@ export function CacheRulesTable() {
           No rows match this search.
         </p>
       ) : (
-        <div className="overflow-x-auto">
-          <table className="table-base">
-            <thead>
-              <tr>
-                <th>Models</th>
-                <th>Lab</th>
-                <th>Implicit caching</th>
-                <th>Explicit caching</th>
-                <th>Docs</th>
-                <th>Notes</th>
-              </tr>
-            </thead>
-            <tbody>
-              {rows.map((r) => {
-                const p = byId.get(r.labId);
-                return (
-                  <tr key={r.models}>
-                    <td className="min-w-[10rem] whitespace-normal text-sm font-medium text-stone-900">
-                      {r.models}
-                    </td>
-                    <td>
-                      <span className="flex items-center gap-2 whitespace-nowrap text-sm text-stone-800">
-                        <CatalogLogo
-                          provider={r.labId}
-                          name={r.lab}
-                          hasLogo={!!p?.has_logo}
-                          mono={!!p?.logo_mono}
-                          color={labLogo(r.labId)}
-                          size="xs"
-                        />
-                        {r.lab}
-                      </span>
-                    </td>
-                    <SupportTd s={r.implicit} />
-                    <SupportTd s={r.explicit} />
-                    <td>
-                      <a
-                        href={r.docs}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="link inline-flex items-center gap-1 whitespace-nowrap text-sm"
-                      >
-                        Docs <ExternalLink className="h-3.5 w-3.5" />
-                      </a>
-                    </td>
-                    <td className="min-w-[18rem] whitespace-normal text-xs leading-relaxed text-stone-600">
-                      {r.note}
-                    </td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
-        </div>
+        <>
+          <div className="overflow-x-auto">
+            <table className="table-base">
+              <thead>
+                <tr>
+                  <th>Models</th>
+                  <th>Lab</th>
+                  <th>Implicit caching</th>
+                  <th>Explicit caching</th>
+                  <th>Docs</th>
+                  <th>Notes</th>
+                </tr>
+              </thead>
+              <tbody>
+                {rows.slice(offset, offset + PAGE).map((r) => {
+                  const p = byId.get(r.labId);
+                  return (
+                    <tr key={r.models}>
+                      <td className="min-w-[10rem] whitespace-normal text-sm font-medium text-stone-900">
+                        <span className="flex items-center gap-2">
+                          <ModelMark model={MARK[r.labId] ?? ""} />
+                          {r.models}
+                        </span>
+                      </td>
+                      <td>
+                        <span className="flex items-center gap-2 whitespace-nowrap text-sm text-stone-800">
+                          <CatalogLogo
+                            provider={r.labId}
+                            name={r.lab}
+                            hasLogo={!!p?.has_logo}
+                            mono={!!p?.logo_mono}
+                            color={labLogo(r.labId)}
+                            size="xs"
+                          />
+                          {r.lab}
+                        </span>
+                      </td>
+                      <SupportTd s={r.implicit} />
+                      <SupportTd s={r.explicit} />
+                      <td>
+                        <a
+                          href={r.docs}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="link inline-flex items-center gap-1 whitespace-nowrap text-sm"
+                        >
+                          Docs <ExternalLink className="h-3.5 w-3.5" />
+                        </a>
+                      </td>
+                      <td className="min-w-[18rem] whitespace-normal text-xs leading-relaxed text-stone-600">
+                        {r.note}
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+          <Pagination
+            total={rows.length}
+            limit={PAGE}
+            offset={offset}
+            onChange={setOffset}
+          />
+        </>
       )}
     </div>
   );
