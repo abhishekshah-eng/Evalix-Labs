@@ -1930,3 +1930,115 @@ export interface JudgeTrial {
   version: string;
   rows: JudgeTrialRow[];
 }
+
+// ---- cost calculator ---------------------------------------------------------------------------
+export interface CostUsage {
+  input_tokens: number;
+  output_tokens: number;
+}
+
+/** Prompt caching: a prefix of every prompt is written once, then read until it expires. */
+export interface CostCaching {
+  /** USD per 1M tokens. */
+  read_price: number;
+  /** Empty: a write costs the normal input price. */
+  write_price?: number | null;
+  /** 0–1: share of each prompt that is cached. */
+  prefix_share: number;
+  /** Empty: the write overhead is ignored. */
+  ttl_minutes?: number | null;
+  /** A hit resets the TTL; off means the cache is rewritten every TTL. */
+  refresh_on_hit?: boolean;
+}
+
+export interface CostEstimateRequest {
+  /** USD per 1M tokens. */
+  input_price: number;
+  output_price: number;
+  average: CostUsage;
+  maximum?: CostUsage | null;
+  requests: number;
+  /** How long the requests are spread over. */
+  duration_minutes?: number | null;
+  caching?: CostCaching | null;
+  provider?: string | null;
+  model_id?: string | null;
+}
+
+export interface CostBreakdown extends CostUsage {
+  cached_prefix_tokens: number;
+  cache_writes: number;
+  cache_hits: number;
+  /** The part of every prompt that is never cached. */
+  input_cost: number;
+  cache_read_cost: number;
+  cache_write_cost: number;
+  output_cost: number;
+  /** Negative when cache writes cost more than reads save. */
+  cache_savings: number;
+  per_request: number;
+  total: number;
+  total_tokens: number;
+  per_hour: number | null;
+  per_day: number | null;
+  per_month: number | null;
+  per_year: number | null;
+}
+
+export interface CostEstimate {
+  estimate: CostBreakdown;
+  worst_case: CostBreakdown | null;
+  requests: number;
+  duration_minutes: number | null;
+  input_price: number;
+  output_price: number;
+  caching: CostCaching | null;
+  provider: string | null;
+  model_id: string | null;
+}
+
+/** Caching shared by every model in a comparison; each model brings its own cache prices. */
+export type CostCacheSettings = Pick<CostCaching, "prefix_share" | "ttl_minutes" | "refresh_on_hit">;
+
+export interface CostModelPrices {
+  key: string;
+  name?: string | null;
+  provider?: string | null;
+  model_id?: string | null;
+  input_price: number;
+  output_price: number;
+  cache_read_price?: number | null;
+  cache_write_price?: number | null;
+}
+
+export interface CostCompareRequest {
+  models: CostModelPrices[];
+  average: CostUsage;
+  maximum?: CostUsage | null;
+  requests: number;
+  duration_minutes?: number | null;
+  caching?: CostCacheSettings | null;
+}
+
+export interface CostCompareRow {
+  key: string;
+  name: string | null;
+  provider: string | null;
+  model_id: string | null;
+  input_price: number;
+  output_price: number;
+  cache_read_price: number | null;
+  cache_write_price: number | null;
+  /** False when caching is on but the model has no cache read price. */
+  cached: boolean;
+  estimate: CostBreakdown;
+  worst_case: CostBreakdown | null;
+}
+
+export interface CostCompare {
+  /** Cheapest estimate first. */
+  rows: CostCompareRow[];
+  cheapest: string;
+  requests: number;
+  duration_minutes: number | null;
+}

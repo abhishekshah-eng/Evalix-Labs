@@ -11,6 +11,7 @@ export const NAV = [
 /** Secondary pages, under "More". */
 export const MORE_NAV = [
   { to: "/catalog", label: "Model catalog", hint: "Every provider's models, prices and context windows" },
+  { to: "/cost", label: "Cost calculator", hint: "Estimate what a model costs for your token usage" },
   { to: "/datasets", label: "Datasets", hint: "Import and browse benchmark data" },
   { to: "/evaluators", label: "Evaluators", hint: "How outputs are scored: built-in checks and LLM judges" },
   { to: "/sources", label: "Benchmark sources", hint: "Published results from other leaderboards and labs" },
@@ -23,6 +24,7 @@ export const MORE_NAV = [
 export const SECTION_LABELS: Record<string, string> = {
   models: "Models",
   catalog: "Model catalog",
+  cost: "Cost calculator",
   benchmarks: "Benchmarks",
   leaderboard: "Leaderboard",
   compare: "Compare",

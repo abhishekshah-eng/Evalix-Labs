@@ -10,6 +10,7 @@ import {
   ArrowUp,
   Check,
   ChevronRight,
+  CircleDollarSign,
   Copy,
   ExternalLink,
   Plus,
@@ -290,9 +291,14 @@ export function CatalogPage() {
           />
         }
         actions={
-          <Link to="/models/new" className={buttonClass("secondary")}>
-            <Plus className="h-4 w-4" /> Add model
-          </Link>
+          <>
+            <Link to="/cost" className={buttonClass("secondary")}>
+              <CircleDollarSign className="h-4 w-4" /> Cost calculator
+            </Link>
+            <Link to="/models/new" className={buttonClass("secondary")}>
+              <Plus className="h-4 w-4" /> Add model
+            </Link>
+          </>
         }
       />
 
