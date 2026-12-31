@@ -109,7 +109,6 @@ class OpenAICompatibleAdapter(InferenceAdapter):
             "model": self.deployment.provider_model_id,
             "messages": [_message(m, request.media) for m in request.messages],
             self.token_param: p.get("max_output_tokens", 1024),
-            "n": 1,
         }
         for key in ("temperature", "top_p", "seed"):
             if p.get(key) is not None:
