@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 
 import { buttonClass } from "@/components/ui/Button";
+import { confirm } from "@/components/ui/Confirm";
 import { Card } from "@/components/ui/Card";
 import { ReloadButton } from "@/components/ui/ReloadButton";
 import { EmptyState, ErrorState, Spinner } from "@/components/ui/States";
@@ -353,10 +354,13 @@ function LabReported({
                         type="button"
                         title="Delete this entry"
                         disabled={remove.isPending}
-                        onClick={() =>
-                          confirm(
-                            `Delete ${r.benchmark.name} (${fmtValue(r.value, r.benchmark.unit)})?`,
-                          ) && remove.mutate(r.id)
+                        onClick={async () =>
+                          (await confirm({
+                            title: `Delete ${r.benchmark.name}?`,
+                            message: `The entry ${fmtValue(r.value, r.benchmark.unit)} is removed from the ledger.`,
+                            confirmLabel: "Delete",
+                            danger: true,
+                          })) && remove.mutate(r.id)
                         }
                         className="rounded p-1 text-stone-400 hover:bg-stone-100 hover:text-rose-700"
                       >

@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 
 import { ApiError } from "@/lib/api/client";
+import { Banner } from "./Banner";
 
 export function Spinner({ label = "Loading…" }: { label?: string }) {
   return (
@@ -27,8 +28,8 @@ export function ErrorState({ error }: { error: unknown }) {
     error instanceof ApiError ? `${error.message}` : error instanceof Error ? error.message : "Something went wrong";
   const status = error instanceof ApiError ? error.status : undefined;
   return (
-    <div className="m-4 rounded-lg border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800">
+    <Banner tone="error" compact className="m-4">
       <span className="font-semibold">{status === 404 ? "Not found" : "Error"}:</span> {message}
-    </div>
+    </Banner>
   );
 }

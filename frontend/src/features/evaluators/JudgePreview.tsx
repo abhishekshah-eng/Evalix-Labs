@@ -10,6 +10,7 @@ import { useDatasets, useDatasetSamples } from "@/hooks/queries";
 import { useDebounced } from "@/hooks/useDebounced";
 import { judgesApi } from "@/lib/api/endpoints";
 import type { Dataset } from "@/lib/api/types";
+import { Banner } from "@/components/ui/Banner";
 
 const latestReady = (d: Dataset) =>
   [...d.versions]
@@ -176,9 +177,9 @@ export function JudgePreview({
         ) : render.isLoading || samples.isLoading ? (
           <Spinner label="Rendering…" />
         ) : render.data?.error ? (
-          <p className="rounded-md border border-rose-200 bg-rose-50 px-3 py-2 text-sm text-rose-800">
+          <Banner tone="error" compact>
             {render.data.error}
-          </p>
+          </Banner>
         ) : !sample ? (
           <p className="text-sm text-stone-500">
             Pick a dataset to render the prompt with one of its records.

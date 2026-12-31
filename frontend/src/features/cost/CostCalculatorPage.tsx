@@ -40,6 +40,7 @@ import {
   currentEntry,
   type CompareEntry,
 } from "./CompareView";
+import { Banner } from "@/components/ui/Banner";
 
 type Form = {
   input_price: string;
@@ -463,9 +464,9 @@ export function CostCalculatorPage() {
               />
               <div className="space-y-4 p-5">
                 {problem || serverProblem ? (
-                  <p className="rounded-md bg-amber-50 px-3 py-2 text-sm text-amber-800">
+                  <Banner tone="warning" compact>
                     {problem ?? serverProblem}
-                  </p>
+                  </Banner>
                 ) : !result ? (
                   <p className="text-sm text-stone-500">
                     Enter prices and tokens to see the cost.

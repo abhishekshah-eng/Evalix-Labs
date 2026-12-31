@@ -9,6 +9,7 @@ import type { PreviewResult } from "@/lib/api/types";
 import { fmtInt, matchesQuery } from "@/lib/format";
 
 import { SampleBody } from "../datasets/SampleView";
+import { Banner } from "@/components/ui/Banner";
 
 type Show = "all" | "valid" | "invalid";
 
@@ -39,14 +40,14 @@ export function PreviewStep({
   return (
     <div className="space-y-5">
       {preview.mapping_errors.length > 0 && (
-        <div className="rounded-lg border border-rose-200 bg-rose-50 px-5 py-4 text-sm text-rose-800">
+        <Banner tone="error" compact>
           <div className="mb-1 font-medium">The mapping is incomplete</div>
           <ul className="list-disc space-y-0.5 pl-5 text-xs">
             {preview.mapping_errors.map((e) => (
               <li key={e}>{e}</li>
             ))}
           </ul>
-        </div>
+        </Banner>
       )}
 
       <div className="grid gap-px overflow-hidden rounded-lg border border-line bg-line sm:grid-cols-4">
