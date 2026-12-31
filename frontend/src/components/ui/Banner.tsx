@@ -20,7 +20,7 @@ const ICONS: Record<BannerTone, LucideIcon> = {
 
 // Subtle reads theme variables, so it follows light/dark. Solid keeps fixed fills so white text stays legible.
 const SUBTLE: Record<BannerTone, string> = {
-  info: "border-sky-200 bg-sky-50 text-sky-800",
+  info: "border-[#8b5cf6] bg-[#f5f3ff] text-[#4c1d95] dark:bg-[#1c1530] dark:text-[#ddd6fe]",
   success: "border-emerald-200 bg-emerald-50 text-emerald-800",
   warning: "border-amber-200 bg-amber-50 text-amber-800",
   error: "border-rose-200 bg-rose-50 text-rose-800",
@@ -60,7 +60,7 @@ export function Banner({
     <div
       role={tone === "error" || tone === "warning" ? "alert" : "status"}
       className={clsx(
-        "flex gap-3 rounded-lg border text-sm",
+        "flex gap-3 rounded-lg border-2 text-sm",
         compact ? "px-3 py-2" : "px-4 py-3",
         solid ? SOLID[tone] : SUBTLE[tone],
         className,
@@ -68,7 +68,14 @@ export function Banner({
     >
       {icon !== false && (
         <span className={clsx("shrink-0", compact ? "mt-px" : "mt-0.5")}>
-          {icon ?? <Icon className="h-4 w-4" />}
+          {icon ?? (
+            <Icon
+              className={clsx(
+                "h-4 w-4",
+                tone === "info" && !solid && "text-[#7c3aed] dark:text-[#a78bfa]",
+              )}
+            />
+          )}
         </span>
       )}
       <div className="min-w-0 flex-1 space-y-0.5">
