@@ -29,7 +29,8 @@ import { providerLogo } from "@/lib/catalogLogos";
 
 import type { UsageInputs } from "./CostCalculatorPage";
 import { fmtCost, fmtTokens, num } from "./shared";
-import { cacheRule, skipReason } from "./cacheRules";
+import { CacheSkipNote } from "./CacheSkipNote";
+import { cacheRule, minLabel, skipReason } from "./cacheRules";
 import { Banner } from "@/components/ui/Banner";
 
 export const MAX_COMPARE = 10;
@@ -297,19 +298,18 @@ export function CompareView({
       </div>
 
       {skipped.length > 0 && !problem && (
-        <Banner tone="warning" compact>
+        <CacheSkipNote>
           Priced without caching:{" "}
           {skipped
             .map((e) => {
               const r = cacheRule({ model_id: e.model_id! })!;
               return r.kind === "none"
                 ? `${e.name} (no cache discount)`
-                : `${e.name} (needs ${fmtTokens(r.min ?? 0)} cached tokens)`;
+                : `${e.name} (${minLabel(r)} needs at least ${fmtTokens(r.min ?? 0)} cached tokens per request)`;
             })
-            .join(", ")}
-          . About {fmtTokens(Math.round(prefixTokens ?? 0))} tokens of each
-          prompt would be cached.
-        </Banner>
+            .join("; ")}
+          .
+        </CacheSkipNote>
       )}
       {problem || error ? (
         <Banner tone="warning" compact>

@@ -41,7 +41,14 @@ import {
   type CompareEntry,
 } from "./CompareView";
 import { Banner } from "@/components/ui/Banner";
-import { cacheRule, KIND_LABEL, otherHost, skipReason } from "./cacheRules";
+import { CacheSkipNote } from "./CacheSkipNote";
+import {
+  cacheRule,
+  KIND_LABEL,
+  minLabel,
+  otherHost,
+  skipReason,
+} from "./cacheRules";
 
 type Form = {
   input_price: string;
@@ -158,8 +165,15 @@ export function CostCalculatorPage() {
         }
       />
       {model && (
-        <div className="px-5 pt-4">
+        <div className="space-y-3 px-5 pt-4">
           <CacheRuleBanner model={model} caching={caching} />
+          {skip && rule && (
+            <CacheSkipNote>
+              {skip === "none"
+                ? `${model.name} gives no cache discount, so the estimate is priced without caching.`
+                : `${rule.lab} needs at least ${fmtTokens(rule.min ?? 0)} cached tokens per request for ${minLabel(rule)}, so the estimate is priced without caching.`}
+            </CacheSkipNote>
+          )}
         </div>
       )}
       {!caching ? (
@@ -201,13 +215,6 @@ export function CostCalculatorPage() {
               />
             </Suffix>
           </Field>
-          {skip && rule && (
-            <Banner tone="warning" compact className="sm:col-span-2">
-              {skip === "none"
-                ? `${model?.name ?? "This model"} gives no cache discount, so the estimate is priced without caching.`
-                : `About ${fmtTokens(Math.round(prefixTokens ?? 0))} tokens would be cached per request, below ${rule.lab}'s minimum of ${fmtTokens(rule.min ?? 0)}, so nothing is cached. The estimate is priced without caching.`}
-            </Banner>
-          )}
           {form.basis === "total" && (
             <p className="text-xs text-stone-500 sm:col-span-2">
               With token totals the TTL is not used: there are no gaps between
@@ -484,11 +491,12 @@ export function CostCalculatorPage() {
               />
               <div className="space-y-4 p-5">
                 {skip && !problem && !serverProblem && (
-                  <Banner tone="warning" compact>
-                    {skip === "none"
-                      ? "No cache discount for this model: priced without caching."
-                      : "The cached prefix is under the model's minimum: priced without caching."}
-                  </Banner>
+                  <CacheSkipNote>
+                    Priced without caching:{" "}
+                    {skip === "none" || !rule
+                      ? "this model gives no cache discount."
+                      : `${minLabel(rule)} needs at least ${fmtTokens(rule.min ?? 0)} cached tokens per request.`}
+                  </CacheSkipNote>
                 )}
                 {problem || serverProblem ? (
                   <Banner tone="warning" compact>

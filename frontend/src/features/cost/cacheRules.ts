@@ -7,6 +7,7 @@ export type CacheRule = {
   lab: string;
   kind: CacheKind;
   min: number | null; // tokens the cached prefix needs; null when none is published
+  minFor?: string; // which caching the minimum is for, when not every kind the rule names
   note: string;
   hosts: string[]; // provider ids these rules are documented for
 };
@@ -82,6 +83,7 @@ function gemini(id: string): CacheRule | null {
       ...base,
       kind: "both",
       min: major === 3 ? 4096 : 2048,
+      minFor: "implicit caching", // explicit minimums vary by model
       note: "Repeated prefixes are cached automatically, but savings aren't guaranteed. Explicit caches (cachedContents) also bill storage per hour, which this calculator leaves out.",
     };
   return null;
@@ -229,4 +231,9 @@ export function otherHost(
   provider: string | null | undefined,
 ): boolean {
   return !!provider && !rule.hosts.includes(provider);
+}
+
+/** "implicit caching", "explicit caching" or both: what the minimum applies to. */
+export function minLabel(rule: CacheRule): string {
+  return rule.minFor ?? KIND_LABEL[rule.kind];
 }
