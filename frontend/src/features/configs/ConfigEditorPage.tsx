@@ -311,6 +311,13 @@ export function ConfigEditorPage() {
               Remove the <code className="font-mono">#</code> to use a setting.
               Press <span className="kbd">Ctrl Space</span> for suggestions.
             </p>
+            {!!v?.warnings?.length && (
+              <ul className="space-y-1 rounded-lg border border-amber-200 bg-amber-50 p-3 text-xs text-amber-800">
+                {v.warnings.map((w) => (
+                  <li key={w}>{w}</li>
+                ))}
+              </ul>
+            )}
             {v && !v.valid && (
               <ul className="space-y-1 rounded-lg border border-rose-200 bg-rose-50 p-3 text-xs text-rose-700">
                 {v.errors.map((e) => (

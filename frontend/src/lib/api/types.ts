@@ -515,6 +515,8 @@ export interface ConfigEditorSchema {
 export interface ConfigValidation {
   valid: boolean;
   errors: string[];
+  /** Saved anyway, e.g. the model isn't registered yet. */
+  warnings?: string[];
   config_key: string | null;
   model: string | null;
   normalized: Record<string, unknown> | null;
