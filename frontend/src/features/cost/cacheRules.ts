@@ -6,7 +6,10 @@ export type CacheMode = "implicit" | "explicit";
 export type Support = { min: number | null } | false | null;
 
 export type CacheRule = {
+  models: string; // the rows' models, for the rules table
   lab: string;
+  labId: string; // catalogue lab id, for the logo
+  docs: string;
   implicit: Support;
   explicit: Support;
   note: string;
@@ -19,8 +22,11 @@ const GOOGLE = ["google", "google-vertex"];
 
 const CLAUDE_NOTE =
   "Only a prefix you mark with cache_control is cached (a top-level cache_control marks it for you). Writes cost 1.25× input for 5 minutes or 2× for 1 hour.";
-const claude = (min: number | null): CacheRule => ({
+const claude = (min: number | null, models: string): CacheRule => ({
+  models,
   lab: "Anthropic",
+  labId: "anthropic",
+  docs: "https://platform.claude.com/docs/en/build-with-claude/prompt-caching",
   implicit: false,
   explicit: { min },
   note: CLAUDE_NOTE,
@@ -32,22 +38,28 @@ const cv = (family: string, major: number, minor: number) =>
 
 /** First match wins, so specific rows come before general ones. */
 const RULES: [RegExp, CacheRule][] = [
-  [/claude-mythos-preview/, claude(2048)],
-  [cv("opus", 4, 8), claude(1024)],
-  [cv("opus", 4, 1), claude(1024)],
-  [cv("sonnet", 4, 6), claude(1024)],
-  [cv("opus", 4, 7), claude(2048)],
-  [cv("opus", 4, 6), claude(4096)],
-  [cv("opus", 4, 5), claude(4096)],
-  [cv("haiku", 4, 5), claude(4096)],
-  [/claude-sonnet-5(?![-.]\d(?!\d))/, claude(1024)], // Sonnet 5, not 5.x
-  [/claude-(fable|mythos|opus|sonnet|haiku)-[5-9]/, claude(512)],
-  [/claude/, claude(null)],
+  [/claude-mythos-preview/, claude(2048, "Claude Mythos Preview")],
+  [cv("opus", 4, 8), claude(1024, "Claude Opus 4.8")],
+  [cv("opus", 4, 1), claude(1024, "Claude Opus 4.1")],
+  [cv("sonnet", 4, 6), claude(1024, "Claude Sonnet 4.6")],
+  [cv("opus", 4, 7), claude(2048, "Claude Opus 4.7")],
+  [cv("opus", 4, 6), claude(4096, "Claude Opus 4.6")],
+  [cv("opus", 4, 5), claude(4096, "Claude Opus 4.5")],
+  [cv("haiku", 4, 5), claude(4096, "Claude Haiku 4.5")],
+  [/claude-sonnet-5(?![-.]\d(?!\d))/, claude(1024, "Claude Sonnet 5")], // not 5.x
+  [
+    /claude-(fable|mythos|opus|sonnet|haiku)-[5-9]/,
+    claude(512, "Other Claude 5.x models"),
+  ],
+  [/claude/, claude(null, "Older Claude models")],
 
   [
     /(?:^|[./-])gpt-(?:5\.[6-9]|[6-9])/,
     {
+      models: "GPT-5.6 and later",
       lab: "OpenAI",
+      labId: "openai",
+      docs: "https://developers.openai.com/api/docs/guides/prompt-caching",
       implicit: { min: 1024 },
       explicit: { min: 1024 },
       hosts: OPENAI,
@@ -57,7 +69,10 @@ const RULES: [RegExp, CacheRule][] = [
   [
     /(?:^|[./-])gpt-(?!oss)\d/,
     {
+      models: "GPT-5.5 and earlier",
       lab: "OpenAI",
+      labId: "openai",
+      docs: "https://developers.openai.com/api/docs/guides/prompt-caching",
       implicit: { min: 1024 },
       explicit: false,
       hosts: OPENAI,
@@ -68,7 +83,10 @@ const RULES: [RegExp, CacheRule][] = [
   [
     /gemini-[4-9]/,
     {
+      models: "Gemini 4",
       lab: "Google",
+      labId: "google",
+      docs: "https://aistudio.google.com/docs/caching",
       implicit: { min: 4096 },
       explicit: false,
       hosts: GOOGLE,
@@ -78,7 +96,10 @@ const RULES: [RegExp, CacheRule][] = [
   [
     /gemini-3/,
     {
+      models: "Gemini 3.x",
       lab: "Google",
+      labId: "google",
+      docs: "https://aistudio.google.com/docs/caching",
       implicit: { min: 4096 },
       explicit: { min: null },
       hosts: GOOGLE,
@@ -88,7 +109,10 @@ const RULES: [RegExp, CacheRule][] = [
   [
     /gemini-2\.5/,
     {
+      models: "Gemini 2.5",
       lab: "Google",
+      labId: "google",
+      docs: "https://aistudio.google.com/docs/caching",
       implicit: { min: 2048 },
       explicit: { min: null },
       hosts: GOOGLE,
@@ -99,7 +123,10 @@ const RULES: [RegExp, CacheRule][] = [
   [
     /amazon\.nova-(2-lite|pro|lite|micro)-v/,
     {
+      models: "Nova 2 Lite, Nova Pro, Lite, Micro",
       lab: "Amazon",
+      labId: "amazon",
+      docs: "https://docs.aws.amazon.com/bedrock/latest/userguide/prompt-caching.html",
       implicit: false,
       explicit: { min: 1000 },
       hosts: ["amazon-bedrock"],
@@ -109,7 +136,10 @@ const RULES: [RegExp, CacheRule][] = [
   [
     /amazon\.ergo-1\.0/,
     {
+      models: "Ergo 1.0",
       lab: "Amazon",
+      labId: "amazon",
+      docs: "https://docs.aws.amazon.com/bedrock/latest/userguide/prompt-caching.html",
       implicit: null,
       explicit: { min: 1024 },
       hosts: ["amazon-bedrock"],
@@ -119,7 +149,10 @@ const RULES: [RegExp, CacheRule][] = [
   [
     /amazon\.nova/,
     {
+      models: "Other Nova models",
       lab: "Amazon",
+      labId: "amazon",
+      docs: "https://docs.aws.amazon.com/bedrock/latest/userguide/prompt-caching.html",
       implicit: false,
       explicit: false,
       hosts: ["amazon-bedrock"],
@@ -129,7 +162,10 @@ const RULES: [RegExp, CacheRule][] = [
   [
     /deepseek/,
     {
+      models: "DeepSeek",
       lab: "DeepSeek",
+      labId: "deepseek",
+      docs: "https://api-docs.deepseek.com/guides/kv_cache",
       implicit: { min: null },
       explicit: false,
       hosts: ["deepseek"],
@@ -139,7 +175,10 @@ const RULES: [RegExp, CacheRule][] = [
   [
     /qwen/,
     {
+      models: "Qwen",
       lab: "Alibaba",
+      labId: "alibaba",
+      docs: "https://www.alibabacloud.com/help/en/model-studio/context-cache",
       implicit: { min: 1024 },
       explicit: { min: 1024 },
       hosts: ["alibaba", "alibaba-cn"],
@@ -149,7 +188,10 @@ const RULES: [RegExp, CacheRule][] = [
   [
     /glm/,
     {
+      models: "GLM",
       lab: "Z.ai",
+      labId: "zhipuai",
+      docs: "https://docs.z.ai/guides/capabilities/cache",
       implicit: { min: null },
       explicit: null,
       hosts: ["zai", "zhipuai"],
@@ -159,7 +201,10 @@ const RULES: [RegExp, CacheRule][] = [
   [
     /kimi/,
     {
+      models: "Kimi",
       lab: "Moonshot",
+      labId: "moonshotai",
+      docs: "https://platform.kimi.ai/docs/guide/context-caching",
       implicit: { min: null },
       explicit: false,
       hosts: ["moonshotai", "moonshotai-cn"],
@@ -169,7 +214,10 @@ const RULES: [RegExp, CacheRule][] = [
   [
     /minimax/,
     {
+      models: "MiniMax",
       lab: "MiniMax",
+      labId: "minimax",
+      docs: "https://platform.minimax.io/docs/api-reference/text-prompt-caching",
       implicit: { min: null },
       explicit: null,
       hosts: ["minimax", "minimax-cn"],
@@ -179,7 +227,10 @@ const RULES: [RegExp, CacheRule][] = [
   [
     /grok/,
     {
+      models: "Grok",
       lab: "xAI",
+      labId: "xai",
+      docs: "https://docs.grok.com/developers/advanced-api-usage/prompt-caching",
       implicit: { min: null },
       explicit: null,
       hosts: ["xai"],
@@ -189,7 +240,10 @@ const RULES: [RegExp, CacheRule][] = [
   [
     /mistral|magistral|devstral|codestral|ministral|pixtral/,
     {
+      models: "Mistral models",
       lab: "Mistral",
+      labId: "mistral",
+      docs: "https://docs.mistral.ai/inference/conversations/advanced/prompt-caching",
       implicit: { min: 64 },
       explicit: null,
       hosts: ["mistral"],
@@ -250,3 +304,9 @@ export function minText(s: Support, fmt: (n: number) => string): string {
   if (!s) return "";
   return s.min === null ? "no published minimum" : `${fmt(s.min)} tokens`;
 }
+
+/** Every row, in table order, for the rules table. */
+export const CACHE_RULES: CacheRule[] = RULES.map(([, r]) => r);
+
+/** When the rules were checked against the providers' docs. */
+export const CHECKED = "2026-12-31";
