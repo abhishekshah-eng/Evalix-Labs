@@ -30,20 +30,15 @@ const C = {
   cursor: "#4ade80",
 };
 
-/** Synthwave: deep purple with neon pink, yellow and cyan, for read-only samples. */
+/** Same black background, neon pink, yellow and cyan text: tells a sample apart from the editor. */
 const SYNTH: typeof C = {
-  bg: "#1a1033",
-  fg: "#f8f8f2",
-  gutter: "#1a1033",
-  gutterFg: "#7a68b0",
-  line: "#241546",
+  ...C,
   sel: "#4b2a7a",
   key: "#ff7edb",
   str: "#fede5d",
   num: "#f97e72",
   kw: "#36f9f6",
-  comment: "#9a8fc8",
-  punct: "#c4bfe6",
+  comment: "#8b84a8",
   cursor: "#ff7edb",
 };
 
@@ -133,9 +128,7 @@ export function CodeEditor({
     [completions, palette],
   );
   return (
-    <div
-      className={`overflow-hidden rounded-lg border ${palette === "synthwave" ? "border-[#6d28d9]" : "border-[#262626]"}`}
-    >
+    <div className="overflow-hidden rounded-lg border border-[#262626]">
       <CodeMirror
         value={value}
         onChange={onChange}
