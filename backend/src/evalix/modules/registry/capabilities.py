@@ -12,10 +12,12 @@ class ModelCapabilities(BaseModel):
         "none", description="none: no reasoning mode · optional: can be toggled · required: always on"
     )
     thinking_control: Literal["budget", "level"] | None = Field(
-        None, description="How reasoning is controlled: a token budget (Gemini 2.5) or a level (Gemini 3)"
+        None,
+        description="How reasoning is controlled: a token budget (Gemini 2.5) or a named level "
+        "(Gemini 3+ thinking level, Claude and OpenAI effort)",
     )
     thinking_budget_range: tuple[int, int] | None = Field(None, description="Allowed positive budgets")
-    thinking_levels: list[str] | None = None
+    thinking_levels: list[str] | None = Field(None, description="Levels or effort values the model accepts")
     max_output_tokens: int | None = None
     supports_temperature: bool = True
     supports_seed: bool = True
@@ -46,6 +48,101 @@ KNOWN_CAPABILITIES: dict[str, ModelCapabilities] = {
         thinking_budget_range=(512, 24576),
         max_output_tokens=65536,
         vision=True,
+    ),
+    # Claude 5: effort replaces the thinking budget; temperature is fixed (Anthropic docs, Dec 2026).
+    "claude-fable-5-2": ModelCapabilities(
+        thinking="required",
+        thinking_control="level",
+        thinking_levels=["low", "medium", "high", "xhigh", "max"],
+        max_output_tokens=128000,
+        supports_temperature=False,
+        supports_seed=False,
+        vision=True,
+    ),
+    "claude-opus-5-6": ModelCapabilities(
+        thinking="required",
+        thinking_control="level",
+        thinking_levels=["low", "medium", "high", "xhigh", "max"],
+        max_output_tokens=128000,
+        supports_temperature=False,
+        supports_seed=False,
+        vision=True,
+    ),
+    "claude-sonnet-5-6": ModelCapabilities(
+        thinking="required",
+        thinking_control="level",
+        thinking_levels=["low", "medium", "high", "xhigh", "max"],
+        max_output_tokens=128000,
+        supports_temperature=False,
+        supports_seed=False,
+        vision=True,
+    ),
+    "claude-haiku-5-5": ModelCapabilities(
+        thinking="optional",
+        thinking_control="level",
+        thinking_levels=["low", "medium", "high", "xhigh", "max"],
+        max_output_tokens=128000,
+        supports_temperature=False,
+        supports_seed=False,
+        vision=True,
+    ),
+    # Gemini 3+: thinking_level, with no level that turns thinking off (AI Studio docs, Dec 2026).
+    "gemini-3.8-flash": ModelCapabilities(
+        thinking="required",
+        thinking_control="level",
+        thinking_levels=["low", "medium", "high"],
+        max_output_tokens=65536,
+    ),
+    "gemini-4-neon": ModelCapabilities(
+        thinking="required",
+        thinking_control="level",
+        thinking_levels=["low", "medium", "high", "xhigh"],
+        max_output_tokens=65536,
+    ),
+    "gemini-4-carbon": ModelCapabilities(
+        thinking="required",
+        thinking_control="level",
+        thinking_levels=["low", "medium", "high"],
+        max_output_tokens=65536,
+    ),
+    "gemini-helium": ModelCapabilities(
+        thinking="required",
+        thinking_control="level",
+        thinking_levels=["minimal", "low", "medium", "high", "xhigh"],
+        max_output_tokens=65536,
+    ),
+    # OpenAI model pages (Dec 2026). Astra always reasons; max is Responses-only, so not listed.
+    "gpt-6.3-astra": ModelCapabilities(
+        thinking="required",
+        thinking_control="level",
+        thinking_levels=["low", "medium", "high", "xhigh"],
+        max_output_tokens=128000,
+        supports_temperature=False,
+    ),
+    "gpt-6.1-terra": ModelCapabilities(
+        thinking="optional",
+        thinking_control="level",
+        thinking_levels=["none", "low", "medium", "high", "xhigh", "max"],
+        max_output_tokens=128000,
+    ),
+    "gpt-6-luna": ModelCapabilities(
+        thinking="optional",
+        thinking_control="level",
+        thinking_levels=["none", "low", "medium", "high", "xhigh", "max"],
+        max_output_tokens=128000,
+    ),
+    # DeepSeek API docs (Dec 2026): thinking on by default, 384K output.
+    "deepseek-flash": ModelCapabilities(
+        thinking="optional",
+        thinking_control="level",
+        thinking_levels=["low", "high", "max"],
+        max_output_tokens=393216,
+    ),
+    "deepseek-v4-pro": ModelCapabilities(
+        thinking="optional",
+        thinking_control="level",
+        thinking_levels=["low", "high", "max"],
+        max_output_tokens=393216,
     ),
 }
 
