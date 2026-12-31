@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Lock } from "lucide-react";
-import { useEffect, useMemo, useState } from "react";
+import { Lock, Upload } from "lucide-react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   Link,
   useNavigate,
@@ -25,6 +25,7 @@ import {
 import { configsApi } from "@/lib/api/endpoints";
 import type { InferenceConfig } from "@/lib/api/types";
 
+import { modelOf, SamplePanel } from "./SamplePanel";
 import { configCompletions, configTemplate } from "./template";
 
 /** The copy's YAML: a free `<key>-copy` id and "[Copy]" after the name. */
@@ -64,6 +65,33 @@ export function ConfigEditorPage() {
   });
   const models = useModels();
   const [yaml, setYaml] = useState<string | null>(null);
+  // The text last put in the editor by the page (template, copy, sample or file), to spot edits.
+  const loaded = useRef<string | null>(null);
+  const fileInput = useRef<HTMLInputElement>(null);
+  const [fileNote, setFileNote] = useState<string | null>(null);
+  const replaceYaml = (text: string) => {
+    const edited =
+      yaml !== null && yaml.trim() !== "" && yaml !== loaded.current;
+    if (
+      edited &&
+      !window.confirm(
+        "Replace what's in the editor? Your changes there will be lost.",
+      )
+    )
+      return false;
+    loaded.current = text;
+    setYaml(text);
+    return true;
+  };
+  const uploadFile = async (file: File) => {
+    if (file.size > 256 * 1024) {
+      setFileNote(
+        `${file.name} is over 256 KB; a config is a few lines of YAML.`,
+      );
+      return;
+    }
+    if (replaceYaml(await file.text())) setFileNote(`Loaded ${file.name}.`);
+  };
   const validate = useValidateConfig();
   const create = useCreateConfig();
   const update = useMutation({
@@ -93,6 +121,11 @@ export function ConfigEditorPage() {
     versions.find((x) => x.version === wanted) ?? latest;
   const asNew = !!key && params.get("as") === "new";
   const nextVersion = (latest?.version ?? 0) + 1;
+
+  useEffect(() => {
+    if (yaml === null) return;
+    if (loaded.current === null) loaded.current = yaml;
+  }, [yaml]);
 
   useEffect(() => {
     if (yaml !== null) return;
@@ -230,79 +263,110 @@ export function ConfigEditorPage() {
           )
         }
       />
-      <Card>
-        <CardHeader
-          title="YAML"
-          actions={
-            v?.valid ? (
-              <span className="flex flex-wrap items-center gap-2 text-xs">
-                <Badge tone="green">Valid</Badge>
-                <span className="font-mono">{v.config_key}</span>
-              </span>
-            ) : validate.isPending ? (
-              <span className="text-xs text-stone-500">Checking…</span>
-            ) : null
-          }
-        />
-        <div className="space-y-4 p-5">
-          <CodeEditor
-            value={yaml ?? ""}
-            onChange={setYaml}
-            height="30rem"
-            completions={completions}
-          />
-          <p className="text-xs text-stone-500">
-            Lines starting with <code className="font-mono">#</code> are off.
-            Remove the <code className="font-mono">#</code> to use a setting.
-            Press <span className="kbd">Ctrl Space</span> for suggestions.
-          </p>
-          {v && !v.valid && (
-            <ul className="space-y-1 rounded-lg border border-rose-200 bg-rose-50 p-3 text-xs text-rose-700">
-              {v.errors.map((e) => (
-                <li key={e}>{e}</li>
-              ))}
-            </ul>
-          )}
-          {error && <ErrorState error={error} />}
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="min-w-0 text-sm text-stone-600">
-              {lock ? (
-                <span className="flex items-center gap-1.5">
-                  <Lock className="h-3.5 w-3.5 shrink-0" /> {lock}
-                </span>
-              ) : editing && !dirty ? (
-                "No changes yet."
-              ) : null}
-            </div>
-            <div className="flex flex-wrap gap-2">
-              <Link className={buttonClass("secondary", "md")} to={back}>
-                Cancel
-              </Link>
-              {editing && (
+      <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_30rem]">
+        <Card>
+          <CardHeader
+            title="YAML"
+            actions={
+              <div className="flex flex-wrap items-center gap-3">
+                {v?.valid ? (
+                  <span className="flex flex-wrap items-center gap-2 text-xs">
+                    <Badge tone="green">Valid</Badge>
+                    <span className="font-mono">{v.config_key}</span>
+                  </span>
+                ) : validate.isPending ? (
+                  <span className="text-xs text-stone-500">Checking…</span>
+                ) : null}
+                <input
+                  ref={fileInput}
+                  type="file"
+                  accept=".yaml,.yml,text/yaml,application/x-yaml"
+                  className="hidden"
+                  onChange={(e) => {
+                    const f = e.target.files?.[0];
+                    e.target.value = "";
+                    if (f) void uploadFile(f);
+                  }}
+                />
                 <Button
                   variant="secondary"
-                  onClick={updateInPlace}
-                  loading={update.isPending}
-                  disabled={!canSave || !!lock}
+                  size="sm"
+                  onClick={() => fileInput.current?.click()}
                 >
-                  Update v{base?.version}
+                  <Upload className="h-3.5 w-3.5" /> Upload .yaml
                 </Button>
-              )}
-              <Button
-                onClick={saveNew}
-                loading={create.isPending}
-                disabled={!canSave}
-              >
-                {asNew
-                  ? `Save as v${nextVersion}`
-                  : editing
-                    ? "Save as new version"
-                    : "Save"}
-              </Button>
+              </div>
+            }
+          />
+          <div className="space-y-4 p-5">
+            <CodeEditor
+              value={yaml ?? ""}
+              onChange={setYaml}
+              height="30rem"
+              completions={completions}
+            />
+            {fileNote && <p className="text-sm text-emerald-700">{fileNote}</p>}
+            <p className="text-xs text-stone-500">
+              Lines starting with <code className="font-mono">#</code> are off.
+              Remove the <code className="font-mono">#</code> to use a setting.
+              Press <span className="kbd">Ctrl Space</span> for suggestions.
+            </p>
+            {v && !v.valid && (
+              <ul className="space-y-1 rounded-lg border border-rose-200 bg-rose-50 p-3 text-xs text-rose-700">
+                {v.errors.map((e) => (
+                  <li key={e}>{e}</li>
+                ))}
+              </ul>
+            )}
+            {error && <ErrorState error={error} />}
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div className="min-w-0 text-sm text-stone-600">
+                {lock ? (
+                  <span className="flex items-center gap-1.5">
+                    <Lock className="h-3.5 w-3.5 shrink-0" /> {lock}
+                  </span>
+                ) : editing && !dirty ? (
+                  "No changes yet."
+                ) : null}
+              </div>
+              <div className="flex flex-wrap gap-2">
+                <Link className={buttonClass("secondary", "md")} to={back}>
+                  Cancel
+                </Link>
+                {editing && (
+                  <Button
+                    variant="secondary"
+                    onClick={updateInPlace}
+                    loading={update.isPending}
+                    disabled={!canSave || !!lock}
+                  >
+                    Update v{base?.version}
+                  </Button>
+                )}
+                <Button
+                  onClick={saveNew}
+                  loading={create.isPending}
+                  disabled={!canSave}
+                >
+                  {asNew
+                    ? `Save as v${nextVersion}`
+                    : editing
+                      ? "Save as new version"
+                      : "Save"}
+                </Button>
+              </div>
             </div>
           </div>
+        </Card>
+        <div className="xl:sticky xl:top-6">
+          <SamplePanel
+            model={modelOf(yaml ?? "")}
+            onUse={(text) => {
+              if (replaceYaml(text)) setFileNote(null);
+            }}
+          />
         </div>
-      </Card>
+      </div>
     </>
   );
 }

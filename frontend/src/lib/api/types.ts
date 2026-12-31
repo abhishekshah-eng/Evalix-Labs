@@ -2042,3 +2042,12 @@ export interface CostCompare {
   requests: number;
   duration_minutes: number | null;
 }
+
+/** A hand-written sample inference config for one model. */
+export interface ConfigSample {
+  file: string;
+  id: string;
+  model: string;
+  name: string;
+  yaml: string;
+}
