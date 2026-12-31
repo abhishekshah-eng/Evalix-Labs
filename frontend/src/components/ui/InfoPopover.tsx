@@ -67,7 +67,7 @@ export function InfoPopover({
             setPinned(true);
           }
         }}
-        className="shrink-0 rounded p-0.5 text-[#7c3aed] hover:bg-[#f5f3ff] dark:text-[#a78bfa] dark:hover:bg-[#1c1530]"
+        className="shrink-0 rounded p-0.5 text-[#2563eb] hover:bg-[#eff6ff] dark:text-[#60a5fa] dark:hover:bg-[#172554]"
       >
         <Info className="h-4 w-4" />
       </button>
