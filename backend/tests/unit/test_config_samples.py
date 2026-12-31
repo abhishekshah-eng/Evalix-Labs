@@ -53,3 +53,11 @@ def test_claude_samples_use_effort_not_a_budget(path: Path) -> None:
     assert spec.generation.temperature is None and spec.generation.top_p is None
     opts = spec.provider_options["anthropic"]
     assert "thinking_budget" not in opts and opts["effort"]
+
+
+async def test_samples_endpoint_lists_every_file() -> None:
+    from evalix.modules.inference_configs.router import samples
+
+    out = await samples()
+    assert len(out) == len(FILES)
+    assert {"file", "id", "model", "name", "yaml"} <= set(out[0])

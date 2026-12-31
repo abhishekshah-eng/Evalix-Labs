@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from pathlib import Path
+
 from fastapi import APIRouter, Depends, Query, Response, status
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -8,7 +10,7 @@ from sqlalchemy.orm import selectinload
 from evalix.db.session import get_session
 from evalix.modules.inference.adapters import ADAPTERS
 from evalix.modules.inference_configs.domain import GenerationSettings
-from evalix.modules.inference_configs.parser import ConfigError
+from evalix.modules.inference_configs.parser import ConfigError, parse_spec
 from evalix.modules.inference_configs.schemas import (
     ConfigFit,
     ConfigValidation,
@@ -22,6 +24,7 @@ from evalix.modules.inference_configs.validation import compat_errors
 from evalix.modules.registry.models import Deployment, Model
 
 router = APIRouter(prefix="/inference-configs", tags=["inference-configs"])
+SAMPLES_DIR = Path(__file__).parent / "samples"
 
 
 def _out(cfg, n: int = 1) -> InferenceConfigOut:
@@ -121,6 +124,20 @@ async def editor_schema() -> dict:
         "generation": GenerationSettings.model_json_schema(),
         "provider_options": {name: a.options_model.model_json_schema() for name, a in ADAPTERS.items()},
     }
+
+
+@router.get("/samples")
+async def samples() -> list[dict]:
+    """Hand-written sample configs, one per model, from the samples folder."""
+    out = []
+    for path in sorted(SAMPLES_DIR.glob("*.yaml")):
+        text = path.read_text()
+        try:
+            spec = parse_spec(text)
+        except ConfigError:  # left out; the test suite catches a broken sample
+            continue
+        out.append({"file": path.name, "id": spec.id, "model": spec.model, "name": spec.name, "yaml": text})
+    return out
 
 
 @router.get("/{config_key}", response_model=InferenceConfigDetail)
