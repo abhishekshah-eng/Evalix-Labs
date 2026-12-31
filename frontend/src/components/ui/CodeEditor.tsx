@@ -30,20 +30,20 @@ const C = {
   cursor: "#4ade80",
 };
 
-/** Same black background, neon pink, yellow and cyan text: tells a sample apart from the editor. */
-const SYNTH: typeof C = {
+/** Same black background, white keys with lavender values: tells a sample apart from the editor. */
+const SAMPLE: typeof C = {
   ...C,
-  sel: "#4b2a7a",
-  key: "#ff7edb",
-  str: "#fede5d",
-  num: "#f97e72",
-  kw: "#36f9f6",
-  comment: "#8b84a8",
-  cursor: "#ff7edb",
+  sel: "#3b2f63",
+  key: "#ffffff",
+  str: "#c4b5fd",
+  num: "#a78bfa",
+  kw: "#a78bfa",
+  comment: "#8b8fa3",
+  cursor: "#c4b5fd",
 };
 
-function themeFor(palette: "default" | "synthwave") {
-  const c = palette === "synthwave" ? SYNTH : C;
+function themeFor(palette: "default" | "sample") {
+  const c = palette === "sample" ? SAMPLE : C;
   return [
     EditorView.theme(
       {
@@ -115,7 +115,7 @@ export function CodeEditor({
   readOnly?: boolean;
   height?: string;
   completions?: CompletionSource;
-  palette?: "default" | "synthwave";
+  palette?: "default" | "sample";
 }) {
   const extensions = useMemo(
     () => [
