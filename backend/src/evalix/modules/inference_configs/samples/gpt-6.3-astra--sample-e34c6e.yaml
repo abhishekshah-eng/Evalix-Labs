@@ -2,9 +2,12 @@
 # Sources (checked 2026-12-31):
 #   developers.openai.com/api/docs/models/gpt-6.3-astra
 #   developers.openai.com/api/reference/resources/chat/subresources/completions/methods/create
+#   github.com/livekit/agents livekit-agents/livekit/agents/inference/llm.py
+#     (GPT-6 parameters rejected while reasoning, probed 2026-10-20)
 #
 # GPT-6.3 Astra always reasons: effort low | medium | high | xhigh on Chat Completions (max only
-# on the Responses API, which Evalix doesn't use), default medium.
+# on the Responses API, which Evalix doesn't use), default medium. It has no "none" effort, so
+# the sampling settings GPT-6 rejects while reasoning are never accepted.
 # It takes max_completion_tokens, not max_tokens; set the deployment's max_tokens_param.
 
 id: gpt-6.3-astra--sample-e34c6e
@@ -15,10 +18,10 @@ tags: [sample]
 
 generation:
   max_output_tokens: 32000   # Reasoning and the answer share this cap · model max 128000
-  # Not accepted: temperature and top_p (reasoning is always on), and stop: the API reference
-  # says to omit stop for gpt-6.3-astra.
-  # seed: 0                  # Beta on OpenAI
+  # seed: 0                  # Beta, best effort: not guaranteed to repeat
+  # Not accepted: temperature, top_p and stop_sequences.
 
 provider_options:
   openai_compatible:
     reasoning_effort: medium   # low | medium | high | xhigh
+    # Not accepted: presence_penalty and frequency_penalty.
