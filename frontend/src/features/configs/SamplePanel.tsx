@@ -12,7 +12,7 @@ import { configsApi } from "@/lib/api/endpoints";
 import type { ConfigSample } from "@/lib/api/types";
 
 const LAB: [RegExp, string][] = [
-  [/^(amazon|meta|mistral)\./, "Amazon Bedrock"],
+  [/^(amazon|meta|mistral|deepseek)\./, "Amazon Bedrock"],
   [/^claude/, "Anthropic"],
   [/^(gemini|gemma)/, "Google"],
   [/^(gpt|o\d)/, "OpenAI"],
@@ -24,6 +24,9 @@ const LAB: [RegExp, string][] = [
   [/^grok/, "xAI"],
   [/^mistral/, "Mistral"],
   [/^command/, "Cohere"],
+  [/^hy\d/, "Tencent"],
+  [/^dola-seed/, "ByteDance"],
+  [/^ernie/, "Baidu"],
   [/^llama/, "Meta"],
   [/^nemotron/, "NVIDIA"],
 ];
@@ -41,6 +44,9 @@ const LOGO: [RegExp, string, boolean?][] = [
   [/^grok/, "/logos/labs/xai-mark.svg", true],
   [/^(mistral|mistral\.)/, "/logos/labs/mistral.svg"],
   [/^command/, "/logos/labs/cohere.png"],
+  [/^hy\d/, "/assets/logos/tencent.svg"],
+  [/^dola-seed/, "/assets/logos/lobehub/bytedance-color.svg"],
+  [/^ernie/, "/assets/logos/lobehub/baidu-color.svg"],
   [/^(llama|meta\.)/, "/logos/labs/meta.svg"],
   [/^nemotron/, "/logos/labs/nvidia.svg"],
   [/^amazon\./, "/logos/labs/aws.svg"],
