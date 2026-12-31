@@ -1,0 +1,35 @@
+# Sample config for MiniMax M2.5 on Bedrock. Copy it, change the id's variant and the values,
+# then register it.
+# Sources (checked 2026-12-31):
+#   docs.aws.amazon.com/bedrock/latest/userguide/model-card-minimax-minimax-m2-5.html
+#   huggingface.co/MiniMaxAI/MiniMax-M2.5
+#     (recommends temperature 1.0, top_p 0.95, top_k 40)
+#   platform.minimax.io/docs/faq/models.md (retired on MiniMax's own API)
+#   github.com/BerriAI/litellm model_prices_and_context_window.json (minimax.minimax-m2.5)
+#   models.dev/api.json (amazon-bedrock minimax.minimax-m2.5)
+#
+# Bedrock model id: minimax.minimax-m2.5, In-Region only (no Geo or Global profile).
+# Lifecycle Active (EOL no sooner than Feb 12, 2027).
+# MiniMax M2.5: 196K context, 8K max output; text only. Retired on MiniMax's own API on
+# Nov 18, 2026.
+# Reasoning model (per models.dev and LiteLLM; MiniMax calls the M2 series interleaved
+# thinking): keep the thinking content in the history. No reasoning switch or effort is
+# documented on Bedrock.
+# MiniMax recommends temperature 1.0, top_p 0.95, top_k 40 (the adapter can't send top_k).
+
+id: minimax.minimax-m2.5--sample-891742
+model: minimax.minimax-m2.5
+name: MiniMax M2.5 (Bedrock) · sample
+description: MiniMax's recommended sampling, output cap at the 8K max
+tags: [sample]
+
+generation:
+  temperature: 1             # MiniMax recommends 1.0
+  top_p: 0.95                # MiniMax recommends 0.95
+  max_output_tokens: 8192    # Thinking and the answer share this cap · model max 8K (AWS)
+  # stop_sequences: []       # Bedrock limit for MiniMax not documented (Evalix max 8)
+  # Not accepted: top_k and seed (the adapter sends neither for this model).
+
+provider_options:
+  bedrock: {}
+  # top_k 40 via additional_model_request_fields: unverified for MiniMax on Bedrock, not set.

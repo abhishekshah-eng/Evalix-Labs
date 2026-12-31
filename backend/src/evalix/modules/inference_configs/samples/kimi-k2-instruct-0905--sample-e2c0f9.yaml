@@ -1,0 +1,34 @@
+# Sample config for Kimi K2 Instruct 0905. Copy it, change the id's variant and the values,
+# then register it.
+# Hugging Face id: moonshotai/Kimi-K2-Instruct-0905 (open weights).
+# Sources (checked 2026-12-31):
+#   huggingface.co/moonshotai/Kimi-K2-Instruct-0905 (256K context, recommended temperature 0.6)
+#   platform.kimi.ai/docs/platform-changelog.md (kimi-k2-0905-preview retired on Moonshot)
+#   github.com/BerriAI/litellm model_prices_and_context_window.json (deepinfra, fireworks,
+#   novita entries for Kimi-K2-Instruct-0905)
+#   models.dev/api.json (novita-ai moonshotai/kimi-k2-0905, helicone kimi-k2-0905)
+#
+# Moonshot's own id (kimi-k2-0905-preview) was retired in May 2026. Register under the host
+# that serves the open weights (DeepInfra, Fireworks, Novita) or self_hosted (vLLM/SGLang)
+# and set the host's model id. Not listed on OpenRouter.
+# Kimi K2 Instruct 0905: no thinking mode; text only (per models.dev).
+# Moonshot recommends temperature 0.6.
+# Max output depends on the host: 262144 DeepInfra, 100352 Novita, 32768 Fireworks (LiteLLM).
+
+id: kimi-k2-instruct-0905--sample-e2c0f9
+model: kimi-k2-instruct-0905
+name: Kimi K2 Instruct 0905 · sample
+description: Moonshot's recommended temperature, no thinking
+tags: [sample]
+
+generation:
+  temperature: 0.6           # Moonshot recommends 0.6 · 0–2
+  max_output_tokens: 16000   # Host max varies (32K Fireworks to 256K DeepInfra)
+  # top_p: 1                 # 0–1
+  # top_k, stop_sequences and seed depend on the host: check its docs before adding them.
+
+provider_options:
+  openai_compatible: {}
+  # presence_penalty, frequency_penalty (-2..2), min_p and repetition_penalty (vLLM) are
+  # host-dependent: add them only if your host accepts them.
+  # Not accepted: thinking and reasoning_effort (non-thinking model).

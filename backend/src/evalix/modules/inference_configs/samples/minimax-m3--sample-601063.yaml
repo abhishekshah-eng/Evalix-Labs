@@ -1,0 +1,33 @@
+# Sample config for MiniMax-M3. Copy it, change the id's variant and the values, then register it.
+# The API model id is MiniMax-M3 (mixed case): put that in the deployment's provider model id.
+# Sources (checked 2026-12-31):
+#   platform.minimax.io/docs/guides/text-models-matrix.md (1M context, 64K default / 512K max)
+#   platform.minimax.io/docs/api-reference/text-openai-api.md (thinking control per model)
+#   platform.minimax.io/docs/api-reference/text-chat-openai.md
+#   huggingface.co/MiniMaxAI/MiniMax-M3 (recommended temperature 1.0, top_p 0.95)
+#   cloud.tencent.com/document/product/1823/131208 (TokenHub minimax-m3: thinking adaptive)
+#   openrouter.ai/api/v1/models (minimax/minimax-m3), models.dev/api.json (minimax)
+#
+# Register under provider key minimax (https://api.minimax.io/v1), or via OpenRouter as
+# minimax/minimax-m3.
+# MiniMax-M3: thinking on by default in Chat Completions (adaptive); thinking: disabled turns
+# it off. No depth tuning: M3 ignores reasoning_effort. Text, image and video input.
+# temperature (1) and top_p (0.95) are fixed; presence_penalty and frequency_penalty are ignored.
+# The API reference has no stop, seed or top_k field. service_tier standard | priority.
+# max_tokens is deprecated: set the deployment's max_tokens_param to max_completion_tokens.
+
+id: minimax-m3--sample-601063
+model: minimax-m3
+name: MiniMax-M3 · sample
+description: Thinking on (the default)
+tags: [sample]
+
+generation:
+  max_output_tokens: 32000   # Thinking and the answer share this cap · model max 512K
+  # Not accepted: temperature and top_p (fixed), stop_sequences, top_k and seed.
+
+provider_options:
+  openai_compatible:
+    thinking: enabled          # enabled | disabled (MiniMax's adaptive = enabled)
+    # Not accepted: reasoning_effort (ignored by M3).
+    # Not accepted: presence_penalty and frequency_penalty (ignored).

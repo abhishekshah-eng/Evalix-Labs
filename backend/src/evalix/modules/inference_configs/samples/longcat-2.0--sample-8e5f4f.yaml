@@ -1,0 +1,32 @@
+# Sample config for LongCat-2.0. Copy it, change the id's variant and the values, then register it.
+# Hugging Face id: meituan-longcat/LongCat-2.0 (open weights).
+# Sources (checked 2026-12-31):
+#   huggingface.co/meituan-longcat/LongCat-2.0 (1M context, enable_thinking chat template)
+#   longcat.chat/platform/docs/change-log (released 2026-06-30)
+#   longcat.chat/platform/docs/api/chat (Meituan's API now serves only LongCat-2.5 and
+#   LongCat-2.6-Flash-Preview)
+#   models.dev/api.json (siliconflow meituan-longcat/LongCat-2.0: 1M context, 131072 output)
+#   github.com/BerriAI/litellm model_prices_and_context_window.json (aihubmix/longcat-2.0)
+#
+# No longer on Meituan's own API. Register under self_hosted (SGLang, per Meituan's card) or
+# a host that serves the open weights (SiliconFlow: meituan-longcat/LongCat-2.0) and set the
+# host's model id. Not listed on OpenRouter.
+# LongCat-2.0: hybrid thinking, switched by enable_thinking in the chat template (vLLM/SGLang
+# chat_template_kwargs). Hosted APIs may use a different switch: check the host. Text only.
+# Meituan's card gives no recommended sampling; max output 131072 per models.dev.
+
+id: longcat-2.0--sample-8e5f4f
+model: longcat-2.0
+name: LongCat-2.0 · sample
+description: Thinking on, self-hosted
+tags: [sample]
+
+generation:
+  max_output_tokens: 32000   # Thinking and the answer share this cap · model max 131072
+  # temperature: 1           # 0–2
+  # top_p: 1                 # 0–1
+  # stop_sequences: []       # Server-dependent
+
+provider_options:
+  openai_compatible:
+    chat_template_kwargs: {enable_thinking: true} # false for non-thinking mode (SGLang/vLLM)

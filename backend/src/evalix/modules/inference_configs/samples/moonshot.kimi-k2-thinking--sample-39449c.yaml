@@ -1,0 +1,31 @@
+# Sample config for Kimi K2 Thinking on Bedrock. Copy it, change the id's variant and the values,
+# then register it.
+# Sources (checked 2026-12-31):
+#   docs.aws.amazon.com/bedrock/latest/userguide/model-card-moonshot-ai-kimi-k2-thinking.html
+#   huggingface.co/moonshotai/Kimi-K2-Thinking (256K context, recommended temperature 1.0)
+#   platform.kimi.ai/docs/platform-changelog.md (kimi-k2-thinking retired on Moonshot, May 2026)
+#   github.com/BerriAI/litellm model_prices_and_context_window.json (moonshot.kimi-k2-thinking)
+#   models.dev/api.json (amazon-bedrock moonshot.kimi-k2-thinking)
+#
+# Bedrock model id: moonshot.kimi-k2-thinking (bedrock-runtime; the bedrock-mantle endpoint
+# uses moonshotai.kimi-k2-thinking). In-Region only. Lifecycle Legacy since Sep 30, 2026,
+# EOL Mar 30, 2027. Moonshot retired it on its own API in May 2026.
+# Kimi K2 Thinking: always reasons; 256K context, 16K max output on Bedrock; text only.
+# Moonshot recommends temperature 1.0. No reasoning control is documented by AWS.
+
+id: moonshot.kimi-k2-thinking--sample-39449c
+model: moonshot.kimi-k2-thinking
+name: Kimi K2 Thinking (Bedrock) · sample
+description: Moonshot's recommended temperature, output cap at the 16K max
+tags: [sample]
+
+generation:
+  temperature: 1             # Moonshot recommends 1.0
+  max_output_tokens: 16000   # Thinking and the answer share this cap · model max 16K (AWS)
+  # top_p: 0.95              # Not given in the AWS card
+  # stop_sequences: []       # Bedrock limit for Kimi not documented (Evalix max 8)
+  # Not accepted: top_k and seed (the adapter sends neither for this model).
+
+provider_options:
+  bedrock: {}
+  # Reasoning is always on; no effort or budget field is documented for this model.
