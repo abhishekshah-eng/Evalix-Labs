@@ -29,6 +29,7 @@ import { providerLogo } from "@/lib/catalogLogos";
 
 import type { UsageInputs } from "./CostCalculatorPage";
 import { fmtCost, fmtTokens, num } from "./shared";
+import { cacheRule, skipReason } from "./cacheRules";
 import { Banner } from "@/components/ui/Banner";
 
 export const MAX_COMPARE = 10;
@@ -189,9 +190,28 @@ export function CompareView({
     [providers.data],
   );
 
+  // a model whose minimum the cached prefix misses is priced without caching
+  const prefixTokens =
+    settings && perRequest
+      ? settings.prefix_share * usage!.average.input_tokens
+      : null;
+  const skipped = settings
+    ? entries.filter((e) =>
+        skipReason(
+          e.model_id ? cacheRule({ model_id: e.model_id }) : null,
+          prefixTokens,
+        ),
+      )
+    : [];
   const body: CostCompareRequest | null =
     usage && entries.length
-      ? { ...usage, caching: settings, models: entries }
+      ? {
+          ...usage,
+          caching: settings,
+          models: entries.map((e) =>
+            skipped.includes(e) ? { ...e, cache_read_price: null } : e,
+          ),
+        }
       : null;
   const debounced = useDebounced(body, 300);
   const result = useQuery({
@@ -276,6 +296,21 @@ export function CompareView({
         </button>
       </div>
 
+      {skipped.length > 0 && !problem && (
+        <Banner tone="warning" compact>
+          Priced without caching:{" "}
+          {skipped
+            .map((e) => {
+              const r = cacheRule({ model_id: e.model_id! })!;
+              return r.kind === "none"
+                ? `${e.name} (no cache discount)`
+                : `${e.name} (needs ${fmtTokens(r.min ?? 0)} cached tokens)`;
+            })
+            .join(", ")}
+          . About {fmtTokens(Math.round(prefixTokens ?? 0))} tokens of each
+          prompt would be cached.
+        </Banner>
+      )}
       {problem || error ? (
         <Banner tone="warning" compact>
           {problem ?? error}
