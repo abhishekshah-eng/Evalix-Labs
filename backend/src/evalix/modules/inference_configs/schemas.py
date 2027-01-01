@@ -24,6 +24,7 @@ class InferenceConfigOut(ORMModel):
     description: str
     tags: list[str]
     model: ConfigModelBrief | None
+    kind: str = "chat"
     params: dict[str, Any]
     provider_options: dict[str, Any]
     yaml_source: str

@@ -9,7 +9,7 @@ from sqlalchemy.orm import selectinload
 
 from evalix.db.session import get_session
 from evalix.modules.inference.adapters import ADAPTERS
-from evalix.modules.inference_configs.domain import GenerationSettings
+from evalix.modules.inference_configs.domain import KIND_SETTINGS, KINDS, GenerationSettings
 from evalix.modules.inference_configs.parser import ConfigError, parse_spec
 from evalix.modules.inference_configs.schemas import (
     ConfigFit,
@@ -124,7 +124,9 @@ async def options_schema() -> dict:
 async def editor_schema() -> dict:
     """What the YAML editor offers: generation settings and each adapter's options."""
     return {
+        "kinds": list(KINDS),
         "generation": GenerationSettings.model_json_schema(),
+        **{kind: cls.model_json_schema() for kind, cls in KIND_SETTINGS.items()},
         "provider_options": {name: a.options_model.model_json_schema() for name, a in ADAPTERS.items()},
     }
 

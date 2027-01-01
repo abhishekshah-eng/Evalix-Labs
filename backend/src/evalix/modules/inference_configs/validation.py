@@ -36,6 +36,8 @@ def validate_provider_options(spec: InferenceConfigSpec) -> tuple[InferenceConfi
 
 
 def validate_against_capabilities(spec: InferenceConfigSpec, caps: ModelCapabilities) -> list[str]:
+    if spec.kind != "chat":  # capability records describe chat models
+        return []
     return check_settings(spec.generation, spec.provider_options, caps)
 
 
@@ -77,6 +79,8 @@ def compat_errors(config: Any, model: Any, adapter: str) -> list[str]:
         errors.append(
             f"provider_options has {', '.join(sorted(po))}, which a {adapter} deployment doesn't read"
         )
+    if (kind := getattr(config, "kind", "chat")) != "chat":
+        return [f"{kind} configs don't run in experiments yet"]
     try:
         gen = GenerationSettings.model_validate(config.params or {})
     except PydanticValidationError as exc:

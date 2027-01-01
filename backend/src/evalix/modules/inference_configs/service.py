@@ -103,7 +103,8 @@ class InferenceConfigService:
             name=spec.name,
             description=spec.description,
             tags=spec.tags,
-            params=spec.generation.model_dump(mode="json"),
+            kind=spec.kind,
+            params=spec.settings(),
             provider_options=spec.provider_options,
             yaml_source=yaml_text,
             source=source,
@@ -167,7 +168,8 @@ class InferenceConfigService:
         cfg.name = spec.name
         cfg.description = spec.description
         cfg.tags = spec.tags
-        cfg.params = spec.generation.model_dump(mode="json")
+        cfg.kind = spec.kind
+        cfg.params = spec.settings()
         cfg.provider_options = spec.provider_options
         cfg.yaml_source = yaml_text
         cfg.checksum = validated.checksum
