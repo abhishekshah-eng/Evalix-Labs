@@ -1,0 +1,40 @@
+# Sample config for MiMo-V2.6-Flash-MOPD. Copy it, change the id's variant and the values, then register it.
+# Hugging Face repo: XiaomiMiMo/MiMo-V2.6-Flash-MOPD (open weights, MIT). Xiaomi's own API lists
+# no -mopd id, so the id here is the lowercase HF name.
+# Sources (checked 2026-12-31):
+#   huggingface.co/XiaomiMiMo/MiMo-V2.6-Flash-MOPD (README: 309B/15B MoE, 1M context, sampling)
+#   huggingface.co/XiaomiMiMo/MiMo-V2.6-Flash-MOPD/blob/main/chat_template.jinja (enable_thinking)
+#   huggingface.co/XiaomiMiMo/MiMo-V2.6-Flash-MOPD/blob/main/generation_config.json
+#   openrouter.ai/api/v1/models/xiaomi/mimo-v2.6-flash-mopd/endpoints (Featherless fp8)
+#   mimo.mi.com/docs/en-US/quick-start/summary/model.md (API ids: no -mopd)
+#   models.dev/api.json (openrouter, kilo, huggingface entries: 1048576 / 32768)
+#
+# Register under openrouter as xiaomi/mimo-v2.6-flash-mopd, or self-host on SGLang/vLLM
+# (--reasoning-parser mimo). MOPD upgrade of MiMo-V2.6-Flash-RL (less tool-call repetition). Text,
+# image, video and audio in, text out. Context 1M; OpenRouter's only endpoint (Featherless, fp8)
+# caps output at 32768. Thinking on by default (chat template); enable_thinking false turns it off
+# when self-hosted. Recommended sampling (README and generation_config.json): temperature 1.0,
+# top_p 0.95.
+
+id: mimo-v2.6-flash-mopd--sample-751856
+model: mimo-v2.6-flash-mopd
+name: MiMo-V2.6-Flash-MOPD · sample
+description: Thinking on (the default), recommended sampling
+tags: [sample]
+
+generation:
+  temperature: 1.0           # README 1.0
+  top_p: 0.95                # README 0.95
+  max_output_tokens: 16000   # Thinking and the answer share this · OpenRouter max 32768
+  # stop_sequences: []
+  # seed: 0                  # Listed by OpenRouter's endpoint
+
+provider_options:
+  openai_compatible:
+    # chat_template_kwargs:    # Self-hosted vLLM/SGLang only: turns thinking off
+    #   enable_thinking: false
+    # presence_penalty: 0      # -2 to 2 · listed by OpenRouter's endpoint
+    # frequency_penalty: 0     # -2 to 2 · OpenRouter default 0
+    # reasoning_effort: not in the card or OpenRouter's endpoint list (unverified)
+    # OpenRouter reasoning {enabled: false}: not sendable through Evalix's
+    # openai_compatible adapter yet

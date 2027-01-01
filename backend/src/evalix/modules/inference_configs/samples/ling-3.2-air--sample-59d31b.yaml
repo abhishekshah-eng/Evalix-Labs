@@ -1,0 +1,39 @@
+# Sample config for Ling 3.2 Air. Copy it, change the id's variant and the values, then register it.
+# Hugging Face repo: inclusionAI/Ling-3.2-air (open weights, MIT). Ant Ling API id: Ling-3.2-air.
+# Sources (checked 2026-12-31):
+#   developer.ant-ling.com/en/docs/models/ling/ (124B total, 5.5B active, 1M context, 256K out)
+#   developer.ant-ling.com/en/docs/api-reference/chat/openai/ (fields, thinking for 3.0–3.2)
+#   developer.ant-ling.com/en/docs/models/deprecation/ (listed as currently available)
+#   huggingface.co/inclusionAI/Ling-3.2-air (README: sampling, enable_thinking, SGLang/vLLM)
+#   huggingface.co/inclusionAI/Ling-3.2-air/blob/main/generation_config.json
+#   openrouter.ai/api/v1/models/inclusionai/ling-3.2-air/endpoints (Featherless fp8)
+#   models.dev/api.json (alibaba-cn antdigital/ling-3.2-air: 1048576 / 262144; openrouter)
+#
+# Ling 3.2 Air: text, image and video in, text out (OpenRouter: text and image). Context 1M and
+# max output 256K on Ant; OpenRouter's Featherless endpoint: 262144 context, 32768 output.
+# Thinking {type: enabled | disabled} on Ant's API (default enabled); chat template default on.
+# Ant API: temperature 0–1 (default 1), top_p (0, 1] (default 1). Its reference lists no
+# max_tokens, stop, seed or penalty fields. HF card (README and generation_config.json):
+# temperature 1.0, top_p 0.95, top_k 20. Self-hosted SGLang/vLLM: chat_template_kwargs
+# {enable_thinking: false} turns thinking off.
+
+id: ling-3.2-air--sample-59d31b
+model: ling-3.2-air
+name: Ling 3.2 Air · sample
+description: Thinking on (the default), recommended sampling
+tags: [sample]
+
+generation:
+  temperature: 1             # HF card 1.0 · Ant API 0–1
+  top_p: 0.95                # HF card 0.95 · (0, 1]
+  # top_k: 20                # HF card 20 (OpenRouter and self-hosted; not in Ant's reference)
+  max_output_tokens: 16384   # Ant max 256K · OpenRouter max 32768
+  # stop_sequences: []       # OpenRouter and self-hosted (not in Ant's API reference)
+  # seed: 0                  # OpenRouter and self-hosted
+
+provider_options:
+  openai_compatible:
+    thinking: enabled          # Ant API: enabled (default) | disabled
+    # chat_template_kwargs:    # Self-hosted SGLang/vLLM instead of thinking
+    #   enable_thinking: false
+    # Not accepted: reasoning_effort (no effort levels in Ant's reference or the HF card)

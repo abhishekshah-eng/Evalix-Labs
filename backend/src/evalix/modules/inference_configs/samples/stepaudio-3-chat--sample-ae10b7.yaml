@@ -1,0 +1,34 @@
+# Sample config for StepAudio 3 Chat. Copy it, change the id's variant and the values, then register it.
+# Sources (checked 2026-12-31):
+#   platform.stepfun.ai/docs/en/guides/models/audio.md (model id, audio or text in, text out)
+#   platform.stepfun.ai/docs/en/guides/models/stepaudio-3-realtime.md (Chat vs Realtime table)
+#   platform.stepfun.ai/docs/en/announcements/stepaudio-3-release.md (GA 2026-12-18, preview id)
+#   platform.stepfun.ai/docs/en/api-reference/chat/chat-completion-create.md (request fields)
+#   models.dev/api.json (stepfun, stepfun-ai, empiriolabs entries)
+#
+# StepAudio 3 Chat: speech-understanding chat model on Chat Completions; audio (mp3, wav) or text
+# in, text out. StepFun publishes no context or output cap; models.dev's stepfun entry lists none,
+# empiriolabs lists 262144 context and 131072 output (per models.dev). Reasoning: StepFun says it
+# shares the Audio 3 series' reasoning, but documents no reasoning_effort for it; models.dev's
+# stepfun entry says no reasoning (unverified either way). API: temperature 0–2, top_p, stop,
+# frequency_penalty 0–1 (default 0). max_tokens defaults to no limit. No top_k, seed or
+# presence_penalty field.
+
+id: stepaudio-3-chat--sample-ae10b7
+model: stepaudio-3-chat
+name: StepAudio 3 Chat · sample
+description: Text or audio in, text out, API defaults
+tags: [sample]
+
+generation:
+  max_output_tokens: 4096    # No published cap; input plus output must fit the context
+  # temperature: 1           # 0–2 (no recommended value published)
+  # top_p: 1                 # 0–1 (default not published)
+  # stop_sequences: []
+  # top_k, seed: not in StepFun's API reference (unverified whether rejected)
+
+provider_options:
+  openai_compatible:
+    # frequency_penalty: 0     # 0–1 on StepFun
+    # presence_penalty: not in StepFun's API reference (unverified whether rejected)
+    # reasoning_effort: unverified (StepFun lists effort levels only for Step and DeepSeek models)

@@ -1,0 +1,32 @@
+# Sample config for GLM-4-32B-0414-128K. Copy it, change the id's variant and the values, then register it.
+# Sources (checked 2026-12-31):
+#   docs.z.ai/guides/overview/pricing (Other Pricing: GLM-4-32B-0414-128K, $0.1 in / $0.1 out)
+#   docs.z.ai/api-reference/llm/chat-completion.md (fields; thinking is GLM-4.6 and later only)
+#   docs.bigmodel.cn chat API reference (GLM-4 series defaults: temperature 0.75, top_p 0.9)
+#   models.dev/api.json (zai: 128000 context, 16384 output, no reasoning)
+#   LiteLLM model_prices_and_context_window.json (zai/glm-4-32b-0414-128k: 128000 / 32000)
+#
+# Z.ai only: BigModel (China) and OpenRouter don't list this id. Open weights:
+# zai-org/GLM-4-32B-0414 (self-host is separate). GLM-4-32B-0414-128K (April 2025): dense 32B text
+# model, 128K context, no thinking mode. Z.ai has no model page for it. Max output: models.dev
+# 16384, LiteLLM 32000 (unverified; kept under both). Z.ai's reference now omits GLM-4 from its
+# model enum and says temperature defaults to 1.0 for all models; BigModel gives 0.75 / 0.9 for
+# the GLM-4 series (unverified for this id).
+
+id: glm-4-32b-0414-128k--sample-a8fffe
+model: glm-4-32b-0414-128k
+name: GLM-4-32B-0414-128K · sample
+description: Non-thinking text model, API defaults
+tags: [sample]
+
+generation:
+  max_output_tokens: 8000    # Max 16384 per models.dev (LiteLLM says 32000)
+  # temperature: 0.75        # 0–1 · GLM-4 series default per BigModel
+  # top_p: 0.9               # 0.01–1 · GLM-4 series default per BigModel
+  # stop_sequences: []       # One stop word supported
+  # Not accepted: top_k and seed (not in Z.ai's API).
+
+provider_options:
+  openai_compatible:
+    # Not accepted: thinking and reasoning_effort (thinking is GLM-4.6 and later; models.dev: none)
+    # Not accepted: presence_penalty and frequency_penalty (not in Z.ai's API).

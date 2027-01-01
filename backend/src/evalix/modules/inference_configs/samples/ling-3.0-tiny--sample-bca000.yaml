@@ -1,0 +1,38 @@
+# Sample config for Ling 3.0 Tiny. Copy it, change the id's variant and the values, then register it.
+# Hugging Face repo: inclusionAI/Ling-3.0-tiny (open weights, MIT). Ant Ling API id:
+# Ling-3.0-tiny.
+# Sources (checked 2026-12-31):
+#   developer.ant-ling.com/en/docs/models/ling/ (7.9B total, 1.3B active, on-device model)
+#   developer.ant-ling.com/en/docs/api-reference/chat/openai/ (fields, thinking for 3.0–3.2)
+#   developer.ant-ling.com/en/docs/models/deprecation/ (listed as currently available)
+#   huggingface.co/inclusionAI/Ling-3.0-tiny (README: thinking on by default, sampling, SGLang)
+#   huggingface.co/inclusionAI/Ling-3.0-tiny/blob/main/generation_config.json
+#   models.dev/api.json (bailing Ling-3.0-tiny: 131072 / 32768; opencode ling-3.0-tiny-free)
+#
+# Ling 3.0 Tiny: small hybrid-reasoning MoE (KDA/MLA hybrid attention), text only. Ant gives no
+# context figure; models.dev gives 131072 context and 32768 output on Ant's API (the HF SGLang
+# recipe runs 256K with YaRN). Thinking on by default (HF card); thinking {type: enabled |
+# disabled} on Ant's API. Ant API: temperature 0–1 (default 1), top_p (0, 1] (default 1). Its
+# reference lists no max_tokens, stop, seed or penalty fields. HF card: temperature 1.0, top_p
+# 0.95, top_k 20.
+
+id: ling-3.0-tiny--sample-bca000
+model: ling-3.0-tiny
+name: Ling 3.0 Tiny · sample
+description: Thinking on (the default), recommended sampling
+tags: [sample]
+
+generation:
+  temperature: 1             # HF card 1.0 · Ant API 0–1
+  top_p: 0.95                # HF card 0.95 · (0, 1]
+  # top_k: 20                # HF card 20 (self-hosted; not in Ant's API reference)
+  max_output_tokens: 16384   # Max 32768 per models.dev · Ant cap unpublished
+  # stop_sequences: []       # Self-hosted only (not in Ant's API reference)
+  # seed: 0                  # Self-hosted only
+
+provider_options:
+  openai_compatible:
+    thinking: enabled          # Ant API: enabled (default) | disabled
+    # chat_template_kwargs:    # Self-hosted SGLang instead of thinking
+    #   enable_thinking: false
+    # Not accepted: reasoning_effort (no effort levels in Ant's reference or the HF card)

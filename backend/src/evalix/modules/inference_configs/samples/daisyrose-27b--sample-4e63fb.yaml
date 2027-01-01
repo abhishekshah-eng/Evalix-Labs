@@ -1,0 +1,39 @@
+# Sample config for DaisyRose 27B. Copy it, change the id's variant and the values, then register it.
+# Hugging Face repo: RadixArk/DaisyRose-27B (open weights, Apache-2.0). RadixArk has no hosted
+# API, so the id here is the lowercase HF name.
+# Sources (checked 2026-12-31):
+#   huggingface.co/RadixArk/DaisyRose-27B (README: RL-only tune of Qwen3.8-27B, 262144 context)
+#   huggingface.co/RadixArk/DaisyRose-27B/blob/main/chat_template.jinja (effort, enable_thinking)
+#   huggingface.co/RadixArk/DaisyRose-27B/blob/main/generation_config.json
+#   openrouter.ai/api/v1/models/radixark/daisyrose-27b/endpoints (DeepInfra fp8: 262144 / 235929)
+#   api.deepinfra.com/models/list (RadixArk/DaisyRose-27B, 262144, not deprecated)
+#   models.dev/api.json (openrouter, deepinfra, kilo: 262144 / 262144)
+#
+# DaisyRose 27B: thinking model on Qwen3.8-27B (same template), text and image in. Thinking on by
+# default. The template takes reasoning_effort xhigh (default) | medium | low and raises an error
+# otherwise; enable_thinking false turns thinking off (self-hosted). How OpenRouter maps its
+# reasoning_effort to the template is unverified. README sampling (thinking): temperature 1.0,
+# top_p 0.95, top_k 20, min_p 0. It advises leaving max_tokens unset for hard problems; OpenRouter
+# caps output at 235929.
+
+id: daisyrose-27b--sample-4e63fb
+model: daisyrose-27b
+name: DaisyRose 27B · sample
+description: Thinking on at the template default, recommended sampling
+tags: [sample]
+
+generation:
+  temperature: 1             # README 1.0 · 0–2
+  top_p: 0.95                # README 0.95
+  top_k: 20                  # README 20
+  max_output_tokens: 32768   # Thinking and the answer share this · OpenRouter max 235929
+  # stop_sequences: []
+  # seed: 0                  # Listed by OpenRouter's endpoint
+
+provider_options:
+  openai_compatible:
+    min_p: 0                   # README 0 · 0–1
+    # reasoning_effort: medium # Template: low | medium | xhigh (default); OR mapping unverified
+    # chat_template_kwargs:    # Self-hosted only: turns thinking off
+    #   enable_thinking: false
+    # thinking: the template reads enable_thinking, not thinking.type (unverified)
