@@ -530,7 +530,7 @@ class Connection(BaseModel):
         return key
 
     def deployment_settings(self) -> dict[str, Any]:
-        out: dict[str, Any] = {}
+        out: dict[str, Any] = {"provider": self.provider}  # lets adapters pick the API's field names
         if self.provider == "azure_openai":
             out["api_version"] = self.api_version or AZURE_DEFAULT_API_VERSION
         if self.provider == "vertex_ai":

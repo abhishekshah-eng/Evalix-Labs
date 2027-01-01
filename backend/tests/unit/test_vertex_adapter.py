@@ -121,7 +121,8 @@ def test_connection_builds_credentials_and_hides_them() -> None:
         "client_secret": "s3cret",
         "refresh_token": "1//r",
     }
-    assert c.deployment_settings() == {"project_id": "my-proj", "location": "us-central1"}
+    want = {"provider": "vertex_ai", "project_id": "my-proj", "location": "us-central1"}
+    assert c.deployment_settings() == want
     h = credentials.hint(c.need_secret())
     assert "s3cret" not in h and "1//r" not in h and h.startswith("OAuth abc") and len(h) <= 20
     with pytest.raises(ValueError, match="project ID"):
