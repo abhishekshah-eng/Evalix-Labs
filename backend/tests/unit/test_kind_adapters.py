@@ -121,3 +121,20 @@ async def test_gemini_speech_and_embeddings() -> None:
     )
     assert out.vectors == [[1.0], [2.0]] and seen[0].url.path.endswith(":batchEmbedContents")
     assert json.loads(seen[0].content)["requests"][0]["taskType"] == "RETRIEVAL_QUERY"
+
+
+async def test_transcription_sends_extra_body_fields() -> None:
+    a = oa({"text": "hi"})
+    req = KindRequest(
+        "transcription", {}, audio=(b"RIFF", "audio/wav"), options={"extra_body": {"keywords": "Evalix"}}
+    )
+    await a.run_kind(req)
+    assert b'name="keywords"' in seen[0].content and b"Evalix" in seen[0].content
+
+
+async def test_base64_image_type_comes_from_its_bytes() -> None:
+    jpeg = b"\xff\xd8\xff\xe0jpegdata"
+    out = await oa({"data": [{"b64_json": base64.b64encode(jpeg).decode()}]}).run_kind(
+        KindRequest("image", {}, text="a cat")
+    )
+    assert out.media == [(jpeg, "image/jpeg")]

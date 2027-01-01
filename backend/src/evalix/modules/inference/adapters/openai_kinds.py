@@ -45,6 +45,16 @@ def _json(a: OpenAICompatibleAdapter, req: KindRequest, body: dict[str, Any]) ->
     return body | extra
 
 
+_MAGIC = ((b"\x89PNG", "image/png"), (b"\xff\xd8\xff", "image/jpeg"), (b"GIF8", "image/gif"))
+
+
+def _image_mime(data: bytes, fallback: str) -> str:
+    """What the bytes are; WebP is RIFF....WEBP. Some APIs return JPEG whatever the format asked."""
+    if data[:4] == b"RIFF" and data[8:12] == b"WEBP":
+        return "image/webp"
+    return next((m for sig, m in _MAGIC if data.startswith(sig)), fallback)
+
+
 async def _post(a: OpenAICompatibleAdapter, path: str, headers: dict[str, str], **kw: Any) -> Any:
     from evalix.modules.inference.adapters.openai_compatible import http_error
 
@@ -74,7 +84,7 @@ async def run(a: OpenAICompatibleAdapter, req: KindRequest) -> KindResponse:
             raise InferenceError(ErrorCode.INVALID_REQUEST, "transcription needs an audio file")
         data, mime = req.audio
         form: dict[str, Any] = {"model": a.deployment.provider_model_id}
-        for k, v in s.items():
+        for k, v in _json(a, req, s).items():
             form["timestamp_granularities[]" if k == "timestamp_granularities" else k] = v
         headers.pop("content-type", None)  # httpx sets the multipart boundary
         ext = mime.split("/")[-1].replace("mpeg", "mp3")
@@ -100,7 +110,8 @@ async def run(a: OpenAICompatibleAdapter, req: KindRequest) -> KindResponse:
         images: list[tuple[bytes, str]] = []
         for item in out.get("data") or []:
             if item.get("b64_json"):
-                images.append((base64.b64decode(item["b64_json"]), mime))
+                raw = base64.b64decode(item["b64_json"])
+                images.append((raw, _image_mime(raw, mime)))
             elif item.get("url"):
                 got = await a.http.get(item["url"])
                 images.append((got.content, got.headers.get("content-type", mime)))
