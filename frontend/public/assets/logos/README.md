@@ -20,3 +20,14 @@ Each provider's own site icon, taken from the `<link rel="icon">` or `apple-touc
 homepage is the domain of the provider's API or docs address in models.dev or LiteLLM. For a few with no address
 there (Heroku, DuckDuckGo, You.com, Nscale, Serper, Linkup, Reducto, TinyFish) the brand's own domain was used, and only
 when the page title names the provider. Only SVGs and PNGs of 48 px or larger were kept.
+
+Later additions for the sample-config dropdown (1 Jan 2027), checked the same way:
+- `lobehub/dolphin.svg`, `liquid.svg`, `ling-color.svg`: same LobeHub package and version as above.
+- `sites/`: particle.ai, thinkingmachines.ai, paperinstruments.com, sarvam.ai, subq.ai, writer.com and elorian.ai
+  (each page title names the lab).
+
+## `hf/`
+
+Open-weight labs' own organisation avatars on Hugging Face (`/api/organizations/<org>/avatar`), saved as served
+(WebP): PrimeIntellect, ricursiveAI, swiss-ai (Apertus), affine-sn120, lightonai, mindlab-research, openbmb,
+pipecat-ai and RadixArk. Personal avatars were not used.
