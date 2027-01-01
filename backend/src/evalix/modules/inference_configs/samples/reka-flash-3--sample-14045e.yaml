@@ -1,0 +1,31 @@
+# Sample config for Reka Flash 3. Copy it, change the id's variant and the values, then register it.
+# Hugging Face repo: RekaAI/reka-flash-3 (21B).
+# Sources (checked 2026-12-31):
+#   docs.reka.ai/chat/models.md (reka-flash-3: 64K context, text, reasoning, no tools)
+#   huggingface.co/RekaAI/reka-flash-3 (README, generation_config.json)
+#   openrouter.ai/api/v1/models (rekaai/reka-flash-3: params, 65536 context, 58982 output)
+#   models.dev/api.json (OpenRouter)
+#
+# Reka Flash 3: 21B reasoning model, text only, 64K context, no tool calling. Always thinks inside
+# <reasoning> tags first; no effort or budget control through the API. HF generation defaults:
+# temperature 0.6, top_p 0.95, top_k 1024.
+
+id: reka-flash-3--sample-14045e
+model: reka-flash-3
+name: Reka Flash 3 · sample
+description: Always reasons, the model's default sampling
+tags: [sample]
+
+generation:
+  temperature: 0.6           # HF default 0.6 · 0–2
+  top_p: 0.95                # HF default 0.95
+  max_output_tokens: 16384   # Reasoning and the answer share this · OpenRouter max 58982
+  # top_k: 1024              # HF default 1024
+  # stop_sequences: []
+  # seed: 0                  # OpenRouter lists it
+
+provider_options:
+  openai_compatible:
+    # presence_penalty: 0      # -2 to 2
+    # frequency_penalty: 0     # -2 to 2
+    # Not accepted: reasoning_effort, thinking (always reasons; no control).

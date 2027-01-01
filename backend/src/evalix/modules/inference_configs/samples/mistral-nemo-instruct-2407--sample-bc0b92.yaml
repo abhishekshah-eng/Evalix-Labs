@@ -1,0 +1,33 @@
+# Sample config for Mistral NeMo. Copy it, change the id's variant and the values, then register it.
+# Hugging Face repo: mistralai/Mistral-Nemo-Instruct-2407. Hosted copy or self-hosted.
+# Sources (checked 2026-12-31):
+#   docs.mistral.ai/models/mistral-nemo-12b-24-07.md (128K; Mistral API retired 2026-07-31)
+#   huggingface.co/mistralai/Mistral-Nemo-Instruct-2407 (README: temperature 0.3)
+#   openrouter.ai/api/v1/models (mistralai/mistral-nemo: params, 131072 context, 16384 output)
+#   models.dev/api.json, LiteLLM (deepinfra, nebius, fireworks copies)
+#
+# Mistral's own API ids (open-mistral-nemo, open-mistral-nemo-2407) were retired on 2026-07-31.
+# Mistral says NeMo needs lower temperatures than earlier Mistral models and recommends 0.3. Max
+# output differs by host: OpenRouter 16384, DeepInfra 128000 (models.dev).
+
+id: mistral-nemo-instruct-2407--sample-bc0b92
+model: mistral-nemo-instruct-2407
+name: Mistral NeMo · sample
+description: Temperature 0.3, as Mistral recommends
+tags: [sample]
+
+generation:
+  temperature: 0.3           # Mistral recommends 0.3 · 0–2
+  # top_p: 1                 # 0–1
+  # top_k: 40                # OpenRouter lists top_k
+  max_output_tokens: 8192    # OpenRouter max 16384 · context 131072
+  # stop_sequences: []
+  # seed: 0                  # OpenRouter lists seed
+
+provider_options:
+  openai_compatible:
+    # presence_penalty: 0      # -2 to 2
+    # frequency_penalty: 0     # -2 to 2
+    # min_p: 0                 # 0–1
+    # repetition_penalty: 1    # >0, 1 = off
+    # Not accepted: reasoning_effort, thinking (no reasoning mode)

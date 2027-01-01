@@ -1,0 +1,36 @@
+# Sample config for LFM2.5-24B-A2B. Copy it, change the id's variant and the values,
+# then register it. Hugging Face repo: LiquidAI/LFM2.5-24B-A2B.
+# Sources (checked 2026-12-31):
+#   huggingface.co/LiquidAI/LFM2.5-24B-A2B (README, generation_config.json)
+#   docs.liquid.ai/api/models.md (API id lfm2.5-24b-a2b, 131072 context)
+#   docs.liquid.ai/lfm/key-concepts/thinking.md (always thinks, no switch, no levels)
+#   docs.liquid.ai/api/reference/overview.md (OpenAI-compatible at api.liquid.ai/openai/v1)
+#   openrouter.ai/api/v1/models (liquid/lfm-2.5-24b-a2b: params, 8192 max output)
+#   models.dev/api.json (OpenRouter, Vercel, Hugging Face copies)
+#
+# Liquid's API reference lists no sampling fields, so the settings below are verified for
+# OpenRouter only. 24B MoE (2.45B active), text only, 131K context shared by input and output.
+# Always thinks before answering; there is no switch, level or budget. Liquid's generation
+# settings: temperature 0.1, top_k 50, repetition_penalty 1.05.
+
+id: lfm2.5-24b-a2b--sample-6e1b68
+model: lfm2.5-24b-a2b
+name: LFM2.5-24B-A2B · sample
+description: Always thinks, Liquid's generation settings
+tags: [sample]
+
+generation:
+  temperature: 0.1           # Liquid recommends 0.1 · 0–2
+  top_k: 50                  # Liquid recommends 50
+  max_output_tokens: 8192    # OpenRouter max 8192 · context 131072
+  # top_p: 1                 # 0–1
+  # stop_sequences: []
+  # seed: 0                  # OpenRouter lists it
+
+provider_options:
+  openai_compatible:
+    repetition_penalty: 1.05   # Liquid recommends 1.05 · >0, 1 = off
+    # presence_penalty: 0      # -2 to 2
+    # frequency_penalty: 0     # -2 to 2
+    # min_p: 0                 # 0–1
+    # Not accepted: reasoning_effort, thinking (always thinks; no control).

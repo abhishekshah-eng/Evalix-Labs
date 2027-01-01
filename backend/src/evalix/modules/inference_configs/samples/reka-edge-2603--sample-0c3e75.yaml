@@ -1,0 +1,32 @@
+# Sample config for Reka Edge. Copy it, change the id's variant and the values, then register it.
+# Hugging Face repo: RekaAI/reka-edge-2603.
+# Sources (checked 2026-12-31):
+#   docs.reka.ai/chat/models.md (reka-edge-2603: 16K context, 16K max output, sampling params)
+#   docs.reka.ai/chat/overview.md (OpenAI-compatible Chat Completions, sampling parameters)
+#   huggingface.co/RekaAI/reka-edge-2603 (no reasoning support)
+#   openrouter.ai/api/v1/models (rekaai/reka-edge: params, 16384 context, 14745 output)
+#   models.dev/api.json (huggingface RekaAI/reka-edge-2603, OpenRouter)
+#
+# Reka API ids have no namespace prefix. Reka Edge: small vision-language model, text, image and
+# video in, 16K context. No reasoning. Reka lists temperature, top_p, top_k, max_tokens, stop,
+# seed and both penalties as honored for this model. No recommended values are published.
+
+id: reka-edge-2603--sample-0c3e75
+model: reka-edge-2603
+name: Reka Edge · sample
+description: No reasoning, moderate temperature
+tags: [sample]
+
+generation:
+  temperature: 0.7           # 0–2 (no Reka default published)
+  # top_p: 1                 # 0–1
+  # top_k: 40
+  max_output_tokens: 4096    # Max 16384 (Reka) or 14745 (OpenRouter) · context 16384
+  # stop_sequences: []
+  # seed: 0
+
+provider_options:
+  openai_compatible:
+    # presence_penalty: 0      # -2 to 2
+    # frequency_penalty: 0     # -2 to 2
+    # Not accepted: reasoning_effort, thinking (no reasoning)

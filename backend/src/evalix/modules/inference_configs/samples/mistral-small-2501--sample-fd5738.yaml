@@ -1,0 +1,37 @@
+# Sample config for Mistral Small 3. Copy it, change the id's variant and the values,
+# then register it.
+# Hugging Face repo: mistralai/Mistral-Small-24B-Instruct-2501. Hosted copy or self-hosted.
+# Sources (checked 2026-12-31):
+#   docs.mistral.ai/models/mistral-small-3-0-25-01.md (32K; Mistral API retired 2025-11-30)
+#   huggingface.co/mistralai/Mistral-Small-24B-Instruct-2501 (README, generation_config.json)
+#   openrouter.ai/api/v1/models (mistralai/mistral-small-24b-instruct-2501: params, limits)
+#   models.dev/api.json, LiteLLM (deepinfra mistralai/Mistral-Small-24B-Instruct-2501)
+#
+# Mistral's own API retired mistral-small-2501 on 2025-11-30, so register it under openrouter
+# (mistralai/mistral-small-24b-instruct-2501), self_hosted with DeepInfra's OpenAI-compatible
+# API (model mistralai/Mistral-Small-24B-Instruct-2501), or self_hosted vLLM.
+# Text only, 32K context, no reasoning mode. The HF card recommends a low temperature (0.15,
+# also the generation_config default) and a system prompt.
+# Max output: OpenRouter and models.dev 16384, LiteLLM (DeepInfra) 32768.
+
+id: mistral-small-2501--sample-fd5738
+model: mistral-small-2501
+name: Mistral Small 3 · sample
+description: Low temperature, as the model card advises
+tags: [sample]
+
+generation:
+  temperature: 0.15          # HF card recommends 0.15 · 0–2
+  # top_p: 1                 # 0–1
+  # top_k: 40                # OpenRouter lists top_k
+  max_output_tokens: 8192    # OpenRouter max 16384 · context 32768
+  # stop_sequences: []
+  # seed: 0                  # OpenRouter lists seed
+
+provider_options:
+  openai_compatible:
+    # presence_penalty: 0      # -2 to 2
+    # frequency_penalty: 0     # -2 to 2
+    # min_p: 0                 # 0–1
+    # repetition_penalty: 1    # >0, 1 = off
+    # Not accepted: reasoning_effort, thinking (no reasoning mode)

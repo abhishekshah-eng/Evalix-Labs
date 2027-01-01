@@ -1,0 +1,33 @@
+# Sample config for Voxtral Mini 3B (Bedrock). Copy it, change the id's variant and the values,
+# then register it.
+# Hugging Face repo: mistralai/Voxtral-Mini-3B-2507.
+# Sources (checked 2026-12-31):
+#   docs.aws.amazon.com/bedrock/latest/userguide/model-card-mistral-ai-voxtral-mini-3b-2507.md
+#   docs.mistral.ai/models/voxtral-mini-25-07.md (Mistral API retired 2026-05-31)
+#   docs.aws.amazon.com/bedrock/latest/userguide/model-parameters-mistral-chat-completion.md
+#   huggingface.co/mistralai/Voxtral-Mini-3B-2507 (sampling, no system prompt)
+#   models.dev/api.json (4096 output), LiteLLM (mistral.voxtral-mini-3b-2507: 8192 output)
+#
+# Bedrock model id: mistral.voxtral-mini-3b-2507, In-Region only (Converse supported).
+# Legacy on Bedrock since 2026-09-30, EOL 2027-03-30: new customers can't start using it and
+# idle accounts may lose access after 15 days. Mistral retired its own API id.
+# A speech-understanding model; Bedrock's card lists text in only. 32K context, no reasoning.
+# HF card: temperature 0.2 and top_p 0.95 for chat; system prompts not supported yet.
+# Max output: models.dev 4096, LiteLLM 8192; AWS states none.
+
+id: mistral.voxtral-mini-3b-2507--sample-4c5c3d
+model: mistral.voxtral-mini-3b-2507
+name: Voxtral Mini 3B (Bedrock) · sample
+description: HF card's chat sampling, no system prompt
+tags: [sample]
+
+generation:
+  max_output_tokens: 4096    # Max 4096 (models.dev) or 8192 (LiteLLM)
+  temperature: 0.2           # HF card: 0.2 for chat · 0–1 on Bedrock
+  top_p: 0.95                # HF card: 0.95 for chat · 0–1
+  # stop_sequences: []
+  # Not sendable: top_k and seed (not documented by Bedrock; the adapter never sends seed).
+
+provider_options:
+  bedrock: {}
+  # No model-specific fields documented. Not thinking_budget: no thinking.

@@ -1,0 +1,33 @@
+# Sample config for Gemma 2 27B IT. Copy it, change the id's variant and the values, then register it.
+# Hugging Face repo: google/gemma-2-27b-it (gated).
+# Sources (checked 2026-12-31):
+#   gemma.ai/models/gemma-2/ (Google's Gemma 2 model card)
+#   huggingface.co/unsloth/gemma-2-27b-it (config.json 8192 positions, chat template)
+#   openrouter.ai/api/v1/models (google/gemma-2-27b-it: 8192 context, 2048 max output, params)
+#   models.dev/api.json, LiteLLM (gemini/gemini-gemma-2-27b-it: 8192)
+#
+# Gemma 2 (2024): text only, 8K context, no reasoning mode. The chat template has no system role:
+# a system message raises an error, so put instructions in the first user turn. Turns must
+# alternate user/assistant. OpenRouter lists temperature, top_p, stop, seed, penalties and
+# repetition_penalty; no top_k.
+
+id: gemma-2-27b-it--sample-af5510
+model: gemma-2-27b-it
+name: Gemma 2 27B IT · sample
+description: No reasoning, moderate temperature
+tags: [sample]
+
+generation:
+  temperature: 0.7           # 0–2 (no Google default published)
+  # top_p: 1                 # 0–1
+  max_output_tokens: 2048    # OpenRouter max 2048 · context 8192
+  # stop_sequences: []
+  # seed: 0
+  # Not accepted: top_k (unverified; vLLM takes it).
+
+provider_options:
+  openai_compatible:
+    # presence_penalty: 0      # -2 to 2
+    # frequency_penalty: 0     # -2 to 2
+    # repetition_penalty: 1    # >0, 1 = off
+    # Not accepted: reasoning_effort, thinking (no reasoning mode)

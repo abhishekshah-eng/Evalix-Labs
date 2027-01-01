@@ -1,0 +1,32 @@
+# Sample config for Command A. Copy it, change the id's variant and the values, then register it.
+# Sources (checked 2026-12-31):
+#   docs.cohere.com/docs/models (Live; 256K context, 8K max output, text only)
+#   docs.cohere.com/docs/command-a.md
+#   docs.cohere.com/docs/compatibility-api (supported and unsupported parameters)
+#   docs.cohere.com/reference/chat (ranges and defaults)
+#   openrouter.ai/api/v1/models (cohere/command-a), models.dev/api.json, LiteLLM (limits)
+#
+# OpenRouter's cohere/command-a is this model (Cohere's table maps it to command-a-03-2025). The
+# Compatibility API takes temperature, top_p, max_tokens, stop, seed and the penalties; not n or
+# logit_bias. top_k isn't listed. Command A does not reason: no reasoning_effort. Ranges below are
+# from Cohere's native Chat API.
+
+id: command-a-03-2025--sample-9c25e3
+model: command-a-03-2025
+name: Command A · sample
+description: No reasoning, Cohere's default temperature
+tags: [sample]
+
+generation:
+  temperature: 0.3           # Cohere default 0.3 · 0–2 in Evalix
+  # top_p: 0.75              # 0.01–0.99, Cohere default 0.75
+  max_output_tokens: 8000    # Model max 8K
+  # stop_sequences: []       # Up to 5
+  # seed: 0                  # Best effort, not guaranteed to repeat
+  # Not accepted: top_k (not listed by the Compatibility API; OpenRouter lists it).
+
+provider_options:
+  openai_compatible:
+    # presence_penalty: 0      # 0–1
+    # frequency_penalty: 0     # 0–1
+    # Not accepted: reasoning_effort (not a reasoning model).

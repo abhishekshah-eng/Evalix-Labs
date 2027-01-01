@@ -1,0 +1,36 @@
+# Sample config for Gemma 4 E4B IT. Copy it, change the id's variant and the values, then register it.
+# Hugging Face repo: google/gemma-4-E4B-it. Self-hosted on vLLM, or a hosted copy.
+# Sources (checked 2026-12-31):
+#   huggingface.co/google/gemma-4-E4B-it (README, generation_config.json)
+#   github.com/vllm-project/recipes Google/Gemma4.md (max-model-len up to 131072, thinking)
+#   models.dev/api.json, LiteLLM (deepinfra google/gemma-4-E4B-it: 131072 context)
+#
+# The TSV's gemma-4-E4B-it-IQ4_XS is a 4-bit local quant. Gemma 4 E4B: 4.5B effective (8B with
+# embeddings), text, image and audio in, 128K context. Thinking is optional and off by default;
+# turn it on with chat_template_kwargs: {enable_thinking: true}. No levels or budgets. vLLM needs
+# --reasoning-parser gemma4 to split the thoughts from the answer. Google recommends temperature
+# 1.0, top_p 0.95, top_k 64 for all uses (also the HF defaults).
+
+id: gemma-4-e4b-it--sample-68c92d
+model: gemma-4-e4b-it
+name: Gemma 4 E4B IT · sample
+description: Thinking on, Google's recommended sampling
+tags: [sample]
+
+generation:
+  temperature: 1             # Google recommends 1.0 · 0–2
+  top_p: 0.95                # Google recommends 0.95 · 0–1
+  top_k: 64                  # Google recommends 64
+  max_output_tokens: 16384   # Thoughts and the answer share this · context 131072
+  # stop_sequences: []       # Up to 8
+  # seed: 0                  # Per-request seed (vLLM)
+
+provider_options:
+  openai_compatible:
+    chat_template_kwargs:
+      enable_thinking: true    # false (default) = no thinking
+    # presence_penalty: 0      # -2 to 2
+    # frequency_penalty: 0     # -2 to 2
+    # min_p: 0                 # 0–1 (vLLM)
+    # repetition_penalty: 1    # >0, 1 = off (vLLM)
+    # Not accepted: reasoning_effort, thinking (use chat_template_kwargs)
