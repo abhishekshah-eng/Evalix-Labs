@@ -1,0 +1,38 @@
+# Sample config for Particle-1. Copy it, change the id's variant and the values, then register it.
+# Public id: particle-ai/particle-1; request alias particle-1 (Particle API).
+# Sources (checked 2026-12-31):
+#   docs.particle.ai/models.md (1,048,576 context, default cap 32,000, images, tools)
+#   docs.particle.ai/reasoning.md (reasoning_effort ladder, default high, none = off)
+#   docs.particle.ai/chat-completions.md (fields, defaults, up to 4 stop sequences)
+#   developers.cloudflare.com/ai/models/particle/particle-1/index.md (params, ranges)
+#   openrouter.ai/api/v1/models/particle-ai/particle-1/endpoints (Particle AI route: 943718 out)
+#
+# Particle-1: agentic coding model; shares weights with DeepSeek V4.1 Flash 1214 (Particle's LoRA
+# merged in). Text and image in, text out. Reasoning on by default (high). reasoning_effort: none
+# (thinking off) | minimal = low | medium = high = xhigh | max | ultra (= max). Reasoning counts
+# against the output cap. Default top_p is 1.0 on Particle-1. Particle's reference lists no seed
+# or repetition_penalty (OpenRouter lists both).
+
+id: particle-1--sample-0293a1
+model: particle-1
+name: Particle-1 · sample
+description: High reasoning effort (the default)
+tags: [sample]
+
+generation:
+  # temperature: 1           # 0–2 (Cloudflare schema) · model default
+  # top_p: 1                 # 0–1 · default 1.0 on Particle-1
+  # top_k: -1                # -1 or 0 = off
+  max_output_tokens: 32000   # Particle's default cap · reasoning included · context 1048576
+  # stop_sequences: []       # Up to 4 (Particle)
+  # seed: 0                  # unverified: OpenRouter lists it, Particle's reference does not
+
+provider_options:
+  openai_compatible:
+    reasoning_effort: high     # none | minimal | low | medium | high | xhigh | max (default high)
+    # presence_penalty: 0      # -2 to 2 (passed through)
+    # frequency_penalty: 0     # -2 to 2 (passed through)
+    # min_p: 0                 # 0 leaves the top_p default in effect
+    # repetition_penalty: 1    # unverified: not in Particle's reference
+    # chat_template_kwargs: {reasoning_effort: 42, thinking: true}  # raw 1–100 effort scale
+    # Not accepted: thinking (not a Particle field; use reasoning_effort: none)

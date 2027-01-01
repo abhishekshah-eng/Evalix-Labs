@@ -1,0 +1,35 @@
+# Sample config for Hermes 2 Pro Llama 3 8B. Copy it, change the id's variant and the values, then register it.
+# Hugging Face repo: NousResearch/Hermes-2-Pro-Llama-3-8B (open weights). Self-hosted on vLLM.
+# Sources (checked 2026-12-31):
+#   huggingface.co/NousResearch/Hermes-2-Pro-Llama-3-8B (README: ChatML, function calling,
+#   JSON mode; example temperature 0.8, repetition_penalty 1.1)
+#   huggingface.co/NousResearch/Hermes-2-Pro-Llama-3-8B config.json (max_position_embeddings 8192)
+#   github.com/vllm-project/vllm vllm/entrypoints/openai/chat_completion/protocol.py (params)
+#   models.dev/api.json (novita-ai, trustedrouter: 8192 context; helicone says 131072)
+#
+# Hermes 2 Pro: Llama 3 8B fine-tune, no reasoning mode, text only, 8192 context. Uses ChatML with
+# a tool_use chat template. Nous publishes no recommended sampling, only a code example
+# (temperature 0.8, repetition_penalty 1.1); used here as a starting point. Helicone's 131072
+# context conflicts with the HF config (8192); the HF config wins.
+
+id: hermes-2-pro-llama-3-8b--sample-d9b906
+model: hermes-2-pro-llama-3-8b
+name: Hermes 2 Pro Llama 3 8B · sample
+description: Sampling from the model card's example (temperature 0.8)
+tags: [sample]
+
+generation:
+  temperature: 0.8           # Model card example · 0–2
+  # top_p: 1                 # 0–1
+  # top_k: 50                # Sample from the k most likely tokens (vLLM)
+  max_output_tokens: 2048    # No separate cap · context 8192 shared with the prompt
+  # stop_sequences: []       # Up to 8
+  # seed: 0                  # Per-request seed (vLLM)
+
+provider_options:
+  openai_compatible:
+    repetition_penalty: 1.1    # Model card example · >0, 1 = off (vLLM)
+    # presence_penalty: 0      # -2 to 2
+    # frequency_penalty: 0     # -2 to 2
+    # min_p: 0                 # 0–1 (vLLM)
+    # Not accepted: reasoning_effort, thinking (no reasoning mode)

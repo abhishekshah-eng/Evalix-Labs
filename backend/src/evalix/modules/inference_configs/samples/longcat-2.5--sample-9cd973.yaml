@@ -1,0 +1,34 @@
+# Sample config for LongCat-2.5. Copy it, change the id's variant and the values, then register it.
+# The API model id is LongCat-2.5 (mixed case): put that in the deployment's provider model id.
+# Hugging Face id: meituan-longcat/LongCat-2.5 (open weights).
+# Sources (checked 2026-12-31):
+#   longcat.chat/platform/docs/api/model-params (1M context, 256K max_tokens, ranges)
+#   longcat.chat/platform/docs/api/chat (Chat Completions fields)
+#   longcat.chat/platform/docs/image-video-understanding (image and video input)
+#   longcat.chat/platform/docs/change-log (released 2026-11-02)
+#   huggingface.co/meituan-longcat/LongCat-2.5 (hybrid thinking; temperature 1.0, top_p 0.95)
+#   models.dev/api.json (longcat LongCat-2.5)
+#
+# LongCat-2.5: hybrid model; thinking: enabled | disabled. temperature is fixed (1.0 thinking, 0.7
+# non-thinking; other values are overridden). thinking_budget is fixed at 65536. max_tokens counts
+# output only. The chat reference lists no stop or seed field. top_k [-1, 100] and
+# repetition_penalty [1, 1.5] are in the parameter table; out-of-range values are a 400 error.
+# Text, image and video input.
+
+id: longcat-2.5--sample-9cd973
+model: longcat-2.5
+name: LongCat-2.5 · sample
+description: Thinking on
+tags: [sample]
+
+generation:
+  max_output_tokens: 32000   # Output only · model max 262144
+  # top_p: 0.95              # (0, 1], default 0.95
+  # top_k: -1                # -1 (off) to 100
+  # Not accepted: temperature (fixed), stop_sequences and seed (not in the chat reference).
+
+provider_options:
+  openai_compatible:
+    thinking: enabled          # enabled | disabled
+    # repetition_penalty: 1    # 1–1.5, default 1
+    # Not accepted: reasoning_effort, presence_penalty and frequency_penalty (not in the API).

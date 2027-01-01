@@ -1,0 +1,40 @@
+# Sample config for Qwen3.5 2B. Copy it, change the id's variant and the values,
+# then register it.
+# Hugging Face repo: Qwen/Qwen3.5-2B. Self-hosted on vLLM/SGLang.
+# Sources (checked 2026-12-31):
+#   huggingface.co/Qwen/Qwen3.5-2B (README, config.json, chat_template.jinja)
+#   github.com/vllm-project/recipes models/Qwen/Qwen3.5-2B.yaml (262144 context, qwen3 parser)
+#   models.dev/api.json (requesty: 262144 context, 81920 output; others list 32768)
+#
+# Qwen3.5 2B: dense, text, image and video in; 262144 native context.
+# Unlike larger Qwen3.5 models, thinking is OFF by default; chat_template_kwargs:
+# {enable_thinking: true} turns it on. No effort levels. /think and /nothink are not
+# officially supported. In thinking mode the 2B model loops more often than larger ones.
+# Non-thinking text: temperature 1.0, top_p 1.0, top_k 20, min_p 0, presence_penalty 2.0.
+# Non-thinking vision: temperature 0.7, top_p 0.8, presence_penalty 1.5.
+# Thinking text: temperature 1.0, top_p 0.95, presence_penalty 1.5. repetition_penalty 1.0.
+# Output: 32768 recommended, 81920 for hard math and code. No generation_config.json.
+
+id: qwen3.5-2b--sample-f65d3b
+model: qwen3.5-2b
+name: Qwen3.5 2B · sample
+description: Thinking off (the default), Qwen's non-thinking text sampling
+tags: [sample]
+
+generation:
+  temperature: 1             # Non-thinking text 1 · vision 0.7 · 0–2
+  top_p: 1                   # Non-thinking text 1 · vision 0.8 · thinking 0.95
+  top_k: 20                  # All modes
+  max_output_tokens: 32768   # Recommended · 81920 for hard tasks · context 262144
+  # stop_sequences: []       # Up to 8
+  # seed: 0                  # Per-request seed (vLLM)
+
+provider_options:
+  openai_compatible:
+    min_p: 0                   # Recommended 0 · 0–1 (vLLM)
+    presence_penalty: 2        # Non-thinking text 2 · vision and thinking 1.5
+    repetition_penalty: 1      # Recommended 1 · >0 (vLLM)
+    # chat_template_kwargs:
+    #   enable_thinking: true  # Thinking; use its sampling above
+    # frequency_penalty: 0     # -2 to 2
+    # Not accepted: reasoning_effort (no effort levels), thinking (use chat_template_kwargs)

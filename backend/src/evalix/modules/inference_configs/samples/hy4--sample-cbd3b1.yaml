@@ -6,11 +6,9 @@
 #   cloud.tencent.com/document/product/1823/130051 (model list)
 #   openrouter.ai/api/v1/models (tencent/hy4), models.dev/api.json (tencent-tokenhub)
 #
-# Register under provider key tencent (TokenHub, https://tokenhub.tencentmaas.com/v1),
-# or via OpenRouter as tencent/hy4.
 # Hy4: thinking on by default; thinking: disabled turns it off. reasoning_effort default high;
-# Tencent lists only high and no_think (no_think is outside Evalix's enum: use thinking).
-# Text, image and video input. Max input 960k. TokenHub silently ignores top_k.
+# Tencent lists only high and no_think (no_think is outside Evalix's enum: use thinking). Text,
+# image and video input. Max input 960k. TokenHub silently ignores top_k.
 
 id: hy4--sample-cbd3b1
 model: hy4

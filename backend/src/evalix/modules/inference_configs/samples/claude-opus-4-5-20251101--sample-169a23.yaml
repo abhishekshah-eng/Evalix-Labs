@@ -1,0 +1,37 @@
+# Sample config for Claude Opus 4.5. Copy it, change the id's variant and the values, then register it.
+# Sources (checked 2026-12-31):
+#   platform.claude.com/docs/en/models/opus-4-5/overview
+#   platform.claude.com/docs/en/about-claude/model-deprecations (retires 2027-01-22)
+#   platform.claude.com/docs/en/build-with-claude/effort
+#   platform.claude.com/docs/en/build-with-claude/thinking/reference/configuration
+#   github.com/vercel/ai packages/anthropic/src/anthropic-model-catalog.ts (efforts, sampling)
+#   models.dev/api.json, LiteLLM model_prices_and_context_window.json (limits)
+#
+# Claude Opus 4.5 (deprecated; alias claude-opus-4-5; retires on the Claude API 2027-01-22):
+# thinking is off by default. Turn it on with thinking_budget (extended thinking): at least
+# 1024 and below max_output_tokens. No adaptive thinking (400 error).
+# It is the only extended-thinking model that takes effort: low | medium | high (no xhigh
+# or max), default high; it works alongside the budget. 200K context, 64K max output.
+# With API version 2023-06-01: thinking on: temperature only 1, top_p 0.95–1, no top_k ·
+# thinking off: temperature 0–1, top_p 0–1, top_k ≥ 0. Sending both is a 400 error.
+
+id: claude-opus-4-5-20251101--sample-169a23
+model: claude-opus-4-5-20251101
+name: Claude Opus 4.5 · sample
+description: 8000-token extended thinking budget at high effort
+tags: [sample]
+
+generation:
+  max_output_tokens: 32000   # Thinking and the answer share this cap · model max 64000
+  # stop_sequences: []       # Matched only outside thinking · up to 8
+  # temperature: 1           # Only 1 with thinking · 0–1 without
+  # top_p: 0.95              # 0.95–1 with thinking · not together with temperature
+  # top_k: 40                # Only without thinking
+  # Not accepted: seed.
+
+provider_options:
+  anthropic:
+    effort: high                      # low | medium | high
+    thinking_budget: 8000             # ≥ 1024, below max_output_tokens
+    # thinking: disabled              # No thinking (also the default without a budget)
+    # Not accepted: thinking: adaptive (400 error on Claude Opus 4.5).

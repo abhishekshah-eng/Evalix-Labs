@@ -1,0 +1,40 @@
+# Sample config for NVIDIA Nemotron Nano 12B v2 VL. Copy it, change the id's variant and the values, then register it.
+# Hugging Face repo: nvidia/NVIDIA-Nemotron-Nano-12B-v2-VL-BF16 (also -FP8, -NVFP4-QAD). NIM card
+# id: nvidia/nemotron-nano-12b-v2-vl.
+# Sources (checked 2026-12-31):
+#   huggingface.co/nvidia/NVIDIA-Nemotron-Nano-12B-v2-VL-BF16 (README, tokenizer_config.json)
+#   build.nvidia.com/nvidia/nemotron-nano-12b-v2-vl.md (131,072 context, /think and /no_think)
+#   docs.aws.amazon.com/bedrock/latest/userguide/model-lifecycle-legacy.html (Legacy
+#   2026-09-30, EOL 2027-03-30)
+#   integrate.api.nvidia.com/v1/models (no longer lists this model)
+#   github.com/vllm-project/vllm vllm/entrypoints/openai/chat_completion/protocol.py (params)
+#
+# Register under self_hosted (vLLM, --trust-remote-code). Image (up to 4), video and text in; text
+# out; English only; input plus output 128K. Reasoning: "/think" or "/no_think" in a system or
+# user message. In the HF chat template reasoning is off unless /think is present, and always off
+# with video unless /think is given. NVIDIA publishes no recommended sampling for this model.
+
+id: nemotron-nano-12b-v2-vl--sample-b6b1b5
+model: nemotron-nano-12b-v2-vl
+name: NVIDIA Nemotron Nano 12B v2 VL · sample
+description: Defaults; reasoning off unless /think is in the prompt
+tags: [sample]
+
+generation:
+  # temperature: 0.6         # 0–2 · unverified: no NVIDIA recommendation for this model
+  # top_p: 0.95              # 0–1 · unverified: no NVIDIA recommendation for this model
+  # top_k: 0                 # 0 = off in vLLM
+  max_output_tokens: 8192    # Input plus output 131072 (128K)
+  # stop_sequences: []       # Up to 8
+  # seed: 0                  # Per-request seed (vLLM)
+
+provider_options:
+  openai_compatible:
+    # presence_penalty: 0      # -2 to 2 (vLLM)
+    # frequency_penalty: 0     # -2 to 2 (vLLM)
+    # min_p: 0                 # 0–1 (vLLM)
+    # repetition_penalty: 1    # >0, 1 = off (vLLM)
+    # Not accepted: reasoning_effort, thinking, chat_template_kwargs enable_thinking (the
+    #   template reads /think or /no_think from the messages, not a kwarg)
+    # /think switch: not sendable through Evalix's openai_compatible adapter yet
+    #   (it is prompt text, so put "/think" in the system prompt instead)

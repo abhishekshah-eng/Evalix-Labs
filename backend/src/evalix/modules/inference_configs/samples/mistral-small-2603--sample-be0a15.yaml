@@ -23,7 +23,7 @@ generation:
   # top_p: 1                 # 0–1
   max_output_tokens: 8000    # Thinking and the answer share this cap · max unverified
   # stop_sequences: []
-  # seed: 0                  # OpenRouter only; direct Mistral takes random_seed (not sendable)
+  # seed: 0                  # Mistral's API names it random_seed (not sendable yet)
 
 provider_options:
   openai_compatible:

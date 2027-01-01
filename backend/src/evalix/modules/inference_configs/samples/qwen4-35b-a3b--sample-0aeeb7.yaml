@@ -7,13 +7,12 @@
 #   huggingface.co/Qwen/Qwen4-35B-A3B (README, generation_config.json)
 #   openrouter.ai/api/v1/models (qwen/qwen4-35b-a3b), models.dev/api.json
 #
-# Register under provider key alibaba (Model Studio, DashScope compatible-mode), or via
-# OpenRouter as qwen/qwen4-35b-a3b. Open weights: Qwen/Qwen4-35B-A3B on vLLM/SGLang.
-# Hybrid thinking, on by default at reasoning_effort high. Alibaba maps minimal/low -> low,
-# medium/high -> high, xhigh/max -> xhigh; none turns thinking off (the HF card calls it off).
-# Recommended sampling (HF card): thinking temperature 1.0, top_p 0.95, top_k 20;
-# non-thinking 0.7, 0.8, top_k 20, presence_penalty 1.5. Text, image and video input.
-# Alibaba's tables give no max output for this model; OpenRouter lists 65536 (unverified).
+# Open weights: Qwen/Qwen4-35B-A3B on vLLM/SGLang. Hybrid thinking, on by default at
+# reasoning_effort high. Alibaba maps minimal/low -> low, medium/high -> high, xhigh/max -> xhigh;
+# none turns thinking off (the HF card calls it off). Recommended sampling (HF card): thinking
+# temperature 1.0, top_p 0.95, top_k 20; non-thinking 0.7, 0.8, top_k 20, presence_penalty 1.5.
+# Text, image and video input. Alibaba's tables give no max output for this model; OpenRouter
+# lists 65536 (unverified).
 
 id: qwen4-35b-a3b--sample-0aeeb7
 model: qwen4-35b-a3b

@@ -1,0 +1,39 @@
+# Sample config for Qwen3 Next 80B A3B Thinking. Copy it, change the id's variant and the
+# values, then register it.
+# Hugging Face repo: Qwen/Qwen3-Next-80B-A3B-Thinking. Self-hosted on vLLM/SGLang.
+# Sources (checked 2026-12-31):
+#   huggingface.co/Qwen/Qwen3-Next-80B-A3B-Thinking (README, config.json,
+#   generation_config.json, tokenizer_config.json chat template)
+#   www.alibabacloud.com/help/en/model-studio/model-depreciation (offline on Model Studio)
+#   BerriAI/litellm (deepinfra, together: 262144; dashscope: 65536 output)
+#   models.dev/api.json (hosts: 65536-262144 context)
+#
+# Qwen3 Next 80B A3B Thinking: text only, 262144 native context (1010000 with YaRN).
+# MoE, 3B active, hybrid attention. Alibaba Model Studio has taken it offline.
+# Thinking only: the chat template always opens <think>, so output may show only </think>.
+# There is no enable_thinking switch and no effort level. vLLM: --reasoning-parser deepseek_r1.
+# Sampling: temperature 0.6, top_p 0.95, top_k 20, min_p 0 (README, generation_config.json).
+# presence_penalty 0–2 cuts repeats; high values can mix languages.
+# Output: 32768 recommended, 81920 for hard math and code. Keep context above 131072.
+
+id: qwen3-next-80b-a3b-thinking--sample-e2519e
+model: qwen3-next-80b-a3b-thinking
+name: Qwen3 Next 80B A3B Thinking · sample
+description: Always thinks, Qwen's recommended sampling
+tags: [sample]
+
+generation:
+  temperature: 0.6           # Recommended 0.6 · 0–2
+  top_p: 0.95                # Recommended 0.95 · 0–1
+  top_k: 20                  # Recommended 20
+  max_output_tokens: 32768   # Recommended · 81920 for hard tasks · context 262144
+  # stop_sequences: []       # Up to 8
+  # seed: 0                  # Per-request seed (vLLM)
+
+provider_options:
+  openai_compatible:
+    min_p: 0                   # Recommended 0 · 0–1 (vLLM)
+    # presence_penalty: 0      # 0–2 cuts repeats
+    # frequency_penalty: 0     # -2 to 2
+    # repetition_penalty: 1    # >0, 1 = off (vLLM)
+    # Not accepted: reasoning_effort, thinking (always thinks, no switch)

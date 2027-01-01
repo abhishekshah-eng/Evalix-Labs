@@ -1,0 +1,35 @@
+# Sample config for Dolphin Mistral 24B Venice Edition. Copy it, change the id's variant and the values, then register it.
+# Hugging Face repo: dphn/Dolphin-Mistral-24B-Venice-Edition (open weights; base
+# mistralai/Mistral-Small-24B-Instruct-2501).
+# Sources (checked 2026-12-31):
+#   huggingface.co/dphn/Dolphin-Mistral-24B-Venice-Edition (README: Mistral V7-Tekken template,
+#   temperature 0.15 recommended; config.json: 131072 positions)
+#   openrouter.ai/api/v1/models/cognitivecomputations/dolphin-mistral-24b-venice-edition/endpoints
+#   (Venice route: 128000 context, 8192 max output; no seed)
+#   api.venice.ai/api/v1/models and docs.venice.ai/models/text (Venice now lists only
+#   venice-uncensored-1-2, a vision-capable 1.2 that cites the same HF source)
+#   github.com/vllm-project/vllm vllm/entrypoints/openai/chat_completion/protocol.py (params)
+#
+# Uncensored instruct fine-tune; works as a normal chat model. No reasoning, text only.
+
+id: dolphin-mistral-24b-venice-edition--sample-bcccc2
+model: dolphin-mistral-24b-venice-edition
+name: Dolphin Mistral 24B Venice Edition · sample
+description: Low temperature as the model card recommends (0.15)
+tags: [sample]
+
+generation:
+  temperature: 0.15          # Model card recommendation · 0–2
+  # top_p: 1                 # 0–1
+  # top_k: 50                # vLLM, OpenRouter
+  max_output_tokens: 4096    # OpenRouter max 8192 · context 128000 (HF config 131072)
+  # stop_sequences: []       # Up to 8
+  # seed: 0                  # vLLM
+
+provider_options:
+  openai_compatible:
+    # presence_penalty: 0      # -2 to 2
+    # frequency_penalty: 0     # -2 to 2
+    # min_p: 0                 # 0–1 (vLLM)
+    # repetition_penalty: 1    # >0, 1 = off (vLLM)
+    # Not accepted: reasoning_effort, thinking (no reasoning mode)

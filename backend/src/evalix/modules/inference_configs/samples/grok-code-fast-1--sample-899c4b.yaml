@@ -1,0 +1,30 @@
+# Sample config for Grok Code Fast 1 on Azure. Copy it, change the id's variant and the values,
+# then register it.
+# Sources (checked 2026-12-31):
+#   docs.grok.com/developers/migration/may-15-retirement.md (retired on xAI's API 2026-05-15)
+#   learn.microsoft.com/en-us/azure/foundry/concepts/model-lifecycle-retirement (GA to 2027-02-03)
+#   learn.microsoft.com/en-us/azure/foundry/foundry-models/concepts/models-sold-directly-by-azure
+#   models.dev/api.json, LiteLLM (azure_ai/grok-code-fast-1: 256000 in, 8192 out)
+#
+# xAI retired this model: on api.grok.com the id now redirects to grok-build-0.1 (itself end of
+# life since 2026-11-19), so it can't be benchmarked there. Coding model, text only, 256K input,
+# 8192 max output on Azure. It always reasons; no documented reasoning control on Azure.
+
+id: grok-code-fast-1--sample-899c4b
+model: grok-code-fast-1
+name: Grok Code Fast 1 · sample
+description: Always reasons, output at Azure's 8192 cap
+tags: [sample]
+
+generation:
+  max_output_tokens: 8192    # Azure max 8192
+  # temperature: 1           # 0–2 (per models.dev; Azure lists no parameters)
+  # top_p: 1                 # 0–1
+  # stop_sequences: []       # unverified: xAI's API rejected stop on reasoning models
+  # seed: 0                  # unverified
+  # Not accepted: top_k (not in xAI's API).
+
+provider_options:
+  openai_compatible:
+    # reasoning_effort: unverified; not documented for this model on Azure or in xAI's docs.
+    # presence_penalty, frequency_penalty: unverified; xAI's current models reject them (400).

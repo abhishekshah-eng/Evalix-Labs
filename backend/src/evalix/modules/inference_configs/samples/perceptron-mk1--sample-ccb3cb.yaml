@@ -1,0 +1,36 @@
+# Sample config for Perceptron Mk1. Copy it, change the id's variant and the values, then register it.
+# Sources (checked 2026-12-31):
+#   docs.perceptron.inc/perceptron-mk1/models/perceptron-mk1.md (32K context, image and video)
+#   docs.perceptron.inc/perceptron-mk1/api-reference/endpoint/chat-completions.md (vision_config,
+#   temperature default 0.0, no tools)
+#   docs.perceptron.inc/perceptron-mk1/capabilities/thinking.md (reasoning is opt-in)
+#   openrouter.ai/api/v1/models/perceptron/perceptron-mk1/endpoints (Perceptron route: 32768
+#   context, 8192 max output; temperature, top_p, top_k, penalties, reasoning)
+#
+# Superseded by Mk1.5. Perceptron Mk1: closed vision-language model; text, image and video in;
+# text out. No tools. Thinking is off unless vision_config.enable_thinking is true; Perceptron: on
+# for text Q&A, captioning, OCR and clipping, off for point/box/polygon detection. That field
+# can't be sent by the adapter, so this sample runs with thinking off. Perceptron: leave
+# temperature unset; the default is 0.0 (deterministic).
+
+id: perceptron-mk1--sample-ccb3cb
+model: perceptron-mk1
+name: Perceptron Mk1 · sample
+description: Defaults (temperature 0.0); thinking off
+tags: [sample]
+
+generation:
+  # temperature: 0           # Default 0.0; Perceptron: leave unset · 0–2
+  # top_p: 1                 # >0 to 1 (gateway schema, OpenRouter)
+  # top_k: 0                 # integer ≥0 (gateway schema, OpenRouter)
+  max_output_tokens: 4096    # Max 8192 (OpenRouter) · context 32768
+  # Not accepted: stop_sequences, seed (not in Perceptron's schema or on OpenRouter).
+
+provider_options:
+  openai_compatible:
+    # presence_penalty: 0      # -2 to 2
+    # frequency_penalty: 0     # -2 to 2
+    # Not accepted: reasoning_effort (Mk1 uses vision_config), thinking, min_p,
+    #   repetition_penalty
+    # vision_config.enable_thinking: not sendable through Evalix's openai_compatible
+    #   adapter yet

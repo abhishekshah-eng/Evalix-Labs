@@ -1,0 +1,36 @@
+# Sample config for Phi-4-mini-instruct. Copy it, change the id's variant and the values,
+# then register it.
+# Hugging Face repo: microsoft/Phi-4-mini-instruct (MIT). Self-hosted on vLLM/SGLang.
+# Sources (checked 2026-12-31):
+#   huggingface.co/microsoft/Phi-4-mini-instruct (README incl. vLLM example, config.json)
+#   github.com/vllm-project/vllm docs/models/supported_models.md (Phi3ForCausalLM)
+#   learn.microsoft.com/en-us/azure/foundry/openai/concepts/model-retirement-schedule
+#     (Phi-4-mini-instruct on Foundry: GA, retires 2027-01-17)
+#   models.dev/api.json, LiteLLM model_prices_and_context_window.json (Azure: 4096 output)
+#
+# Phi-4-mini-instruct (3.8B dense, Feb 2025): text only, 128K context. No thinking mode.
+# The card's vLLM and transformers examples use temperature 0 (greedy).
+# Azure Foundry caps output at 4096 (per LiteLLM and models.dev) and retires it 2027-01-17;
+# this sample targets a vLLM server, where prompt + output share the 128K context.
+
+id: phi-4-mini-instruct--sample-d2cbea
+model: phi-4-mini-instruct
+name: Phi-4-mini-instruct · sample
+description: Greedy decoding, as in the model card's examples
+tags: [sample]
+
+generation:
+  temperature: 0             # Card examples use 0 · 0–2
+  # top_p: 1                 # 0–1
+  # top_k: 40                # vLLM extension
+  max_output_tokens: 4096    # Azure's cap · on vLLM bounded by the 128K context
+  # stop_sequences: []       # Up to 8
+  # seed: 0                  # Per-request seed (vLLM)
+
+provider_options:
+  openai_compatible:
+    # presence_penalty: 0      # -2 to 2
+    # frequency_penalty: 0     # -2 to 2
+    # min_p: 0                 # 0–1 (vLLM)
+    # repetition_penalty: 1    # >0, 1 = off (vLLM)
+    # Not accepted: reasoning_effort, thinking (no thinking mode)

@@ -1,0 +1,34 @@
+# Sample config for GPT-6 Astra. Copy it, change the id's variant and the values, then register it.
+# Sources (checked 2026-12-31):
+#   developers.openai.com/api/docs/models/gpt-6-astra
+#   developers.openai.com/api/docs/guides/reasoning (none returns 400; no Chat function calling)
+#   developers.openai.com/api/reference/resources/chat/subresources/completions/methods/create
+#   github.com/livekit/agents livekit-agents/livekit/agents/inference/llm.py
+#     (GPT-6 parameters rejected while reasoning, probed 2026-10-20)
+#   github.com/vercel/ai packages/openai/src/openai-model-catalog.ts (efforts, no sampling)
+#   models.dev/api.json, LiteLLM model_prices_and_context_window.json (limits, no none)
+#
+# GPT-6 Astra always reasons: effort low | medium | high | xhigh | max (OpenAI's page);
+# reasoning_effort none is a 400 error. OpenAI states no default; Chat Completions' schema says
+# medium, so it is set explicitly. max may be Responses-only on Chat Completions (OpenAI
+# warns the same model can take max on Responses and reject it on Chat); use xhigh if it 400s.
+# While it reasons GPT-6 rejects temperature, top_p, stop_sequences, presence_penalty and
+# frequency_penalty, so they are never accepted here (LiveKit probed other GPT-6 models).
+# Chat Completions doesn't support function calling on this model (reasoning guide).
+# It takes max_completion_tokens, not max_tokens; set the deployment's max_tokens_param.
+
+id: gpt-6-astra--sample-f3a410
+model: gpt-6-astra
+name: GPT-6 Astra · sample
+description: Medium reasoning effort, room for reasoning in the output cap
+tags: [sample]
+
+generation:
+  max_output_tokens: 32000   # Reasoning and the answer share this cap · model max 128000
+  # seed: 0                  # Beta, best effort: not guaranteed to repeat
+  # Not accepted: temperature, top_p and stop_sequences.
+
+provider_options:
+  openai_compatible:
+    reasoning_effort: medium   # low | medium | high | xhigh | max (max may be Responses-only)
+    # Not accepted: reasoning_effort none (400 error), presence_penalty, frequency_penalty.

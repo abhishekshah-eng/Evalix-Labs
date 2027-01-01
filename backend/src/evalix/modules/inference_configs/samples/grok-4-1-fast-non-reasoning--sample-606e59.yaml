@@ -1,0 +1,32 @@
+# Sample config for Grok 4.1 Fast (Non-Reasoning) on Azure. Copy it, change the id's variant and
+# the values, then register it.
+# Sources (checked 2026-12-31):
+#   docs.grok.com/developers/migration/may-15-retirement.md (retired on xAI's API 2026-05-15)
+#   learn.microsoft.com/en-us/azure/foundry/concepts/model-lifecycle-retirement (GA to 2027-05-19)
+#   learn.microsoft.com/en-us/azure/foundry/foundry-models/concepts/models-sold-directly-by-azure
+#   learn.microsoft.com/en-us/azure/foundry/foundry-models/concepts/endpoints (deployment URLs)
+#   models.dev/api.json (azure grok-4-1-fast-non-reasoning), LiteLLM (azure_ai, limits)
+#
+# xAI retired this model: on api.grok.com the id now redirects to grok-4.3 at reasoning effort
+# none, so a run there would benchmark grok-4.3. Text and image in, no reasoning. Azure documents
+# no parameter list; temperature and top_p are per models.dev.
+
+id: grok-4-1-fast-non-reasoning--sample-606e59
+model: grok-4-1-fast-non-reasoning
+name: Grok 4.1 Fast (Non-Reasoning) · sample
+description: No reasoning, low temperature, on Microsoft Foundry
+tags: [sample]
+
+generation:
+  temperature: 0.3           # 0–2
+  # top_p: 1                 # 0–1
+  max_output_tokens: 8000    # Azure lists 128000 output, shared with the 128K window
+  # stop_sequences: []       # unverified
+  # seed: 0                  # unverified
+  # Not accepted: top_k (not in xAI's API).
+
+provider_options:
+  openai_compatible:
+    # presence_penalty: 0      # unverified: xAI's current models reject it (400)
+    # frequency_penalty: 0     # unverified: xAI's current models reject it (400)
+    # Not accepted: reasoning_effort (no reasoning).

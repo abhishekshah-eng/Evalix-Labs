@@ -1,0 +1,33 @@
+# Sample config for Voxtral Small. Copy it, change the id's variant and the values,
+# then register it. Hugging Face repo: mistralai/Voxtral-Small-24B-2507.
+# Sources (checked 2026-12-31):
+#   docs.mistral.ai/models/voxtral-small-25-07.md (GA, 32K context, audio+text in, chat completions)
+#   docs.mistral.ai/api/endpoint/chat.md (random_seed, temperature advice)
+#   huggingface.co/mistralai/Voxtral-Small-24B-2507 (sampling, no system prompt)
+#   openrouter.ai/api/v1/models (mistralai/voxtral-small-24b-2507), models.dev/api.json, LiteLLM
+#
+# Alias voxtral-small-latest. Bedrock also lists mistral.voxtral-small-24b-2507 (8K max output
+# there). Audio and text in, text out, 32K context. No reasoning mode. System prompts are not
+# supported yet (HF card). HF card: temperature 0.2 and top_p 0.95 for chat. Mistral names its
+# seed random_seed; Evalix sends seed, which only OpenRouter documents. Max output: models.dev
+# 32000, LiteLLM 32768, OpenRouter 26214; Mistral states none.
+
+id: voxtral-small-2507--sample-f58393
+model: voxtral-small-2507
+name: Voxtral Small · sample
+description: HF card chat sampling
+tags: [sample]
+
+generation:
+  temperature: 0.2           # 0–2; HF card: 0.2 for chat
+  top_p: 0.95                # 0–1; HF card: 0.95 for chat
+  max_output_tokens: 4096    # Input and output share the 32K context
+  # stop_sequences: []
+  # seed: 0                  # Mistral's API names it random_seed (not sendable yet)
+  # Not accepted: top_k (Vercel AI SDK flags it unsupported for Mistral).
+
+provider_options:
+  openai_compatible:
+    # presence_penalty: 0      # -2 to 2 (range not stated by Mistral)
+    # frequency_penalty: 0     # -2 to 2 (range not stated by Mistral)
+    # Not accepted: reasoning_effort, thinking (no reasoning mode)

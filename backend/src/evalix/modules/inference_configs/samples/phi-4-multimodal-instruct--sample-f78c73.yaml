@@ -1,0 +1,39 @@
+# Sample config for Phi-4-multimodal-instruct. Copy it, change the id's variant and the values,
+# then register it.
+# Hugging Face repo: microsoft/Phi-4-multimodal-instruct (MIT). Self-hosted on vLLM.
+# Sources (checked 2026-12-31):
+#   huggingface.co/microsoft/Phi-4-multimodal-instruct (README incl. vLLM command, config.json)
+#   github.com/vllm-project/vllm docs/models/supported_models.md (Phi4MMForCausalLM, T+I/T+A)
+#   github.com/vllm-project/vllm docs/features/lora.md (default multimodal LoRAs)
+#   learn.microsoft.com/en-us/azure/foundry/openai/concepts/model-retirement-schedule
+#     (Phi-4-multimodal-instruct on Foundry: GA, retires 2027-01-17)
+#   models.dev/api.json, LiteLLM model_prices_and_context_window.json (Azure: 4096 output)
+#
+# Phi-4-multimodal-instruct (5.6B): text, image and audio in, text out, 128K context.
+# No thinking mode. Images need the vision LoRA that ships in the repo: start vLLM with
+# --trust-remote-code --enable-lora --max-lora-rank 320 (card), and map images to the
+# vision-lora folder with --default-mm-loras (vLLM docs). Text-only works on the base model.
+# The card gives no sampling advice. Azure Foundry caps output at 4096 and retires it
+# 2027-01-17; this sample targets a vLLM server.
+
+id: phi-4-multimodal-instruct--sample-f78c73
+model: phi-4-multimodal-instruct
+name: Phi-4-multimodal-instruct · sample
+description: Plain defaults for text and image prompts
+tags: [sample]
+
+generation:
+  # temperature: 1           # 0–2 · no recommendation in the card
+  # top_p: 1                 # 0–1
+  # top_k: 40                # vLLM extension
+  max_output_tokens: 4096    # Azure's cap · on vLLM bounded by the 128K context
+  # stop_sequences: []       # Up to 8
+  # seed: 0                  # Per-request seed (vLLM)
+
+provider_options:
+  openai_compatible:
+    # presence_penalty: 0      # -2 to 2
+    # frequency_penalty: 0     # -2 to 2
+    # min_p: 0                 # 0–1 (vLLM)
+    # repetition_penalty: 1    # >0, 1 = off (vLLM)
+    # Not accepted: reasoning_effort, thinking (no thinking mode)

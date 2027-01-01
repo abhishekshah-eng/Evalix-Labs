@@ -1,0 +1,38 @@
+# Sample config for Phi-4-mini-reasoning. Copy it, change the id's variant and the values,
+# then register it.
+# Hugging Face repo: microsoft/Phi-4-mini-reasoning (MIT). Self-hosted on vLLM/SGLang.
+# Sources (checked 2026-12-31):
+#   huggingface.co/microsoft/Phi-4-mini-reasoning (README, config.json, tokenizer_config.json)
+#   github.com/vllm-project/vllm docs/models/supported_models.md (Phi3ForCausalLM)
+#   learn.microsoft.com/en-us/azure/foundry/openai/concepts/model-retirement-schedule
+#     (Phi-4-mini-reasoning on Foundry: GA, retires 2027-01-17)
+#   models.dev/api.json, LiteLLM model_prices_and_context_window.json (reasoning, 128K context)
+#
+# Phi-4-mini-reasoning (3.8B, Apr 2025): text only, 128K context, math reasoning only.
+# A reasoning model with no switch or effort level. The chat template always starts with
+# "Your name is Phi, an AI math expert" and appends your system message to it.
+# Card example: temperature 0.8, top_p 0.95, max_new_tokens 32768.
+# Azure Foundry caps output at 4096 (per LiteLLM) and retires it 2027-01-17;
+# this sample targets a vLLM server.
+
+id: phi-4-mini-reasoning--sample-643679
+model: phi-4-mini-reasoning
+name: Phi-4-mini-reasoning · sample
+description: Math reasoning with the card's sampling
+tags: [sample]
+
+generation:
+  temperature: 0.8           # Card example uses 0.8 · 0–2
+  top_p: 0.95                # Card example uses 0.95 · 0–1
+  # top_k: 40                # vLLM extension
+  max_output_tokens: 32768   # Card example · on vLLM bounded by the 128K context
+  # stop_sequences: []       # Up to 8
+  # seed: 0                  # Per-request seed (vLLM)
+
+provider_options:
+  openai_compatible:
+    # presence_penalty: 0      # -2 to 2
+    # frequency_penalty: 0     # -2 to 2
+    # min_p: 0                 # 0–1 (vLLM)
+    # repetition_penalty: 1    # >0, 1 = off (vLLM)
+    # Not accepted: reasoning_effort, thinking (reasoning model, no switch)

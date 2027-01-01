@@ -1,0 +1,38 @@
+# Sample config for Ling 3.2 Flash. Copy it, change the id's variant and the values, then register it.
+# Hugging Face repo: inclusionAI/Ling-3.2-flash (open weights). Ant Ling API id: Ling-3.2-flash.
+# Sources (checked 2026-12-31):
+#   developer.ant-ling.com/en/docs/api-reference/chat/openai/ (request fields and ranges)
+#   developer.ant-ling.com/en/docs/models/ling/ (1M context, 560B total, 25B active)
+#   developer.ant-ling.com/en/docs/models/deprecation/ (available models)
+#   huggingface.co/inclusionAI/Ling-3.2-flash (README: sampling, enable_thinking, SGLang)
+#   models.dev/api.json (bailing), openrouter.ai/api/v1/models (inclusionai/ling-3.2-flash)
+#
+# Ling 3.2 Flash: Text, image and video in, text out; context up to 1M. Thinking {type: enabled |
+# disabled} on Ant's API (default enabled). HF serves 1M with YaRN. Ant API: temperature 0–1
+# (default 1), top_p (0, 1] (default 1). Its reference lists no max_tokens, stop, seed or penalty
+# fields; models.dev gives a 32768 output cap on Ant's API. Ant's sampling tutorial says
+# temperature 0–2 (default 0.7); the API reference says 0–1. HF card (generation_config.json):
+# temperature 1.0, top_p 0.95, top_k 20. Self-hosted SGLang: chat_template_kwargs
+# {enable_thinking: false} turns thinking off; --reasoning-parser ling3, vLLM/SGLang sampling
+# params work there.
+
+id: ling-3.2-flash--sample-67b982
+model: ling-3.2-flash
+name: Ling 3.2 Flash · sample
+description: Thinking on (the default), recommended sampling
+tags: [sample]
+
+generation:
+  temperature: 1             # HF card 1.0 · Ant API 0–1
+  top_p: 0.95                # HF card 0.95 · (0, 1]
+  # top_k: 20                # HF card 20 (self-hosted; not in Ant's API reference)
+  max_output_tokens: 16384   # Ant API cap 32768 (models.dev) · context up to 1M
+  # stop_sequences: []       # Self-hosted only (not in Ant's API reference)
+  # seed: 0                  # Self-hosted only
+
+provider_options:
+  openai_compatible:
+    thinking: enabled          # enabled (default) | disabled
+    # chat_template_kwargs:    # Self-hosted SGLang instead of thinking
+    #   enable_thinking: false
+    # Not accepted: reasoning_effort (no effort levels); penalties not in Ant's API

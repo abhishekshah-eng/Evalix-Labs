@@ -1,0 +1,31 @@
+# Sample config for MiniMax-M2.7. Copy it, change the id's variant and the values, then register it.
+# Hugging Face id: MiniMaxAI/MiniMax-M2.7 (open weights).
+# Sources (checked 2026-12-31):
+#   platform.minimax.io/docs/faq/models.md (MiniMax-M2.7 retired on MiniMax's API, Nov 18, 2026)
+#   platform.minimax.io/docs/guides/local-deploy-m2-7.md (SGLang self-hosting)
+#   huggingface.co/MiniMaxAI/MiniMax-M2.7 (temperature 1.0, top_p 0.95, top_k 40)
+#   openrouter.ai/api/v1/models/minimax/minimax-m2.7/endpoints (Groq: 196608 ctx, 131072 out)
+#   models.dev/api.json (openrouter, opencode minimax-m2.7)
+#   cloud.tencent.com/document/product/1823/131208 (TokenHub minimax-m2.7: thinking, no disable)
+#
+# MiniMax retired MiniMax-M2.7 on its own API. MiniMax-M2.7: reasoning model, always thinks
+# (TokenHub: thinking can't be disabled); keep the thinking content in the history. Text only. No
+# effort control is documented.
+
+id: minimax-m2.7--sample-79bf0b
+model: minimax-m2.7
+name: MiniMax-M2.7 · sample
+description: MiniMax's recommended sampling
+tags: [sample]
+
+generation:
+  temperature: 1             # MiniMax recommends 1.0 · 0–2
+  top_p: 0.95                # MiniMax recommends 0.95
+  max_output_tokens: 32000   # Thinking and the answer share this cap · model max 131072
+  # top_k: 40                # MiniMax recommends 40 (self-hosted; OpenRouter/Groq doesn't list it)
+  # stop_sequences: []       # Listed by OpenRouter (Groq)
+  # seed: 0                  # Listed by OpenRouter (Groq)
+
+provider_options:
+  openai_compatible: {}
+  # Not accepted: thinking and reasoning_effort (always reasons; no documented control).

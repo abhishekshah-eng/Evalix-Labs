@@ -7,12 +7,10 @@
 #   docs.mistral.ai/inference/conversations/reasoning.md (zai-glm-5-3: low | high | max)
 #   openrouter.ai/api/v1/models (z-ai/glm-5.3), models.dev/api.json
 #
-# Register under provider key zai (https://api.z.ai/api/paas/v4), or via OpenRouter as
-# z-ai/glm-5.3. Tencent TokenHub also serves it as glm-5.3.
-# GLM-5.3: thinking is forced on; thinking: disabled returns an error. reasoning_effort takes
-# low | high | max, default max. Defaults: temperature 1.0, top_p 0.95; tune only one.
-# Z.ai's API reference lists no seed, top_k or penalty fields. It allows up to 4 stop
-# strings but says only 1 is supported.
+# GLM-5.3: thinking is forced on; thinking: disabled returns an error. reasoning_effort takes low
+# | high | max, default max. Defaults: temperature 1.0, top_p 0.95; tune only one. Z.ai's API
+# reference lists no seed, top_k or penalty fields. It allows up to 4 stop strings but says only 1
+# is supported.
 
 id: glm-5.3--sample-1a5eaf
 model: glm-5.3

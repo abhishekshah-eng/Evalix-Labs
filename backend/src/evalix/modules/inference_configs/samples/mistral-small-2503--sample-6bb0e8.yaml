@@ -1,0 +1,37 @@
+# Sample config for Mistral Small 3.1. Copy it, change the id's variant and the values,
+# then register it.
+# Hugging Face repo: mistralai/Mistral-Small-3.1-24B-Instruct-2503. Self-hosted or a hosted copy.
+# Sources (checked 2026-12-31):
+#   docs.mistral.ai/models/mistral-small-3-1-25-03.md (128K; Mistral API retired 2025-11-30)
+#   huggingface.co/mistralai/Mistral-Small-3.1-24B-Instruct-2503 (temperature 0.15, system prompt)
+#   openrouter.ai/api/v1/models (mistralai/mistral-small-3.1-24b-instruct)
+#   models.dev/api.json (Vertex mistral-small-2503: 16384 output; Azure: deprecated), LiteLLM
+#
+# Mistral's own API retired mistral-small-2503 on 2025-11-30, so register it under
+# openrouter (mistralai/mistral-small-3.1-24b-instruct), Vertex AI's Model Garden, or
+# self_hosted vLLM with the HF repo above.
+# Text and image in, 128K context, no reasoning mode. The HF card recommends temperature
+# 0.15 and a system prompt.
+# Max output differs by host: Vertex 16384 (models.dev), OpenRouter 102400.
+
+id: mistral-small-2503--sample-6bb0e8
+model: mistral-small-2503
+name: Mistral Small 3.1 · sample
+description: Low temperature, as the model card advises
+tags: [sample]
+
+generation:
+  temperature: 0.15          # 0–2; HF card recommends 0.15
+  # top_p: 1                 # 0–1
+  # top_k: 40                # vLLM and OpenRouter
+  max_output_tokens: 8192    # Vertex caps it at 16384
+  # stop_sequences: []
+  # seed: 0                  # vLLM, OpenRouter
+
+provider_options:
+  openai_compatible:
+    # presence_penalty: 0      # -2 to 2
+    # frequency_penalty: 0     # -2 to 2
+    # min_p: 0                 # 0–1 (vLLM)
+    # repetition_penalty: 1    # >0, 1 = off (vLLM)
+    # Not accepted: reasoning_effort, thinking (no reasoning mode)

@@ -1,0 +1,33 @@
+# Sample config for Devstral 2. Copy it, change the id's variant and the values, then register it.
+# Sources (checked 2026-12-31):
+#   docs.aws.amazon.com/bedrock/latest/userguide/model-card-mistral-ai-devstral-2-123b.md
+#     (mistral.devstral-2-123b: Legacy, EOL 2027-03-30, 256K context, 32K max output, text only)
+#   docs.mistral.ai/models/devstral-2-25-12.md (devstral-2512 retired on Mistral's API 2026-07-31)
+#   docs.aws.amazon.com/bedrock/latest/userguide/model-parameters-mistral-chat-completion.md
+#   huggingface.co/mistralai/Devstral-2-123B-Instruct-2512 (examples use temperature 0.15)
+#   models.dev/api.json, LiteLLM (mistral.devstral-2-123b: 32000 max output)
+#
+# Bedrock model id: mistral.devstral-2-123b, In-Region only. Mistral's own API id was
+# devstral-2512 (retired); open weights: mistralai/Devstral-2-123B-Instruct-2512 on vLLM.
+# Devstral 2: 123B dense coding model, text in and out, no reasoning mode.
+# temperature and top_p are 0–1 in Converse. Bedrock's Mistral page gives defaults only for
+# "Mistral Large"; Devstral 2's defaults are unverified. Max output: models.dev says 8192,
+# Bedrock's card and LiteLLM 32K.
+
+id: mistral.devstral-2-123b--sample-63f758
+model: mistral.devstral-2-123b
+name: Devstral 2 · sample
+description: Low temperature, as the model card's examples use
+tags: [sample]
+
+generation:
+  max_output_tokens: 8192    # Model max 32K (Bedrock card)
+  temperature: 0.15          # 0–1; HF card examples use 0.15
+  # top_p: 1                 # 0–1
+  # stop_sequences: []
+  # Not sendable: top_k and seed. Bedrock documents neither for Devstral 2, and the
+  # adapter sends top_k only for Claude and never sends seed.
+
+provider_options:
+  bedrock: {}
+  # No model-specific fields documented for Devstral 2. Not thinking_budget: no thinking.

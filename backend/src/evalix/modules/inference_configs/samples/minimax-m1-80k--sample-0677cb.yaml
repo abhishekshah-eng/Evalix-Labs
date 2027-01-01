@@ -1,0 +1,30 @@
+# Sample config for MiniMax-M1 80K. Copy it, change the id's variant and the values, then register it.
+# Hugging Face repo: MiniMaxAI/MiniMax-M1-80k (open weights; 456B MoE, 45.9B active).
+# Sources (checked 2026-12-31):
+#   huggingface.co/MiniMaxAI/MiniMax-M1-80k (README: 1M context, 80K thinking budget,
+#   temperature 1.0 and top_p 0.95 recommended, vLLM serving)
+#   platform.minimax.io/docs/faq/models.md (M1 is no longer on MiniMax's model list)
+#   api.jiekou.ai/openai/v1/models (minimaxai/minimax-m1-80k still listed)
+#   models.dev/api.json (jiekou: 1000000 / 40000; qiniu-ai MiniMax-M1 deprecated),
+#   LiteLLM (novita/minimaxai/minimax-m1-80k: 1000000 / 40000)
+#
+# MiniMax's own API no longer serves M1. MiniMax-M1: reasoning model (always thinks; the 80K
+# variant was trained with an 80K thinking budget). Text only. No documented switch for reasoning
+# on hosted routes.
+
+id: minimax-m1-80k--sample-0677cb
+model: minimax-m1-80k
+name: MiniMax-M1 80K · sample
+description: MiniMax's recommended sampling (temperature 1.0, top_p 0.95)
+tags: [sample]
+
+generation:
+  temperature: 1             # MiniMax recommendation · 0–2
+  top_p: 0.95                # MiniMax recommendation · 0–1
+  max_output_tokens: 32000   # Thinking included · Jiekou/Novita max 40000 · context 1000000
+  # top_k, stop_sequences, seed: unverified on Jiekou (vLLM accepts them)
+
+provider_options:
+  openai_compatible:
+    # presence_penalty / frequency_penalty: unverified on Jiekou (vLLM accepts them)
+    # Not accepted: reasoning_effort, thinking (no documented control; always reasons)

@@ -1,0 +1,38 @@
+# Sample config for Laguna XS 2.1. Copy it, change the id's variant and the values, then register it.
+# Hugging Face repo: poolside/Laguna-XS-2.1 (OpenMDW-1.1).
+# Sources (checked 2026-12-31):
+#   huggingface.co/poolside/Laguna-XS-2.1 (README: reasoning control, vLLM serving)
+#   huggingface.co/poolside/Laguna-XS-2.1 generation_config.json (sampling defaults)
+#   models.dev/api.json (poolside laguna-xs-2.1: 262144 context, 32768 output; reasoning toggle)
+#
+# Register under self_hosted with your vLLM server URL (vLLM 0.21.0 or later, with
+# --reasoning-parser poolside_v1). models.dev lists a Poolside API at inference.poolside.ai/v1,
+# but Poolside's docs couldn't be read to confirm it: unverified. Agentic coding model: 33B MoE
+# (3B active), text only, 256K context. Thinking is interleaved and on by default with Poolside's
+# serve flags; turn it off per request with chat_template_kwargs: {enable_thinking: false}. No
+# levels or budgets. Poolside's sampling: temperature 1.0, top_p 1, top_k 20 (also used for its
+# benchmarks).
+
+id: laguna-xs-2.1--sample-1b25a7
+model: laguna-xs-2.1
+name: Laguna XS 2.1 · sample
+description: Thinking on, Poolside's sampling
+tags: [sample]
+
+generation:
+  temperature: 1             # Poolside: 1.0 · 0–2
+  top_p: 1                   # Poolside: 1.0
+  top_k: 20                  # Poolside: 20
+  max_output_tokens: 32768   # Thinking and the answer share this · context 262144
+  # stop_sequences: []       # Up to 8
+  # seed: 0                  # Per-request seed (vLLM)
+
+provider_options:
+  openai_compatible:
+    chat_template_kwargs:
+      enable_thinking: true    # false = no thinking
+    # presence_penalty: 0      # -2 to 2
+    # frequency_penalty: 0     # -2 to 2
+    # min_p: 0                 # 0–1 (vLLM), Poolside default 0
+    # repetition_penalty: 1    # >0, 1 = off (vLLM)
+    # Not accepted: reasoning_effort, thinking (use chat_template_kwargs)

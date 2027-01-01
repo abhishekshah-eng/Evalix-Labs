@@ -1,0 +1,39 @@
+# Sample config for LFM3-1.7B. Copy it, change the id's variant and the values, then register it.
+# Hugging Face repo: LiquidAI/LFM3-1.7B.
+# Sources (checked 2026-12-31):
+#   huggingface.co/LiquidAI/LFM3-1.7B (README: sampling, thinking, 256K context)
+#   docs.liquid.ai/lfm/key-concepts/thinking.md (on by default, can switch off, no levels)
+#   docs.liquid.ai/deployment/gpu-inference/vllm.md (vLLM 0.34.0, top_k and repetition_penalty)
+#   docs.liquid.ai/api/models.md (API id lfm3-1.7b, 262144 context)
+#   models.dev/api.json (huggingface LiquidAI/LFM3-1.7B: 262144 context, 8192 output)
+#
+# Register under self_hosted with your vLLM server URL (vLLM 0.34.0 or later; older versions lack
+# LFM3's layers), or base URL https://api.liquid.ai/openai/v1 with a Liquid API key (model
+# lfm3-1.7b; Liquid's API reference lists no sampling fields). Thinking is on by default;
+# chat_template_kwargs: {enable_thinking: false} turns it off, but Liquid recommends leaving it on
+# (answers get inconsistent). No levels or budgets. Liquid's sampling: general use temperature
+# 0.1, top_k 50, repetition_penalty 1.1; math and STEM temperature 1.0, top_p 0.95, top_k 20.
+
+id: lfm3-1.7b--sample-590b89
+model: lfm3-1.7b
+name: LFM3-1.7B · sample
+description: Thinking on, Liquid's general sampling
+tags: [sample]
+
+generation:
+  temperature: 0.1           # Liquid: 0.1 general, 1.0 for math/STEM · 0–2
+  top_k: 50                  # Liquid: 50 general, 20 for math/STEM
+  max_output_tokens: 8192    # Thinking and the answer share this · context 262144
+  # top_p: 0.95              # Liquid: 0.95 for math/STEM
+  # stop_sequences: []       # Up to 8
+  # seed: 0                  # Per-request seed (vLLM)
+
+provider_options:
+  openai_compatible:
+    repetition_penalty: 1.1    # Liquid: 1.1 general · >0, 1 = off
+    # chat_template_kwargs:
+    #   enable_thinking: false # Not recommended by Liquid
+    # presence_penalty: 0      # -2 to 2
+    # frequency_penalty: 0     # -2 to 2
+    # min_p: 0                 # 0–1 (vLLM)
+    # Not accepted: reasoning_effort, thinking (use chat_template_kwargs)

@@ -1,0 +1,40 @@
+# Sample config for NVIDIA Nemotron Nano 9B v2. Copy it, change the id's variant and the values, then register it.
+# Hugging Face repo: nvidia/NVIDIA-Nemotron-Nano-9B-v2 (open weights). Self-hosted on vLLM. NIM
+# card id: nvidia/nvidia-nemotron-nano-9b-v2.
+# Sources (checked 2026-12-31):
+#   huggingface.co/nvidia/NVIDIA-Nemotron-Nano-9B-v2 (README, tokenizer_config.json chat template)
+#   build.nvidia.com/nvidia/nvidia-nemotron-nano-9b-v2.md (same card: 128K, /think, sampling)
+#   docs.aws.amazon.com/bedrock/latest/userguide/model-lifecycle-legacy.html (Legacy
+#   2026-09-30, EOL 2027-03-30)
+#   integrate.api.nvidia.com/v1/models (no longer lists this model)
+#   github.com/vllm-project/vllm vllm/entrypoints/openai/chat_completion/protocol.py (params)
+#
+# Nemotron Nano 9B v2: hybrid Mamba-Transformer, text only, 128K context (vLLM example
+# --max-model-len 131072). Reasoning is on unless "/no_think" is in a system or user message.
+# NVIDIA: temperature 0.6 and top_p 0.95 with reasoning on; greedy with reasoning off.
+
+id: nvidia-nemotron-nano-9b-v2--sample-114c8b
+model: nvidia-nemotron-nano-9b-v2
+name: NVIDIA Nemotron Nano 9B v2 · sample
+description: Reasoning on (the default), NVIDIA's reasoning sampling
+tags: [sample]
+
+generation:
+  temperature: 0.6           # NVIDIA, reasoning on · reasoning off: 0 (greedy) · 0–2
+  top_p: 0.95                # NVIDIA, reasoning on · 0–1
+  # top_k: 0                 # 0 = off in vLLM
+  max_output_tokens: 8192    # NVIDIA: 1024 or more with reasoning on · context 131072 shared
+  # stop_sequences: []       # Up to 8
+  # seed: 0                  # Per-request seed (vLLM)
+
+provider_options:
+  openai_compatible:
+    # presence_penalty: 0      # -2 to 2 (vLLM)
+    # frequency_penalty: 0     # -2 to 2 (vLLM)
+    # min_p: 0                 # 0–1 (vLLM)
+    # repetition_penalty: 1    # >0, 1 = off (vLLM)
+    # Not accepted: reasoning_effort, thinking, chat_template_kwargs enable_thinking (the
+    #   template reads /think or /no_think from the messages, not a kwarg)
+    # /no_think switch: not sendable through Evalix's openai_compatible adapter yet
+    #   (it is prompt text, so put "/no_think" in the system prompt instead)
+    # max_thinking_tokens budget: not sendable (HF card: a client-side two-call loop)

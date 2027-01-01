@@ -1,0 +1,37 @@
+# Sample config for Perceptron Mk1.5. Copy it, change the id's variant and the values, then register it.
+# Sources (checked 2026-12-31):
+#   docs.perceptron.inc/perceptron-mk1.5/models/perceptron-mk1.5.md (36,864 context, 8,192 max
+#   output, text/image/video/audio in)
+#   docs.perceptron.inc/perceptron-mk1.5/capabilities/thinking.md (reasoning_effort tiers)
+#   docs.perceptron.inc/api-reference/chat-completions/create-chat-completion.md (fields, ranges)
+#   openrouter.ai/api/v1/models/perceptron/perceptron-mk1.5/endpoints (Perceptron route:
+#   36864 / 8192; reasoning_effort, temperature, top_p, top_k, penalties, tools)
+#
+# Perceptron Mk1.5: embodied-reasoning vision model; text, image, video and audio in; text (plus
+# optional point/box/clip annotations) out. Works for plain chat as well. reasoning_effort: none
+# (off) | minimal (= low) | low | medium | high. The default tier is not documented; Perceptron's
+# guides use high to enable and none to disable. Reasoning counts against max_completion_tokens;
+# give it at least ~2,048. vision_config (annotation_format, enable_thinking) is
+# Perceptron-specific.
+
+id: perceptron-mk1.5--sample-f97638
+model: perceptron-mk1.5
+name: Perceptron Mk1.5 · sample
+description: High reasoning effort, as Perceptron's guides use
+tags: [sample]
+
+generation:
+  # temperature: 0           # 0–2 (Perceptron schema)
+  # top_p: 1                 # >0 to 1
+  # top_k: 0                 # integer ≥0
+  max_output_tokens: 4096    # Reasoning included · max 8192 · context 36864
+  # Not accepted: stop_sequences, seed (not in Perceptron's request schema or on OpenRouter).
+
+provider_options:
+  openai_compatible:
+    reasoning_effort: high     # none | minimal | low | medium | high
+    # presence_penalty: 0      # -2 to 2
+    # frequency_penalty: 0     # -2 to 2
+    # Not accepted: thinking, min_p, repetition_penalty (not in Perceptron's schema)
+    # vision_config (annotation_format, enable_thinking): not sendable through Evalix's
+    #   openai_compatible adapter yet

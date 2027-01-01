@@ -1,0 +1,33 @@
+# Sample config for LongCat-2.6-Flash-Preview. Copy it, change the id's variant and the values, then register it.
+# The API model id is LongCat-2.6-Flash-Preview (mixed case): put that in the deployment's
+# provider model id.
+# Sources (checked 2026-12-31):
+#   longcat.chat/platform/docs/api/model-params (1M context, 256K max_tokens, ranges, thinking)
+#   longcat.chat/platform/docs/api/chat (Chat Completions fields; thinking.type example)
+#   longcat.chat/platform/docs/image-video-understanding (image and video input for 2.6)
+#   longcat.chat/platform/docs/change-log (released 2026-12-18, preview)
+#   models.dev/api.json (longcat: 1048576 / 262144, beta)
+#
+# Preview model. LongCat-2.6-Flash-Preview: hybrid model; thinking: enabled | disabled.
+# temperature is fixed (1.0 thinking, 0.7 non-thinking; other values are overridden).
+# thinking_budget is fixed at 65536. max_tokens counts output only. The chat reference lists no
+# stop or seed field. top_k [-1, 100] and repetition_penalty [1, 1.5]; out-of-range values are a
+# 400 error. Text, image and video input.
+
+id: longcat-2.6-flash-preview--sample-994179
+model: longcat-2.6-flash-preview
+name: LongCat-2.6-Flash-Preview · sample
+description: Thinking on
+tags: [sample]
+
+generation:
+  max_output_tokens: 32000   # Output only · model max 262144 · context 1048576
+  # top_p: 0.95              # (0, 1], default 0.95
+  # top_k: -1                # -1 (off) to 100
+  # Not accepted: temperature (fixed), stop_sequences and seed (not in the chat reference).
+
+provider_options:
+  openai_compatible:
+    thinking: enabled          # enabled | disabled
+    # repetition_penalty: 1    # 1–1.5, default 1
+    # Not accepted: reasoning_effort, presence_penalty and frequency_penalty (not in the API).

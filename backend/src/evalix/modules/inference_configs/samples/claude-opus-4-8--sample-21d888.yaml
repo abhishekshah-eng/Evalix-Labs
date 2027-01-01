@@ -1,0 +1,30 @@
+# Sample config for Claude Opus 4.8. Copy it, change the id's variant and the values, then register it.
+# Sources (checked 2026-12-31):
+#   platform.claude.com/docs/en/models/opus-4-8/overview
+#   platform.claude.com/docs/en/build-with-claude/effort
+#   platform.claude.com/docs/en/build-with-claude/thinking/reference/configuration
+#   github.com/vercel/ai packages/anthropic/src/anthropic-model-catalog.ts (efforts, no sampling)
+#   models.dev/api.json, LiteLLM model_prices_and_context_window.json (limits)
+#
+# Claude Opus 4.8 (legacy): thinking is off unless you send thinking: adaptive; effort
+# (low | medium | high | xhigh | max) works with or without it. The API default is high;
+# Anthropic suggests xhigh for coding and agentic work. Extended thinking (a budget) is a
+# 400 error. 1M context, 128K max output, text and images in.
+
+id: claude-opus-4-8--sample-21d888
+model: claude-opus-4-8
+name: Claude Opus 4.8 · sample
+description: Adaptive thinking at high effort (the default effort)
+tags: [sample]
+
+generation:
+  max_output_tokens: 64000   # Thinking and the answer share this cap · model max 128000
+  # stop_sequences: []       # Matched only outside thinking · up to 8
+  # Not accepted: temperature and top_p are fixed (1 and 0.99) on Claude 4.7 and later with
+  # API version 2023-06-01, and sending both is a 400 error. top_k and seed: not supported.
+
+provider_options:
+  anthropic:
+    effort: high                      # low | medium | high | xhigh | max
+    thinking: adaptive                # Off when left out · disabled also works
+    # Not thinking_budget: extended thinking returns a 400 error on Claude Opus 4.8.

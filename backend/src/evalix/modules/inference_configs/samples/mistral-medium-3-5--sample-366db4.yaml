@@ -1,0 +1,35 @@
+# Sample config for Mistral Medium 3.5. Copy it, change the id's variant and the values,
+# then register it.
+# Sources (checked 2026-12-31):
+#   docs.mistral.ai/models/mistral-medium-3-5-26-04.md (256K context, deprecated, retires 2027-04-30)
+#   docs.mistral.ai/inference/conversations/reasoning.md (reasoning_effort none | high)
+#   docs.mistral.ai/api/endpoint/chat.md (random_seed, temperature advice)
+#   huggingface.co/mistralai/Mistral-Medium-3.5-128B (recommended settings)
+#   openrouter.ai/api/v1/models (mistralai/mistral-medium-3-5), models.dev/api.json, LiteLLM
+#
+# Alias mistral-medium-latest; models.dev calls it mistral-medium-2604. Deprecated: retires
+# 2027-04-30 (use Large 4). Dense 128B, text and image input. Hybrid: reasoning_effort high gives
+# a full thinking chunk, none thinks minimally. The default is not documented. HF card:
+# temperature 0.7 and top_p 0.95 with high; 0–0.7 and top_p 1.0 with none. Mistral names its seed
+# random_seed; Evalix sends seed, which only OpenRouter documents. Max output is not in Mistral's
+# docs: models.dev and LiteLLM 262144, OpenRouter 209715.
+
+id: mistral-medium-3-5--sample-366db4
+model: mistral-medium-3-5
+name: Mistral Medium 3.5 · sample
+description: Reasoning on (high), HF card sampling
+tags: [sample]
+
+generation:
+  temperature: 0.7           # 0–2; HF card: 0.7 with reasoning high
+  top_p: 0.95                # 0–1; HF card: 0.95 with reasoning high
+  max_output_tokens: 32000   # Thinking and the answer share this cap · max unverified
+  # stop_sequences: []
+  # seed: 0                  # Mistral's API names it random_seed (not sendable yet)
+  # Not accepted: top_k (Vercel AI SDK flags it unsupported for Mistral).
+
+provider_options:
+  openai_compatible:
+    reasoning_effort: high     # none | high
+    # presence_penalty: 0      # -2 to 2 (range not stated by Mistral)
+    # frequency_penalty: 0     # -2 to 2 (range not stated by Mistral)

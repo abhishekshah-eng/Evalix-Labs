@@ -1,0 +1,39 @@
+# Sample config for Ultramarine 1 Flash. Copy it, change the id's variant and the values, then register it.
+# Hugging Face repo: paperinstruments/Ultramarine-1-Flash (fine-tune of zai-org/GLM-5.3-Flash).
+# Sources (checked 2026-12-31):
+#   huggingface.co/paperinstruments/Ultramarine-1-Flash (README: 320B/18B MoE, 1M context,
+#   temperature 1.0, top_p 0.95, SGLang --reasoning-parser glm45)
+#   fireworks.ai/models/fireworks/ultramarine-1-flash.md (serverless, 1040k context, images,
+#   no function calling)
+#   docs.fireworks.ai/api-reference/post-chatcompletions.md (fields and ranges)
+#   docs.fireworks.ai/guides/reasoning.md (reasoning_effort and thinking on Fireworks)
+#   paperinstruments.com/blog/ultramarine (technical report; evaluated at max reasoning)
+#   models.dev/api.json (fireworks-ai: 1048576 context, 131072 output; vercel 131000)
+#
+# Paper Instruments has no API of its own. The legacy -us id is gone. Knowledge-work model
+# (finance, law, consulting); text and image in, text out. Reasoning follows its GLM-5.3-Flash
+# base (thinking always on, effort low | high | max on Z.ai), but Paper Instruments documents no
+# effort levels for this fine-tune: unverified.
+
+id: ultramarine-1-flash--sample-5aca2a
+model: ultramarine-1-flash
+name: Ultramarine 1 Flash · sample
+description: Paper Instruments' sampling (temperature 1.0, top_p 0.95)
+tags: [sample]
+
+generation:
+  temperature: 1             # Paper Instruments recommendation · Fireworks 0–2
+  top_p: 0.95                # Paper Instruments recommendation · 0–1
+  # top_k: 50                # Fireworks 0–100
+  max_output_tokens: 32000   # Reasoning and the answer share it · max 131072 · context 1048576
+  # stop_sequences: []       # Up to 8
+  # seed: 0                  # Fireworks seed field
+
+provider_options:
+  openai_compatible:
+    # reasoning_effort: max    # unverified for this fine-tune (base: low | high | max)
+    # presence_penalty: 0      # -2 to 2 (Fireworks)
+    # frequency_penalty: 0     # -2 to 2 (Fireworks)
+    # min_p: 0                 # 0–1 (Fireworks)
+    # repetition_penalty: 1    # 0–2, 1 = off (Fireworks)
+    # thinking: unverified (Fireworks accepts it generically; the base can't turn it off)

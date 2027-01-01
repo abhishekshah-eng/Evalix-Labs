@@ -1,0 +1,39 @@
+# Sample config for Ultramarine 1.5 Flash. Copy it, change the id's variant and the values, then register it.
+# Hugging Face repo: paperinstruments/Ultramarine-1.5-Flash-LoRA (LoRA on
+# thinkingmachines/Inkling-2-Small).
+# Sources (checked 2026-12-31):
+#   huggingface.co/paperinstruments/Ultramarine-1.5-Flash-LoRA (README: trained at medium
+#   reasoning effort; low effort matches 1 Flash at max for about half the cost)
+#   fireworks.ai/models/fireworks/ultramarine-1p5-flash.md (serverless, 1040k context, images,
+#   no function calling, global region, created 2026-12-28)
+#   docs.fireworks.ai/api-reference/post-chatcompletions.md (fields and ranges)
+#   docs.fireworks.ai/guides/reasoning.md (reasoning_effort on Fireworks)
+#   models.dev/api.json (fireworks-ai: 1048576 context and output), LiteLLM (fireworks_ai)
+#
+# Paper Instruments has no API of its own. Knowledge-work model; text and image in, text out. The
+# card speaks of low, medium and max effort; the exact level set on Fireworks is unverified, so
+# medium (the training level) is left commented out. Its Inkling 2 Small base defaults to
+# temperature 1 and top_p 1. No published max output: models.dev says 1048576 (the whole context).
+
+id: ultramarine-1p5-flash--sample-e1992d
+model: ultramarine-1p5-flash
+name: Ultramarine 1.5 Flash · sample
+description: Defaults; reasoning level left to the host
+tags: [sample]
+
+generation:
+  # temperature: 1           # unverified: no recommendation for 1.5 · Fireworks 0–2
+  # top_p: 1                 # 0–1
+  # top_k: 50                # Fireworks 0–100
+  max_output_tokens: 32000   # Reasoning and the answer share it · context 1048576
+  # stop_sequences: []       # Up to 8
+  # seed: 0                  # Fireworks seed field
+
+provider_options:
+  openai_compatible:
+    # reasoning_effort: medium # unverified levels (card: low ... max; trained at medium)
+    # presence_penalty: 0      # -2 to 2 (Fireworks)
+    # frequency_penalty: 0     # -2 to 2 (Fireworks)
+    # min_p: 0                 # 0–1 (Fireworks)
+    # repetition_penalty: 1    # 0–2, 1 = off (Fireworks)
+    # Not accepted: thinking (unverified; the base can't turn reasoning off)

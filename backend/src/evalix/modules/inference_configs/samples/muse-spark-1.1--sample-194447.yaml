@@ -1,0 +1,34 @@
+# Sample config for Muse Spark 1.1. Copy it, change the id's variant and the values, then register it.
+# Sources (checked 2026-12-31):
+#   dev.meta.ai/docs/models.md (model ids, 1,048,576 context, input types)
+#   dev.meta.ai/docs/reasoning.md and dev.meta.ai/docs/choose-a-model.md (effort levels, defaults)
+#   dev.meta.ai/docs/protocols/chat-completions.md (parameters, unsupported fields)
+#   dev.meta.ai/docs/api-reference/chat-completions/schemas.md (ranges)
+#   models.dev/api.json (meta), openrouter.ai/api/v1/models (meta/...)
+#
+# Reasoning is always on: reasoning_effort minimal | low | medium | high | xhigh (default high).
+# "none" returns HTTP 400. Text, image, video, audio and PDF in; text out. temperature 0–2
+# (default 1), top_p >0 to 1 (default 1); Meta: keep both at the defaults and change only one.
+# seed is deprecated (best effort). stop returns HTTP 400 on reasoning models; frequency_penalty
+# and presence_penalty are not supported. Max output: Meta doesn't publish one for this model;
+# models.dev says 131072 and OpenRouter 943718, and Meta returns HTTP 400 above the model's
+# configured maximum. No max effort on 1.1. Not available in Muse Code, only on Model API
+# pay-as-you-go.
+
+id: muse-spark-1.1--sample-194447
+model: muse-spark-1.1
+name: Muse Spark 1.1 · sample
+description: High reasoning effort (the default)
+tags: [sample]
+
+generation:
+  max_output_tokens: 32000   # Reasoning and the answer share this cap · max unpublished (see above)
+  # temperature: 1           # 0–2, default 1 (Meta: leave unset)
+  # top_p: 1                 # >0 to 1, default 1; set this or temperature, not both
+  # seed: 0                  # Deprecated, best effort
+  # Not accepted: stop_sequences (HTTP 400 on reasoning models), top_k (not in Meta's API).
+
+provider_options:
+  openai_compatible:
+    reasoning_effort: high     # minimal | low | medium | high | xhigh (default high)
+    # Not accepted: thinking, presence_penalty, frequency_penalty, min_p, repetition_penalty.

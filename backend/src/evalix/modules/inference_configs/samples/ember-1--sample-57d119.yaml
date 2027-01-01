@@ -1,0 +1,41 @@
+# Sample config for Fireworks Ember-1. Copy it, change the id's variant and the values, then register it.
+# Fireworks model path: accounts/fireworks/models/ember-1 (spot router:
+# accounts/fireworks/routers/ember-1-spot).
+# Sources (checked 2026-12-31):
+#   fireworks.ai/models/fireworks/ember-1.md (Kimi K3 based, 1040k context, image input)
+#   docs.fireworks.ai/api-reference/post-chatcompletions.md (fields and ranges)
+#   docs.fireworks.ai/guides/reasoning.md (reasoning_effort or thinking, not both)
+#   models.dev/api.json (fireworks-ai: 1048576 context, 131072 output, effort low..max)
+#   openrouter.ai/api/v1/models (fireworks/ember-1), vercel.com/ai-gateway/models/ember-1
+#
+# Ember-1: research-preview reasoning model built on Kimi K3, about 40% fewer reasoning tokens.
+# Text and image in. Fireworks lists 1040k context; catalogs list 1048576. reasoning_effort per
+# the API reference: low | medium | high | xhigh | max, none to disable; Ember-1's own set differs
+# by catalog (models.dev low | medium | high | max, OpenRouter none | low | high | max). high is
+# in every list. Default not published. Fireworks also takes reasoning_effort as true/false or an
+# integer thinking-token cap. No sampling defaults published for Ember-1, so temperature and top_p
+# stay unset. API ranges: temperature 0–2, top_k 0–100, stop up to 4, repetition_penalty 0–2.
+
+id: ember-1--sample-57d119
+model: ember-1
+name: Fireworks Ember-1 · sample
+description: High reasoning effort, provider sampling defaults
+tags: [sample]
+
+generation:
+  # temperature: 1           # 0–2 · no Ember-1 default published
+  # top_p: 1                 # 0–1
+  # top_k: 50                # 0–100
+  max_output_tokens: 32000   # Max 131072 (models.dev, OpenRouter) · context 1040k
+  # stop_sequences: []       # Up to 4
+  # seed: 0
+
+provider_options:
+  openai_compatible:
+    reasoning_effort: high     # Common to all lists; none disables (per OpenRouter)
+    # presence_penalty: 0
+    # frequency_penalty: 0
+    # min_p: 0                 # 0–1
+    # repetition_penalty: 1    # 0–2
+    # Not with reasoning_effort: thinking (Fireworks rejects both in one request)
+    # reasoning_effort as bool/int: not sendable through Evalix's openai_compatible adapter yet

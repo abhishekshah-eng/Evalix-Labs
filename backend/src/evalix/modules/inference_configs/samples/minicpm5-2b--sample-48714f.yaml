@@ -1,0 +1,35 @@
+# Sample config for MiniCPM5-2B. Copy it, change the id's variant and the values, then register it.
+# Hugging Face repo: openbmb/MiniCPM5-2B (open weights, Apache-2.0). OpenBMB has no hosted API, so
+# the id here is the lowercase HF name.
+# Sources (checked 2026-12-31):
+#   huggingface.co/openbmb/MiniCPM5-2B (README: 131072 context, sampling, vLLM, enable_thinking)
+#   huggingface.co/openbmb/MiniCPM5-2B/blob/main/chat_template.jinja (enable_thinking handling)
+#   huggingface.co/openbmb/MiniCPM5-2B/blob/main/generation_config.json (temperature 1.0, top_p
+#     0.95)
+#   models.dev/api.json (amd-tokenlab, amd: 131072 / 131072)
+#
+# MiniCPM5-2B: small text model with deep-thinking training, for local assistants and agents.
+# Context 131072. The template forces thinking with enable_thinking true and skips it with false;
+# left unset it adds no think prefix (behaviour then unverified). README sampling: temperature
+# 1.0, top_p 0.95, min_p 0; for repetition add repetition_penalty 1.05.
+
+id: minicpm5-2b--sample-48714f
+model: minicpm5-2b
+name: MiniCPM5-2B · sample
+description: Thinking forced on, README sampling
+tags: [sample]
+
+generation:
+  temperature: 1             # README 1.0
+  top_p: 0.95                # README 0.95
+  max_output_tokens: 16384   # Thinking and the answer share this · context 131072
+  # stop_sequences: []
+  # seed: 0                  # vLLM per-request seed
+
+provider_options:
+  openai_compatible:
+    min_p: 0                   # README 0 · 0–1 (vLLM)
+    chat_template_kwargs:      # true forces thinking, false skips it
+      enable_thinking: true
+    # repetition_penalty: 1.05 # README, only if outputs repeat
+    # Not accepted: thinking and reasoning_effort (the template reads enable_thinking only)

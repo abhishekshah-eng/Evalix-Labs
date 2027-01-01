@@ -1,0 +1,35 @@
+# Sample config for Gemini 3 Flash Preview. Copy it, change the id's variant and the values, then register it.
+# Sources (checked 2026-12-31):
+#   ai.google.dev/gemini-api/docs/models/gemini-3-flash-preview (limits)
+#   aistudio.google.com/docs/thinking (levels and defaults)
+#   aistudio.google.com/docs/whats-new-gemini-3.5?generate-content=true (level table)
+#   aistudio.google.com/docs/text-generation?generate-content=true (sampling on earlier Gemini 3)
+#   ai.google.dev/gemini-api/docs/deprecations (preview, no shutdown date; replacement 3.6 Flash)
+#   github.com/vercel/ai packages/google/src/google-model-catalog.ts (thinking levels)
+#   openrouter.ai/api/v1/models, models.dev/api.json, LiteLLM (limits, params)
+#
+# Gemini 3 Flash Preview: 1M context, 64K max output, text/image/video/audio/PDF in.
+# Thinking is on by default (high), set with thinking_level: minimal | low | medium | high.
+# minimal is near-off but not a guaranteed off switch. Use thinking_level, not thinking_budget.
+# Temperature/top_p are still accepted (it predates the 3.5 Flash deprecation); Google
+# advises keeping the defaults on earlier Gemini 3 models.
+
+id: gemini-3-flash-preview--sample-a54fee
+model: gemini-3-flash-preview
+name: Gemini 3 Flash Preview · sample
+description: Medium thinking level, below the default high
+tags: [sample]
+
+generation:
+  max_output_tokens: 16384   # Thinking tokens count toward it · model max 65536
+  # temperature: 1           # 0–2; Google advises keeping the default
+  # top_p: 0.95              # 0–1
+  # stop_sequences: []       # Up to 5 on generateContent
+  # seed: 0                  # Fixed seed for more repeatable sampling
+
+provider_options:
+  gemini:
+    thinking_level: medium               # minimal | low | medium | high (default high)
+    # include_thoughts: false            # Return thought summaries (not scored)
+    # response_mime_type: application/json
+    # safety_settings: []                # [{category: HARM_CATEGORY_..., threshold: BLOCK_NONE}]

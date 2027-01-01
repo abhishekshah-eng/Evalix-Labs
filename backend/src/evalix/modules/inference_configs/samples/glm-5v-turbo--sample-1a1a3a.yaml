@@ -1,0 +1,32 @@
+# Sample config for GLM-5V-Turbo. Copy it, change the id's variant and the values, then register it.
+# Sources (checked 2026-12-31):
+#   docs.z.ai/guides/vlm/glm-5v-turbo.md (200K context, 128K max output; video, image, text, file)
+#   docs.z.ai/guides/capabilities/thinking-mode.md, docs.z.ai/guides/capabilities/thinking.md
+#   docs.bigmodel.cn/cn/guide/capabilities/thinking.md (thinking behaviour per model)
+#   docs.bigmodel.cn chat API reference (model list, defaults, max_tokens per model)
+#   openrouter.ai/api/v1/models (z-ai/glm-5v-turbo), models.dev/api.json (zai, zhipuai)
+#
+# GLM-5V-Turbo: multimodal coding model (image, video, file input). Thinking on by default and the
+# model decides when to think; thinking: disabled turns it off. Not on Z.ai's pricing page or API
+# enum (BigModel lists and prices it): check your account has access. Defaults: temperature 0.8,
+# top_p 0.6; tune only one. Z.ai's API lists no seed, top_k or penalty fields. It allows up to 4
+# stop strings but says only 1 is supported.
+
+id: glm-5v-turbo--sample-1a1a3a
+model: glm-5v-turbo
+name: GLM-5V-Turbo · sample
+description: Thinking on (the default), vision input
+tags: [sample]
+
+generation:
+  max_output_tokens: 16000   # Thinking and the answer share this cap · model max 131072
+  # temperature: 0.8         # 0–1
+  # top_p: 0.6               # 0.01–1
+  # stop_sequences: []       # One stop word supported
+  # Not accepted: top_k and seed (not in Z.ai's API).
+
+provider_options:
+  openai_compatible:
+    thinking: enabled          # enabled | disabled
+    # Not accepted: reasoning_effort (GLM-5.2 and later only).
+    # Not accepted: presence_penalty and frequency_penalty (not in Z.ai's API).

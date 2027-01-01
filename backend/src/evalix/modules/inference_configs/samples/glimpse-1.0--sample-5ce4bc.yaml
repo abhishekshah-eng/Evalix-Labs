@@ -1,0 +1,39 @@
+# Sample config for Elorian Glimpse 1.0. Copy it, change the id's variant and the values, then register it.
+# OpenRouter id: elorian/glimpse (routes to Together).
+# Sources (checked 2026-12-31):
+#   docs.together.ai/docs/serverless/models.md (elorian-labs/glimpse-1.0, 262144 context, FP8)
+#   together.ai/models/elorian-glimpse (text, image and video in; reasoning; function calling)
+#   openrouter.ai/api/v1/models/elorian/glimpse/endpoints (Together route: 262144 context,
+#   256000 max output, sampling params)
+#   techcrunch.com/2026/10/16/ (Elorian launch article, 2026-10-16)
+#   models.dev/api.json (togetherai, openrouter: 262144 / 256000; vercel, kilo: 220000 / 4096)
+#
+# Glimpse (research preview, 2026-10-16): visual reasoning model; it re-reads images and video
+# frames while it reasons. Text, image and video in; text out. Reasoning is on; no off switch or
+# effort levels are documented by Elorian or Together, so this sample sends no reasoning control.
+# No recommended sampling is published. Vercel and Kilo list 220000 / 4096, which conflicts with
+# Together's 262144 context.
+
+id: glimpse-1.0--sample-5ce4bc
+model: glimpse-1.0
+name: Elorian Glimpse 1.0 · sample
+description: Defaults; no reasoning control sent
+tags: [sample]
+
+generation:
+  # temperature: 1           # 0–2 · no recommended value published
+  # top_p: 1                 # 0–1
+  # top_k: 50                # Together, OpenRouter
+  max_output_tokens: 32000   # Reasoning and the answer share it · max 256000 · context 262144
+  # stop_sequences: []       # Up to 8
+  # Not accepted: seed (not in OpenRouter's parameter list for the Together route).
+
+provider_options:
+  openai_compatible:
+    # presence_penalty: 0      # -2 to 2
+    # frequency_penalty: 0     # -2 to 2
+    # min_p: 0                 # 0–1
+    # repetition_penalty: 1    # >0, 1 = off
+    # reasoning_effort, thinking: unverified (not documented for Glimpse)
+    # reasoning: {enabled: ...} (Together's toggle shape): not sendable through Evalix's
+    #   openai_compatible adapter yet, and unverified for Glimpse

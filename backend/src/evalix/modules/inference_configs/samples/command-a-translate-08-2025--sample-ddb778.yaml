@@ -1,0 +1,31 @@
+# Sample config for Command A Translate. Copy it, change the id's variant and the values,
+# then register it.
+# Sources (checked 2026-12-31):
+#   docs.cohere.com/docs/models (Live; 8K context, 8K max output, text only)
+#   docs.cohere.com/docs/command-a-translate.md (16K total: 8K in and 8K out; 23 languages)
+#   docs.cohere.com/docs/compatibility-api (supported and unsupported parameters)
+#   docs.cohere.com/reference/chat (ranges and defaults)
+#   models.dev/api.json, LiteLLM (command-a-translate-08-2025: 8000 in and out)
+#
+# Machine-translation model (111B): use it for translation prompts only. Input is capped at 8K
+# tokens and output at 8K. No reasoning mode. Ranges below are from Cohere's native Chat API.
+
+id: command-a-translate-08-2025--sample-ddb778
+model: command-a-translate-08-2025
+name: Command A Translate · sample
+description: Translation, Cohere's default temperature
+tags: [sample]
+
+generation:
+  temperature: 0.3           # Cohere default 0.3 · 0–2 in Evalix
+  # top_p: 0.75              # 0.01–0.99, Cohere default 0.75
+  max_output_tokens: 8000    # Model max 8K (input is also capped at 8K)
+  # stop_sequences: []       # Up to 5
+  # seed: 0                  # Best effort, not guaranteed to repeat
+  # Not accepted: top_k (not listed by the Compatibility API).
+
+provider_options:
+  openai_compatible:
+    # presence_penalty: 0      # 0–1
+    # frequency_penalty: 0     # 0–1
+    # Not accepted: reasoning_effort (not a reasoning model).

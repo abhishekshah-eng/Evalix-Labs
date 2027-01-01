@@ -1,0 +1,32 @@
+# Sample config for Seed 2.0 Pro. Copy it, change the id's variant and the values, then register it.
+# Sources (checked 2026-12-31):
+#   docs.byteplus.com/docs/en/modelark/model-list.md (256K context, 128K max output incl. CoT)
+#   docs.byteplus.com/docs/en/modelark/deep-thinking.md (thinking, reasoning_effort mapping)
+#   docs.byteplus.com/docs/en/modelark/chat-api.md (parameter ranges and limits)
+#   models.dev/api.json (byteplus seed-2-0-pro-260328; deepinfra ByteDance/Seed-2.0-*)
+#
+# Seed 2.0 Pro: thinking on by default; thinking: disabled turns it off. reasoning_effort default
+# medium; BytePlus turns none/minimal into no thinking and maps xhigh/max to high, so the real
+# levels are none | low | medium | high. Text, image and video input; no structured output.
+# Volcengine (China) serves a different snapshot, doubao-seed-2-0-pro-260215 per models.dev (not
+# checked here). temperature is fixed at 1.0 and top_p at 0.95 for this model; other values are
+# ignored. Ark's max_tokens caps the answer only (default 4096); max_completion_tokens caps answer
+# plus thinking but is documented as [1, 65536]. Set the deployment's max_tokens_param to choose.
+
+id: seed-2-0-pro-260328--sample-f55731
+model: seed-2-0-pro-260328
+name: Seed 2.0 Pro · sample
+description: Thinking on, high effort, above the medium default
+tags: [sample]
+
+generation:
+  max_output_tokens: 32000   # See the max_tokens note above · model max 131072
+  # Not accepted: temperature (fixed 1.0) and top_p (fixed 0.95): values are ignored.
+  # stop_sequences: []       # Up to 4; only with thinking disabled
+  # Not accepted: top_k and seed (not in Ark's Chat API).
+
+provider_options:
+  openai_compatible:
+    reasoning_effort: high     # none | low | medium | high
+    # thinking: disabled       # Non-thinking mode; drop reasoning_effort with it
+    # Not accepted: presence_penalty and frequency_penalty (not supported from Seed 2.0 on).

@@ -1,0 +1,34 @@
+# Sample config for DeepSeek OCR 2. Copy it, change the id's variant and the values,
+# then register it.
+# Hugging Face repo: deepseek-ai/DeepSeek-OCR-2. Self-hosted on vLLM.
+# Sources (checked 2026-12-31):
+#   huggingface.co/deepseek-ai/DeepSeek-OCR-2 (README, config.json: 8192 positions)
+#   github.com/vllm-project/recipes models/deepseek-ai/DeepSeek-OCR-2.yaml (8192 context,
+#   server flags, client example)
+#   models.dev/api.json (privatemode-ai 8192, regolo-ai 4000), BerriAI/litellm (novita 8192)
+#
+# DeepSeek OCR 2 (3B, January 2026): document OCR. Needs an image in the user message;
+# text-only prompts are not its use. 8192 context shared by the image tokens and the output.
+# Plain prompts work best: "Free OCR." or "<|grounding|>Convert the document to markdown."
+# No thinking mode. The recipe uses temperature 0.0 and serves with
+# --logits_processors ...deepseek_ocr:NGramPerReqLogitsProcessor --no-enable-prefix-caching.
+# skip_special_tokens: false and vllm_xargs (ngram_size 30, window_size 90, table-tag
+# whitelist): not sendable through Evalix's openai_compatible adapter yet.
+# DeepSeek's own OCR API is a separate endpoint, not this chat model id.
+
+id: deepseek-ocr-2--sample-828211
+model: deepseek-ocr-2
+name: DeepSeek OCR 2 · sample
+description: Greedy OCR as in the vLLM recipe
+tags: [sample]
+
+generation:
+  temperature: 0             # Recipe 0.0 · 0–2
+  max_output_tokens: 4096    # Recipe 2048-8192 · context 8192 incl. image tokens
+  # stop_sequences: []       # Up to 8
+  # seed: 0                  # Per-request seed (vLLM)
+
+provider_options:
+  openai_compatible:
+    # repetition_penalty: 1    # >0, 1 = off (vLLM)
+    # Not accepted: reasoning_effort, thinking (no thinking mode)

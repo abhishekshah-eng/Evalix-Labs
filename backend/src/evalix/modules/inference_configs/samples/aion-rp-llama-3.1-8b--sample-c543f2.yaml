@@ -1,0 +1,31 @@
+# Sample config for Aion-RP 1.0 (8B). Copy it, change the id's variant and the values, then register it.
+# API model id: aion-labs/aion-rp-llama-3.1-8b (put the full id in the provider model id). Hugging
+# Face repo: aion-labs/Aion-RP-Llama-3.1-8B (open weights).
+# Sources (checked 2026-12-31):
+#   aionlabs.ai/docs/api-reference/ (Chat Completions fields; reasoning_effort not supported)
+#   api.aionlabs.ai/v1/models (32768 context, 32768 max output, reasoning false)
+#   aionlabs.ai/models/ (a Llama 3.1 8B variant for roleplay; released 2024-11-30)
+#   openrouter.ai/api/v1/models/aion-labs/aion-rp-llama-3.1-8b/endpoints (32768 / 29491;
+#   max_tokens, temperature, top_p only)
+#
+# Uncensored roleplay fine-tune of Llama 3.1 8B; it works as a normal chat model. No reasoning
+# mode, no tool calls, text only. Max output: Aion 32768, OpenRouter 29491; prompt plus output
+# share the 32768 context.
+
+id: aion-rp-llama-3.1-8b--sample-c543f2
+model: aion-rp-llama-3.1-8b
+name: Aion-RP 1.0 (8B) · sample
+description: Defaults; no reasoning mode
+tags: [sample]
+
+generation:
+  # temperature: 1           # Listed by Aion and OpenRouter, default unpublished · 0–2
+  # top_p: 1                 # unverified: OpenRouter lists it, Aion's reference does not
+  max_output_tokens: 4096    # Max 32768 (Aion) / 29491 (OpenRouter) · context 32768 shared
+  # stop_sequences: []       # unverified: in Aion's reference
+  # Not accepted: seed, top_k (not in Aion's reference or OpenRouter's parameter list).
+
+provider_options:
+  openai_compatible:
+    # Not accepted: reasoning_effort (HTTP 400 unless "medium"), thinking, min_p,
+    #   repetition_penalty, presence_penalty, frequency_penalty

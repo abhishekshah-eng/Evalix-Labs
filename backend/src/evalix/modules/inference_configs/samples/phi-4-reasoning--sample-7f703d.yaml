@@ -1,0 +1,39 @@
+# Sample config for Phi-4-reasoning. Copy it, change the id's variant and the values,
+# then register it.
+# Hugging Face repo: microsoft/Phi-4-reasoning (MIT). Self-hosted on vLLM/SGLang.
+# Sources (checked 2026-12-31):
+#   huggingface.co/microsoft/Phi-4-reasoning (README, config.json, generation_config.json,
+#     tokenizer_config.json chat template)
+#   github.com/vllm-project/vllm docs/models/supported_models.md (Phi3ForCausalLM)
+#   learn.microsoft.com/en-us/azure/foundry/openai/concepts/model-retirement-schedule
+#     (Phi-4-reasoning on Foundry: GA, retires 2027-01-17)
+#   models.dev/api.json, LiteLLM model_prices_and_context_window.json (reasoning, 32768 context)
+#
+# Phi-4-reasoning (14B, Apr 2025): text only, 32K context shared by prompt, thinking and
+# answer. Always thinks: replies are <think>…</think> then a solution; there is no switch.
+# The chat template hard-codes Microsoft's reasoning system prompt and drops any system
+# message you send. Card: temperature 0.8, top_k 50, top_p 0.95 (also generation_config),
+# up to 32768 new tokens for hard queries. vLLM: --reasoning-parser deepseek_r1 (card).
+# Designed and tested for math reasoning (card). Azure Foundry retires it 2027-01-17.
+
+id: phi-4-reasoning--sample-7f703d
+model: phi-4-reasoning
+name: Phi-4-reasoning · sample
+description: Always thinks, Microsoft's recommended sampling
+tags: [sample]
+
+generation:
+  temperature: 0.8           # Card recommends 0.8 · 0–2
+  top_p: 0.95                # Card recommends 0.95 · 0–1
+  top_k: 50                  # Card recommends 50 (vLLM extension)
+  max_output_tokens: 16384   # Thinking + answer · prompt + output must fit 32K
+  # stop_sequences: []       # Up to 8
+  # seed: 0                  # Per-request seed (vLLM)
+
+provider_options:
+  openai_compatible:
+    # presence_penalty: 0      # -2 to 2
+    # frequency_penalty: 0     # -2 to 2
+    # min_p: 0                 # 0–1 (vLLM)
+    # repetition_penalty: 1    # >0, 1 = off (vLLM)
+    # Not accepted: reasoning_effort, thinking (always thinks, no switch)

@@ -1,0 +1,34 @@
+# Sample config for gpt-oss-safeguard-20b. Copy it, change the id's variant and the values, then register it.
+# Hugging Face repo: openai/gpt-oss-safeguard-20b. Self-hosted on vLLM/SGLang, or hosted.
+# Sources (checked 2026-12-31):
+#   huggingface.co/openai/gpt-oss-safeguard-20b (README, config.json, chat_template.jinja)
+#   console.groq.com/docs/model/openai/gpt-oss-safeguard-20b
+#   docs.aws.amazon.com/bedrock/latest/userguide/model-card-openai-gpt-oss-safeguard-20b.html
+#   openrouter.ai/api/v1/models, models.dev/api.json (hosts: 65536 or 16384 max output)
+#
+# gpt-oss-safeguard-20b (21B total, 3.6B active) is gpt-oss fine-tuned to
+# classify content against a policy you write in the system prompt.
+# It always reasons: low | medium | high (model card); the chat template defaults to
+# medium and writes it as "Reasoning: <effort>". No off switch.
+# Text only, 131072 context (max_position_embeddings). Harmony format only.
+# Hosted ids differ: Bedrock openai.gpt-oss-safeguard-20b, Groq openai/gpt-oss-safeguard-20b
+# (Groq: 65,536 max output). Groq's reasoning page lists reasoning_effort only for gpt-oss,
+# not for safeguard; unverified there.
+
+id: gpt-oss-safeguard-20b--sample-a5ecd8
+model: gpt-oss-safeguard-20b
+name: gpt-oss-safeguard-20b · sample
+description: Low reasoning for fast policy labels
+tags: [sample]
+
+generation:
+  # temperature: 1           # 0–2 · OpenAI publishes no value for this model
+  # top_p: 1                 # 0–1
+  max_output_tokens: 4096    # Reasoning and the label share this · context 131072
+  # stop_sequences: []       # Up to 8
+  # seed: 0                  # Per-request seed (vLLM)
+
+provider_options:
+  openai_compatible:
+    reasoning_effort: low      # low | medium (default) | high
+    # Not accepted: thinking (reasoning cannot be turned off); none | minimal | xhigh | max

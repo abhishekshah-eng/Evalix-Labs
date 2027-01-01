@@ -1,0 +1,34 @@
+# Sample config for DeepSeek V3 0324. Copy it, change the id's variant and the values,
+# then register it.
+# Hugging Face repo: deepseek-ai/DeepSeek-V3-0324. Self-hosted on vLLM/SGLang.
+# Sources (checked 2026-12-31):
+#   huggingface.co/deepseek-ai/DeepSeek-V3-0324 (README, config.json)
+#   github.com/vllm-project/recipes models/deepseek-ai/DeepSeek-V3.yaml (v3_0324 variant)
+#   openrouter.ai/api/v1/models (deepseek/deepseek-chat-v3-0324)
+#   models.dev/api.json (163840 context on hosts)
+#
+# DeepSeek V3 0324 (671B MoE): text only, 163840 context. No thinking mode.
+# DeepSeek runs it at model temperature 0.3. Its old API mapped API 1.0 to 0.3; self-hosted
+# servers apply no mapping, so send 0.3 directly.
+# OpenRouter lists 147456 max output (unverified elsewhere).
+
+id: deepseek-v3-0324--sample-5d26ce
+model: deepseek-v3-0324
+name: DeepSeek V3 0324 · sample
+description: No thinking, DeepSeek's recommended temperature
+tags: [sample]
+
+generation:
+  temperature: 0.3           # DeepSeek's model temperature · 0–2
+  # top_p: 1                 # 0–1
+  max_output_tokens: 8192    # No separate cap · context 163840 shared with the prompt
+  # stop_sequences: []       # Up to 8
+  # seed: 0                  # Per-request seed (vLLM)
+
+provider_options:
+  openai_compatible:
+    # presence_penalty: 0      # -2 to 2
+    # frequency_penalty: 0     # -2 to 2
+    # min_p: 0                 # 0–1 (vLLM)
+    # repetition_penalty: 1    # >0, 1 = off (vLLM)
+    # Not accepted: reasoning_effort, thinking (no thinking mode)

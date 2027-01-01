@@ -1,0 +1,30 @@
+# Sample config for Fugu Ultra. Copy it, change the id's variant and the values, then register it.
+# Sources (checked 2026-12-31):
+#   console.sakana.ai/models (model ids and aliases, Chat Completions fields)
+#   console.sakana.ai/get-started (https://api.sakana.ai/v1, 1,000,000 context, effort levels)
+#   console.sakana.ai/pricing (versions, pricing above 272K input)
+#   models.dev/api.json (sakana), openrouter.ai/api/v1/models (sakana/fugu-ultra: 128000 output)
+#
+# Pin a version: fugu-ultra-v2.0, -v1.1, or -v1.0 (= fugu-ultra-20260615, the original June 2026
+# release). Multi-agent orchestrator, not a single model. Text and image in, text out; 1M context.
+# reasoning_effort high | xhigh | max; xhigh and max are the same level. Default: high (Chat
+# Completions table); the Responses table says xhigh for fugu-ultra. temperature, top_p, stop,
+# seed, frequency_penalty and presence_penalty are accepted but ignored. max_completion_tokens
+# caps only the final answer on Fugu Ultra; the orchestrator still uses its own limit. Max output:
+# OpenRouter 128000, models.dev 1000000 (Sakana: none).
+
+id: fugu-ultra--sample-4232f8
+model: fugu-ultra
+name: Fugu Ultra · sample
+description: High reasoning effort; answer cap only (orchestrator unbounded)
+tags: [sample]
+
+generation:
+  max_output_tokens: 32000   # Final answer cap · hosts list 128000 · context 1000000
+  # Ignored by Sakana: temperature, top_p, top_k, stop_sequences, seed.
+
+provider_options:
+  openai_compatible:
+    reasoning_effort: high     # high | xhigh (= max)
+    # Ignored by Sakana: presence_penalty, frequency_penalty
+    # Not accepted: thinking

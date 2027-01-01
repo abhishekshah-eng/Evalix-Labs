@@ -1,0 +1,37 @@
+# Sample config for DeepSeek V4 Flash 0731. Copy it, change the id's variant and the values,
+# then register it. Hugging Face repo: deepseek-ai/DeepSeek-V4-Flash-0731. Self-hosted on
+# vLLM/SGLang.
+# Sources (checked 2026-12-31):
+#   huggingface.co/deepseek-ai/DeepSeek-V4-Flash-0731 (README, config.json, generation_config.json)
+#   github.com/vllm-project/recipes models/deepseek-ai/DeepSeek-V4-Flash.yaml (0731 default)
+#   www.alibabacloud.com/help/en/model-studio/qwen-api-via-openai-chat-completions (0731 efforts)
+#   api-docs.deepseek.com/quick_start/pricing (deepseek-v4-flash now served by V4.1-Flash-1214)
+#   openrouter.ai/api/v1/models (deepseek/deepseek-v4-flash-0731)
+#
+# DeepSeek V4 Flash 0731 (284B MoE, official V4 Flash release): text only, 1048576 context.
+# Without them the template answers without thinking (the vLLM recipe's launch flags turn thinking
+# on at high by default). DeepSeek recommends temperature 1.0, top_p 0.95 for agents (1.0
+# otherwise), and up to 384K output tokens at high and max. Alibaba Model Studio: low | high |
+# max, default high.
+
+id: deepseek-v4-flash-0731--sample-d847ea
+model: deepseek-v4-flash-0731
+name: DeepSeek V4 Flash 0731 · sample
+description: Thinking on, high effort, DeepSeek's recommended sampling
+tags: [sample]
+
+generation:
+  temperature: 1             # DeepSeek recommends 1.0 · 0–2
+  top_p: 1                   # 1.0 · 0.95 for agentic runs · 0–1
+  max_output_tokens: 65536   # Thinking and the answer share this · up to 384K advised
+  # stop_sequences: []       # Up to 8
+  # seed: 0                  # Per-request seed (vLLM)
+
+provider_options:
+  openai_compatible:
+    chat_template_kwargs:
+      thinking: true           # true | false
+      reasoning_effort: high   # low | high | max
+    # presence_penalty: 0      # -2 to 2
+    # frequency_penalty: 0     # -2 to 2
+    # thinking (official API shape), top-level reasoning_effort: not documented for vLLM

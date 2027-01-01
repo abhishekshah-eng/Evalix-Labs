@@ -1,0 +1,37 @@
+# Sample config for GPT-5.6 Terra. Copy it, change the id's variant and the values, then register it.
+# Sources (checked 2026-12-31):
+#   developers.openai.com/api/docs/models/gpt-5.6-terra
+#   developers.openai.com/api/docs/guides/reasoning (reasoning effort)
+#   developers.openai.com/api/reference/resources/chat/subresources/completions/methods/create
+#   github.com/livekit/agents livekit-agents/livekit/agents/inference/llm.py
+#     (temperature accepted at none, 400 at low: probed on gpt-5.6-luna, 2026-10)
+#   github.com/vercel/ai packages/openai/src/openai-model-catalog.ts (efforts, sampling at none)
+#   models.dev/api.json, LiteLLM model_prices_and_context_window.json (limits)
+#
+# GPT-5.6 Terra (the mini-class tier):
+# effort none | low | medium | high | xhigh | max, default medium.
+# At none it accepts temperature and top_p; at any other effort they are a 400 error.
+# max may be Responses-only on Chat Completions (OpenAI warns of this); use xhigh if it 400s.
+# Chat Completions takes function tools only at reasoning_effort none (LiveKit, Vercel AI SDK).
+# LiveKit strips presence_penalty and frequency_penalty on every gpt-5 model; OpenAI doesn't say.
+# stop_sequences: not listed as rejected, but unverified on this model.
+# It takes max_completion_tokens, not max_tokens; set the deployment's max_tokens_param.
+
+id: gpt-5.6-terra--sample-b10d04
+model: gpt-5.6-terra
+name: GPT-5.6 Terra · sample
+description: Medium reasoning effort (the default)
+tags: [sample]
+
+generation:
+  max_output_tokens: 32000   # Reasoning and the answer share this cap · model max 128000
+  # seed: 0                  # Beta, best effort: not guaranteed to repeat
+  # stop_sequences: []       # Up to 4 · unverified on this model
+  # Only with reasoning_effort: none:
+  # temperature: 1           # 0–2
+  # top_p: 1                 # 0–1
+
+provider_options:
+  openai_compatible:
+    reasoning_effort: medium   # none | low | medium | high | xhigh | max
+    # Not accepted: presence_penalty and frequency_penalty (per LiveKit, unverified with OpenAI).

@@ -1,0 +1,33 @@
+# Sample config for GLM-4.7-Flash. Copy it, change the id's variant and the values,
+# then register it.
+# Sources (checked 2026-12-31):
+#   docs.z.ai/guides/llm/glm-4.7.md (GLM-4.7 / -FlashX / -Flash: 200K context, 128K max output)
+#   docs.z.ai/guides/capabilities/thinking-mode.md, docs.z.ai/guides/capabilities/thinking.md
+#   docs.bigmodel.cn/cn/guide/capabilities/thinking.md (thinking behaviour per model)
+#   docs.bigmodel.cn chat API reference (model list, defaults, max_tokens per model)
+#   openrouter.ai/api/v1/models (z-ai/glm-4.7-flash), models.dev/api.json (zai, zhipuai)
+#
+# GLM-4.7-Flash: thinking on by default, and when on it always thinks (no auto-skip). It can be
+# turned off per request with thinking: disabled (turn-level thinking, new in GLM-4.7). No
+# reasoning_effort (GLM-5.2 and later only). Text only. Defaults: temperature 1.0, top_p 0.95;
+# tune only one. Z.ai's API lists no seed, top_k or penalty fields. It allows up to 4 stop strings
+# but says only 1 is supported.
+
+id: glm-4.7-flash--sample-d4d238
+model: glm-4.7-flash
+name: GLM-4.7-Flash · sample
+description: Thinking on (the default)
+tags: [sample]
+
+generation:
+  max_output_tokens: 16000   # Thinking and the answer share this cap · model max 131072
+  # temperature: 1.0         # 0–1
+  # top_p: 0.95              # 0.01–1
+  # stop_sequences: []       # One stop word supported
+  # Not accepted: top_k and seed (not in Z.ai's API).
+
+provider_options:
+  openai_compatible:
+    thinking: enabled          # enabled | disabled
+    # Not accepted: reasoning_effort (GLM-5.2 and later only).
+    # Not accepted: presence_penalty and frequency_penalty (not in Z.ai's API).

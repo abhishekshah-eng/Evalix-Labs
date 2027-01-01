@@ -6,14 +6,11 @@
 #   cloud.baidu.com/doc/qianfan-docs/s/Wm95lyynv (deep thinking, updated 2026-12-14)
 #   openrouter.ai/api/v1/models (baidu/ernie-5.5-flash-preview), models.dev/api.json
 #
-# Register under self_hosted with base URL https://api.baiduqianfan.ai/v1 (Qianfan
-# international) or https://qianfan.baidubce.com/v2 (China), or via OpenRouter as
-# baidu/ernie-5.5-flash-preview.
-# Always thinks: Baidu's API reference says thinking can't be disabled and reasoning_effort
-# can't be adjusted (fixed at high). The China deep-thinking page lists low | medium | high
-# (default high) but also says low and medium map to high, so leave it unset.
-# max_tokens caps thinking plus answer. No thinking_budget. Text input only.
-# Baidu gives no temperature or top_p range. OpenRouter lists no stop, seed or penalties.
+# Always thinks: Baidu's API reference says thinking can't be disabled and reasoning_effort can't
+# be adjusted (fixed at high). The China deep-thinking page lists low | medium | high (default
+# high) but also says low and medium map to high, so leave it unset. max_tokens caps thinking plus
+# answer. No thinking_budget. Text input only. Baidu gives no temperature or top_p range.
+# OpenRouter lists no stop, seed or penalties.
 
 id: ernie-5.5-flash-preview--sample-b6510d
 model: ernie-5.5-flash-preview

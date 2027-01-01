@@ -1,0 +1,31 @@
+# Sample config for GLM-5.1. Copy it, change the id's variant and the values, then register it.
+# Sources (checked 2026-12-31):
+#   docs.z.ai/guides/llm/glm-5.1.md (200K context, 128K max output, text only)
+#   docs.z.ai/guides/capabilities/thinking.md (thinking.type; reasoning_effort only GLM-5.2+)
+#   docs.z.ai/api-reference/llm/chat-completion.md
+#   docs.bigmodel.cn/cn/guide/start/model-overview.md, docs.bigmodel.cn chat API reference
+#   openrouter.ai/api/v1/models (z-ai/glm-5.1), models.dev/api.json (zai, zhipuai)
+#
+# GLM-5.1: thinking on by default and the model decides when to think; thinking: disabled turns it
+# off. No reasoning_effort (Z.ai supports it from GLM-5.2 on). Defaults: temperature 1.0, top_p
+# 0.95; tune only one. Z.ai's API lists no seed, top_k or penalty fields. It allows up to 4 stop
+# strings but says only 1 is supported.
+
+id: glm-5.1--sample-bb8704
+model: glm-5.1
+name: GLM-5.1 · sample
+description: Thinking on (the default)
+tags: [sample]
+
+generation:
+  max_output_tokens: 32000   # Thinking and the answer share this cap · model max 131072
+  # temperature: 1           # 0–1
+  # top_p: 0.95              # 0.01–1
+  # stop_sequences: []       # One stop word supported
+  # Not accepted: top_k and seed (not in Z.ai's API).
+
+provider_options:
+  openai_compatible:
+    thinking: enabled          # enabled | disabled
+    # Not accepted: reasoning_effort (GLM-5.2 and later only).
+    # Not accepted: presence_penalty and frequency_penalty (not in Z.ai's API).
