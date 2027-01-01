@@ -28,7 +28,8 @@ class InferenceConfig(UUIDPrimaryKey, CreatedAt, Trashable, Base):
     name: Mapped[str] = mapped_column(String(150))
     description: Mapped[str] = mapped_column(Text, default="")
     tags: Mapped[list[Any]] = mapped_column(default=list)
-    params: Mapped[dict[str, Any]] = mapped_column()  # GenerationSettings
+    kind: Mapped[str] = mapped_column(String(20), default="chat", server_default="chat", index=True)
+    params: Mapped[dict[str, Any]] = mapped_column()  # settings of the kind: GenerationSettings for chat
     provider_options: Mapped[dict[str, Any]] = mapped_column(default=dict)
     yaml_source: Mapped[str] = mapped_column(Text, default="")
     source: Mapped[str] = mapped_column(String(300), default="api")  # repo:<path> | api | legacy

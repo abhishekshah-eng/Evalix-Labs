@@ -59,3 +59,21 @@ async def test_config_for_unregistered_model_saves_and_links_later(session) -> N
     await session.flush()
     await session.refresh(res.config)
     assert res.config.model_id == model.id
+
+
+async def test_config_kind_must_match_the_model(session) -> None:  # noqa: F811
+    import uuid
+
+    from evalix.modules.inference_configs.parser import ConfigError
+    from evalix.modules.registry.models import Model
+
+    slug = f"tts-{uuid.uuid4().hex[:8]}"
+    session.add(Model(slug=slug, display_name="A voice", provider="test", metadata_={"kind": "speech"}))
+    await session.flush()
+    svc = InferenceConfigService(session)
+    with pytest.raises(ConfigError, match="speech model"):
+        await svc.register(_yaml(f"{slug}--v1", slug, 512))
+    res = await svc.register(
+        f"id: {slug}--v2\nmodel: {slug}\nname: Voice\nkind: speech\nspeech:\n  voice: alloy\n"
+    )
+    assert res.created and res.config.kind == "speech" and res.config.params["voice"] == "alloy"

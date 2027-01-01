@@ -75,6 +75,8 @@ async def judge_snapshot(session: AsyncSession, judge: Judge, jv: JudgeVersion) 
     cfg = await session.get(InferenceConfig, jv.inference_config_id)
     if dep is None or cfg is None:
         raise ValidationError(f"Judge '{judge.name}' v{jv.version}: its model or config no longer exists")
+    if cfg.kind != "chat":
+        raise ValidationError(f"Judge '{judge.name}' v{jv.version} needs a chat config, not {cfg.kind}")
     m = dep.model
     return {
         "judge": {"slug": judge.slug, "name": judge.name, "version_id": str(jv.id), "version": jv.version},

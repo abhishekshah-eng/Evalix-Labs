@@ -17,6 +17,7 @@ from urllib.parse import quote
 
 import httpx
 
+from evalix.modules.inference.adapters import gemini_kinds
 from evalix.modules.inference.adapters.base import InferenceAdapter
 from evalix.modules.inference.adapters.gemini import (
     GeminiOptions,
@@ -30,6 +31,8 @@ from evalix.modules.inference.types import (
     InferenceError,
     InferenceRequest,
     InferenceResponse,
+    KindRequest,
+    KindResponse,
 )
 
 DEFAULT_LOCATION = "us-central1"
@@ -158,11 +161,22 @@ class VertexAIAdapter(InferenceAdapter):
         if not self.project and not deployment.provider_model_id.startswith("projects/"):
             raise InferenceError(ErrorCode.CONFIG_ERROR, "Vertex AI needs a Google Cloud project ID")
 
+    kinds = ("image", "speech")
+
+    async def run_kind(self, request: KindRequest) -> KindResponse:
+        if request.kind not in self.kinds:
+            raise InferenceError(ErrorCode.CONFIG_ERROR, f"vertex_ai can't call {request.kind} models yet")
+        body, ms = await self._call(gemini_kinds.generate_payload(request))
+        return gemini_kinds.parse_generated(request, body, ms)
+
     async def generate(self, request: InferenceRequest) -> InferenceResponse:
+        body, ms = await self._call(build_payload(request))
+        return parse_response(body, ms)
+
+    async def _call(self, payload: dict[str, Any]) -> tuple[dict[str, Any], int]:
         url = model_url(
             self.project, self.location, self.deployment.provider_model_id, self.creds["universe_domain"]
         )
-        payload = build_payload(request)
         for attempt in (1, 2):
             token = await TOKENS.get(self.creds, self.http)
             headers = {"authorization": f"Bearer {token}", "content-type": "application/json"}
@@ -179,5 +193,5 @@ class VertexAIAdapter(InferenceAdapter):
                 continue
             if resp.status_code != 200:
                 raise classify_gemini_error(resp)
-            return parse_response(resp.json(), latency_ms)
+            return resp.json(), latency_ms
         raise InferenceError(ErrorCode.AUTH_FAILED, "Vertex AI rejected a fresh access token")

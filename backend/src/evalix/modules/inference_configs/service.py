@@ -77,6 +77,8 @@ class InferenceConfigService:
         spec, errors = validate_provider_options(spec)
         model = await self.session.scalar(select(Model).where(Model.slug == spec.model))
         # A model that isn't registered yet is fine: the config links to it once it is.
+        if model is not None and (made := (model.metadata_ or {}).get("kind", "chat")) != spec.kind:
+            errors.append(f"kind: {model.display_name} is a {made} model; set kind: {made}")
         if model is not None and not errors:
             caps = effective_capabilities(model.capabilities, model.slug)
             errors += validate_against_capabilities(spec, caps)
@@ -103,7 +105,8 @@ class InferenceConfigService:
             name=spec.name,
             description=spec.description,
             tags=spec.tags,
-            params=spec.generation.model_dump(mode="json"),
+            kind=spec.kind,
+            params=spec.settings(),
             provider_options=spec.provider_options,
             yaml_source=yaml_text,
             source=source,
@@ -167,7 +170,8 @@ class InferenceConfigService:
         cfg.name = spec.name
         cfg.description = spec.description
         cfg.tags = spec.tags
-        cfg.params = spec.generation.model_dump(mode="json")
+        cfg.kind = spec.kind
+        cfg.params = spec.settings()
         cfg.provider_options = spec.provider_options
         cfg.yaml_source = yaml_text
         cfg.checksum = validated.checksum

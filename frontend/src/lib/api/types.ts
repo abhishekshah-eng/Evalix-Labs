@@ -507,9 +507,21 @@ export interface JsonSchemaField {
 export interface ObjectSchema {
   properties: Record<string, JsonSchemaField>;
 }
+export type ConfigKind =
+  | "chat"
+  | "transcription"
+  | "speech"
+  | "image"
+  | "video"
+  | "embedding"
+  | "rerank";
+
 export interface ConfigEditorSchema {
+  kinds?: ConfigKind[];
   generation: ObjectSchema;
   provider_options: Record<string, ObjectSchema>;
+  /** Settings block of each kind other than chat, keyed by kind. */
+  [kind: string]: ObjectSchema | Record<string, ObjectSchema> | ConfigKind[] | undefined;
 }
 
 export interface ConfigValidation {
@@ -1164,11 +1176,15 @@ export interface ProviderInfo {
   docs_url: string;
   key_url: string;
   lists_models: boolean;
+  /** Model kinds this provider's adapter can call; chat first. */
+  kinds?: ConfigKind[];
   fields: ProviderField[];
 }
 
 export interface ProviderConnection {
   provider: ProviderId;
+  /** What the model makes; decides which endpoint the test calls. */
+  kind?: ConfigKind;
   api_key?: string | null;
   credential_env?: string | null;
   model_id: string;
@@ -1208,6 +1224,8 @@ export interface ProviderModel {
 
 export interface ConnectionTest {
   ok: boolean;
+  /** Set for kinds other than chat; reply then describes the output. */
+  kind?: ConfigKind;
   latency_ms: number;
   model_version?: string | null;
   reply?: string;

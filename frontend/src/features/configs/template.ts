@@ -6,6 +6,7 @@ import type {
 
 import type {
   ConfigEditorSchema,
+  ConfigKind,
   Model,
   ObjectSchema,
   JsonSchemaField,
@@ -17,7 +18,14 @@ const TOP_LEVEL: Record<string, string> = {
   name: "Shown in pickers and results",
   description: "What this configuration is for",
   tags: "Labels for filtering",
-  generation: "Settings every provider understands",
+  kind: "chat (default), transcription, speech, image, video, embedding or rerank",
+  generation: "Chat settings every provider understands",
+  transcription: "Speech-to-text settings (kind: transcription)",
+  speech: "Text-to-speech settings (kind: speech)",
+  image: "Image generation settings (kind: image)",
+  video: "Video generation settings (kind: video)",
+  embedding: "Embedding settings (kind: embedding)",
+  rerank: "Rerank settings (kind: rerank)",
   provider_options: "Settings for one provider's API",
 };
 
@@ -219,10 +227,17 @@ export function configCompletions(
         );
       if (p.length === 2 && p[0] === "provider_options")
         return schema.provider_options[p[1]!]?.properties ?? null;
+      if (p.length === 1 && schema.kinds?.includes(p[0] as ConfigKind))
+        return (schema[p[0]!] as ObjectSchema | undefined)?.properties ?? null;
       return null;
     };
 
     const value = before.match(/^\s*([\w-]+):\s*(\w*)$/);
+    if (value && path.length === 0 && value[1] === "kind" && schema.kinds)
+      return {
+        from: ctx.pos - value[2]!.length,
+        options: schema.kinds.map((k) => ({ label: k, type: "enum" })),
+      };
     if (value) {
       const f = (
         fieldsAt(path) as Record<string, JsonSchemaField | string> | null
