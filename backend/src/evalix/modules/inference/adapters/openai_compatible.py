@@ -26,6 +26,8 @@ from evalix.modules.inference.types import (
     InferenceError,
     InferenceRequest,
     InferenceResponse,
+    KindRequest,
+    KindResponse,
     Usage,
 )
 from evalix.modules.registry.capabilities import ModelCapabilities
@@ -107,10 +109,12 @@ class OpenAICompatibleAdapter(InferenceAdapter):
         max_completion_tokens (set ``settings.max_tokens_param`` on the deployment)."""
         return str(self.deployment.settings.get("max_tokens_param") or "max_tokens")
 
-    def url(self) -> str:
+    kinds = ("transcription", "speech", "image", "embedding", "rerank")
+
+    def url(self, path: str = "chat/completions") -> str:
         if not self.deployment.endpoint_url:
             raise InferenceError(ErrorCode.CONFIG_ERROR, f"{self.name} deployment needs endpoint_url")
-        return f"{self.deployment.endpoint_url.rstrip('/')}/chat/completions"
+        return f"{self.deployment.endpoint_url.rstrip('/')}/{path}"
 
     def headers(self) -> dict[str, str]:
         h = {"content-type": "application/json"}
@@ -149,13 +153,7 @@ class OpenAICompatibleAdapter(InferenceAdapter):
             raise InferenceError(ErrorCode.NETWORK_ERROR, f"{type(exc).__name__}: {exc}") from exc
         latency_ms = int((time.perf_counter() - started) * 1000)
         if resp.status_code != 200:
-            try:
-                msg = resp.json().get("error", {}).get("message") or resp.text[:500]
-            except ValueError:
-                msg = resp.text[:500]
-            raise classify_http_error(
-                resp.status_code, msg, parse_retry_after(resp.headers.get("retry-after"))
-            )
+            raise http_error(resp)
         body = resp.json()
         choices = body.get("choices") or []
         if not choices:
@@ -177,6 +175,20 @@ class OpenAICompatibleAdapter(InferenceAdapter):
             raw=body,
         )
 
+    async def run_kind(self, request: KindRequest) -> KindResponse:
+        from evalix.modules.inference.adapters import openai_kinds
+
+        return await openai_kinds.run(self, request)
+
+
+def http_error(resp: httpx.Response) -> InferenceError:
+    try:
+        err = resp.json().get("error")
+        msg = (err.get("message") if isinstance(err, dict) else err) or resp.text[:500]
+    except (ValueError, AttributeError):
+        msg = resp.text[:500]
+    return classify_http_error(resp.status_code, str(msg), parse_retry_after(resp.headers.get("retry-after")))
+
 
 class AzureOpenAIAdapter(OpenAICompatibleAdapter):
     """Azure OpenAI: the deployment name is in the URL, the key goes in the api-key header.
@@ -194,13 +206,15 @@ class AzureOpenAIAdapter(OpenAICompatibleAdapter):
     def token_param(self) -> str:
         return str(self.deployment.settings.get("max_tokens_param") or "max_completion_tokens")
 
-    def url(self) -> str:
+    kinds = ("transcription", "speech", "image", "embedding")
+
+    def url(self, path: str = "chat/completions") -> str:
         if not self.deployment.endpoint_url:
             raise InferenceError(ErrorCode.CONFIG_ERROR, "Azure deployment needs the resource endpoint")
         version = self.deployment.settings.get("api_version") or AZURE_DEFAULT_API_VERSION
         base = self.deployment.endpoint_url.rstrip("/")
         name = quote(self.deployment.provider_model_id, safe="")
-        return f"{base}/openai/deployments/{name}/chat/completions?api-version={quote(str(version))}"
+        return f"{base}/openai/deployments/{name}/{path}?api-version={quote(str(version))}"
 
     def headers(self) -> dict[str, str]:
         return {"content-type": "application/json", "api-key": self.api_key or ""}

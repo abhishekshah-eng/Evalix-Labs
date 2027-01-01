@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import time
 from abc import ABC, abstractmethod
 from typing import Any, ClassVar
 
@@ -12,6 +13,8 @@ from evalix.modules.inference.types import (
     InferenceError,
     InferenceRequest,
     InferenceResponse,
+    KindRequest,
+    KindResponse,
 )
 from evalix.modules.registry.capabilities import ModelCapabilities
 
@@ -62,8 +65,26 @@ class InferenceAdapter(ABC):
         self.api_key = api_key
         self.http = http
 
+    # model kinds besides chat this adapter can call (see run_kind)
+    kinds: ClassVar[tuple[str, ...]] = ()
+
     @abstractmethod
     async def generate(self, request: InferenceRequest) -> InferenceResponse: ...
+
+    async def run_kind(self, request: KindRequest) -> KindResponse:
+        """Call a speech, image, embedding, … model. Adapters that serve kinds override it."""
+        raise InferenceError(ErrorCode.CONFIG_ERROR, f"{self.name} can't call {request.kind} models yet")
+
+    async def post(self, url: str, headers: dict[str, str], **kw: Any) -> tuple[httpx.Response, int]:
+        """POST with the shared timeout and network error handling; returns the response and ms."""
+        started = time.perf_counter()
+        try:
+            resp = await self.http.post(url, headers=headers, **kw)
+        except httpx.TimeoutException as exc:
+            raise InferenceError(ErrorCode.TIMEOUT, f"Request timed out: {exc}") from exc
+        except httpx.TransportError as exc:
+            raise InferenceError(ErrorCode.NETWORK_ERROR, f"{type(exc).__name__}: {exc}") from exc
+        return resp, int((time.perf_counter() - started) * 1000)
 
 
 def classify_http_error(status: int, message: str, retry_after: float | None = None) -> InferenceError:

@@ -106,3 +106,27 @@ class DeploymentSpec:
     rate_limit_rpm: int | None
     max_concurrency: int
     settings: dict[str, Any]
+
+
+@dataclass(slots=True)
+class KindRequest:
+    """One call to a model that isn't chat: speech, images, embeddings, reranking, …"""
+
+    kind: str  # transcription | speech | image | video | embedding | rerank
+    settings: dict[str, Any]  # the config's block for this kind
+    text: str | None = None  # prompt (image, video), text to speak (speech), query (rerank)
+    texts: list[str] = field(default_factory=list)  # inputs to embed, documents to rerank
+    audio: tuple[bytes, str] | None = None  # (bytes, mime) to transcribe
+    options: dict[str, Any] = field(default_factory=dict)  # this adapter's provider_options block
+
+
+@dataclass(slots=True)
+class KindResponse:
+    kind: str
+    text: str | None = None  # transcript
+    media: list[tuple[bytes, str]] = field(default_factory=list)  # (bytes, mime): audio, images
+    vectors: list[list[float]] = field(default_factory=list)
+    ranking: list[tuple[int, float]] = field(default_factory=list)  # (document index, score), best first
+    latency_ms: int = 0
+    model_version: str | None = None
+    raw: dict[str, Any] | None = field(default=None, repr=False)

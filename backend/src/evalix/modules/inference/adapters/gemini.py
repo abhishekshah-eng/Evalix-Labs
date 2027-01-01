@@ -9,6 +9,7 @@ import httpx
 from pydantic import Field, model_validator
 
 from evalix.core.config import get_settings
+from evalix.modules.inference.adapters import gemini_kinds
 from evalix.modules.inference.adapters.base import (
     InferenceAdapter,
     ProviderOptions,
@@ -22,6 +23,8 @@ from evalix.modules.inference.types import (
     InferenceError,
     InferenceRequest,
     InferenceResponse,
+    KindRequest,
+    KindResponse,
     Usage,
 )
 from evalix.modules.registry.capabilities import ModelCapabilities
@@ -188,10 +191,27 @@ def classify_gemini_error(resp: httpx.Response) -> InferenceError:
 class GeminiAdapter(InferenceAdapter):
     name = "gemini"
     options_model = GeminiOptions
+    kinds = ("image", "speech", "embedding")
+
+    def _url(self, method: str) -> str:
+        base = (self.deployment.endpoint_url or get_settings().gemini_base_url).rstrip("/")
+        return f"{base}/models/{self.deployment.provider_model_id}:{method}"
+
+    async def run_kind(self, request: KindRequest) -> KindResponse:
+        headers = {"x-goog-api-key": self.api_key or "", "content-type": "application/json"}
+        if request.kind == "embedding":
+            method, body = gemini_kinds.embed_payload(self.deployment.provider_model_id, request)
+        else:
+            method, body = "generateContent", gemini_kinds.generate_payload(request)
+        resp, ms = await self.post(self._url(method), headers, json=body)
+        if resp.status_code != 200:
+            raise classify_gemini_error(resp)
+        if request.kind == "embedding":
+            return gemini_kinds.parse_embeddings(request, resp.json(), ms)
+        return gemini_kinds.parse_generated(request, resp.json(), ms)
 
     async def generate(self, request: InferenceRequest) -> InferenceResponse:
-        base = (self.deployment.endpoint_url or get_settings().gemini_base_url).rstrip("/")
-        url = f"{base}/models/{self.deployment.provider_model_id}:generateContent"
+        url = self._url("generateContent")
         headers = {"x-goog-api-key": self.api_key or "", "content-type": "application/json"}
         started = time.perf_counter()
         try:
