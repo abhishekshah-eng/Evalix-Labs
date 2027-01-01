@@ -77,6 +77,8 @@ class InferenceConfigService:
         spec, errors = validate_provider_options(spec)
         model = await self.session.scalar(select(Model).where(Model.slug == spec.model))
         # A model that isn't registered yet is fine: the config links to it once it is.
+        if model is not None and (made := (model.metadata_ or {}).get("kind", "chat")) != spec.kind:
+            errors.append(f"kind: {model.display_name} is a {made} model; set kind: {made}")
         if model is not None and not errors:
             caps = effective_capabilities(model.capabilities, model.slug)
             errors += validate_against_capabilities(spec, caps)

@@ -30,8 +30,9 @@ from evalix.modules.inference.adapters.vertex import (
     model_url,
     parse_credentials,
 )
-from evalix.modules.inference.types import DeploymentSpec, InferenceError, InferenceRequest
-from evalix.modules.registry import credentials, self_hosted
+from evalix.modules.inference.types import DeploymentSpec, ErrorCode, InferenceError, InferenceRequest
+from evalix.modules.inference_configs.domain import ConfigKind
+from evalix.modules.registry import credentials, kind_probe, self_hosted
 from evalix.modules.registry.bedrock_models import BEDROCK_MODELS
 from evalix.modules.registry.capabilities import known_capabilities
 from evalix.modules.registry.models import Deployment, Model, ModelType, Pathway
@@ -412,6 +413,7 @@ class Connection(BaseModel):
     an environment variable (``credential_env``)."""
 
     provider: ProviderId
+    kind: ConfigKind = "chat"  # what the model makes; decides which endpoint the test calls
     api_key: SecretStr | None = None
     credential_env: str | None = Field(None, pattern=r"^[A-Z][A-Z0-9_]*$", max_length=100)
     model_id: str = Field("", max_length=200)
@@ -622,6 +624,14 @@ async def test_connection(conn: Connection) -> dict[str, Any]:
     async with _client() as http:
         try:
             adapter = ADAPTERS[PROVIDERS[conn.provider].adapter](conn.spec(), api_key=key, http=http)
+            if conn.kind != "chat":
+                if conn.kind not in adapter.kinds:
+                    raise InferenceError(
+                        ErrorCode.CONFIG_ERROR,
+                        f"{PROVIDERS[conn.provider].name} can't call {conn.kind} models yet",
+                    )
+                done = await adapter.run_kind(kind_probe.probe(conn.kind, adapter.name))
+                return kind_probe.summary(done)
             resp = await adapter.generate(
                 InferenceRequest(
                     messages=[{"role": "user", "content": TEST_PROMPT}], params={"max_output_tokens": 256}
@@ -1014,7 +1024,8 @@ async def create_integration(session: AsyncSession, body: IntegrationCreate) -> 
             output_price_per_mtok=body.output_price_per_mtok,
             description=body.description,
             capabilities=known_capabilities(model_id).model_dump(),
-            metadata_={"added_via": "ui", "integration": body.provider},
+            metadata_={"added_via": "ui", "integration": body.provider}
+            | ({"kind": body.kind} if body.kind != "chat" else {}),
         )
         session.add(model)
         await session.flush()
@@ -1065,6 +1076,7 @@ def catalog() -> list[dict[str, Any]]:
             "docs_url": p.docs_url,
             "key_url": p.key_url,
             "lists_models": p.lists_models,
+            "kinds": ["chat", *ADAPTERS[p.adapter].kinds],
             "fields": [f.__dict__ for f in p.fields],
         }
         for p in PROVIDERS.values()
