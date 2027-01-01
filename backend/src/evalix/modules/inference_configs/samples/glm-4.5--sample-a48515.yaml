@@ -6,12 +6,10 @@
 #   docs.bigmodel.cn chat API reference (model list, defaults, max_tokens per model)
 #   models.dev/api.json (zai, zhipuai), litellm model_prices_and_context_window.json (zai/glm-4.5)
 #
-# Register under provider key zai (https://api.z.ai/api/paas/v4).
-# GLM-4.5: hybrid reasoning; thinking on by default and the model decides when to think;
-# thinking: disabled turns it off. On Z.ai's pricing page under Other Pricing; it is no
-# longer in the API reference's model list.
-# Defaults: temperature 0.6, top_p 0.95; tune only one. Z.ai's API lists no seed, top_k or
-# penalty fields. It allows up to 4 stop strings but says only 1 is supported.
+# GLM-4.5: hybrid reasoning; thinking on by default and the model decides when to think; thinking:
+# disabled turns it off. On Z.ai's pricing page under Other Pricing; it is no longer in the API
+# reference's model list. Defaults: temperature 0.6, top_p 0.95; tune only one. Z.ai's API lists
+# no seed, top_k or penalty fields. It allows up to 4 stop strings but says only 1 is supported.
 
 id: glm-4.5--sample-a48515
 model: glm-4.5

@@ -7,13 +7,11 @@
 #   docs.bigmodel.cn chat API reference (model list, defaults, max_tokens per model)
 #   openrouter.ai/api/v1/models (z-ai/glm-4.7-flash), models.dev/api.json (zai, zhipuai)
 #
-# Register under provider key zai (https://api.z.ai/api/paas/v4), or via OpenRouter as
-# z-ai/glm-4.7-flash.
 # GLM-4.7-Flash: thinking on by default, and when on it always thinks (no auto-skip). It can be
-# turned off per request with thinking: disabled (turn-level thinking, new in GLM-4.7).
-# No reasoning_effort (GLM-5.2 and later only). Text only.
-# Defaults: temperature 1.0, top_p 0.95; tune only one. Z.ai's API lists no seed, top_k or
-# penalty fields. It allows up to 4 stop strings but says only 1 is supported.
+# turned off per request with thinking: disabled (turn-level thinking, new in GLM-4.7). No
+# reasoning_effort (GLM-5.2 and later only). Text only. Defaults: temperature 1.0, top_p 0.95;
+# tune only one. Z.ai's API lists no seed, top_k or penalty fields. It allows up to 4 stop strings
+# but says only 1 is supported.
 
 id: glm-4.7-flash--sample-d4d238
 model: glm-4.7-flash

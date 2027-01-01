@@ -5,13 +5,12 @@
 #   models.dev/api.json (sakana: 262144 context, 65536 output, reasoning toggle)
 #   openrouter.ai/api/v1/models (sakana/sakana-namazu: 262144 / 65536; reasoning_effort only)
 #
-# Register under self_hosted with the lab's API key (https://api.sakana.ai/v1, OpenAI-compatible).
-# Sakana Namazu: a Japanese-specialized LLM with built-in web search and code execution
-# (Responses API). Text, image and PDF in per models.dev and OpenRouter. Pay-as-you-go only.
-# Sakana documents one Chat Completions field table for all its models: reasoning_effort
-# high | xhigh | max, and temperature, top_p, stop, seed and penalties accepted but ignored.
-# Whether Namazu's reasoning can be turned off (models.dev lists a toggle) is unverified,
-# so this sample sends no reasoning control. Limits are from models.dev and OpenRouter only.
+# Sakana Namazu: a Japanese-specialized LLM with built-in web search and code execution (Responses
+# API). Text, image and PDF in per models.dev and OpenRouter. Pay-as-you-go only. Sakana documents
+# one Chat Completions field table for all its models: reasoning_effort high | xhigh | max, and
+# temperature, top_p, stop, seed and penalties accepted but ignored. Whether Namazu's reasoning
+# can be turned off (models.dev lists a toggle) is unverified, so this sample sends no reasoning
+# control. Limits are from models.dev and OpenRouter only.
 
 id: sakana-namazu--sample-34107f
 model: sakana-namazu

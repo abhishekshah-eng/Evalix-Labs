@@ -1,6 +1,6 @@
 # Sample config for DeepSeek V4 Flash Vision Exp. Copy it, change the id's variant and the values,
-# then register it.
-# Hugging Face repo: deepseek-ai/DeepSeek-V4-Flash-Vision-Exp. Self-hosted on vLLM/SGLang.
+# then register it. Hugging Face repo: deepseek-ai/DeepSeek-V4-Flash-Vision-Exp. Self-hosted on
+# vLLM/SGLang.
 # Sources (checked 2026-12-31):
 #   huggingface.co/deepseek-ai/DeepSeek-V4-Flash-Vision-Exp (README, config.json,
 #   generation_config.json)
@@ -9,11 +9,9 @@
 #   openrouter.ai/api/v1/models (deepseek/deepseek-v4-flash-vision-exp, 262144 max output)
 #
 # DeepSeek V4 Flash Vision Exp: experimental V4 Flash with a vision encoder; text and image in,
-# 1048576 context, no cap on images per prompt. Vision needs vLLM's deepseekv4-flash-vision
-# image or PR 54566 (not in a stable release per the recipe).
-# On DeepSeek's API this name is accepted but served by V4.1-Flash-1214 at the Flash price.
-# vLLM: thinking and effort go in chat_template_kwargs; effort takes low | high | max.
-# DeepSeek evaluated it at max effort with temperature 1.0, top_p 0.95.
+# 1048576 context, no cap on images per prompt. Vision needs vLLM's deepseekv4-flash-vision image
+# or PR 54566 (not in a stable release per the recipe). DeepSeek evaluated it at max effort with
+# temperature 1.0, top_p 0.95.
 
 id: deepseek-v4-flash-vision-exp--sample-2242d0
 model: deepseek-v4-flash-vision-exp

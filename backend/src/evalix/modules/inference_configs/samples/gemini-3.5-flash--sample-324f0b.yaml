@@ -7,13 +7,11 @@
 #   github.com/vercel/ai packages/google/src/google-model-catalog.ts (thinking levels)
 #   openrouter.ai/api/v1/models, models.dev/api.json, LiteLLM (limits)
 #
-# Register under vertex_ai. On the Gemini API, gemini-3.5-flash is deprecated and requests
-# are routed to gemini-3.6-flash, so a Gemini API run would not measure 3.5 Flash.
-# 1M context, 64K max output, text/image/video/audio/PDF in.
-# Thinking is on by default (medium), set with thinking_level: minimal | low | medium | high.
-# Gemini 3.5 Flash deprecates temperature, top_p and top_k: in-range values are ignored.
-# (Vertex's model page still lists temperature 0–2 as a parameter default; Google's
-# deprecation note is followed here.)
+# On the Gemini API, gemini-3.5-flash is deprecated and requests are routed to gemini-3.6-flash,
+# so a Gemini API run would not measure 3.5 Flash. 1M context, 64K max output,
+# text/image/video/audio/PDF in. Thinking is on by default (medium), set with thinking_level:
+# minimal | low | medium | high. Gemini 3.5 Flash deprecates temperature, top_p and top_k:
+# in-range values are ignored.
 
 id: gemini-3.5-flash--sample-324f0b
 model: gemini-3.5-flash

@@ -7,13 +7,11 @@
 #   huggingface.co/inclusionAI/Ling-3.1-flash (README: sampling, enable_thinking, SGLang)
 #   models.dev/api.json (bailing), openrouter.ai/api/v1/models (inclusionai/ling-3.1-flash)
 #
-# Register under self_hosted with the lab's API key (https://api.ant-ling.com/v1), or self-host on SGLang.
-# Ling 3.1 Flash: Text in, text out; context up to 1M.
-# Hybrid reasoning: thinking {type: enabled | disabled} on Ant's API (default enabled).
-# Ant API: temperature 0–1 (default 1), top_p (0, 1] (default 1). Its reference lists no
-# max_tokens, stop, seed or penalty fields; models.dev gives a 32768 output cap on Ant's API.
-# Ant's sampling tutorial says temperature 0–2 (default 0.7); the API reference says 0–1.
-# HF card (generation_config.json): temperature 1.0, top_p 0.95, top_k 20.
+# Ling 3.1 Flash: Text in, text out; context up to 1M. Hybrid reasoning: thinking {type: enabled |
+# disabled} on Ant's API (default enabled). Ant API: temperature 0–1 (default 1), top_p (0, 1]
+# (default 1). Its reference lists no max_tokens, stop, seed or penalty fields; models.dev gives a
+# 32768 output cap on Ant's API. Ant's sampling tutorial says temperature 0–2 (default 0.7); the
+# API reference says 0–1. HF card (generation_config.json): temperature 1.0, top_p 0.95, top_k 20.
 # Self-hosted SGLang: chat_template_kwargs {enable_thinking: false} turns thinking off;
 # --reasoning-parser ling3, vLLM/SGLang sampling params work there.
 

@@ -6,15 +6,13 @@
 #   dev.meta.ai/docs/api-reference/chat-completions/schemas.md (ranges)
 #   models.dev/api.json (meta), openrouter.ai/api/v1/models (meta/...)
 #
-# Register under self_hosted with the lab's API key (Meta Model API, https://api.meta.ai/v1).
-# Reasoning is always on: reasoning_effort minimal | low | medium | high | xhigh | max (default max).
-# "none" returns HTTP 400. Text, image, video, audio and PDF in; text out.
-# temperature 0–2 (default 1), top_p >0 to 1 (default 1); Meta: keep both at the defaults
-# and change only one. seed is deprecated (best effort). stop returns HTTP 400 on reasoning
-# models; frequency_penalty and presence_penalty are not supported.
-# Max output: Meta doesn't publish one for this model; models.dev says 131072 and OpenRouter
-# 943718, and Meta returns HTTP 400 above the model's configured maximum.
-# Muse Wonder is in preview. Muse Wonder Full is Muse Code only (no API id).
+# Reasoning is always on: reasoning_effort minimal | low | medium | high | xhigh | max (default
+# max). "none" returns HTTP 400. Text, image, video, audio and PDF in; text out. temperature 0–2
+# (default 1), top_p >0 to 1 (default 1); Meta: keep both at the defaults and change only one.
+# seed is deprecated (best effort). stop returns HTTP 400 on reasoning models; frequency_penalty
+# and presence_penalty are not supported. Max output: Meta doesn't publish one for this model;
+# models.dev says 131072 and OpenRouter 943718, and Meta returns HTTP 400 above the model's
+# configured maximum. Muse Wonder is in preview. Muse Wonder Full is Muse Code only (no API id).
 
 id: muse-wonder-1.0--sample-d66a4d
 model: muse-wonder-1.0

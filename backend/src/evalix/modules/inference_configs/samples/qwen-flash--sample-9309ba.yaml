@@ -6,12 +6,11 @@
 #   www.alibabacloud.com/help/en/model-studio/qwen-flash (1M context, 32768 output)
 #   models.dev/api.json (alibaba: qwen-flash), BerriAI/litellm (dashscope/qwen-flash)
 #
-# Register under provider key alibaba (Model Studio, DashScope compatible-mode).
-# Qwen Flash (Qwen3, same as snapshot qwen-flash-2025-07-28): text only, 1M context,
-# 32768 max output. Hybrid thinking, off by default; turning it on needs enable_thinking,
-# which is not sendable through Evalix's openai_compatible adapter yet. No effort levels.
-# /think and /no_think prompt switches are documented only for Qwen3 open weights and
-# qwen-plus-2025-04-28. Default temperature 0.7, top_p 0.8 with thinking off.
+# Qwen Flash (Qwen3, same as snapshot qwen-flash-2025-07-28): text only, 1M context, 32768 max
+# output. Hybrid thinking, off by default; turning it on needs enable_thinking, which is not
+# sendable through Evalix's openai_compatible adapter yet. No effort levels. /think and /no_think
+# prompt switches are documented only for Qwen3 open weights and qwen-plus-2025-04-28. Default
+# temperature 0.7, top_p 0.8 with thinking off.
 
 id: qwen-flash--sample-9309ba
 model: qwen-flash

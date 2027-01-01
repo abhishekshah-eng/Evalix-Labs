@@ -6,12 +6,10 @@
 #   github.com/vercel/ai packages/openai/src/openai-model-catalog.ts (no reasoning, sampling)
 #   models.dev/api.json, LiteLLM model_prices_and_context_window.json, openrouter.ai/api/v1/models
 #
-# GPT-4.1 (deprecated; snapshot gpt-4.1-2025-04-14,
-# shuts down 2027-01-14): no reasoning step and no reasoning_effort.
-# 1,047,576 context, 32,768 max output, text and image in.
-# It takes the standard sampling fields: temperature 0–2, top_p 0–1, penalties -2 to 2,
-# up to 4 stop sequences, seed (beta). OpenRouter lists only temperature, top_p and seed for
-# it; OpenAI's Chat reference is followed here.
+# GPT-4.1 (deprecated; snapshot gpt-4.1-2025-04-14, shuts down 2027-01-14): no reasoning step and
+# no reasoning_effort. 1,047,576 context, 32,768 max output, text and image in. It takes the
+# standard sampling fields: temperature 0–2, top_p 0–1, penalties -2 to 2, up to 4 stop sequences,
+# seed (beta).
 
 id: gpt-4.1--sample-29dc06
 model: gpt-4.1

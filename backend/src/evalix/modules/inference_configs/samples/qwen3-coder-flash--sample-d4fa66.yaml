@@ -6,12 +6,9 @@
 #   www.alibabacloud.com/help/en/model-studio/deep-thinking (not in the thinking-model list)
 #   openrouter.ai/api/v1/models (qwen/qwen3-coder-flash), models.dev/api.json (alibaba)
 #
-# Register under provider key alibaba (Model Studio, DashScope compatible-mode).
-# Qwen3 Coder Flash: text only, code and tool use; 1M context, 65536 max output.
-# Same as snapshot qwen3-coder-flash-2025-07-28. No thinking mode: models.dev and OpenRouter
-# list no reasoning, and Alibaba's thinking list leaves it out.
-# Conflict: Alibaba's model table marks thinking "Supported"; its thinking docs do not.
-# Defaults: temperature 0.7, top_p 0.8 (Qwen3-Coder series), top_k 20.
+# Qwen3 Coder Flash: text only, code and tool use; 1M context, 65536 max output. Same as snapshot
+# qwen3-coder-flash-2025-07-28. Conflict: Alibaba's model table marks thinking "Supported"; its
+# thinking docs do not. Defaults: temperature 0.7, top_p 0.8 (Qwen3-Coder series), top_k 20.
 
 id: qwen3-coder-flash--sample-d4fa66
 model: qwen3-coder-flash

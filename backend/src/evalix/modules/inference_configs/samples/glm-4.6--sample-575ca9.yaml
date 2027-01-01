@@ -6,12 +6,9 @@
 #   docs.bigmodel.cn chat API reference (model list, defaults, max_tokens per model)
 #   openrouter.ai/api/v1/models (z-ai/glm-4.6), models.dev/api.json (zai, zhipuai)
 #
-# Register under provider key zai (https://api.z.ai/api/paas/v4), or via OpenRouter as
-# z-ai/glm-4.6.
-# GLM-4.6: hybrid thinking; thinking on by default and the model decides when to think;
-# thinking: disabled turns it off.
-# Defaults: temperature 1.0, top_p 0.95; tune only one. Z.ai's API lists no seed, top_k or
-# penalty fields. It allows up to 4 stop strings but says only 1 is supported.
+# GLM-4.6: hybrid thinking; thinking on by default and the model decides when to think; thinking:
+# disabled turns it off. Defaults: temperature 1.0, top_p 0.95; tune only one. Z.ai's API lists no
+# seed, top_k or penalty fields. It allows up to 4 stop strings but says only 1 is supported.
 
 id: glm-4.6--sample-575ca9
 model: glm-4.6

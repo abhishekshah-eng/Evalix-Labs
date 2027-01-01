@@ -5,15 +5,12 @@
 #   console.sakana.ai/pricing (versions, pricing above 272K input)
 #   models.dev/api.json (sakana), openrouter.ai/api/v1/models (sakana/fugu-max: 128000 output)
 #
-# Register under self_hosted with the lab's API key (https://api.sakana.ai/v1, OpenAI-compatible).
-# fugu-max is an alias for fugu-max-v2.0 (released 2026-12-15); fugu-max-v1.0 keeps the
-# September 2026 version. Optimized for cost and performance together.
-# Multi-agent orchestrator, not a single model. Text and image in, text out; 1M context.
-# reasoning_effort high | xhigh | max; xhigh and max are the same level. Default: high
-# (Chat Completions table); the Responses table says high for fugu.
-# temperature, top_p, stop, seed, frequency_penalty and presence_penalty are accepted but
-# ignored. max_completion_tokens caps only the final answer on Fugu Ultra; the orchestrator
-# still uses its own limit. Max output: OpenRouter 128000, models.dev 1000000 (Sakana: none).
+# Optimized for cost and performance together. Multi-agent orchestrator, not a single model. Text
+# and image in, text out; 1M context. reasoning_effort high | xhigh | max; xhigh and max are the
+# same level. Default: high (Chat Completions table); the Responses table says high for fugu.
+# temperature, top_p, stop, seed, frequency_penalty and presence_penalty are accepted but ignored.
+# max_completion_tokens caps only the final answer on Fugu Ultra; the orchestrator still uses its
+# own limit. Max output: OpenRouter 128000, models.dev 1000000 (Sakana: none).
 
 id: fugu-max--sample-a9cd01
 model: fugu-max

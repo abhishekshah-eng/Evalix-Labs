@@ -6,14 +6,12 @@
 #   cloud.tencent.com/document/product/1823/131208 (TokenHub: thinking on, can be disabled)
 #   openrouter.ai/api/v1/models (moonshotai/kimi-k2.6), models.dev/api.json (moonshotai-cn)
 #
-# Register under provider key moonshot (https://api.moonshot.ai/v1), or via OpenRouter as
-# moonshotai/kimi-k2.6. Deprecated: closed to new Moonshot users since Nov 1, 2026 and due to
-# retire at the end of December 2026. Azure, DeepInfra and Tencent TokenHub also serve it.
-# Kimi K2.6: thinking on by default; thinking: disabled turns it off. No reasoning_effort.
-# Preserved Thinking (thinking.keep: "all") is not sendable through Evalix's adapter yet.
-# temperature is fixed (1.0 thinking, 0.6 non-thinking); top_p 0.95 and penalties 0 are fixed.
-# Image input per OpenRouter, LiteLLM and TokenHub. Max output is not in Moonshot's docs:
-# 262144 per models.dev and LiteLLM, 235929 on OpenRouter.
+# Deprecated: closed to new Moonshot users since Nov 1, 2026 and due to retire at the end of
+# December 2026. Kimi K2.6: thinking on by default; thinking: disabled turns it off. No
+# reasoning_effort. Preserved Thinking (thinking.keep: "all") is not sendable through Evalix's
+# adapter yet. temperature is fixed (1.0 thinking, 0.6 non-thinking); top_p 0.95 and penalties 0
+# are fixed. Image input per OpenRouter, LiteLLM and TokenHub. Max output is not in Moonshot's
+# docs: 262144 per models.dev and LiteLLM, 235929 on OpenRouter.
 
 id: kimi-k2.6--sample-a07d47
 model: kimi-k2.6

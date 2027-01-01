@@ -8,14 +8,11 @@
 #   openrouter.ai/api/v1/models (xiaomi/mimo-v2.6-flash)
 #   LiteLLM model_prices_and_context_window.json (xiaomi_mimo: 1048576 in, 131072 out)
 #
-# Register under self_hosted with the lab's API key (https://api.xiaomimimo.com/v1), or via OpenRouter as
-# xiaomi/mimo-v2.6-flash.
-# Thinking on by default; thinking: disabled turns it off. No effort levels or budget.
-# In thinking mode temperature and top_p are forced to 1.0 and 0.95 (values sent are overridden).
-# Text, image, audio and video input. Context 1048576; max_completion_tokens 1–131072
-# (default 131072) covers reasoning and the answer.
-# Open weights: XiaomiMiMo/MiMo-V2.6-Flash-RL and -MOPD on Hugging Face (self-host is separate).
-# Batch inference is supported (half price).
+# Thinking on by default; thinking: disabled turns it off. No effort levels or budget. In thinking
+# mode temperature and top_p are forced to 1.0 and 0.95 (values sent are overridden). Text, image,
+# audio and video input. Context 1048576; max_completion_tokens 1–131072 (default 131072) covers
+# reasoning and the answer. Open weights: XiaomiMiMo/MiMo-V2.6-Flash-RL and -MOPD on Hugging Face
+# (self-host is separate). Batch inference is supported (half price).
 
 id: mimo-v2.6-flash--sample-7d154c
 model: mimo-v2.6-flash

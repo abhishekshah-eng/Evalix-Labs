@@ -7,11 +7,9 @@
 #   github.com/BerriAI/litellm model_prices_and_context_window.json (moonshot.kimi-k2-thinking)
 #   models.dev/api.json (amazon-bedrock moonshot.kimi-k2-thinking)
 #
-# Bedrock model id: moonshot.kimi-k2-thinking (bedrock-runtime; the bedrock-mantle endpoint
-# uses moonshotai.kimi-k2-thinking). In-Region only. Lifecycle Legacy since Sep 30, 2026,
-# EOL Mar 30, 2027. Moonshot retired it on its own API in May 2026.
-# Kimi K2 Thinking: always reasons; 256K context, 16K max output on Bedrock; text only.
-# Moonshot recommends temperature 1.0. No reasoning control is documented by AWS.
+# In-Region only. Lifecycle Legacy since Sep 30, 2026, EOL Mar 30, 2027. Kimi K2 Thinking: always
+# reasons; 256K context, 16K max output on Bedrock; text only. Moonshot recommends temperature
+# 1.0. No reasoning control is documented by AWS.
 
 id: moonshot.kimi-k2-thinking--sample-39449c
 model: moonshot.kimi-k2-thinking

@@ -7,14 +7,12 @@
 #   cloud.tencent.com/document/product/1823/131208 (TokenHub: no disable, low | high | max)
 #   openrouter.ai/api/v1/models (moonshotai/kimi-k3), models.dev/api.json (moonshotai)
 #
-# Register under provider key moonshot (https://api.moonshot.ai/v1), or via OpenRouter as
-# moonshotai/kimi-k3. Moonshot now calls it the previous-generation flagship (K3.1 Pro is newer).
-# Kimi K3: always thinks (with Preserved Thinking); the thinking field is not supported.
-# reasoning_effort takes low | high | max, default max. Text, image and video input.
-# temperature (1.0), top_p (0.95), presence_penalty and frequency_penalty (0) are fixed:
-# any other value is an error, so leave them out. seed and top_k are not in the API reference.
-# max_tokens is deprecated: set the deployment's max_tokens_param to max_completion_tokens
-# (default 131072, up to 1048576).
+# Moonshot now calls it the previous-generation flagship (K3.1 Pro is newer). Kimi K3: always
+# thinks (with Preserved Thinking); the thinking field is not supported. reasoning_effort takes
+# low | high | max, default max. Text, image and video input. temperature (1.0), top_p (0.95),
+# presence_penalty and frequency_penalty (0) are fixed: any other value is an error, so leave them
+# out. seed and top_k are not in the API reference. max_tokens is deprecated: set the deployment's
+# max_tokens_param to max_completion_tokens (default 131072, up to 1048576).
 
 id: kimi-k3--sample-6de36b
 model: kimi-k3

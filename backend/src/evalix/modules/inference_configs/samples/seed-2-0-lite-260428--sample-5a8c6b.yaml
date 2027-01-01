@@ -6,16 +6,12 @@
 #   docs.byteplus.com/docs/en/modelark/chat-api.md (parameter ranges and limits)
 #   openrouter.ai/api/v1/models (bytedance-seed/seed-2.0-lite), models.dev/api.json (byteplus)
 #
-# Register under self_hosted with base URL https://ark.ap-southeast.bytepluses.com/api/v3
-# (BytePlus ModelArk). Or via OpenRouter as
-# bytedance-seed/seed-2.0-lite.
-# Seed 2.0 Lite: thinking on by default; thinking: disabled turns it off. reasoning_effort
-# default medium; BytePlus turns none/minimal into no thinking and maps xhigh/max to high, so
-# the real levels are none | low | medium | high. Text, image, video and audio input. LTS
-# model.
-# Defaults: temperature 1.0 (0–2), top_p 0.7 (0–1); tune only one.
-# Ark's max_tokens caps the answer only (default 4096); max_completion_tokens caps answer plus
-# thinking but is documented as [1, 65536]. Set the deployment's max_tokens_param to choose.
+# Seed 2.0 Lite: thinking on by default; thinking: disabled turns it off. reasoning_effort default
+# medium; BytePlus turns none/minimal into no thinking and maps xhigh/max to high, so the real
+# levels are none | low | medium | high. Text, image, video and audio input. LTS model. Defaults:
+# temperature 1.0 (0–2), top_p 0.7 (0–1); tune only one. Ark's max_tokens caps the answer only
+# (default 4096); max_completion_tokens caps answer plus thinking but is documented as [1, 65536].
+# Set the deployment's max_tokens_param to choose.
 
 id: seed-2-0-lite-260428--sample-5a8c6b
 model: seed-2-0-lite-260428

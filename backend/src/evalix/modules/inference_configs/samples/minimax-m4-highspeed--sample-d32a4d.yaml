@@ -1,7 +1,6 @@
 # Sample config for MiniMax-M4-Highspeed. Copy it, change the id's variant and the values,
-# then register it.
-# The API model id is MiniMax-M4-Highspeed (mixed case): put that in the deployment's provider
-# model id.
+# then register it. The API model id is MiniMax-M4-Highspeed (mixed case): put that in the
+# deployment's provider model id.
 # Sources (checked 2026-12-31):
 #   platform.minimax.io/docs/guides/text-models-matrix.md (1M context, 128K default / 256K max)
 #   platform.minimax.io/docs/api-reference/text-openai-api.md (thinking control, error 2013)
@@ -9,14 +8,12 @@
 #   platform.minimax.io/docs/faq/models.md (same performance as M4, ~2-3x output speed)
 #   models.dev/api.json (minimax, tencent-tokenhub minimax-m4-highspeed)
 #
-# Register under provider key minimax (https://api.minimax.io/v1; US hosting at
-# api-us.minimax.io). Pay-as-you-go only. Not listed on OpenRouter.
-# MiniMax-M4-Highspeed: always thinks (thinking type adaptive only). reasoning_effort takes
-# low | medium | high | xhigh | max, default max; none or thinking: disabled is error 2013.
-# temperature (1) and top_p (0.95) are fixed; presence_penalty and frequency_penalty are ignored.
-# The API reference has no stop, seed or top_k field. Unlike MiniMax-M4, tool_choice is auto
-# only and response_format is text only. Text, image and video input.
-# max_tokens is deprecated: set the deployment's max_tokens_param to max_completion_tokens.
+# Pay-as-you-go only. MiniMax-M4-Highspeed: always thinks (thinking type adaptive only).
+# reasoning_effort takes low | medium | high | xhigh | max, default max; none or thinking:
+# disabled is error 2013. temperature (1) and top_p (0.95) are fixed; presence_penalty and
+# frequency_penalty are ignored. The API reference has no stop, seed or top_k field. Unlike
+# MiniMax-M4, tool_choice is auto only and response_format is text only. Text, image and video
+# input. max_tokens is deprecated: set the deployment's max_tokens_param to max_completion_tokens.
 
 id: minimax-m4-highspeed--sample-d32a4d
 model: minimax-m4-highspeed

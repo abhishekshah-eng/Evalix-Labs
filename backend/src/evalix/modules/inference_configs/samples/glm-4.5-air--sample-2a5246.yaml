@@ -6,13 +6,10 @@
 #   docs.bigmodel.cn chat API reference (model list, defaults, max_tokens per model)
 #   openrouter.ai/api/v1/models (z-ai/glm-4.5-air), models.dev/api.json (zai, zhipuai)
 #
-# Register under provider key zai (https://api.z.ai/api/paas/v4), or via OpenRouter as
-# z-ai/glm-4.5-air.
-# GLM-4.5-Air: the lighter GLM-4.5. Hybrid reasoning; thinking on by
-# default and the model decides when to think; thinking: disabled turns it off.
-# A faster variant is served as glm-4.5-airx.
-# Defaults: temperature 0.6, top_p 0.95; tune only one. Z.ai's API lists no seed, top_k or
-# penalty fields. It allows up to 4 stop strings but says only 1 is supported.
+# GLM-4.5-Air: the lighter GLM-4.5. Hybrid reasoning; thinking on by default and the model decides
+# when to think; thinking: disabled turns it off. A faster variant is served as glm-4.5-airx.
+# Defaults: temperature 0.6, top_p 0.95; tune only one. Z.ai's API lists no seed, top_k or penalty
+# fields. It allows up to 4 stop strings but says only 1 is supported.
 
 id: glm-4.5-air--sample-2a5246
 model: glm-4.5-air

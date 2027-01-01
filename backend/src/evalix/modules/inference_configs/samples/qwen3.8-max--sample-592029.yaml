@@ -6,15 +6,14 @@
 #   www.alibabacloud.com/help/en/model-studio/text-generation-model (now listed as legacy)
 #   openrouter.ai/api/v1/models, models.dev/api.json (alibaba: 1M context, 131072 output)
 #
-# Register under provider key alibaba (Model Studio, DashScope compatible-mode).
 # Qwen3.8 Max: hybrid thinking, on by default at reasoning_effort xhigh. reasoning_effort maps
-# minimal/low -> low, medium -> medium, high/xhigh/max -> xhigh; none turns thinking off.
-# Other values return an error. Snapshot: qwen3.8-max-0902 (alias qwen3.8-max-2026-09-02).
-# Text, image and video in. Max output 131072; thinking up to 262144 (max chain-of-thought).
-# While thinking, text-input temperature defaults to 1.0 and values below 0.6 become 0.6.
-# max_tokens caps only the answer; thinking is capped by thinking_budget (default 131072).
-# thinking_budget, enable_thinking and preserve_thinking: not sendable through Evalix's
-# openai_compatible adapter yet (use reasoning_effort: none to turn thinking off).
+# minimal/low -> low, medium -> medium, high/xhigh/max -> xhigh; none turns thinking off. Other
+# values return an error. Snapshot: qwen3.8-max-0902 (alias qwen3.8-max-2026-09-02). Text, image
+# and video in. Max output 131072; thinking up to 262144 (max chain-of-thought). While thinking,
+# text-input temperature defaults to 1.0 and values below 0.6 become 0.6. max_tokens caps only the
+# answer; thinking is capped by thinking_budget (default 131072). thinking_budget, enable_thinking
+# and preserve_thinking: not sendable through Evalix's openai_compatible adapter yet (use
+# reasoning_effort: none to turn thinking off).
 
 id: qwen3.8-max--sample-592029
 model: qwen3.8-max

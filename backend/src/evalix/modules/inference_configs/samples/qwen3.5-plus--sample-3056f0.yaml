@@ -5,15 +5,13 @@
 #   www.alibabacloud.com/help/en/model-studio/qwen3-5-plus (1M context, limits, snapshots)
 #   openrouter.ai/api/v1/models (qwen/qwen3.5-plus), models.dev/api.json (alibaba)
 #
-# Register under provider key alibaba (Model Studio, DashScope compatible-mode).
-# Qwen3.5 Plus: hybrid thinking, on by default. Text, image and video in.
-# Max output 65536; max chain-of-thought 81920.
-# Snapshots: qwen3.5-plus-2026-02-15, qwen3.5-plus-2026-04-20.
-# max_tokens caps only the answer; thinking is capped by thinking_budget (default: the max).
-# Defaults: temperature 0.6 and top_p 0.95 while thinking, 0.7 and 0.8 with thinking off.
-# enable_thinking, thinking_budget and preserve_thinking: not sendable through Evalix's
-# openai_compatible adapter yet, so thinking stays on. Alibaba documents reasoning_effort
-# only for Qwen4, Qwen3.8 and qwen3.6-flash, not for this model.
+# Qwen3.5 Plus: hybrid thinking, on by default. Text, image and video in. Max output 65536; max
+# chain-of-thought 81920. Snapshots: qwen3.5-plus-2026-02-15, qwen3.5-plus-2026-04-20. max_tokens
+# caps only the answer; thinking is capped by thinking_budget (default: the max). Defaults:
+# temperature 0.6 and top_p 0.95 while thinking, 0.7 and 0.8 with thinking off. enable_thinking,
+# thinking_budget and preserve_thinking: not sendable through Evalix's openai_compatible adapter
+# yet, so thinking stays on. Alibaba documents reasoning_effort only for Qwen4, Qwen3.8 and
+# qwen3.6-flash, not for this model.
 
 id: qwen3.5-plus--sample-3056f0
 model: qwen3.5-plus

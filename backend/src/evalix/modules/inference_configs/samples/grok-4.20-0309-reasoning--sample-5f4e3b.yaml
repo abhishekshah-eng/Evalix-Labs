@@ -6,15 +6,13 @@
 #   docs.grok.com/developers/rest-api-reference/inference/chat-completions.md
 #   openrouter.ai/api/v1/models (x-ai/grok-4.20), models.dev/api.json, LiteLLM (limits)
 #
-# xAI's Chat Completions endpoint is OpenAI-compatible (legacy; Responses is preferred).
-# Base URL api.grok.com/v1; aliases include grok-4.20 and grok-4.20-reasoning.
-# OpenRouter serves it as x-ai/grok-4.20; Vertex AI as xai/grok-4.20-reasoning.
-# Always reasons; xAI's reasoning guide lists reasoning_effort only for grok-4.3 and
-# grok-4.5+, so no effort is set here. Reasoning models reject stop; current Grok
-# models reject presence_penalty and frequency_penalty (400).
-# Use max_tokens_param: max_completion_tokens (max_tokens is deprecated); visible output
-# only, default 128000. Limits disagree: xAI says 1M context, OpenRouter and Vertex 2M;
-# max output OpenRouter 1800000, LiteLLM 1000000, models.dev 30000.
+# xAI's Chat Completions endpoint is OpenAI-compatible (legacy; Responses is preferred). Base URL
+# api.grok.com/v1; aliases include grok-4.20 and grok-4.20-reasoning. Always reasons; xAI's
+# reasoning guide lists reasoning_effort only for grok-4.3 and grok-4.5+, so no effort is set
+# here. Reasoning models reject stop; current Grok models reject presence_penalty and
+# frequency_penalty (400). Use max_tokens_param: max_completion_tokens (max_tokens is deprecated);
+# visible output only, default 128000. Limits disagree: xAI says 1M context, OpenRouter and Vertex
+# 2M; max output OpenRouter 1800000, LiteLLM 1000000, models.dev 30000.
 
 id: grok-4.20-0309-reasoning--sample-5f4e3b
 model: grok-4.20-0309-reasoning

@@ -8,13 +8,11 @@
 #   cloud.tencent.com/document/product/1823/131208 (TokenHub minimax-m3: thinking adaptive)
 #   openrouter.ai/api/v1/models (minimax/minimax-m3), models.dev/api.json (minimax)
 #
-# Register under provider key minimax (https://api.minimax.io/v1), or via OpenRouter as
-# minimax/minimax-m3.
-# MiniMax-M3: thinking on by default in Chat Completions (adaptive); thinking: disabled turns
-# it off. No depth tuning: M3 ignores reasoning_effort. Text, image and video input.
-# temperature (1) and top_p (0.95) are fixed; presence_penalty and frequency_penalty are ignored.
-# The API reference has no stop, seed or top_k field. service_tier standard | priority.
-# max_tokens is deprecated: set the deployment's max_tokens_param to max_completion_tokens.
+# MiniMax-M3: thinking on by default in Chat Completions (adaptive); thinking: disabled turns it
+# off. No depth tuning: M3 ignores reasoning_effort. Text, image and video input. temperature (1)
+# and top_p (0.95) are fixed; presence_penalty and frequency_penalty are ignored. The API
+# reference has no stop, seed or top_k field. service_tier standard | priority. max_tokens is
+# deprecated: set the deployment's max_tokens_param to max_completion_tokens.
 
 id: minimax-m3--sample-601063
 model: minimax-m3

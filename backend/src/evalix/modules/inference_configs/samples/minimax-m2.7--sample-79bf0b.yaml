@@ -8,10 +8,9 @@
 #   models.dev/api.json (openrouter, opencode minimax-m2.7)
 #   cloud.tencent.com/document/product/1823/131208 (TokenHub minimax-m2.7: thinking, no disable)
 #
-# MiniMax retired MiniMax-M2.7 on its own API. Register via OpenRouter as minimax/minimax-m2.7
-# (served by Groq: temperature, top_p, stop, seed accepted) or self_hosted (SGLang).
-# MiniMax-M2.7: reasoning model, always thinks (TokenHub: thinking can't be disabled); keep
-# the thinking content in the history. Text only. No effort control is documented.
+# MiniMax retired MiniMax-M2.7 on its own API. MiniMax-M2.7: reasoning model, always thinks
+# (TokenHub: thinking can't be disabled); keep the thinking content in the history. Text only. No
+# effort control is documented.
 
 id: minimax-m2.7--sample-79bf0b
 model: minimax-m2.7

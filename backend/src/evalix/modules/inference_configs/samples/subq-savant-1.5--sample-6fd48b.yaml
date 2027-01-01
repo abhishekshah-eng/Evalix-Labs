@@ -6,16 +6,14 @@
 #   models.dev/api.json (subq: 4194304 context, effort low | high | max)
 #   openrouter.ai/api/v1/models (subquadratic/subq-savant-1.5: 32768 output there)
 #
-# Register under self_hosted with the lab's API key (https://api.subq.ai/v1, OpenAI-compatible).
-# Status: early access; check GET /v1/models for your key. subq-savant-latest still points
-# to 1.4. Same restrictions as 1.4 per SubQ's models page.
-# Text and image in, text out; 4M-token context. Always reasons: reasoning_effort
-# low | high | max (default high); none returns 400.
-# temperature is fixed at 1: omit it or send 1, anything else returns 400.
-# top_p 0–1, stop up to 4 (each ≤256 chars), seed (best effort), presence and frequency
-# penalties -2 to 2. logprobs, top_logprobs and logit_bias return 400.
-# max_tokens covers reasoning and the answer; SubQ recommends above 16,000 or omitting it.
-# Send max_tokens (the adapter's default), not max_completion_tokens. No fixed output cap.
+# Status: early access; check GET /v1/models for your key. subq-savant-latest still points to 1.4.
+# Same restrictions as 1.4 per SubQ's models page. Text and image in, text out; 4M-token context.
+# Always reasons: reasoning_effort low | high | max (default high); none returns 400. temperature
+# is fixed at 1: omit it or send 1, anything else returns 400. top_p 0–1, stop up to 4 (each ≤256
+# chars), seed (best effort), presence and frequency penalties -2 to 2. logprobs, top_logprobs and
+# logit_bias return 400. max_tokens covers reasoning and the answer; SubQ recommends above 16,000
+# or omitting it. Send max_tokens (the adapter's default), not max_completion_tokens. No fixed
+# output cap.
 
 id: subq-savant-1.5--sample-6fd48b
 model: subq-savant-1.5

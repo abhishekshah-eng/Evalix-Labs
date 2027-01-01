@@ -6,13 +6,11 @@
 #   docs.bigmodel.cn chat API reference (model list, defaults, max_tokens per model)
 #   openrouter.ai/api/v1/models (z-ai/glm-5v-turbo), models.dev/api.json (zai, zhipuai)
 #
-# Register under provider key zai (https://api.z.ai/api/paas/v4), or via OpenRouter as
-# z-ai/glm-5v-turbo.
-# GLM-5V-Turbo: multimodal coding model (image, video, file input). Thinking on by default
-# and the model decides when to think; thinking: disabled turns it off. Not on Z.ai's
-# pricing page or API enum (BigModel lists and prices it): check your account has access.
-# Defaults: temperature 0.8, top_p 0.6; tune only one. Z.ai's API lists no seed, top_k or
-# penalty fields. It allows up to 4 stop strings but says only 1 is supported.
+# GLM-5V-Turbo: multimodal coding model (image, video, file input). Thinking on by default and the
+# model decides when to think; thinking: disabled turns it off. Not on Z.ai's pricing page or API
+# enum (BigModel lists and prices it): check your account has access. Defaults: temperature 0.8,
+# top_p 0.6; tune only one. Z.ai's API lists no seed, top_k or penalty fields. It allows up to 4
+# stop strings but says only 1 is supported.
 
 id: glm-5v-turbo--sample-1a1a3a
 model: glm-5v-turbo

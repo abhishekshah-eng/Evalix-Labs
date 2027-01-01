@@ -6,14 +6,13 @@
 #   www.alibabacloud.com/help/en/model-studio/qwen3-6-flash (1M context, 65536 output)
 #   openrouter.ai/api/v1/models (qwen/qwen3.6-flash), models.dev/api.json (alibaba)
 #
-# Register under provider key alibaba (Model Studio, DashScope compatible-mode).
 # Qwen3.6 Flash: hybrid thinking, on by default at reasoning_effort xhigh. reasoning_effort maps
 # minimal/low -> low, medium -> medium, high/xhigh/max -> xhigh; none turns thinking off.
-# Snapshot: qwen3.6-flash-2026-04-16. Text, image and video in.
-# Max output 65536; max chain-of-thought 131072. max_tokens caps only the answer.
-# Defaults: temperature 0.6 and top_p 0.95 while thinking, 0.7 and 0.8 with thinking off.
-# thinking_budget, enable_thinking and preserve_thinking: not sendable through Evalix's
-# openai_compatible adapter yet (use reasoning_effort: none to turn thinking off).
+# Snapshot: qwen3.6-flash-2026-04-16. Text, image and video in. Max output 65536; max
+# chain-of-thought 131072. max_tokens caps only the answer. Defaults: temperature 0.6 and top_p
+# 0.95 while thinking, 0.7 and 0.8 with thinking off. thinking_budget, enable_thinking and
+# preserve_thinking: not sendable through Evalix's openai_compatible adapter yet (use
+# reasoning_effort: none to turn thinking off).
 
 id: qwen3.6-flash--sample-f4e1a8
 model: qwen3.6-flash

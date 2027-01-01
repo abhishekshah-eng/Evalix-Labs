@@ -6,14 +6,12 @@
 #   dev.meta.ai/docs/api-reference/chat-completions/schemas.md (ranges)
 #   models.dev/api.json (meta), openrouter.ai/api/v1/models (meta/...)
 #
-# Register under self_hosted with the lab's API key (Meta Model API, https://api.meta.ai/v1).
-# Reasoning is always on: reasoning_effort minimal | low | medium | high | xhigh | max (default max).
-# "none" returns HTTP 400. Text, image, video, audio and PDF in; text out.
-# temperature 0–2 (default 1), top_p >0 to 1 (default 1); Meta: keep both at the defaults
-# and change only one. seed is deprecated (best effort). stop returns HTTP 400 on reasoning
-# models; frequency_penalty and presence_penalty are not supported.
-# Max output 524288 (Meta's Muse Ember page). Muse Ember runs in Standard mode only.
-# Long-context rates above 200K input tokens (1.1 does not have them).
+# Reasoning is always on: reasoning_effort minimal | low | medium | high | xhigh | max (default
+# max). "none" returns HTTP 400. Text, image, video, audio and PDF in; text out. temperature 0–2
+# (default 1), top_p >0 to 1 (default 1); Meta: keep both at the defaults and change only one.
+# seed is deprecated (best effort). stop returns HTTP 400 on reasoning models; frequency_penalty
+# and presence_penalty are not supported. Max output 524288 (Meta's Muse Ember page). Muse Ember
+# runs in Standard mode only. Long-context rates above 200K input tokens (1.1 does not have them).
 
 id: muse-ember-1.0--sample-b98d78
 model: muse-ember-1.0

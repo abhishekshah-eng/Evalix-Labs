@@ -8,13 +8,11 @@
 #   huggingface.co/tencent/Hy3 (256K context; recommended temperature 0.9, top_p 1.0)
 #   models.dev/api.json (tencent-tokenhub hy3, siliconflow tencent/Hy3)
 #
-# Register under provider key tencent (TokenHub, https://tokenhub.tencentmaas.com/v1).
-# Not listed on OpenRouter.
 # Hy3: thinking on by default on TokenHub; thinking: disabled turns it off. reasoning_effort
 # default high; Tencent lists low | high | no_think (no_think is outside Evalix's enum: use
-# thinking). In tool calls it picks its own depth (adaptive). Text only.
-# Self-hosted (vLLM/SGLang) defaults to no_think instead: there reasoning_effort goes in
-# chat_template_kwargs. TokenHub silently ignores top_k.
+# thinking). In tool calls it picks its own depth (adaptive). Text only. Self-hosted (vLLM/SGLang)
+# defaults to no_think instead: there reasoning_effort goes in chat_template_kwargs. TokenHub
+# silently ignores top_k.
 
 id: hy3--sample-be0a10
 model: hy3

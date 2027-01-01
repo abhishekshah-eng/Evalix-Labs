@@ -9,13 +9,11 @@
 #   huggingface.co/meituan-longcat/LongCat-2.5 (hybrid thinking; temperature 1.0, top_p 0.95)
 #   models.dev/api.json (longcat LongCat-2.5)
 #
-# Register under self_hosted with base URL https://api.longcat.chat/openai/v1 (LongCat API
-# Platform). Not listed on OpenRouter.
-# LongCat-2.5: hybrid model; thinking: enabled | disabled. temperature is fixed (1.0 thinking,
-# 0.7 non-thinking; other values are overridden). thinking_budget is fixed at 65536.
-# max_tokens counts output only. The chat reference lists no stop or seed field.
-# top_k [-1, 100] and repetition_penalty [1, 1.5] are in the parameter table; out-of-range
-# values are a 400 error. Text, image and video input.
+# LongCat-2.5: hybrid model; thinking: enabled | disabled. temperature is fixed (1.0 thinking, 0.7
+# non-thinking; other values are overridden). thinking_budget is fixed at 65536. max_tokens counts
+# output only. The chat reference lists no stop or seed field. top_k [-1, 100] and
+# repetition_penalty [1, 1.5] are in the parameter table; out-of-range values are a 400 error.
+# Text, image and video input.
 
 id: longcat-2.5--sample-9cd973
 model: longcat-2.5

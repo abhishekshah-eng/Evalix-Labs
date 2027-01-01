@@ -7,14 +7,11 @@
 #   docs.bigmodel.cn/cn/guide/capabilities/thinking.md, docs.bigmodel.cn chat API reference
 #   openrouter.ai/api/v1/models (z-ai/glm-5.3-flashx-legal), models.dev/api.json (zai, zhipuai)
 #
-# Register under provider key zai (https://api.z.ai/api/paas/v4), or via OpenRouter as
-# z-ai/glm-5.3-flashx-legal.
-# GLM-5.3-FlashX-Legal: GLM-5.3-FlashX further trained for legal work (research,
-# contracts, drafting).
-# Thinking is forced on; thinking: disabled returns an error. reasoning_effort takes
+# GLM-5.3-FlashX-Legal: GLM-5.3-FlashX further trained for legal work (research, contracts,
+# drafting). Thinking is forced on; thinking: disabled returns an error. reasoning_effort takes
 # low | high | max, default max; any other value is an error. Text parameters match GLM-5.3.
-# Defaults: temperature 1.0, top_p 0.95; tune only one. Z.ai's API lists no seed, top_k or
-# penalty fields. It allows up to 4 stop strings but says only 1 is supported.
+# Defaults: temperature 1.0, top_p 0.95; tune only one. Z.ai's API lists no seed, top_k or penalty
+# fields. It allows up to 4 stop strings but says only 1 is supported.
 
 id: glm-5.3-flashx-legal--sample-db22cb
 model: glm-5.3-flashx-legal

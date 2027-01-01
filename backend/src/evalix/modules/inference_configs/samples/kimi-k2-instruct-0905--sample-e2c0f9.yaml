@@ -1,6 +1,5 @@
 # Sample config for Kimi K2 Instruct 0905. Copy it, change the id's variant and the values,
-# then register it.
-# Hugging Face id: moonshotai/Kimi-K2-Instruct-0905 (open weights).
+# then register it. Hugging Face id: moonshotai/Kimi-K2-Instruct-0905 (open weights).
 # Sources (checked 2026-12-31):
 #   huggingface.co/moonshotai/Kimi-K2-Instruct-0905 (256K context, recommended temperature 0.6)
 #   platform.kimi.ai/docs/platform-changelog.md (kimi-k2-0905-preview retired on Moonshot)
@@ -8,12 +7,9 @@
 #   novita entries for Kimi-K2-Instruct-0905)
 #   models.dev/api.json (novita-ai moonshotai/kimi-k2-0905, helicone kimi-k2-0905)
 #
-# Moonshot's own id (kimi-k2-0905-preview) was retired in May 2026. Register under the host
-# that serves the open weights (DeepInfra, Fireworks, Novita) or self_hosted (vLLM/SGLang)
-# and set the host's model id. Not listed on OpenRouter.
-# Kimi K2 Instruct 0905: no thinking mode; text only (per models.dev).
-# Moonshot recommends temperature 0.6.
-# Max output depends on the host: 262144 DeepInfra, 100352 Novita, 32768 Fireworks (LiteLLM).
+# Moonshot's own id (kimi-k2-0905-preview) was retired in May 2026. Kimi K2 Instruct 0905: no
+# thinking mode; text only (per models.dev). Moonshot recommends temperature 0.6. Max output
+# depends on the host: 262144 DeepInfra, 100352 Novita, 32768 Fireworks (LiteLLM).
 
 id: kimi-k2-instruct-0905--sample-e2c0f9
 model: kimi-k2-instruct-0905

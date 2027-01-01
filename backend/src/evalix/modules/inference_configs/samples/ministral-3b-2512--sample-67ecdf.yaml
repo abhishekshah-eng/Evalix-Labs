@@ -6,14 +6,12 @@
 #   huggingface.co/mistralai/Ministral-3-3B-Instruct-2512 (sampling advice)
 #   openrouter.ai/api/v1/models (mistralai/ministral-3b-2512), models.dev/api.json, LiteLLM
 #
-# Register under self_hosted with base URL https://api.mistral.ai/v1, or via OpenRouter as
-# mistralai/ministral-3b-2512. Alias ministral-3b-latest. Open weights (Apache 2.0):
-# mistralai/Ministral-3-3B-Instruct-2512 on vLLM; a separate Reasoning-2512 checkpoint exists,
-# but the API id is the instruct model.
-# No reasoning mode. The HF card advises temperature below 0.1 for production use.
-# Mistral names its seed random_seed; Evalix sends seed, which only OpenRouter documents.
-# Context conflict: Mistral says 256K; models.dev, LiteLLM and OpenRouter 131072.
-# Max output is not in Mistral's docs: models.dev and LiteLLM 131072, OpenRouter 104857.
+# Alias ministral-3b-latest. Open weights (Apache 2.0): mistralai/Ministral-3-3B-Instruct-2512 on
+# vLLM; a separate Reasoning-2512 checkpoint exists, but the API id is the instruct model. No
+# reasoning mode. The HF card advises temperature below 0.1 for production use. Mistral names its
+# seed random_seed; Evalix sends seed, which only OpenRouter documents. Context conflict: Mistral
+# says 256K; models.dev, LiteLLM and OpenRouter 131072. Max output is not in Mistral's docs:
+# models.dev and LiteLLM 131072, OpenRouter 104857.
 
 id: ministral-3b-2512--sample-67ecdf
 model: ministral-3b-2512
@@ -26,7 +24,7 @@ generation:
   # top_p: 1                 # 0–1
   max_output_tokens: 8000    # Max unverified (see above)
   # stop_sequences: []
-  # seed: 0                  # OpenRouter only; direct Mistral takes random_seed (not sendable)
+  # seed: 0                  # Mistral's API names it random_seed (not sendable yet)
   # Not accepted: top_k (Vercel AI SDK flags it unsupported for Mistral).
 
 provider_options:

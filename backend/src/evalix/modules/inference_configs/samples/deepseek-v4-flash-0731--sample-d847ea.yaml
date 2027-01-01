@@ -1,6 +1,6 @@
 # Sample config for DeepSeek V4 Flash 0731. Copy it, change the id's variant and the values,
-# then register it.
-# Hugging Face repo: deepseek-ai/DeepSeek-V4-Flash-0731. Self-hosted on vLLM/SGLang.
+# then register it. Hugging Face repo: deepseek-ai/DeepSeek-V4-Flash-0731. Self-hosted on
+# vLLM/SGLang.
 # Sources (checked 2026-12-31):
 #   huggingface.co/deepseek-ai/DeepSeek-V4-Flash-0731 (README, config.json, generation_config.json)
 #   github.com/vllm-project/recipes models/deepseek-ai/DeepSeek-V4-Flash.yaml (0731 default)
@@ -9,12 +9,10 @@
 #   openrouter.ai/api/v1/models (deepseek/deepseek-v4-flash-0731)
 #
 # DeepSeek V4 Flash 0731 (284B MoE, official V4 Flash release): text only, 1048576 context.
-# DeepSeek's API retired it: the old name deepseek-v4-flash is now served by V4.1-Flash-1214.
-# vLLM: thinking and effort go in chat_template_kwargs: {thinking: true, reasoning_effort: ...};
-# effort takes low | high | max. Without them the template answers without thinking
-# (the vLLM recipe's launch flags turn thinking on at high by default).
-# DeepSeek recommends temperature 1.0, top_p 0.95 for agents (1.0 otherwise), and up to
-# 384K output tokens at high and max. Alibaba Model Studio: low | high | max, default high.
+# Without them the template answers without thinking (the vLLM recipe's launch flags turn thinking
+# on at high by default). DeepSeek recommends temperature 1.0, top_p 0.95 for agents (1.0
+# otherwise), and up to 384K output tokens at high and max. Alibaba Model Studio: low | high |
+# max, default high.
 
 id: deepseek-v4-flash-0731--sample-d847ea
 model: deepseek-v4-flash-0731

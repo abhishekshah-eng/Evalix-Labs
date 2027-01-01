@@ -7,13 +7,12 @@
 #   models.dev/api.json (alibaba: 262144 context, 32768 output, reasoning)
 #   BerriAI/litellm model_prices_and_context_window.json (dashscope/qwen3-vl-plus)
 #
-# Register under provider key alibaba (Model Studio, DashScope compatible-mode).
-# Qwen3-VL Plus: text, image and video in; 262144 context, 32768 max output,
-# max chain-of-thought 81920. Hybrid thinking; the docs don't say if it's on by default.
-# Defaults: temperature 0.8, top_p 0.95 while thinking; 0.7, 0.8, presence_penalty 1.5 off.
-# repetition_penalty default 1.0. max_tokens caps only the answer.
-# enable_thinking and thinking_budget: not sendable through Evalix's openai_compatible
-# adapter yet, so the server default applies. reasoning_effort is not documented for it.
+# Qwen3-VL Plus: text, image and video in; 262144 context, 32768 max output, max chain-of-thought
+# 81920. Hybrid thinking; the docs don't say if it's on by default. Defaults: temperature 0.8,
+# top_p 0.95 while thinking; 0.7, 0.8, presence_penalty 1.5 off. repetition_penalty default 1.0.
+# max_tokens caps only the answer. enable_thinking and thinking_budget: not sendable through
+# Evalix's openai_compatible adapter yet, so the server default applies. reasoning_effort is not
+# documented for it.
 
 id: qwen3-vl-plus--sample-9088ec
 model: qwen3-vl-plus

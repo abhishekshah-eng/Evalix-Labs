@@ -6,12 +6,11 @@
 #   docs.bigmodel.cn chat API reference (model list, defaults, max_tokens per model)
 #   models.dev/api.json (zai, zhipuai: 64K context), docs.bigmodel.cn/cn/guide/start/pricing.md
 #
-# Register under provider key zai (https://api.z.ai/api/paas/v4).
 # GLM-4.5V: vision reasoning model. Thinking on by default, and when on it always thinks;
-# thinking: disabled gives quick answers. Context 64K per models.dev and BigModel's
-# price tiers (Z.ai's page gives none; LiteLLM says 128K).
-# Defaults: temperature 0.8, top_p 0.6; tune only one. Z.ai's API lists no seed, top_k or
-# penalty fields. It allows up to 4 stop strings but says only 1 is supported.
+# thinking: disabled gives quick answers. Context 64K per models.dev and BigModel's price tiers
+# (Z.ai's page gives none; LiteLLM says 128K). Defaults: temperature 0.8, top_p 0.6; tune only
+# one. Z.ai's API lists no seed, top_k or penalty fields. It allows up to 4 stop strings but says
+# only 1 is supported.
 
 id: glm-4.5v--sample-5bb999
 model: glm-4.5v

@@ -8,15 +8,13 @@
 #   models.dev/api.json (fireworks-ai: 1048576 context, 131072 output, effort low..max)
 #   openrouter.ai/api/v1/models (fireworks/ember-1), vercel.com/ai-gateway/models/ember-1
 #
-# Register under self_hosted with the lab's API key (https://api.fireworks.ai/inference/v1).
-# Ember-1: research-preview reasoning model built on Kimi K3, about 40% fewer reasoning
-# tokens. Text and image in. Fireworks lists 1040k context; catalogs list 1048576.
-# reasoning_effort per the API reference: low | medium | high | xhigh | max, none to
-# disable; Ember-1's own set differs by catalog (models.dev low | medium | high | max,
-# OpenRouter none | low | high | max). high is in every list. Default not published.
-# Fireworks also takes reasoning_effort as true/false or an integer thinking-token cap.
-# No sampling defaults published for Ember-1, so temperature and top_p stay unset.
-# API ranges: temperature 0–2, top_k 0–100, stop up to 4, repetition_penalty 0–2.
+# Ember-1: research-preview reasoning model built on Kimi K3, about 40% fewer reasoning tokens.
+# Text and image in. Fireworks lists 1040k context; catalogs list 1048576. reasoning_effort per
+# the API reference: low | medium | high | xhigh | max, none to disable; Ember-1's own set differs
+# by catalog (models.dev low | medium | high | max, OpenRouter none | low | high | max). high is
+# in every list. Default not published. Fireworks also takes reasoning_effort as true/false or an
+# integer thinking-token cap. No sampling defaults published for Ember-1, so temperature and top_p
+# stay unset. API ranges: temperature 0–2, top_k 0–100, stop up to 4, repetition_penalty 0–2.
 
 id: ember-1--sample-57d119
 model: ember-1

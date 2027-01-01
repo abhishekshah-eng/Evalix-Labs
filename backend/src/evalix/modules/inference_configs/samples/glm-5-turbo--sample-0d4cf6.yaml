@@ -6,12 +6,11 @@
 #   docs.bigmodel.cn chat API reference (model list, defaults, max_tokens per model)
 #   models.dev/api.json (zai, zhipuai); not listed on OpenRouter
 #
-# Register under provider key zai (https://api.z.ai/api/paas/v4).
-# GLM-5-Turbo: tuned for OpenClaw agent tasks. Thinking on by default and the model decides
-# when to think; thinking: disabled turns it off. Not on Z.ai's pricing page or API enum
-# (BigModel lists and prices it): check your account has access.
-# Defaults: temperature 1.0, top_p 0.95; tune only one. Z.ai's API lists no seed, top_k or
-# penalty fields. It allows up to 4 stop strings but says only 1 is supported.
+# GLM-5-Turbo: tuned for OpenClaw agent tasks. Thinking on by default and the model decides when
+# to think; thinking: disabled turns it off. Not on Z.ai's pricing page or API enum (BigModel
+# lists and prices it): check your account has access. Defaults: temperature 1.0, top_p 0.95; tune
+# only one. Z.ai's API lists no seed, top_k or penalty fields. It allows up to 4 stop strings but
+# says only 1 is supported.
 
 id: glm-5-turbo--sample-0d4cf6
 model: glm-5-turbo

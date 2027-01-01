@@ -6,13 +6,11 @@
 #   docs.bigmodel.cn/cn/guide/capabilities/thinking.md, docs.bigmodel.cn chat API reference
 #   openrouter.ai/api/v1/models (z-ai/glm-5.2), models.dev/api.json (zai, zhipuai)
 #
-# Register under provider key zai (https://api.z.ai/api/paas/v4), or via OpenRouter as
-# z-ai/glm-5.2.
-# GLM-5.2: thinking on by default and the model decides when to think; thinking: disabled
-# turns it off. reasoning_effort default max; Z.ai maps low/medium to high and xhigh to max,
-# and none/minimal skip thinking, so the real levels are none | high | max.
-# Defaults: temperature 1.0, top_p 0.95; tune only one. Z.ai's API lists no seed, top_k or
-# penalty fields. It allows up to 4 stop strings but says only 1 is supported.
+# GLM-5.2: thinking on by default and the model decides when to think; thinking: disabled turns it
+# off. reasoning_effort default max; Z.ai maps low/medium to high and xhigh to max, and
+# none/minimal skip thinking, so the real levels are none | high | max. Defaults: temperature 1.0,
+# top_p 0.95; tune only one. Z.ai's API lists no seed, top_k or penalty fields. It allows up to 4
+# stop strings but says only 1 is supported.
 
 id: glm-5.2--sample-4af488
 model: glm-5.2

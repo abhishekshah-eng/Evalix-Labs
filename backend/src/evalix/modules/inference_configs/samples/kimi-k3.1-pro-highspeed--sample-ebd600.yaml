@@ -7,15 +7,12 @@
 #   platform.kimi.ai/docs/api/chat.md (stop, max_completion_tokens)
 #   models.dev/api.json (moonshotai, moonshotai-cn), litellm (moonshot/kimi-k3.1-pro-highspeed)
 #
-# Register under provider key moonshot (https://api.moonshot.ai/v1). Not listed on OpenRouter.
-# The high-speed serving of Kimi K3.1 Pro: same model and parameters, about 2-3x faster,
-# priced separately. Text, image and video input.
-# Always thinks (with Preserved Thinking); the thinking field is not supported.
-# reasoning_effort takes low | high | max, default max.
-# temperature (1.0), top_p (0.95), presence_penalty and frequency_penalty (0) are fixed:
-# any other value is an error, so leave them out. seed and top_k are not in the API reference.
-# max_tokens is deprecated: set the deployment's max_tokens_param to max_completion_tokens
-# (default 131072, up to 1048576).
+# The high-speed serving of Kimi K3.1 Pro: same model and parameters, about 2-3x faster, priced
+# separately. Text, image and video input. Always thinks (with Preserved Thinking); the thinking
+# field is not supported. reasoning_effort takes low | high | max, default max. temperature (1.0),
+# top_p (0.95), presence_penalty and frequency_penalty (0) are fixed: any other value is an error,
+# so leave them out. seed and top_k are not in the API reference. max_tokens is deprecated: set
+# the deployment's max_tokens_param to max_completion_tokens (default 131072, up to 1048576).
 
 id: kimi-k3.1-pro-highspeed--sample-ebd600
 model: kimi-k3.1-pro-highspeed

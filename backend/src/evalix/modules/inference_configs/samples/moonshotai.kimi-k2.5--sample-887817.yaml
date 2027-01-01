@@ -7,13 +7,12 @@
 #   github.com/BerriAI/litellm model_prices_and_context_window.json (moonshotai.kimi-k2.5)
 #   models.dev/api.json (amazon-bedrock moonshotai.kimi-k2.5)
 #
-# Bedrock model id: moonshotai.kimi-k2.5, In-Region only (no Geo or Global profile).
-# Moonshot retired kimi-k2.5 on its own API in August 2026; Bedrock keeps it (Legacy since
-# Oct 25, 2026, EOL Apr 25, 2027). Azure also serves it as kimi-k2.5.
-# Kimi K2.5: 256K context, 16K max output on Bedrock; text and image input.
-# Thinking mode is the default per Moonshot's card; how to switch to instant mode on Bedrock
-# is not documented by AWS, so it is left out.
-# Moonshot recommends temperature 1.0 (0.6 for instant mode) and top_p 0.95.
+# Bedrock model id: moonshotai.kimi-k2.5, In-Region only (no Geo or Global profile). Moonshot
+# retired kimi-k2.5 on its own API in August 2026; Bedrock keeps it (Legacy since Oct 25, 2026,
+# EOL Apr 25, 2027). Kimi K2.5: 256K context, 16K max output on Bedrock; text and image input.
+# Thinking mode is the default per Moonshot's card; how to switch to instant mode on Bedrock is
+# not documented by AWS, so it is left out. Moonshot recommends temperature 1.0 (0.6 for instant
+# mode) and top_p 0.95.
 
 id: moonshotai.kimi-k2.5--sample-887817
 model: moonshotai.kimi-k2.5

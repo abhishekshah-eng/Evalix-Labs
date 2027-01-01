@@ -8,14 +8,10 @@
 #   openrouter.ai/api/v1/models (xiaomi/mimo-v2.6-pro-ultraspeed)
 #   LiteLLM model_prices_and_context_window.json (empiriolabs: 1048576 in, 131072 out)
 #
-# Register under self_hosted with the lab's API key (https://api.xiaomimimo.com/v1), or via OpenRouter as
-# xiaomi/mimo-v2.6-pro-ultraspeed.
-# Thinking on by default; thinking: disabled turns it off. No effort levels or budget.
-# In thinking mode temperature and top_p are forced to 1.0 and 0.95 (values sent are overridden).
-# Text, image, audio and video input. Context 1048576; max_completion_tokens 1–131072
-# (default 131072) covers reasoning and the answer.
-# The fast tier of MiMo-V2.6-Pro (10x the price); no batch inference.
-# OpenRouter lists no top_k/seed/min_p for it either.
+# Thinking on by default; thinking: disabled turns it off. No effort levels or budget. In thinking
+# mode temperature and top_p are forced to 1.0 and 0.95 (values sent are overridden). Text, image,
+# audio and video input. Context 1048576; max_completion_tokens 1–131072 (default 131072) covers
+# reasoning and the answer. The fast tier of MiMo-V2.6-Pro (10x the price); no batch inference.
 
 id: mimo-v2.6-pro-ultraspeed--sample-823c92
 model: mimo-v2.6-pro-ultraspeed

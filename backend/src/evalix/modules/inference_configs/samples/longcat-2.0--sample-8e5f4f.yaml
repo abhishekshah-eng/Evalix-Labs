@@ -8,12 +8,10 @@
 #   models.dev/api.json (siliconflow meituan-longcat/LongCat-2.0: 1M context, 131072 output)
 #   github.com/BerriAI/litellm model_prices_and_context_window.json (aihubmix/longcat-2.0)
 #
-# No longer on Meituan's own API. Register under self_hosted (SGLang, per Meituan's card) or
-# a host that serves the open weights (SiliconFlow: meituan-longcat/LongCat-2.0) and set the
-# host's model id. Not listed on OpenRouter.
-# LongCat-2.0: hybrid thinking, switched by enable_thinking in the chat template (vLLM/SGLang
-# chat_template_kwargs). Hosted APIs may use a different switch: check the host. Text only.
-# Meituan's card gives no recommended sampling; max output 131072 per models.dev.
+# No longer on Meituan's own API. LongCat-2.0: hybrid thinking, switched by enable_thinking in the
+# chat template (vLLM/SGLang chat_template_kwargs). Hosted APIs may use a different switch: check
+# the host. Text only. Meituan's card gives no recommended sampling; max output 131072 per
+# models.dev.
 
 id: longcat-2.0--sample-8e5f4f
 model: longcat-2.0

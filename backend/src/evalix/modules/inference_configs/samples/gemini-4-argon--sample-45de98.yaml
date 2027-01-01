@@ -6,14 +6,12 @@
 #   github.com/vercel/ai packages/google/src/google-model-catalog.ts (thinking levels)
 #   openrouter.ai/api/v1/models, LiteLLM (limits)
 #
-# Register under vertex_ai. On the Gemini API, gemini-4-argon is deprecated: since
-# Dec 15, 2026 existing projects are routed to gemini-4-carbon and new projects can't call it,
-# so a Gemini API run would not measure Argon.
-# Thinking is always on, default medium, set with thinking_level: low | medium | high.
-# minimal or thinking_budget return 400. Custom temperature, top_p and top_k are ignored.
-# 1M window shared by input and output; one request returns up to 32K (non-streaming) or
-# 64K (streaming); long decode goes to 1M. Vertex and LiteLLM give max output 1048576,
-# OpenRouter 943718, models.dev 65536.
+# On the Gemini API, gemini-4-argon is deprecated: since Dec 15, 2026 existing projects are routed
+# to gemini-4-carbon and new projects can't call it, so a Gemini API run would not measure Argon.
+# Thinking is always on, default medium, set with thinking_level: low | medium | high. minimal or
+# thinking_budget return 400. Custom temperature, top_p and top_k are ignored. 1M window shared by
+# input and output; one request returns up to 32K (non-streaming) or 64K (streaming); long decode
+# goes to 1M. Vertex and LiteLLM give max output 1048576, OpenRouter 943718, models.dev 65536.
 
 id: gemini-4-argon--sample-45de98
 model: gemini-4-argon

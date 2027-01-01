@@ -7,13 +7,11 @@
 #   www.alibabacloud.com/help/en/model-studio/qwen3-8-omni-flash (1M context, 131072 output)
 #   openrouter.ai/api/v1/models (qwen/qwen3.8-omni-flash), models.dev/api.json (alibaba)
 #
-# Register under provider key alibaba (Model Studio, DashScope compatible-mode).
-# Qwen3.8 Omni Flash: text, image, audio and video in; text out (Chat Completions).
-# Hybrid thinking, on by default at reasoning_effort xhigh. Levels low | medium | xhigh;
-# minimal -> low, high/max -> xhigh; none turns thinking off.
-# Defaults: temperature 0.6, top_p 0.95, presence_penalty 0 while thinking;
-# 0.7, 0.8, 1.5 with thinking off. preserve_thinking is on by default.
-# Evalix sends text and images only; audio and video inputs are not used here.
+# Qwen3.8 Omni Flash: text, image, audio and video in; text out (Chat Completions). Hybrid
+# thinking, on by default at reasoning_effort xhigh. Levels low | medium | xhigh; minimal -> low,
+# high/max -> xhigh; none turns thinking off. Defaults: temperature 0.6, top_p 0.95,
+# presence_penalty 0 while thinking; 0.7, 0.8, 1.5 with thinking off. preserve_thinking is on by
+# default. Evalix sends text and images only; audio and video inputs are not used here.
 # thinking_budget: not sendable through Evalix's openai_compatible adapter yet.
 
 id: qwen3.8-omni-flash--sample-e788dc

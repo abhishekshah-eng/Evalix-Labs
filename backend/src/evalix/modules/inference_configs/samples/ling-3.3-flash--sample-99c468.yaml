@@ -7,18 +7,16 @@
 #   huggingface.co/inclusionAI/Ling-3.3-flash (README: sampling, enable_thinking, SGLang)
 #   models.dev/api.json (deepinfra, novita-ai: 262144 output; Ant's bailing entry lacks 3.3)
 #
-# Register under self_hosted with the lab's API key (https://api.ant-ling.com/v1), or self-host on SGLang.
-# Ling 3.3 Flash: text and image in (the HF card also lists video; Ant's API says text and
-# image), text out; context up to 1M.
-# Thinking is on by default (HF chat template). Ant's API reference lists the thinking field
-# for the 3.0 to 3.2 series only, so thinking: disabled on Ant's API is unverified for 3.3.
-# Ant API: temperature 0–1 (default 1), top_p (0, 1] (default 1). Its reference lists no
-# max_tokens, stop, seed or penalty fields. Ant publishes no output cap for 3.3.
-# Ant's sampling tutorial says temperature 0–2 (default 0.7); the API reference says 0–1.
-# HF card (generation_config.json): temperature 1.0, top_p 0.95, top_k 20.
-# Self-hosted SGLang: chat_template_kwargs {enable_thinking: false} turns thinking off;
-# --reasoning-parser ling3, vLLM/SGLang sampling params work there.
-# Ant's recommended replacement for retired Ling-3.0-flash and the Ling/Ring 1T models.
+# Ling 3.3 Flash: text and image in (the HF card also lists video; Ant's API says text and image),
+# text out; context up to 1M. Thinking is on by default (HF chat template). Ant's API reference
+# lists the thinking field for the 3.0 to 3.2 series only, so thinking: disabled on Ant's API is
+# unverified for 3.3. Ant API: temperature 0–1 (default 1), top_p (0, 1] (default 1). Its
+# reference lists no max_tokens, stop, seed or penalty fields. Ant publishes no output cap for
+# 3.3. Ant's sampling tutorial says temperature 0–2 (default 0.7); the API reference says 0–1. HF
+# card (generation_config.json): temperature 1.0, top_p 0.95, top_k 20. Self-hosted SGLang:
+# chat_template_kwargs {enable_thinking: false} turns thinking off; --reasoning-parser ling3,
+# vLLM/SGLang sampling params work there. Ant's recommended replacement for retired Ling-3.0-flash
+# and the Ling/Ring 1T models.
 
 id: ling-3.3-flash--sample-99c468
 model: ling-3.3-flash

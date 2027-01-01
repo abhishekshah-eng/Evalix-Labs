@@ -7,11 +7,11 @@
 #   github.com/vercel/ai packages/google/src/google-model-catalog.ts
 #   openrouter.ai/api/v1/models, models.dev/api.json, LiteLLM (limits)
 #
-# Register under vertex_ai. On the Gemini API, gemini-3.7-flash routes to gemini-3.8-flash,
-# so a Gemini API run would not measure 3.7 Flash. Vertex retires it on Jan 28, 2027.
-# 1M context, 64K max output, text/image/video/audio/PDF in.
-# Thinking is always on, default medium, set with thinking_level: low | medium | high;
-# minimal returns a validation error. Temperature, top_p and top_k are deprecated (ignored).
+# On the Gemini API, gemini-3.7-flash routes to gemini-3.8-flash, so a Gemini API run would not
+# measure 3.7 Flash. Vertex retires it on Jan 28, 2027. 1M context, 64K max output,
+# text/image/video/audio/PDF in. Thinking is always on, default medium, set with thinking_level:
+# low | medium | high; minimal returns a validation error. Temperature, top_p and top_k are
+# deprecated (ignored).
 
 id: gemini-3.7-flash--sample-00fc91
 model: gemini-3.7-flash
