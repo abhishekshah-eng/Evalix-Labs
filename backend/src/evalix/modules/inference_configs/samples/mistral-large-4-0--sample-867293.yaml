@@ -9,7 +9,7 @@
 # OpenAI-compatible), or use OpenRouter as mistralai/mistral-large-4-0.
 # Mistral Large 4 always reasons. reasoning_effort: low | medium | high, default high;
 # there is no none. Mistral recommends temperature 0–0.7.
-# Mistral names its seed random_seed; Evalix sends seed, which only OpenRouter documents.
+# Mistral names its seed random_seed; Evalix maps seed to it.
 # Mistral's docs give no max output; 262144 is from OpenRouter, models.dev and LiteLLM.
 
 id: mistral-large-4-0--sample-867293
@@ -23,7 +23,7 @@ generation:
   # top_p: 1                 # 0–1
   max_output_tokens: 32000   # Thinking and the answer share this cap · model max 262144
   # stop_sequences: []
-  # seed: 0                  # Mistral's API names it random_seed (not sendable yet)
+  # seed: 0                  # Sent as Mistral's random_seed
 
 provider_options:
   openai_compatible:

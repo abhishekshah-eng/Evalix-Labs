@@ -5,8 +5,7 @@
 #   huggingface.co/poolside/Laguna-S-2.1 generation_config.json (sampling defaults)
 #   models.dev/api.json (poolside laguna-s-2.1: 1048576 context, 32768 output; reasoning toggle)
 #
-# Register under self_hosted with your vLLM server URL (a vLLM build with Laguna support, with
-# --reasoning-parser poolside_v1). models.dev lists a Poolside API at
+# On vLLM: a build with Laguna support, with --reasoning-parser poolside_v1. models.dev lists a Poolside API at
 # inference.poolside.ai/v1, but Poolside's docs couldn't be read to confirm it: unverified.
 # The BF16 weights need multiple GPUs (about 236GB).
 # Agentic coding model: 118B MoE (about 8B active), text only, 1M context.

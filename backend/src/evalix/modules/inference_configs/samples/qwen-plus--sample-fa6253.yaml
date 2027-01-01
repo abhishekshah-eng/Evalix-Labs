@@ -11,10 +11,9 @@
 # Today it is the Qwen3 hybrid model qwen-plus-2025-12-01. Alibaba takes qwen-plus and all its
 # snapshots offline on March 1, 2027 (no new purchases from December 30, 2026). Text only. 1M
 # context (997952 input), 32768 max output, max chain-of-thought 81920. Hybrid thinking, off by
-# default. Turning it on needs enable_thinking, which is not sendable through Evalix's
-# openai_compatible adapter yet. reasoning_effort is not documented for qwen-plus (unverified), so
-# it is left out. Thinking off: temperature 0.7, top_p 0.8, top_k 20, presence_penalty 0,
-# repetition 1.05.
+# default. thinking: enabled turns it on. reasoning_effort is not documented for qwen-plus
+# (unverified), so it is left out. Thinking off: temperature 0.7, top_p 0.8, top_k 20,
+# presence_penalty 0, repetition 1.05.
 
 id: qwen-plus--sample-fa6253
 model: qwen-plus
@@ -32,6 +31,7 @@ generation:
 
 provider_options:
   openai_compatible:
+    # thinking: enabled        # enabled | disabled · default disabled
     # presence_penalty: 0      # -2 to 2 · default 0 (0.5 while thinking)
     # frequency_penalty: 0     # -2 to 2
     # repetition_penalty: 1.05 # >0 · default 1.05 · 1.0 = no penalty

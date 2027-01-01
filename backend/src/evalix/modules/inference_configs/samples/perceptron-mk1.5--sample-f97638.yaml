@@ -33,5 +33,5 @@ provider_options:
     # presence_penalty: 0      # -2 to 2
     # frequency_penalty: 0     # -2 to 2
     # Not accepted: thinking, min_p, repetition_penalty (not in Perceptron's schema)
-    # vision_config (annotation_format, enable_thinking): not sendable through Evalix's
-    #   openai_compatible adapter yet
+    # extra_body:
+    #   vision_config: {}      # annotation_format, enable_thinking

@@ -28,8 +28,8 @@ generation:
   # Only without thinking:
   # temperature: 1           # 0–1 · not together with top_p
   # top_p: 0.999             # 0–1 · not together with temperature
-  # top_k: 250               # 0–500 (the adapter sends it in additionalModelRequestFields)
-  # Not accepted: seed (the adapter never sends it).
+  # top_k: 250               # 0–500
+  # Not accepted: seed (Claude has no seed parameter).
 
 provider_options:
   bedrock:

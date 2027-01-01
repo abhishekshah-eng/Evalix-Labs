@@ -9,7 +9,7 @@
 # us., ca., eu. and apac.amazon.nova-lite-v1:0 route across Regions; no global profile.
 # Nova Lite (Nova 1): 300K context, text, image and video in.
 # temperature 0.00001–1 (default 0.7), topP 0–1 (default 0.9): change one, not both.
-# topK goes in additional_model_request_fields as inferenceConfig.topK.
+# topK 0–128 (Evalix sends generation.top_k as inferenceConfig.topK).
 # Docs disagree on max output: the model card says 10K, the request schema 5K. This stays
 # under 5K. The schema lists reasoningConfig for Nova Lite, but the model card lists no
 # reasoning; unverified, so left out (as for Nova Pro).
@@ -25,12 +25,10 @@ generation:
   temperature: 0.3           # 0.00001–1, default 0.7
   # top_p: 0.9               # 0–1, default 0.9 · change it or temperature, not both
   # stop_sequences: []
-  # top_k: the adapter sends it only for Claude; use inferenceConfig.topK below instead.
-  # Not accepted: seed (not in the Nova request schema; the adapter doesn't send it either).
+  top_k: 50                  # 0–128, default unused
+  # Not accepted: seed (not in the Nova request schema).
 
 provider_options:
-  bedrock:
-    additional_model_request_fields:
-      inferenceConfig:
-        topK: 50                      # 0–128, default unused
-    # reasoningConfig: {type: enabled, maxReasoningEffort: low}  # unverified (see above)
+  bedrock: {}
+  # additional_model_request_fields: {reasoningConfig: {type: enabled, maxReasoningEffort: low}}
+  #   unverified (see above)

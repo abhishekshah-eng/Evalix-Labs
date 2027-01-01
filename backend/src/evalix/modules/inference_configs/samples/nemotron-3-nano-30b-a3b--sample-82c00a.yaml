@@ -36,5 +36,5 @@ provider_options:
     # min_p: 0                 # 0–1 (vLLM)
     # repetition_penalty: 1    # >0, 1 = off (vLLM)
     # Not accepted: reasoning_effort, thinking (use chat_template_kwargs)
-    # reasoning_budget: not sendable through Evalix's openai_compatible adapter yet
-    #   (HF card: a client-side two-call loop, not a request field)
+    # Not accepted: reasoning_budget (HF card: a client-side two-call loop, not a request
+    #   field)

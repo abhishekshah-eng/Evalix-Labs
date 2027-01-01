@@ -17,7 +17,7 @@
 # Output: 32768 recommended, 81920 for hard math and code.
 # Conflict: OpenRouter lists 32768 max output; Model Studio and DeepInfra list 65536.
 # On Model Studio (provider alibaba) the same id has 65536 max output; thinking there is
-# enable_thinking (not sendable through Evalix yet).
+# enable_thinking (Evalix sends the thinking option as it).
 
 id: qwen3.6-27b--sample-0794f4
 model: qwen3.6-27b

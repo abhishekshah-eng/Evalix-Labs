@@ -11,7 +11,7 @@
 # 2027-04-30 (use Large 4). Dense 128B, text and image input. Hybrid: reasoning_effort high gives
 # a full thinking chunk, none thinks minimally. The default is not documented. HF card:
 # temperature 0.7 and top_p 0.95 with high; 0–0.7 and top_p 1.0 with none. Mistral names its seed
-# random_seed; Evalix sends seed, which only OpenRouter documents. Max output is not in Mistral's
+# random_seed; Evalix maps seed to it. Max output is not in Mistral's
 # docs: models.dev and LiteLLM 262144, OpenRouter 209715.
 
 id: mistral-medium-3-5--sample-366db4
@@ -25,7 +25,7 @@ generation:
   top_p: 0.95                # 0–1; HF card: 0.95 with reasoning high
   max_output_tokens: 32000   # Thinking and the answer share this cap · max unverified
   # stop_sequences: []
-  # seed: 0                  # Mistral's API names it random_seed (not sendable yet)
+  # seed: 0                  # Sent as Mistral's random_seed
   # Not accepted: top_k (Vercel AI SDK flags it unsupported for Mistral).
 
 provider_options:

@@ -27,7 +27,7 @@ generation:
   top_p: 0.95                # DeepSeek recommends 0.95 · 0–1
   max_output_tokens: 8192    # Model max 8K (AWS card)
   # stop_sequences: []       # Up to 8 (Bedrock allows 10)
-  # Not accepted: top_k and seed (not in DeepSeek's Bedrock schema; the adapter sends neither).
+  # Not accepted: top_k and seed (not in DeepSeek's Bedrock schema).
 
 provider_options:
   bedrock: {}

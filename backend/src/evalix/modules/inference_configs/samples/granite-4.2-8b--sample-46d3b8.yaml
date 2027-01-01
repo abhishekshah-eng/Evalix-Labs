@@ -6,12 +6,11 @@
 #   openrouter.ai/api/v1/models (ibm-granite/granite-4.2-8b: params, 131072 context)
 #   models.dev/api.json, LiteLLM (wandb, coreweave, replicate copies)
 #
-# Register under self_hosted with your vLLM server URL (vLLM 0.20+, a Granite or nemotron_3
-# reasoning parser), or under openrouter as ibm-granite/granite-4.2-8b.
+# On vLLM: 0.20+, with a Granite or nemotron_3 reasoning parser.
 # Granite 4.2 8B: dense, text only, 128K native context (512K with long-context extension).
 # Thinking is on by default. chat_template_kwargs: enable_thinking false turns it off;
-# low_effort true (with thinking on) asks for brief reasoning. vLLM only: on OpenRouter use
-# its own reasoning field (not sendable yet).
+# low_effort true (with thinking on) asks for brief reasoning (vLLM only). thinking: enabled |
+# disabled also works: Evalix sends each API's own field.
 # IBM requires temperature 1.0 and top_p 0.95 for all tasks and modes. IBM suggests
 # max_new_tokens 8192 with thinking, 2048 without.
 

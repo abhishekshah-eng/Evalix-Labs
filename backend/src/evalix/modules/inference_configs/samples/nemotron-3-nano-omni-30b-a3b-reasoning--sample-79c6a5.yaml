@@ -37,5 +37,5 @@ provider_options:
       reasoning_budget: 16384  # -1 (no cap) to 32768 · NIM default 16384
     # Not accepted on NIM: presence_penalty, frequency_penalty, min_p, repetition_penalty
     # Not accepted: reasoning_effort, thinking (use chat_template_kwargs)
-    # thinking_token_budget: not sendable through Evalix's openai_compatible adapter yet
-    #   (vLLM field in the HF card's example, budget + 1024 grace)
+    # extra_body:
+    #   thinking_token_budget: 17408  # vLLM field (HF card): budget + 1024 grace

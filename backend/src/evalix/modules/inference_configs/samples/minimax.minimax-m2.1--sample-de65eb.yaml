@@ -14,7 +14,8 @@
 # Reasoning model (per models.dev and LiteLLM; MiniMax calls the M2 series interleaved
 # thinking): keep the thinking content in the history. No reasoning switch or effort is
 # documented on Bedrock.
-# MiniMax recommends temperature 1.0, top_p 0.95, top_k 40 (the adapter can't send top_k).
+# MiniMax recommends temperature 1.0, top_p 0.95, top_k 40 (Bedrock documents no top_k
+# field for this model).
 
 id: minimax.minimax-m2.1--sample-de65eb
 model: minimax.minimax-m2.1
@@ -27,7 +28,8 @@ generation:
   top_p: 0.95                # MiniMax recommends 0.95
   max_output_tokens: 8192    # Thinking and the answer share this cap · model max 8K (AWS)
   # stop_sequences: []       # Bedrock limit for MiniMax not documented (Evalix max 8)
-  # Not accepted: top_k and seed (the adapter sends neither for this model).
+  # Not accepted: top_k (not documented by Bedrock for this model); seed (Evalix's bedrock
+  # adapter doesn't send seed).
 
 provider_options:
   bedrock: {}

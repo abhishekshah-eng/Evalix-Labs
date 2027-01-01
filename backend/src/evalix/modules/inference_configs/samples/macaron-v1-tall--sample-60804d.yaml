@@ -31,6 +31,6 @@ generation:
 provider_options:
   openai_compatible:
     # reasoning_effort: high   # unverified for Tall (series table: low ... max)
-    # Not accepted: thinking (Alibaba uses enable_thinking, not thinking.type)
-    # enable_thinking / thinking_budget / preserve_thinking: not sendable through Evalix's
-    #   openai_compatible adapter yet
+    # thinking: enabled        # unverified for Tall (series-level control)
+    # thinking_budget: 4096    # unverified for Tall
+    # preserve_thinking: true  # unverified for Tall

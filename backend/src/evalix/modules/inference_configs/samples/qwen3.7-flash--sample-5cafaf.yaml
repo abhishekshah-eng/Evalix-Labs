@@ -9,11 +9,9 @@
 # Qwen3.7 Flash: hybrid thinking, on by default. Text, image and video in. Max output 131072; max
 # chain-of-thought 131072. Snapshot: qwen3.7-flash-2026-07-15. max_tokens caps only the answer;
 # thinking is capped by thinking_budget (default: the max). Defaults: temperature 0.6 and top_p
-# 0.95 while thinking, 0.7 and 0.8 with thinking off. enable_thinking, thinking_budget and
-# preserve_thinking: not sendable through Evalix's openai_compatible adapter yet, so thinking
-# stays on. Alibaba documents reasoning_effort only for Qwen4, Qwen3.8 and qwen3.6-flash, not for
-# this model. Conflict: Alibaba's model table says 64k max output; its model page and others say
-# 131072.
+# 0.95 while thinking, 0.7 and 0.8 with thinking off. Alibaba documents reasoning_effort only for
+# Qwen4, Qwen3.8 and qwen3.6-flash, not for this model. Conflict: Alibaba's model table says 64k
+# max output; its model page and others say 131072.
 
 id: qwen3.7-flash--sample-5cafaf
 model: qwen3.7-flash
@@ -31,6 +29,9 @@ generation:
 
 provider_options:
   openai_compatible:
+    # thinking: disabled       # enabled | disabled · default enabled
+    # thinking_budget: 4096    # Caps thinking · default and max 131072
+    # preserve_thinking: true  # Keep earlier turns' reasoning
     # presence_penalty: 0      # -2 to 2 · default 1.5 with thinking off
     # frequency_penalty: 0     # -2 to 2
     # repetition_penalty: 1.05 # >0 · default 1.05 · 1.0 = no penalty

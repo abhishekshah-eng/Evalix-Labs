@@ -7,11 +7,11 @@
 #   openrouter.ai/api/v1/models/perceptron/perceptron-mk1/endpoints (Perceptron route: 32768
 #   context, 8192 max output; temperature, top_p, top_k, penalties, reasoning)
 #
-# Superseded by Mk1.5. Perceptron Mk1: closed vision-language model; text, image and video in;
-# text out. No tools. Thinking is off unless vision_config.enable_thinking is true; Perceptron: on
-# for text Q&A, captioning, OCR and clipping, off for point/box/polygon detection. That field
-# can't be sent by the adapter, so this sample runs with thinking off. Perceptron: leave
-# temperature unset; the default is 0.0 (deterministic).
+# Superseded by Mk1.5. Perceptron Mk1: closed vision-language model; text, image and video in; text
+# out. No tools. Thinking is off unless vision_config.enable_thinking is true; Perceptron: on for
+# text Q&A, captioning, OCR and clipping, off for point/box/polygon detection. Set it in
+# extra_body; this sample keeps the default, thinking off. Perceptron: leave temperature unset; the
+# default is 0.0 (deterministic).
 
 id: perceptron-mk1--sample-ccb3cb
 model: perceptron-mk1
@@ -32,5 +32,5 @@ provider_options:
     # frequency_penalty: 0     # -2 to 2
     # Not accepted: reasoning_effort (Mk1 uses vision_config), thinking, min_p,
     #   repetition_penalty
-    # vision_config.enable_thinking: not sendable through Evalix's openai_compatible
-    #   adapter yet
+    # extra_body:
+    #   vision_config: {enable_thinking: true}  # On for Q&A, captions, OCR; off for detection

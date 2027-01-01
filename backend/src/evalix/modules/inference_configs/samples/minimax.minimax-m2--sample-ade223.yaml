@@ -14,7 +14,8 @@
 # Context conflict: the AWS card and LiteLLM say 1M; models.dev says 204608 for Bedrock.
 # Interleaved thinking model: it always reasons and returns the thinking with the answer;
 # keep it in the history. No reasoning switch or effort is documented on Bedrock.
-# MiniMax recommends temperature 1.0, top_p 0.95, top_k 40 (the adapter can't send top_k).
+# MiniMax recommends temperature 1.0, top_p 0.95, top_k 40 (Bedrock documents no top_k
+# field for this model).
 
 id: minimax.minimax-m2--sample-ade223
 model: minimax.minimax-m2
@@ -27,7 +28,8 @@ generation:
   top_p: 0.95                # MiniMax recommends 0.95
   max_output_tokens: 8192    # Thinking and the answer share this cap · model max 8K (AWS)
   # stop_sequences: []       # Bedrock limit for MiniMax not documented (Evalix max 8)
-  # Not accepted: top_k and seed (the adapter sends neither for this model).
+  # Not accepted: top_k (not documented by Bedrock for this model); seed (Evalix's bedrock
+  # adapter doesn't send seed).
 
 provider_options:
   bedrock: {}

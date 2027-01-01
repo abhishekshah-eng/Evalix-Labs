@@ -11,7 +11,7 @@
 # Thinking is optional and off by default (the chat template defaults enable_thinking to
 # false). Turn it on with chat_template_kwargs: {enable_thinking: true}; no levels or budgets.
 # Needs vLLM's --reasoning-parser gemma4 to split the thoughts from the answer.
-# On OpenRouter thinking is set with its own reasoning field (not sendable yet).
+# On OpenRouter, Evalix sends thinking: enabled | disabled as its reasoning field.
 # Google recommends temperature 1.0, top_p 0.95, top_k 64 for all uses.
 # Max output differs by host: Google API 32768, Vertex 128000, OpenRouter 235929.
 
@@ -37,4 +37,5 @@ provider_options:
     # frequency_penalty: 0     # -2 to 2
     # min_p: 0                 # 0–1 (vLLM)
     # repetition_penalty: 1    # >0, 1 = off (vLLM)
-    # Not accepted: reasoning_effort, thinking (use chat_template_kwargs)
+    # thinking: enabled        # Same as enable_thinking above (also on OpenRouter)
+    # Not accepted: reasoning_effort
