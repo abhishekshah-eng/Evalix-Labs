@@ -35,5 +35,4 @@ provider_options:
     # min_p: 0                 # 0–1
     # repetition_penalty: 1    # >0, 1 = off
     # reasoning_effort, thinking: unverified (not documented for Glimpse)
-    # reasoning: {enabled: ...} (Together's toggle shape): not sendable through Evalix's
-    #   openai_compatible adapter yet, and unverified for Glimpse
+    # extra_body: {reasoning: {enabled: false}}  # Together's toggle shape; unverified for Glimpse

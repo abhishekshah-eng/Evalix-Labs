@@ -5,15 +5,13 @@
 #   www.alibabacloud.com/help/en/model-studio/qwen3-7-max (1M context, limits, snapshots)
 #   openrouter.ai/api/v1/models (qwen/qwen3.7-max), models.dev/api.json (alibaba)
 #
-# Qwen3.7 Max: hybrid thinking, on by default. Text in (the 06-08 snapshot adds vision). Max
-# output 131072; max chain-of-thought 262144. Snapshots: qwen3.7-max-2026-05-20 and -2026-06-08
-# (hybrid); qwen3.7-max-preview and -2026-05-17 think only. max_tokens caps only the answer;
-# thinking is capped by thinking_budget (default: the max). Defaults: temperature 0.6 and top_p
-# 0.95 while thinking, 0.7 and 0.8 with thinking off. enable_thinking, thinking_budget and
-# preserve_thinking: not sendable through Evalix's openai_compatible adapter yet, so thinking
-# stays on. Alibaba documents reasoning_effort only for Qwen4, Qwen3.8 and qwen3.6-flash, not for
-# this model. Conflict: LiteLLM (dashscope) and Vercel list 65536 / 64000 max output; Alibaba says
-# 131072.
+# Qwen3.7 Max: hybrid thinking, on by default. Text in (the 06-08 snapshot adds vision). Max output
+# 131072; max chain-of-thought 262144. Snapshots: qwen3.7-max-2026-05-20 and -2026-06-08 (hybrid);
+# qwen3.7-max-preview and -2026-05-17 think only. max_tokens caps only the answer; thinking is
+# capped by thinking_budget (default: the max). Defaults: temperature 0.6 and top_p 0.95 while
+# thinking, 0.7 and 0.8 with thinking off. Alibaba documents reasoning_effort only for Qwen4,
+# Qwen3.8 and qwen3.6-flash, not for this model. Conflict: LiteLLM (dashscope) and Vercel list
+# 65536 / 64000 max output; Alibaba says 131072.
 
 id: qwen3.7-max--sample-dd6aed
 model: qwen3.7-max
@@ -31,6 +29,9 @@ generation:
 
 provider_options:
   openai_compatible:
+    # thinking: disabled       # enabled | disabled · default enabled
+    # thinking_budget: 4096    # Caps thinking · default and max 262144
+    # preserve_thinking: true  # Keep earlier turns' reasoning
     # presence_penalty: 0      # -2 to 2 · default 1.5 with thinking off
     # frequency_penalty: 0     # -2 to 2
     # repetition_penalty: 1.05 # >0 · default 1.05 · 1.0 = no penalty

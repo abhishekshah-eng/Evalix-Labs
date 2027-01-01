@@ -35,6 +35,5 @@ provider_options:
     # repetition_penalty: 1    # >0, 1 = off (vLLM)
     # Not accepted: reasoning_effort, thinking, chat_template_kwargs enable_thinking (the
     #   template reads /think or /no_think from the messages, not a kwarg)
-    # /no_think switch: not sendable through Evalix's openai_compatible adapter yet
-    #   (it is prompt text, so put "/no_think" in the system prompt instead)
-    # max_thinking_tokens budget: not sendable (HF card: a client-side two-call loop)
+    # /no_think switch: prompt text; set it in the system prompt
+    # Not accepted: max_thinking_tokens budget (HF card: a client-side two-call loop)

@@ -16,7 +16,7 @@
 # Non-thinking: temperature 0.7, top_p 0.8, top_k 20, min_p 0, presence_penalty 1.5.
 # Output: 32768 recommended, 81920 for hard math and code.
 # On Model Studio (provider alibaba) the same id has 65536 max output and 131072 max
-# thinking; thinking there is enable_thinking (not sendable through Evalix yet).
+# thinking; thinking there is enable_thinking (Evalix sends the thinking option as it).
 
 id: qwen3.6-35b-a3b--sample-a4db81
 model: qwen3.6-35b-a3b

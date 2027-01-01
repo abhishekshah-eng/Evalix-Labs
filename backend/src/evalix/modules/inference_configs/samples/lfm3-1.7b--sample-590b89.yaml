@@ -7,9 +7,8 @@
 #   docs.liquid.ai/api/models.md (API id lfm3-1.7b, 262144 context)
 #   models.dev/api.json (huggingface LiquidAI/LFM3-1.7B: 262144 context, 8192 output)
 #
-# Register under self_hosted with your vLLM server URL (vLLM 0.34.0 or later; older versions lack
-# LFM3's layers), or base URL https://api.liquid.ai/openai/v1 with a Liquid API key (model
-# lfm3-1.7b; Liquid's API reference lists no sampling fields). Thinking is on by default;
+# On vLLM: 0.34.0 or later (older versions lack LFM3's layers). Liquid's own API is
+# https://api.liquid.ai/openai/v1 (model lfm3-1.7b; Liquid's API reference lists no sampling fields). Thinking is on by default;
 # chat_template_kwargs: {enable_thinking: false} turns it off, but Liquid recommends leaving it on
 # (answers get inconsistent). No levels or budgets. Liquid's sampling: general use temperature
 # 0.1, top_k 50, repetition_penalty 1.1; math and STEM temperature 1.0, top_p 0.95, top_k 20.

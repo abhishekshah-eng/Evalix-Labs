@@ -28,8 +28,8 @@ generation:
   # temperature: 0.7         # 0–1, default 0.7 · not with high effort
   # top_p: 0.9               # 0–1, default 0.9 · not with high effort; change it or temperature
   # stop_sequences: []
-  # top_k: the adapter sends it only for Claude; use inferenceConfig.topK below instead.
-  # Not accepted: seed (not in the Nova request schema; the adapter doesn't send it either).
+  # top_k: 50                # 0–128, default unused · not with high effort
+  # Not accepted: seed (not in the Nova request schema).
 
 provider_options:
   bedrock:
@@ -37,6 +37,4 @@ provider_options:
       reasoningConfig:
         type: enabled                 # enabled | disabled (default disabled)
         maxReasoningEffort: medium    # low | medium · high needs maxTokens unset, see above
-      # inferenceConfig:
-      #   topK: 50                    # 0–128, default unused · not with high effort
     # Not thinking_budget: that is Claude's extended thinking; Nova uses reasoningConfig.

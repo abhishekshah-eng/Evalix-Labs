@@ -8,9 +8,8 @@
 #   docs.cohere.com/docs/reasoning (thinking on by default)
 #   models.dev/api.json, LiteLLM (north-mini-code-1.0: 256000 in, 64000 out, reasoning)
 #
-# Register under self_hosted with your Cohere API key and base URL
-# https://api.cohere.ai/compatibility/v1 (Cohere offers it for evaluation), or self_hosted vLLM
-# (vLLM main, --reasoning-parser cohere_command4). Thinking is interleaved and works best on.
+# Cohere's OpenAI-compatible API is https://api.cohere.ai/compatibility/v1 (Cohere offers it
+# for evaluation). On vLLM: main, with --reasoning-parser cohere_command4. Thinking is interleaved and works best on.
 # Cohere recommends temperature 1.0 and top_p 0.95.
 
 id: north-mini-code-1.0--sample-410fe7

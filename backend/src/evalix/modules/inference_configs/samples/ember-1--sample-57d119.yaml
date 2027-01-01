@@ -38,4 +38,4 @@ provider_options:
     # min_p: 0                 # 0–1
     # repetition_penalty: 1    # 0–2
     # Not with reasoning_effort: thinking (Fireworks rejects both in one request)
-    # reasoning_effort as bool/int: not sendable through Evalix's openai_compatible adapter yet
+    # extra_body: {reasoning_effort: true}  # Or an integer thinking-token cap (overrides the above)

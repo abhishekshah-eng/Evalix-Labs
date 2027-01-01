@@ -19,7 +19,7 @@ generation:
   # temperature: 0.7         # 0–1 in Converse; default unverified
   # top_p: 1                 # 0–1 in Converse; default unverified
   # stop_sequences: []
-  # Not sendable: top_k and seed (not documented; the adapter never sends seed).
+  # Not accepted: top_k and seed (not documented by Bedrock for this model).
 
 provider_options:
   bedrock: {}

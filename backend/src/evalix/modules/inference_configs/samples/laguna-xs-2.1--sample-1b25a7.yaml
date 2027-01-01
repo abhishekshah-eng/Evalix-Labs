@@ -5,8 +5,7 @@
 #   huggingface.co/poolside/Laguna-XS-2.1 generation_config.json (sampling defaults)
 #   models.dev/api.json (poolside laguna-xs-2.1: 262144 context, 32768 output; reasoning toggle)
 #
-# Register under self_hosted with your vLLM server URL (vLLM 0.21.0 or later, with
-# --reasoning-parser poolside_v1). models.dev lists a Poolside API at inference.poolside.ai/v1,
+# On vLLM: 0.21.0 or later, with --reasoning-parser poolside_v1. models.dev lists a Poolside API at inference.poolside.ai/v1,
 # but Poolside's docs couldn't be read to confirm it: unverified. Agentic coding model: 33B MoE
 # (3B active), text only, 256K context. Thinking is interleaved and on by default with Poolside's
 # serve flags; turn it off per request with chat_template_kwargs: {enable_thinking: false}. No

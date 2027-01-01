@@ -27,7 +27,8 @@ tags: [sample]
 generation:
   max_output_tokens: 32768   # Reasoning and the answer share this · AWS: ≥8192 · max 131072
   # Not accepted: temperature, top_p, stop_sequences (per Vercel AI SDK and LiteLLM).
-  # Not accepted: top_k and seed (the adapter sends neither for non-Claude models).
+  # Not accepted: top_k (not documented by Bedrock for this model); seed (Evalix's bedrock
+  # adapter doesn't send seed).
 
 provider_options:
   bedrock: {}

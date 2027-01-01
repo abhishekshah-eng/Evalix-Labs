@@ -9,7 +9,7 @@
 # OpenAI-compatible), or use OpenRouter as mistralai/mistral-small-2603.
 # Mistral Small 4 is hybrid: reasoning_effort high gives full thinking, none turns it
 # (almost) off. Other levels and the default are not documented. Recommended temperature 0–0.7.
-# Mistral names its seed random_seed; Evalix sends seed, which only OpenRouter documents.
+# Mistral names its seed random_seed; Evalix maps seed to it.
 # Max output is not in Mistral's docs: models.dev says 256000, OpenRouter 209715.
 
 id: mistral-small-2603--sample-be0a15
@@ -23,7 +23,7 @@ generation:
   # top_p: 1                 # 0–1
   max_output_tokens: 8000    # Thinking and the answer share this cap · max unverified
   # stop_sequences: []
-  # seed: 0                  # Mistral's API names it random_seed (not sendable yet)
+  # seed: 0                  # Sent as Mistral's random_seed
 
 provider_options:
   openai_compatible:

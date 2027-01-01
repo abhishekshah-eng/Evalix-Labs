@@ -9,7 +9,7 @@
 #   integrate.api.nvidia.com/v1/models (no longer lists this model)
 #   github.com/vllm-project/vllm vllm/entrypoints/openai/chat_completion/protocol.py (params)
 #
-# Register under self_hosted (vLLM, --trust-remote-code). Image (up to 4), video and text in; text
+# On vLLM: --trust-remote-code. Image (up to 4), video and text in; text
 # out; English only; input plus output 128K. Reasoning: "/think" or "/no_think" in a system or
 # user message. In the HF chat template reasoning is off unless /think is present, and always off
 # with video unless /think is given. NVIDIA publishes no recommended sampling for this model.
@@ -36,5 +36,4 @@ provider_options:
     # repetition_penalty: 1    # >0, 1 = off (vLLM)
     # Not accepted: reasoning_effort, thinking, chat_template_kwargs enable_thinking (the
     #   template reads /think or /no_think from the messages, not a kwarg)
-    # /think switch: not sendable through Evalix's openai_compatible adapter yet
-    #   (it is prompt text, so put "/think" in the system prompt instead)
+    # /think switch: prompt text; set it in the system prompt

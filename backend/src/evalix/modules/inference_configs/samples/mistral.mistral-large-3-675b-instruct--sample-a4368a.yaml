@@ -22,8 +22,7 @@ generation:
   temperature: 0.3           # 0–1
   # top_p: 1                 # 0–1
   # stop_sequences: []
-  # Not sendable: top_k and seed. Bedrock documents neither for Mistral Large 3, and the
-  # adapter sends top_k only for Claude and never sends seed.
+  # Not accepted: top_k and seed (Bedrock documents neither for Mistral Large 3).
 
 provider_options:
   bedrock: {}

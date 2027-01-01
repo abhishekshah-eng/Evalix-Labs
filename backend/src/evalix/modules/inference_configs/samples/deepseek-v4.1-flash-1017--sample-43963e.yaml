@@ -16,7 +16,7 @@
 # chat_template_kwargs can carry thinking (bool) and reasoning_effort as an integer 1-100.
 # Card sampling: temperature 1.0, top_p 1.0, max_tokens >= 256K; published runs used top_p 0.95.
 # Alibaba Model Studio (id deepseek-v4.1-flash-1017): low | high | max, default high,
-# 393216 max output; thinking off there is enable_thinking (not sendable through Evalix yet).
+# 393216 max output; thinking off there is enable_thinking (Evalix sends the thinking option as it).
 
 id: deepseek-v4.1-flash-1017--sample-43963e
 model: deepseek-v4.1-flash-1017
