@@ -1,0 +1,25 @@
+# Sample config for Cohere Embed 5 Pro. Copy it, change the id's variant and the values, then register it.
+# Sources (checked 2026-12-31):
+#   docs.cohere.com/docs/cohere-embed (dimensions, context)
+#   docs.cohere.com/docs/compatibility-api (OpenAI-style /embeddings: supported fields)
+#   docs.cohere.com/changelog/embed-v5
+#   docs.cohere.com/reference/embed (native Embed API, for comparison)
+#   LiteLLM model_prices_and_context_window.json (128k input, 2,048 dims)
+#
+# Embed 5 Pro: Cohere's most capable embedding model; text, images and mixed inputs, 100+
+# languages, 128k context. Shares one vector space with embed-v5.0-fast.
+# Cohere's OpenAI-compatible /embeddings takes only input, model and encoding_format
+# (float | base64); with no dimensions field, vectors have the default 2,048 dimensions.
+# Cohere-only fields (input_type, output_dimension 256–2048, embedding_types, truncate) exist
+# only on the native Embed API: not sendable through the compatible endpoint.
+
+id: embed-v5.0-pro--sample-4ba10a
+model: embed-v5.0-pro
+name: Cohere Embed 5 Pro · sample
+description: Default 2,048-dimension float vectors
+tags: [sample]
+kind: embedding
+
+embedding:
+  encoding_format: float     # float | base64
+  # Not accepted: dimensions (unsupported on the compatible endpoint), task_type (Gemini only).

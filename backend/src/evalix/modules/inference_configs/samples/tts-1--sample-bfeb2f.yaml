@@ -1,0 +1,27 @@
+# Sample config for TTS-1. Copy it, change the id's variant and the values, then register it.
+# Sources (checked 2026-12-31):
+#   developers.openai.com/api/docs/models/tts-1
+#   developers.openai.com/api/docs/deprecations (shutdown 2027-01-06)
+#   developers.openai.com/api/docs/guides/text-to-speech (voice options, output formats)
+#   github.com/openai/openai-python src/openai/types/audio/speech_create_params.py
+#   github.com/vercel/ai packages/openai/src/speech/openai-speech-model.ts, -model-options.ts
+#
+# TTS-1: text to speech on /v1/audio/speech. Tuned for low latency.
+# Deprecated: OpenAI shuts it down on 2027-01-06. The listed replacement (gpt-realtime-2.1-mini)
+# runs only on the Realtime API, which Evalix can't call yet.
+# Input up to 4096 characters. Output mp3 (default) | opus | aac | flac | wav | pcm (24 kHz).
+# Voices: alloy, ash, coral, echo, fable, onyx, nova, sage, shimmer (a smaller set than
+# gpt-4o-mini-tts). speed 0.25–4, default 1.
+# Not accepted: instructions.
+
+id: tts-1--sample-bfeb2f
+model: tts-1
+name: TTS-1 · sample
+description: Alloy voice, mp3, normal speed
+tags: [sample]
+kind: speech
+
+speech:
+  voice: alloy               # alloy | ash | coral | echo | fable | onyx | nova | sage | shimmer
+  response_format: mp3       # mp3 | opus | aac | flac | wav | pcm
+  # speed: 1                 # 0.25–4

@@ -1,0 +1,40 @@
+# Sample config for GPT-Audio mini. Copy it, change the id's variant and the values, then register it.
+# Sources (checked 2026-12-31):
+#   developers.openai.com/api/docs/models/gpt-audio-mini
+#   developers.openai.com/api/docs/deprecations (shutdown 2027-01-20)
+#   developers.openai.com/api/docs/guides/audio-chat-completions
+#   github.com/openai/openai-python src/openai/types/chat/completion_create_params.py,
+#     chat_completion_audio_param.py
+#   openrouter.ai/api/v1/models (supported_parameters)
+#   github.com/BerriAI/litellm model_prices_and_context_window.json
+#
+# GPT-Audio mini: cost-efficient version of GPT-Audio.
+# Chat Completions, text and audio in and out; no reasoning, no vision.
+# Snapshot gpt-audio-mini-2025-12-15.
+# Deprecated: OpenAI shuts it down on 2027-01-20; replacement gpt-audio-1.5.
+# 128,000-token context, 16,384 max output tokens. Accepts temperature, top_p, stop,
+# presence and frequency penalties. Output is text unless modalities includes audio, which
+# then needs an audio object (voice, format); Evalix reads only the text answer.
+# Audio voices: alloy ash ballad coral echo sage shimmer marin cedar. verse, fable, nova and
+# onyx: unverified (the SDK's type and its docstring disagree).
+
+id: gpt-audio-mini--sample-21a357
+model: gpt-audio-mini
+name: GPT-Audio mini · sample
+description: Text answers, default sampling
+tags: [sample]
+
+generation:
+  max_output_tokens: 4096    # model max 16384
+  # temperature: 1           # 0–2
+  # top_p: 1                 # 0–1
+  # stop_sequences: []       # Up to 4 per the OpenAI reference
+  # seed: 0                  # Beta, best effort: not guaranteed to repeat
+
+provider_options:
+  openai_compatible:
+    # presence_penalty: 0      # -2 to 2
+    # frequency_penalty: 0     # -2 to 2
+    # extra_body:
+    #   modalities: [text, audio]
+    #   audio: {voice: marin, format: wav}   # format wav | aac | mp3 | flac | opus | pcm16

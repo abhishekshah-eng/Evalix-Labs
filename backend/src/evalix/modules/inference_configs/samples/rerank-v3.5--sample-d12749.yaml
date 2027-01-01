@@ -1,0 +1,29 @@
+# Sample config for Cohere Rerank 3.5. Copy it, change the id's variant and the values, then register it.
+# Sources (checked 2026-12-31):
+#   docs.cohere.com/docs/rerank (models, context length)
+#   docs.cohere.com/reference/rerank (Rerank API v2 fields and defaults)
+#   github.com/cohere-ai/cohere-python src/cohere/v2/client.py (rerank parameters)
+#   LiteLLM model_prices_and_context_window.json (context length)
+#
+# Rerank 3.5: English and the languages of embed-multilingual-v3.0, text only. 4k context.
+# No shutdown date announced.
+# Request: query + documents (Cohere advises at most 1,000 per call). Each result has index, a
+# relevance_score in [0, 1]. Query + one document share the 4k-token limit; longer pairs are
+# chunked automatically. Documents are cut at max_tokens_per_doc (default 4096).
+
+id: rerank-v3.5--sample-d12749
+model: rerank-v3.5
+name: Cohere Rerank 3.5 · sample
+description: All documents ranked, default truncation
+tags: [sample]
+kind: rerank
+
+rerank:
+  # top_n: 10                # Return only the best n; all documents when unset
+  max_tokens_per_doc: 4096   # Cohere default 4096; longer documents are cut
+
+provider_options:
+  openai_compatible:
+    extra_body:
+      # priority: 0                  # Lower is served first under load (0 = highest)
+      # Not accepted: relevant_spans (Rerank v5 and newer only).

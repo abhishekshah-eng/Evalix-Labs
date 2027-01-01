@@ -1,0 +1,30 @@
+# Sample config for Gemini 3.8 Flash TTS. Copy it, change the id's variant and the values, then register it.
+# Sources (checked 2026-12-31):
+#   ai.google.dev/gemini-api/docs/models/gemini-3.8-flash-tts
+#   ai.google.dev/gemini-api/docs/speech-generation (voices, output formats)
+#   ai.google.dev/api/generate-content (speechConfig)
+#   docs.cloud.google.com/gemini/platform/models/gemini/3-8-flash-tts
+#   docs.cloud.google.com/text-to-speech/docs/gemini-tts (voice list)
+#   LiteLLM model_prices_and_context_window.json (limits)
+#
+# Gemini 3.8 Flash TTS: text in, audio out (generateContent, v1beta). 8,192 input tokens.
+# Single and multi-speaker (up to 2), about 130 languages. Unary output is WAV (24 kHz mono
+# 16-bit); audio/l16, audio/mulaw and audio/alaw can be requested instead.
+# Prebuilt voices (30): Zephyr Puck Charon Kore Fenrir Leda Orus Aoede Callirrhoe Autonoe
+# Enceladus Iapetus Umbriel Algieba Despina Erinome Algenib Rasalgethi Laomedeia Achernar
+# Alnilam Schedar Gacrux Pulcherrima Achird Zubenelgenubi Vindemiatrix Sadachbia Sadaltager
+# Sulafat.
+# Evalix sends one prebuilt voice (speechConfig.voiceConfig); the text is spoken as given.
+
+id: gemini-3.8-flash-tts--sample-fb027e
+model: gemini-3.8-flash-tts
+name: Gemini 3.8 Flash TTS · sample
+description: Single speaker, prebuilt voice Kore
+tags: [sample]
+kind: speech
+
+speech:
+  voice: Kore                # One of the 30 prebuilt voices listed above
+  # style (speech_metadata.style), multi-speaker, custom voice_... ids and mime_type:
+  #   not sendable through Evalix's gemini adapter yet
+  # response_format, speed, instructions: not sendable through Evalix's gemini adapter yet

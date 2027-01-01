@@ -1,0 +1,28 @@
+# Sample config for Whisper Large v3. Copy it, change the id's variant and the values, then register it.
+# Hugging Face repo: openai/whisper-large-v3. Served as OpenAI-style /audio/transcriptions.
+# Sources (checked 2026-12-31):
+#   huggingface.co/openai/whisper-large-v3 (README)
+#   github.com/vllm-project/vllm docs/serving/online_serving/speech_to_text.md
+#   github.com/vllm-project/vllm vllm/entrypoints/speech_to_text/transcription/protocol.py
+#   console.groq.com/docs/speech-to-text (parameters, 224-token prompt)
+#   models.dev/api.json (448-token decoder limit)
+#
+# Whisper Large v3: speech to text. 30-second receptive field; longer audio needs chunking (card).
+# prompt guides spelling and style (max 224 tokens). temperature 0–1, default 0.
+# timestamp_granularities needs response_format verbose_json.
+# Evalix sends one audio file per request; vLLM's default upload cap is 25 MB.
+
+id: whisper-large-v3--sample-64587b
+model: whisper-large-v3
+name: Whisper Large v3 · sample
+description: Plain JSON transcript, greedy decoding
+tags: [sample]
+kind: transcription
+
+transcription:
+  response_format: json      # json | text | verbose_json
+  temperature: 0             # Default and recommended 0 · 0–1
+  # language: en             # ISO-639-1; omit to auto-detect
+  # prompt: ""               # Spelling/style hint, max 224 tokens
+  # timestamp_granularities: [segment]  # word | segment; needs verbose_json
+  # Not accepted: diarized_json (no speaker labels)

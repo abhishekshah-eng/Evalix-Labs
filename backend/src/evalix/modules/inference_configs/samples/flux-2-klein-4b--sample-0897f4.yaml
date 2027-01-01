@@ -1,0 +1,33 @@
+# Sample config for FLUX.2 [klein] 4B. Copy it, change the id's variant and the values, then register it.
+# Hugging Face repo: black-forest-labs/FLUX.2-klein-4B (Apache 2.0).
+# Served OpenAI-style as /v1/images/generations by vLLM-Omni (vllm serve <repo> --omni).
+# Sources (checked 2026-12-31):
+#   huggingface.co/black-forest-labs/FLUX.2-klein-4B (README, Diffusers example)
+#   github.com/black-forest-labs/flux2 src/flux2/util.py (defaults: guidance 1.0, 4 steps, fixed)
+#   github.com/vllm-project/vllm-omni docs/serving/image_generation_api.md (request fields)
+#   github.com/vllm-project/vllm-omni docs/models/supported_models.md (Flux2KleinPipeline)
+#
+# FLUX.2 [klein] 4B: step- and guidance-distilled text-to-image and editing model.
+# Runs at 4 steps with guidance 1.0; BFL's reference code fixes both for this checkpoint.
+# Evalix sends text-to-image only (prompt in, images out).
+
+id: flux-2-klein-4b--sample-0897f4
+model: flux-2-klein-4b
+name: FLUX.2 [klein] 4B · sample
+description: 1024x1024, 4 steps, fixed seed
+tags: [sample]
+kind: image
+
+image:
+  size: 1024x1024            # WIDTHxHEIGHT · the card's example size
+  n: 1                       # 1–10 (vLLM-Omni)
+  seed: 0                    # vLLM-Omni extension
+  # Not sent: quality, background, output_format (not vLLM-Omni fields; it returns PNG)
+  # Not accepted: aspect_ratio, image_size (Gemini only)
+
+provider_options:
+  openai_compatible:
+    extra_body:
+      num_inference_steps: 4   # Distilled default; keep at 4
+      guidance_scale: 1.0      # Distilled default; keep at 1.0
+      # negative_prompt: ""    # vLLM-Omni field; unverified: effect on a guidance-distilled model

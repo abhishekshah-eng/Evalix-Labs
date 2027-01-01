@@ -1,0 +1,27 @@
+# Sample config for Gemini 2.5 Flash Preview TTS. Copy it, change the id's variant and the values, then register it.
+# Sources (checked 2026-12-31):
+#   ai.google.dev/gemini-api/docs/models/gemini-2.5-flash-preview-tts
+#   ai.google.dev/gemini-api/docs/deprecations (shutdown date)
+#   ai.google.dev/api/generate-content (speechConfig)
+#   docs.cloud.google.com/text-to-speech/docs/gemini-tts (voice list)
+#   models.dev/api.json, LiteLLM model_prices_and_context_window.json (limits)
+#
+# Gemini 2.5 Flash Preview TTS: shuts down January 30, 2027 (9:00 AM PT); Google's replacements
+# are gemini-3.8-flash-lite-tts and gemini-3.8-flash-tts. 8,192 input tokens. Style is steered
+# in the prompt text itself.
+# Prebuilt voices (30): Zephyr Puck Charon Kore Fenrir Leda Orus Aoede Callirrhoe Autonoe
+# Enceladus Iapetus Umbriel Algieba Despina Erinome Algenib Rasalgethi Laomedeia Achernar
+# Alnilam Schedar Gacrux Pulcherrima Achird Zubenelgenubi Vindemiatrix Sadachbia Sadaltager
+# Sulafat.
+# Evalix sends one prebuilt voice (speechConfig.voiceConfig); the text is spoken as given.
+
+id: gemini-2.5-flash-preview-tts--sample-fb45db
+model: gemini-2.5-flash-preview-tts
+name: Gemini 2.5 Flash Preview TTS · sample
+description: Single speaker, prebuilt voice Kore
+tags: [sample]
+kind: speech
+
+speech:
+  voice: Kore                # One of the 30 prebuilt voices listed above
+  # response_format, speed, instructions: not sendable through Evalix's gemini adapter yet
