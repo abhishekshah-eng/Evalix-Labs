@@ -21,7 +21,14 @@ import { Select } from "@/components/ui/Select";
 import { queryKeys, useProviders } from "@/hooks/queries";
 import { ApiError } from "@/lib/api/client";
 import { catalogApi, registryApi } from "@/lib/api/endpoints";
-import type { ConnectionTest, ProviderConnection, ProviderField, ProviderInfo, ProviderModel } from "@/lib/api/types";
+import type {
+  ConfigKind,
+  ConnectionTest,
+  ProviderConnection,
+  ProviderField,
+  ProviderInfo,
+  ProviderModel,
+} from "@/lib/api/types";
 import { fmtContext, humanize } from "@/lib/format";
 
 type KeyMode = "paste" | "env";
@@ -100,6 +107,16 @@ const CATALOG_PROVIDER: Record<string, string> = {
 };
 
 /** Fields that together are the provider's secret (entered on the form or read from one env var). */
+const KIND_LABEL: Record<ConfigKind, string> = {
+  chat: "Chat (text)",
+  transcription: "Speech to text",
+  speech: "Text to speech",
+  image: "Image generation",
+  video: "Video generation",
+  embedding: "Embeddings",
+  rerank: "Rerank",
+};
+
 const SECRET_FIELDS = new Set([
   "api_key",
   "client_id",
@@ -262,6 +279,8 @@ function ConfigureForm({ provider, initialModel }: { provider: ProviderInfo; ini
   const [listFailure, setListFailure] = useState<string | null>(null);
   const [test, setTest] = useState<{ result: ConnectionTest; signature: string } | null>(null);
   const [touchedName, setTouchedName] = useState(false);
+  const [kind, setKind] = useState<ConfigKind>("chat");
+  const kinds = provider.kinds ?? ["chat"];
 
   const set = <K extends keyof Form>(k: K, v: Form[K]) => setForm((f) => ({ ...f, [k]: v }));
 
@@ -274,6 +293,7 @@ function ConfigureForm({ provider, initialModel }: { provider: ProviderInfo; ini
   const typed = keyMode === "paste";
   const connection: ProviderConnection = {
     provider: provider.id,
+    kind,
     api_key: typed && !multi ? form.api_key.trim() || null : null,
     credential_env: !typed ? form.credential_env.trim() || null : null,
     model_id: form.model_id.trim(),
@@ -613,7 +633,31 @@ function ConfigureForm({ provider, initialModel }: { provider: ProviderInfo; ini
                 </a>
               }
             />
-            <div className="space-y-5 p-5">{provider.fields.map(fieldInput)}</div>
+            <div className="space-y-5 p-5">
+              {kinds.length > 1 && (
+                <Field
+                  label="Model type"
+                  hint={
+                    kind === "image"
+                      ? "Testing generates one small image, which the provider bills."
+                      : "Chat for text models. Others call the provider's speech, image, embedding or rerank endpoint."
+                  }
+                >
+                  <Select
+                    className={clsx(inputClass, "w-full")}
+                    value={kind}
+                    onChange={(e) => setKind(e.target.value as ConfigKind)}
+                  >
+                    {kinds.map((k) => (
+                      <option key={k} value={k}>
+                        {KIND_LABEL[k]}
+                      </option>
+                    ))}
+                  </Select>
+                </Field>
+              )}
+              {provider.fields.map(fieldInput)}
+            </div>
             <div className="flex flex-wrap items-center gap-3 border-t border-line bg-subtle px-5 py-4">
               <Button
                 type="button"
@@ -820,7 +864,13 @@ function TestResult({
     result.model_version && <span className="font-mono">{result.model_version}</span>,
     result.server?.engine &&
       `${result.server.engine}${result.server.version ? ` ${result.server.version}` : ""}${result.server.healthy ? " · healthy" : ""}`,
-    result.reply ? `replied “${result.reply}”` : `empty reply (${result.finish_reason})`,
+    result.kind && result.kind !== "chat"
+      ? result.kind === "transcription"
+        ? `transcribed a second of silence as “${result.reply ?? ""}”`
+        : `returned ${result.reply ?? "nothing"}`
+      : result.reply
+        ? `replied “${result.reply}”`
+        : `empty reply (${result.finish_reason})`,
     (result.input_tokens != null || result.output_tokens != null) &&
       `${result.input_tokens ?? "—"} in · ${result.output_tokens ?? "—"} out tokens`,
   ].filter(Boolean);
