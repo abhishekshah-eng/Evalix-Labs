@@ -1,0 +1,34 @@
+# Sample config for Phi-4. Copy it, change the id's variant and the values, then register it.
+# Hugging Face repo: microsoft/phi-4 (MIT). Self-hosted on vLLM/SGLang.
+# Sources (checked 2026-12-31):
+#   huggingface.co/microsoft/phi-4 (README, config.json, tokenizer_config.json)
+#   github.com/vllm-project/vllm docs/models/supported_models.md (Phi3ForCausalLM)
+#   learn.microsoft.com/en-us/azure/foundry/openai/concepts/model-retirement-schedule
+#     (Phi-4 on Foundry: GA, retires 2027-01-17)
+#   models.dev/api.json, LiteLLM model_prices_and_context_window.json (16384 context)
+#
+# Phi-4 (14B dense, Dec 2024): text only, 16K context (max_position_embeddings 16384), so prompt
+# and output share 16K. No thinking mode. ChatML-style template; system role works. The card's
+# widget uses temperature 0; it gives no other sampling advice.
+
+id: phi-4--sample-183377
+model: phi-4
+name: Phi-4 · sample
+description: Greedy decoding, as in the model card's widget
+tags: [sample]
+
+generation:
+  temperature: 0             # Card widget uses 0 · 0–2
+  # top_p: 1                 # 0–1
+  # top_k: 40                # vLLM extension
+  max_output_tokens: 4096    # Prompt + output must fit the 16K context
+  # stop_sequences: []       # Up to 8
+  # seed: 0                  # Per-request seed (vLLM)
+
+provider_options:
+  openai_compatible:
+    # presence_penalty: 0      # -2 to 2
+    # frequency_penalty: 0     # -2 to 2
+    # min_p: 0                 # 0–1 (vLLM)
+    # repetition_penalty: 1    # >0, 1 = off (vLLM)
+    # Not accepted: reasoning_effort, thinking (no thinking mode)
