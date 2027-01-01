@@ -5,11 +5,10 @@
 #   docs.z.ai/guides/capabilities/thinking-mode.md
 #   docs.z.ai/api-reference/llm/chat-completion.md
 #
-# GLM-5.4: thinking is forced on; thinking: disabled returns an error. reasoning_effort takes
-# low | high | max, default max. Defaults: temperature 1.0, top_p 0.95; tune only one.
-# Preserved thinking (clear_thinking: false) is the default from GLM-5.4 on.
-# Z.ai's API reference lists no seed, top_k or penalty fields (OpenRouter lists them for
-# other hosts). The reference allows up to 4 stop strings but says only 1 is supported.
+# GLM-5.4: thinking is forced on; thinking: disabled returns an error. reasoning_effort takes low
+# | high | max, default max. Defaults: temperature 1.0, top_p 0.95; tune only one. Preserved
+# thinking (clear_thinking: false) is the default from GLM-5.4 on. The reference allows up to 4
+# stop strings but says only 1 is supported.
 
 id: glm-5.4--sample-b2b2c0
 model: glm-5.4

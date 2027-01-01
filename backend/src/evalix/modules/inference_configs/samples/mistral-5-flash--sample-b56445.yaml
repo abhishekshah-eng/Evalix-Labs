@@ -7,13 +7,12 @@
 #   github.com/vercel/ai packages/mistral/src/mistral-chat-language-model.ts
 #   openrouter.ai/api/v1/models (mistralai/mistral-5-flash), models.dev/api.json
 #
-# Register under self_hosted with base URL https://api.mistral.ai/v1, or via OpenRouter as
-# mistralai/mistral-5-flash. Open weights: vLLM serves mistralai/NemoChonk-Flash-422B-A24B-Preview.
-# Always reasons. reasoning_effort: low | high | max, default high (per the HF card;
-# Mistral's reasoning page doesn't cover this model yet). Text and image input.
-# The HF card recommends temperature 1.0, top_p 1.0, min_p 0.005. OpenRouter lists no
-# temperature for it (conflict; Mistral's API accepts temperature in general).
-# Mistral names its seed random_seed; Evalix sends seed, which only OpenRouter takes.
+# Open weights: vLLM serves mistralai/NemoChonk-Flash-422B-A24B-Preview. Always reasons.
+# reasoning_effort: low | high | max, default high (per the HF card; Mistral's reasoning page
+# doesn't cover this model yet). Text and image input. The HF card recommends temperature 1.0,
+# top_p 1.0, min_p 0.005. OpenRouter lists no temperature for it (conflict; Mistral's API accepts
+# temperature in general). Mistral names its seed random_seed; Evalix sends seed, which only
+# OpenRouter takes.
 
 id: mistral-5-flash--sample-b56445
 model: mistral-5-flash
@@ -26,7 +25,7 @@ generation:
   # top_p: 1                 # 0–1; HF card recommends 1.0
   max_output_tokens: 32000   # Thinking and the answer share this cap · model max 262144
   # stop_sequences: []
-  # seed: 0                  # OpenRouter only; direct Mistral takes random_seed (not sendable)
+  # seed: 0                  # Mistral's API names it random_seed (not sendable yet)
   # Not accepted: top_k (Vercel AI SDK flags it unsupported for Mistral).
 
 provider_options:

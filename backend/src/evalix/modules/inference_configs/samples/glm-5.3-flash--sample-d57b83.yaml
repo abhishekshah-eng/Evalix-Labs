@@ -5,10 +5,9 @@
 #   docs.z.ai/api-reference/llm/chat-completion.md
 #
 # GLM-5.3-Flash: thinking is forced on; thinking: disabled returns an error. reasoning_effort
-# takes low | high | max, default max. Defaults: temperature 1.0, top_p 0.95; tune only one.
-# Z.ai's API reference lists no seed, top_k or penalty fields (OpenRouter lists them for
-# other hosts). The reference allows up to 4 stop strings but says only 1 is supported.
-# glm-5.3-flashx is the faster (200 tokens/s) variant with the same parameters.
+# takes low | high | max, default max. Defaults: temperature 1.0, top_p 0.95; tune only one. The
+# reference allows up to 4 stop strings but says only 1 is supported. glm-5.3-flashx is the faster
+# (200 tokens/s) variant with the same parameters.
 
 id: glm-5.3-flash--sample-d57b83
 model: glm-5.3-flash
