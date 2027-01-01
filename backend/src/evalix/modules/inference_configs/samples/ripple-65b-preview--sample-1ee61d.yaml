@@ -1,0 +1,38 @@
+# Sample config for Ripple-65B Preview. Copy it, change the id's variant and the values, then register it.
+# Hugging Face repo: ricursiveAI/Ripple-65B-Preview (open weights, Apache 2.0).
+# Sources (checked 2026-12-31):
+#   huggingface.co/ricursiveAI/Ripple-65B-Preview (README: 65B dense, up to 1M context;
+#   generation_config.json: temperature 1.0, top_p 0.95; chat_template.jinja: ChatML)
+#   fireworks.ai/models/fireworks/ripple-65b-preview.md (on-demand only, 1040k context, text)
+#   openrouter.ai/api/v1/models (131072 context, 117964 max output, sampling params)
+#   api.pinference.ai/api/v1/models (gateway entry: efforts none | medium, no limits listed)
+#   models.dev/api.json (togetherai, openrouter: 131072; prime: 1048576)
+#
+# Ripple-65B Preview (Ricursive Intelligence, 2026-11-04): text only, aimed at agentic coding. The
+# chat template has no thinking switch; it replays reasoning_content from past turns. Reasoning
+# control is unverified: OpenRouter lists only its own reasoning object and Prime's gateway lists
+# none | medium; Ricursive documents neither, so this sample sends none. Context: 1M per the card,
+# but hosted routes cap it at 131072.
+
+id: ripple-65b-preview--sample-1ee61d
+model: ripple-65b-preview
+name: Ripple-65B Preview · sample
+description: Defaults; no reasoning control sent
+tags: [sample]
+
+generation:
+  # temperature: 1           # generation_config.json default · 0–2
+  # top_p: 0.95              # generation_config.json default · 0–1
+  # top_k: 50                # vLLM, OpenRouter
+  max_output_tokens: 32000   # OpenRouter max 117964 · context 131072 on hosts (1M per the card)
+  # stop_sequences: []       # Up to 8 (OpenRouter, vLLM)
+  # Not accepted: seed (not in OpenRouter's parameter list; vLLM accepts it).
+
+provider_options:
+  openai_compatible:
+    # reasoning_effort: medium # unverified: only Prime's gateway lists none | medium
+    # presence_penalty: 0      # -2 to 2 (OpenRouter, vLLM)
+    # frequency_penalty: 0     # -2 to 2 (OpenRouter, vLLM)
+    # min_p: 0                 # 0–1 (OpenRouter, vLLM)
+    # repetition_penalty: 1    # >0, 1 = off (OpenRouter, vLLM)
+    # Not accepted: thinking (no documented shape)

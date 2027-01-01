@@ -1,0 +1,42 @@
+# Sample config for Apertus 70B Instruct (2509). Copy it, change the id's variant and the values, then register it.
+# Hugging Face repo: swiss-ai/Apertus-70B-Instruct-2509 (open weights, Swiss AI Initiative).
+# Hosted as apertus-70b (Regolo) and swiss-ai/apertus-70b-instruct (Public AI).
+# Sources (checked 2026-12-31):
+#   huggingface.co/swiss-ai/Apertus-70B-Instruct-2509 (README: temperature 0.8, top_p 0.9;
+#   65,536 context; vLLM and SGLang supported; config.json max_position_embeddings 65536)
+#   huggingface.co/swiss-ai/Apertus-70B-Instruct-2509 chat_template.jinja (enable_thinking kwarg)
+#   github.com/vllm-project/vllm vllm/entrypoints/openai/chat_completion/protocol.py (params)
+#   models.dev/api.json (llmtr publicai: 65536 / 8192; regolo-ai apertus-70b: 30000;
+#   inference-coop lists regolo/apertus-70b as "Apertus 1.5 70B")
+#   LiteLLM (publicai/swiss-ai/apertus-70b-instruct: 8192 / 4096)
+#
+# Warning: one catalog says Regolo's apertus-70b id now serves Apertus v1.5 70B; check the host
+# before benchmarking, or you may test the wrong model. Apertus 70B: fully open multilingual model
+# (1000+ languages); text only. The chat template writes "Deliberation: enabled" only if
+# chat_template_kwargs enable_thinking is true (default off); the card does not document this
+# mode, so its effect is unverified. Host limits differ (Public AI 8192 context per LiteLLM;
+# Regolo 30000).
+
+id: apertus-70b-instruct-2509--sample-455b7f
+model: apertus-70b-instruct-2509
+name: Apertus 70B Instruct (2509) · sample
+description: Swiss AI's recommended sampling (temperature 0.8, top_p 0.9)
+tags: [sample]
+
+generation:
+  temperature: 0.8           # Swiss AI recommendation · 0–2
+  top_p: 0.9                 # Swiss AI recommendation · 0–1
+  # top_k: 50                # vLLM
+  max_output_tokens: 4096    # No separate cap · context 65536 shared (hosts cap lower)
+  # stop_sequences: []       # Up to 8
+  # seed: 0                  # Per-request seed (vLLM)
+
+provider_options:
+  openai_compatible:
+    # presence_penalty: 0      # -2 to 2
+    # frequency_penalty: 0     # -2 to 2
+    # min_p: 0                 # 0–1 (vLLM)
+    # repetition_penalty: 1    # >0, 1 = off (vLLM)
+    # chat_template_kwargs:
+    #   enable_thinking: true  # unverified: template switch, default off, undocumented
+    # Not accepted: reasoning_effort, thinking (not read by the chat template)

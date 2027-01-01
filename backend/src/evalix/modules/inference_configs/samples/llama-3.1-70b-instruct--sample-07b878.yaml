@@ -1,0 +1,38 @@
+# Sample config for Llama 3.1 70B Instruct. Copy it, change the id's variant and the values, then register it.
+# Hugging Face repo: meta-llama/Llama-3.1-70B-Instruct (gated). Self-hosted on vLLM/SGLang, or
+# OpenRouter meta-llama/llama-3.1-70b-instruct.
+# Sources (checked 2026-12-31):
+#   github.com/meta-llama/llama-models models/llama3_1/MODEL_CARD.md (128k context, text only)
+#   github.com/meta-llama/llama-models models/llama3/generation.py (temperature 0.6, top_p 0.9)
+#   github.com/vllm-project/vllm vllm/entrypoints/openai/chat_completion/protocol.py (params)
+#   openrouter.ai/api/v1/models (131072 context, 8192 max output; max_tokens, stop,
+#   temperature, top_k, top_p, tools only)
+#   docs.aws.amazon.com/bedrock/latest/userguide/model-lifecycle-legacy.html (Bedrock
+#   meta.llama3-1-70b-instruct-v1:0: Legacy, EOL 2027-03-30)
+#   console.groq.com/docs/deprecations (llama-3.1-70b-versatile shut down 2025-01-24)
+#
+# Llama 3.1 70B Instruct: no reasoning mode, text in and text out, 128k context. Superseded by
+# Llama 3.3 70B. OpenRouter's current route lists no seed or penalties, so those stay commented
+# out (they work on vLLM).
+
+id: llama-3.1-70b-instruct--sample-07b878
+model: llama-3.1-70b-instruct
+name: Llama 3.1 70B Instruct · sample
+description: Meta's reference sampling (temperature 0.6, top_p 0.9)
+tags: [sample]
+
+generation:
+  temperature: 0.6           # Meta reference default · 0–2
+  top_p: 0.9                 # Meta reference default · 0–1
+  # top_k: 50                # Sample from the k most likely tokens (vLLM, OpenRouter)
+  max_output_tokens: 4096    # OpenRouter max 8192 · context 131072 (128k) shared with the prompt
+  # stop_sequences: []       # Up to 8
+  # seed: 0                  # vLLM
+
+provider_options:
+  openai_compatible:
+    # presence_penalty: 0      # -2 to 2 (vLLM)
+    # frequency_penalty: 0     # -2 to 2 (vLLM)
+    # min_p: 0                 # 0–1 (vLLM)
+    # repetition_penalty: 1    # >0, 1 = off (vLLM)
+    # Not accepted: reasoning_effort, thinking (no reasoning mode)

@@ -1,0 +1,35 @@
+# Sample config for Llama 3.2 3B Instruct. Copy it, change the id's variant and the values, then register it.
+# Hugging Face repo: meta-llama/Llama-3.2-3B-Instruct (gated). Self-hosted on vLLM/SGLang, or
+# OpenRouter meta-llama/llama-3.2-3b-instruct.
+# Sources (checked 2026-12-31):
+#   github.com/meta-llama/llama-models models/llama3_2/MODEL_CARD.md (128k context, 8k for
+#   the quantized builds, text only)
+#   github.com/meta-llama/llama-models models/llama3/generation.py (temperature 0.6, top_p 0.9)
+#   github.com/vllm-project/vllm vllm/entrypoints/openai/chat_completion/protocol.py (params)
+#   openrouter.ai/api/v1/models (131072 context, 117964 max output, sampling params incl. seed)
+#   console.groq.com/docs/deprecations (llama-3.2-3b-preview shut down 2025-04-14)
+#
+# Llama 3.2 3B Instruct: no reasoning mode, text in and text out, 128k context (the quantized
+# SpinQuant/QLoRA builds are 8k). Small model: keep outputs short.
+
+id: llama-3.2-3b-instruct--sample-739668
+model: llama-3.2-3b-instruct
+name: Llama 3.2 3B Instruct · sample
+description: Meta's reference sampling (temperature 0.6, top_p 0.9)
+tags: [sample]
+
+generation:
+  temperature: 0.6           # Meta reference default · 0–2
+  top_p: 0.9                 # Meta reference default · 0–1
+  # top_k: 50                # Sample from the k most likely tokens (vLLM, OpenRouter)
+  max_output_tokens: 4096    # No separate cap · context 131072 (128k) shared with the prompt
+  # stop_sequences: []       # Up to 8
+  # seed: 0                  # Per-request seed (vLLM, OpenRouter)
+
+provider_options:
+  openai_compatible:
+    # presence_penalty: 0      # -2 to 2
+    # frequency_penalty: 0     # -2 to 2
+    # min_p: 0                 # 0–1 (vLLM)
+    # repetition_penalty: 1    # >0, 1 = off (vLLM)
+    # Not accepted: reasoning_effort, thinking (no reasoning mode)
