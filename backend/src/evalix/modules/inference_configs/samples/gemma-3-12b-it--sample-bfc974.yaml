@@ -1,0 +1,37 @@
+# Sample config for Gemma 3 12B IT. Copy it, change the id's variant and the values, then register it.
+# Hugging Face repo: google/gemma-3-12b-it (gated). Self-hosted on vLLM/SGLang, or a hosted copy.
+# Sources (checked 2026-12-31):
+#   ai.google.dev/gemma/docs/core/model_card_3 (128K context, 128K total output, text+image in)
+#   docs.aws.amazon.com/bedrock/latest/userguide/model-card-google-gemma-3-12b-it.md
+#     (google.gemma-3-12b-it: Legacy, EOL Mar 30, 2027, 8K max output)
+#   huggingface.co/unsloth/gemma-3-12b-it generation_config.json (mirror; top_k 64, top_p 0.95)
+#   github.com/vercel/ai packages/google/src/google-model-catalog.ts (no system role)
+#   openrouter.ai/api/v1/models (google/gemma-3-12b-it: params), models.dev/api.json, LiteLLM
+#
+# Gemma 3 12B: text and image in, 128K context, no thinking mode.
+# Gemma has no system role: the chat template folds a system prompt into the first user turn.
+# Sampling defaults from generation_config.json: temperature 1.0, top_k 64, top_p 0.95.
+# Max output depends on the host: Google's card says up to 128K minus input,
+# Bedrock caps it at 8K, OpenRouter lists 16384, DeepInfra 131072.
+
+id: gemma-3-12b-it--sample-bfc974
+model: gemma-3-12b-it
+name: Gemma 3 12B IT · sample
+description: Google's default sampling
+tags: [sample]
+
+generation:
+  temperature: 1             # Default 1.0 · 0–2
+  top_p: 0.95                # Default 0.95 · 0–1
+  top_k: 64                  # Default 64
+  max_output_tokens: 4096    # Well under every host's cap (Bedrock 8K)
+  # stop_sequences: []       # Up to 8
+  # seed: 0                  # Per-request seed (vLLM, OpenRouter)
+
+provider_options:
+  openai_compatible:
+    # presence_penalty: 0      # -2 to 2
+    # frequency_penalty: 0     # -2 to 2
+    # min_p: 0                 # 0–1 (vLLM)
+    # repetition_penalty: 1    # >0, 1 = off (vLLM)
+    # Not accepted: reasoning_effort, thinking (no thinking mode)

@@ -1,0 +1,33 @@
+# Sample config for Seed 2.0 Lite. Copy it, change the id's variant and the values,
+# then register it.
+# Sources (checked 2026-12-31):
+#   docs.byteplus.com/docs/en/modelark/model-list.md (256K context, 128K max output incl. CoT)
+#   docs.byteplus.com/docs/en/modelark/deep-thinking.md (thinking, reasoning_effort mapping)
+#   docs.byteplus.com/docs/en/modelark/chat-api.md (parameter ranges and limits)
+#   openrouter.ai/api/v1/models (bytedance-seed/seed-2.0-lite), models.dev/api.json (byteplus)
+#
+# Seed 2.0 Lite: thinking on by default; thinking: disabled turns it off. reasoning_effort default
+# medium; BytePlus turns none/minimal into no thinking and maps xhigh/max to high, so the real
+# levels are none | low | medium | high. Text, image, video and audio input. LTS model. Defaults:
+# temperature 1.0 (0–2), top_p 0.7 (0–1); tune only one. Ark's max_tokens caps the answer only
+# (default 4096); max_completion_tokens caps answer plus thinking but is documented as [1, 65536].
+# Set the deployment's max_tokens_param to choose.
+
+id: seed-2-0-lite-260428--sample-5a8c6b
+model: seed-2-0-lite-260428
+name: Seed 2.0 Lite · sample
+description: Thinking on, high effort, above the medium default
+tags: [sample]
+
+generation:
+  max_output_tokens: 32000   # See the max_tokens note above · model max 131072
+  # temperature: 1           # 0–2, default 1.0
+  # top_p: 0.7               # 0–1, default 0.7
+  # stop_sequences: []       # Up to 4; only with thinking disabled
+  # Not accepted: top_k and seed (not in Ark's Chat API).
+
+provider_options:
+  openai_compatible:
+    reasoning_effort: high     # none | low | medium | high
+    # thinking: disabled       # Non-thinking mode; drop reasoning_effort with it
+    # Not accepted: presence_penalty and frequency_penalty (not supported from Seed 2.0 on).

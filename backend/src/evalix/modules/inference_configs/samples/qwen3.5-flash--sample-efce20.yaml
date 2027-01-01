@@ -1,0 +1,36 @@
+# Sample config for Qwen3.5 Flash. Copy it, change the id's variant and the values,
+# then register it.
+# Sources (checked 2026-12-31):
+#   www.alibabacloud.com/help/en/model-studio/qwen-api-via-openai-chat-completions
+#   www.alibabacloud.com/help/en/model-studio/deep-thinking
+#   www.alibabacloud.com/help/en/model-studio/qwen3-5-flash (1M context, limits, snapshots)
+#   openrouter.ai/api/v1/models (qwen/qwen3.5-flash), models.dev/api.json (alibaba)
+#
+# Qwen3.5 Flash: hybrid thinking, on by default. Text, image and video in. Max output 65536; max
+# chain-of-thought 81920. Snapshot: qwen3.5-flash-2026-02-23. max_tokens caps only the answer;
+# thinking is capped by thinking_budget (default: the max). Defaults: temperature 0.6 and top_p
+# 0.95 while thinking, 0.7 and 0.8 with thinking off. enable_thinking, thinking_budget and
+# preserve_thinking: not sendable through Evalix's openai_compatible adapter yet, so thinking
+# stays on. Alibaba documents reasoning_effort only for Qwen4, Qwen3.8 and qwen3.6-flash, not for
+# this model.
+
+id: qwen3.5-flash--sample-efce20
+model: qwen3.5-flash
+name: Qwen3.5 Flash · sample
+description: Thinking on (the default), Alibaba's default sampling
+tags: [sample]
+
+generation:
+  max_output_tokens: 16000   # Answer only (sent as max_tokens) · model max 65536
+  # temperature: 0.6         # 0 to under 2 · default 0.7 with thinking off
+  # top_p: 0.95              # Over 0, up to 1 · default 0.8 with thinking off
+  # top_k: 20                # Default 20 · over 100 turns top_k off
+  # stop_sequences: []
+  # seed: 1234               # 0 to 2^31-1 · best effort
+
+provider_options:
+  openai_compatible:
+    # presence_penalty: 0      # -2 to 2 · default 1.5 with thinking off
+    # frequency_penalty: 0     # -2 to 2
+    # repetition_penalty: 1.05 # >0 · default 1.05 · 1.0 = no penalty
+    # reasoning_effort: not documented for this model (unverified), so left out

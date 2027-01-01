@@ -1,0 +1,41 @@
+# Sample config for Muse Spark Open. Copy it, change the id's variant and the values, then register it.
+# Hugging Face repo: meta-models/Muse-Spark-Open-816B-A42B (gated; also -NVFP4).
+# Hosted ids: Fireworks accounts/fireworks/models/muse-spark-open; Together, Baseten, Groq and
+# Nebius meta-models/muse-spark-open; OpenRouter meta/muse-spark-open. Not on Meta Model API.
+# Sources (checked 2026-12-31):
+#   dev.meta.ai/docs/muse-spark-open.md (816B total, 42B active, 1,048,576 context)
+#   dev.meta.ai/docs/muse-spark-open/settings.md (sampling, reasoning_effort levels, stop tokens)
+#   dev.meta.ai/docs/muse-spark-open/deploy.md (vLLM/SGLang flags, hosted provider ids)
+#   huggingface.co/api/models/meta-models/Muse-Spark-Open-816B-A42B
+#   openrouter.ai/api/v1/models (meta/muse-spark-open), models.dev/api.json (ollama-cloud)
+#
+# Muse Spark Open: text, image, audio and video in, text out; 1,048,576 context.
+# Reasoning is always on. reasoning_effort low | medium | high | xhigh (default xhigh); the
+# chat template turns it into a numeric strength (8, 32, 256, 512).
+# Meta: temperature 1.0 and top_p 1.0 (model-card evals used xhigh).
+# Serve with --reasoning-parser muse --tool-call-parser muse. Stop on <|eot|> only, never
+# on <|eom|> (it ends a message mid-turn and cuts off tool calls and answers).
+# No fixed output cap; Meta's examples use max_tokens 16384.
+
+id: muse-spark-open--sample-99697a
+model: muse-spark-open
+name: Muse Spark Open · sample
+description: High reasoning effort, Meta's recommended sampling
+tags: [sample]
+
+generation:
+  temperature: 1             # Meta recommends 1.0 · 0–2
+  top_p: 1                   # Meta recommends 1.0 · 0–1
+  # top_k: 0                 # 0 = off in vLLM
+  max_output_tokens: 16384   # Meta's example · no fixed cap · context 1048576
+  # stop_sequences: []       # Up to 8; never <|eom|>
+  # seed: 0                  # Per-request seed (vLLM)
+
+provider_options:
+  openai_compatible:
+    reasoning_effort: high     # low | medium | high | xhigh (default xhigh)
+    # presence_penalty: 0      # -2 to 2 (vLLM)
+    # frequency_penalty: 0     # -2 to 2 (vLLM)
+    # min_p: 0                 # 0–1 (vLLM)
+    # repetition_penalty: 1    # >0, 1 = off (vLLM)
+    # Not accepted: thinking (reasoning is always on); reasoning_effort none, minimal or max

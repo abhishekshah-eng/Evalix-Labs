@@ -1,0 +1,31 @@
+# Sample config for Kimi K2.7 Code. Copy it, change the id's variant and the values,
+# then register it.
+# Sources (checked 2026-12-31):
+#   platform.kimi.ai/docs/api/models-overview.md (K2 parameter table, 256K context)
+#   platform.kimi.ai/docs/api/chat.md (KimiK27CodeChatRequest: thinking only enabled)
+#   platform.kimi.ai/docs/models.md (Deprecated Models table)
+#   cloud.tencent.com/document/product/1823/131208 (TokenHub: thinking on, no disable)
+#   openrouter.ai/api/v1/models (moonshotai/kimi-k2.7-code), models.dev/api.json (moonshotai-cn)
+#
+# Moonshot closed it to users registered after Nov 1, 2026 (earlier users can keep using it) and
+# expects to deprecate it in late December 2026. Always thinks with Preserved Thinking; thinking:
+# disabled is an error. No reasoning_effort. temperature (1.0), top_p (0.95) and penalties (0) are
+# fixed. Passing tool_choice "required" is an error. Max output is not in Moonshot's docs: 262144
+# per models.dev and LiteLLM. max_tokens is deprecated: set the deployment's max_tokens_param to
+# max_completion_tokens.
+
+id: kimi-k2.7-code--sample-c5d3be
+model: kimi-k2.7-code
+name: Kimi K2.7 Code · sample
+description: Always thinks (the only mode)
+tags: [sample]
+
+generation:
+  max_output_tokens: 32000   # Thinking and the answer share this cap · model max 262144
+  # stop_sequences: []       # Up to 5, each up to 32 bytes
+  # Not accepted: temperature and top_p (fixed), top_k and seed (not supported).
+
+provider_options:
+  openai_compatible:
+    thinking: enabled          # Only enabled; disabled is an error
+    # Not accepted: reasoning_effort, presence_penalty and frequency_penalty.

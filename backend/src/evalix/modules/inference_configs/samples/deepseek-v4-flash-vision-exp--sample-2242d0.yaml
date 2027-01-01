@@ -1,0 +1,36 @@
+# Sample config for DeepSeek V4 Flash Vision Exp. Copy it, change the id's variant and the values,
+# then register it. Hugging Face repo: deepseek-ai/DeepSeek-V4-Flash-Vision-Exp. Self-hosted on
+# vLLM/SGLang.
+# Sources (checked 2026-12-31):
+#   huggingface.co/deepseek-ai/DeepSeek-V4-Flash-Vision-Exp (README, config.json,
+#   generation_config.json)
+#   github.com/vllm-project/recipes models/deepseek-ai/DeepSeek-V4-Flash-Vision-Exp.yaml
+#   api-docs.deepseek.com/quick_start/pricing (the API name now goes to V4.1-Flash-1214)
+#   openrouter.ai/api/v1/models (deepseek/deepseek-v4-flash-vision-exp, 262144 max output)
+#
+# DeepSeek V4 Flash Vision Exp: experimental V4 Flash with a vision encoder; text and image in,
+# 1048576 context, no cap on images per prompt. Vision needs vLLM's deepseekv4-flash-vision image
+# or PR 54566 (not in a stable release per the recipe). DeepSeek evaluated it at max effort with
+# temperature 1.0, top_p 0.95.
+
+id: deepseek-v4-flash-vision-exp--sample-2242d0
+model: deepseek-v4-flash-vision-exp
+name: DeepSeek V4 Flash Vision Exp · sample
+description: Thinking on, high effort, DeepSeek's evaluation sampling
+tags: [sample]
+
+generation:
+  temperature: 1             # DeepSeek used 1.0 · 0–2
+  top_p: 0.95                # DeepSeek used 0.95 · 0–1
+  max_output_tokens: 65536   # Thinking and the answer share this · 262144 per OpenRouter
+  # stop_sequences: []       # Up to 8
+  # seed: 0                  # Per-request seed (vLLM)
+
+provider_options:
+  openai_compatible:
+    chat_template_kwargs:
+      thinking: true           # true | false
+      reasoning_effort: high   # low | high | max (DeepSeek's runs used max)
+    # presence_penalty: 0      # -2 to 2
+    # frequency_penalty: 0     # -2 to 2
+    # thinking (official API shape), top-level reasoning_effort: not documented for vLLM

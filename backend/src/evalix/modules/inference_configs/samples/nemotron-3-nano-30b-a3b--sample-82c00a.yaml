@@ -1,0 +1,40 @@
+# Sample config for Nemotron 3 Nano 30B A3B. Copy it, change the id's variant and the values, then register it.
+# Hugging Face repo: nvidia/NVIDIA-Nemotron-3-Nano-30B-A3B-BF16 (also NVFP4). NVIDIA NIM API id:
+# nvidia/nemotron-3-nano-30b-a3b.
+# Sources (checked 2026-12-31):
+#   huggingface.co/nvidia/NVIDIA-Nemotron-3-Nano-30B-A3B-BF16 (README)
+#   build.nvidia.com/nvidia/nemotron-3-nano-30b-a3b.md (NIM card: 128K max output)
+#   docs.api.nvidia.com/nim/reference/nvidia-nemotron-3-nano-30b-a3b
+#   models.dev/api.json (nebius, deepinfra: 262144 context), LiteLLM (bedrock, nebius)
+#
+# Nemotron 3 Nano: text only, 262144 context as shipped (HF config), up to 1M on vLLM. Thinking is
+# on by default; chat_template_kwargs: {enable_thinking: false} turns it off. NVIDIA: temperature
+# 1.0 and top_p 1.0 for reasoning, 0.6 and 0.95 for tool calling. NVIDIA suggests a high
+# max_tokens (e.g. 10000) with thinking on. Max output 128K (NIM card). NIM's API schema page for
+# this model was not available, so NIM-side limits are unverified.
+
+id: nemotron-3-nano-30b-a3b--sample-82c00a
+model: nemotron-3-nano-30b-a3b
+name: Nemotron 3 Nano 30B A3B · sample
+description: Thinking on (the default), NVIDIA's reasoning sampling
+tags: [sample]
+
+generation:
+  temperature: 1             # Reasoning 1.0 · tool calling 0.6 · 0–2
+  top_p: 1                   # Reasoning 1.0 · tool calling 0.95 · 0–1
+  # top_k: 0                 # 0 = off in vLLM
+  max_output_tokens: 10000   # NVIDIA's suggestion · max 128K · context 262144 (up to 1M)
+  # stop_sequences: []       # Up to 8
+  # seed: 0                  # Per-request seed (vLLM)
+
+provider_options:
+  openai_compatible:
+    chat_template_kwargs:
+      enable_thinking: true    # true (default) | false
+    # presence_penalty: 0      # -2 to 2 (vLLM)
+    # frequency_penalty: 0     # -2 to 2 (vLLM)
+    # min_p: 0                 # 0–1 (vLLM)
+    # repetition_penalty: 1    # >0, 1 = off (vLLM)
+    # Not accepted: reasoning_effort, thinking (use chat_template_kwargs)
+    # reasoning_budget: not sendable through Evalix's openai_compatible adapter yet
+    #   (HF card: a client-side two-call loop, not a request field)

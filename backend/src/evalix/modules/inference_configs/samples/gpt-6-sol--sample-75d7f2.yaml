@@ -1,0 +1,37 @@
+# Sample config for GPT-6 Sol. Copy it, change the id's variant and the values, then register it.
+# Sources (checked 2026-12-31):
+#   developers.openai.com/api/docs/models/gpt-6-sol
+#   developers.openai.com/api/docs/guides/reasoning (reasoning effort)
+#   developers.openai.com/api/reference/resources/chat/subresources/completions/methods/create
+#   github.com/livekit/agents livekit-agents/livekit/agents/inference/llm.py
+#     (GPT-6 parameters rejected while reasoning, probed 2026-10-20 on gpt-6-sol)
+#   github.com/vercel/ai packages/openai/src/openai-model-catalog.ts (efforts, sampling at none)
+#   models.dev/api.json, LiteLLM model_prices_and_context_window.json (limits)
+#
+# GPT-6 Sol (superseded by GPT-6.1 Sol): effort none | low | medium | high | xhigh | max,
+# default medium. While it reasons (any effort but none), it rejects temperature, top_p,
+# stop_sequences, presence_penalty and frequency_penalty; at none it accepts them again
+# (LiveKit tested this on gpt-6-sol). max may be Responses-only on Chat Completions.
+# Chat Completions supports function calling only with reasoning_effort none (OpenAI's page).
+# It takes max_completion_tokens, not max_tokens; set the deployment's max_tokens_param.
+
+id: gpt-6-sol--sample-75d7f2
+model: gpt-6-sol
+name: GPT-6 Sol · sample
+description: Medium reasoning effort (the default)
+tags: [sample]
+
+generation:
+  max_output_tokens: 32000   # Reasoning and the answer share this cap · model max 128000
+  # seed: 0                  # Beta, best effort: not guaranteed to repeat
+  # Only with reasoning_effort: none:
+  # temperature: 1           # 0–2
+  # top_p: 1                 # 0–1
+  # stop_sequences: []       # Up to 4
+
+provider_options:
+  openai_compatible:
+    reasoning_effort: medium   # none | low | medium | high | xhigh | max
+    # Only with reasoning_effort: none:
+    # presence_penalty: 0      # -2 to 2
+    # frequency_penalty: 0     # -2 to 2

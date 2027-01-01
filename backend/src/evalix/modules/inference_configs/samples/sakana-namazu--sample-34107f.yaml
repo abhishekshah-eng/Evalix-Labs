@@ -1,0 +1,29 @@
+# Sample config for Sakana Namazu. Copy it, change the id's variant and the values, then register it.
+# Sources (checked 2026-12-31):
+#   console.sakana.ai/models (sakana-namazu alias for sakana-namazu-v1.0, Chat Completions fields)
+#   console.sakana.ai/get-started and console.sakana.ai/pricing (Japanese LLM, pay-as-you-go)
+#   models.dev/api.json (sakana: 262144 context, 65536 output, reasoning toggle)
+#   openrouter.ai/api/v1/models (sakana/sakana-namazu: 262144 / 65536; reasoning_effort only)
+#
+# Sakana Namazu: a Japanese-specialized LLM with built-in web search and code execution (Responses
+# API). Text, image and PDF in per models.dev and OpenRouter. Pay-as-you-go only. Sakana documents
+# one Chat Completions field table for all its models: reasoning_effort high | xhigh | max, and
+# temperature, top_p, stop, seed and penalties accepted but ignored. Whether Namazu's reasoning
+# can be turned off (models.dev lists a toggle) is unverified, so this sample sends no reasoning
+# control. Limits are from models.dev and OpenRouter only.
+
+id: sakana-namazu--sample-34107f
+model: sakana-namazu
+name: Sakana Namazu · sample
+description: Defaults only; no reasoning control sent
+tags: [sample]
+
+generation:
+  max_output_tokens: 16384   # Max 65536 (models.dev, OpenRouter) · context 262144
+  # Ignored by Sakana: temperature, top_p, top_k, stop_sequences, seed.
+
+provider_options:
+  openai_compatible:
+    # reasoning_effort: high   # high | xhigh | max per Sakana's shared table; unverified for Namazu
+    # Ignored by Sakana: presence_penalty, frequency_penalty
+    # Not accepted: thinking (no documented shape)

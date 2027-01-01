@@ -1,0 +1,35 @@
+# Sample config for Qwen3 Coder 480B A35B Instruct. Copy it, change the id's variant and the values,
+# then register it. Hugging Face repo: Qwen/Qwen3-Coder-480B-A35B-Instruct. Self-hosted on
+# vLLM/SGLang.
+# Sources (checked 2026-12-31):
+#   huggingface.co/Qwen/Qwen3-Coder-480B-A35B-Instruct (README, config.json, generation_config.json)
+#   github.com/vllm-project/recipes models/Qwen/Qwen3-Coder-480B-A35B-Instruct.yaml
+#   openrouter.ai/api/v1/models (qwen/qwen3-coder, 65536 max output)
+#   models.dev/api.json (262144 context, 65536 output)
+#
+# Qwen3 Coder 480B A35B Instruct: text only, code and agentic tool use; 262144 native context. No
+# thinking mode: it never writes <think> blocks and needs no enable_thinking switch. Recommended
+# sampling: temperature 0.7, top_p 0.8, top_k 20, repetition_penalty 1.05. The card gives no
+# presence_penalty advice for this model.
+
+id: qwen3-coder-480b-a35b-instruct--sample-8d469e
+model: qwen3-coder-480b-a35b-instruct
+name: Qwen3 Coder 480B A35B Instruct · sample
+description: No thinking, Qwen's recommended sampling
+tags: [sample]
+
+generation:
+  temperature: 0.7           # Recommended 0.7 · 0–2
+  top_p: 0.8                 # Recommended 0.8 · 0–1
+  top_k: 20                  # Recommended 20
+  max_output_tokens: 32768   # Recommended up to 65536 · context 262144
+  # stop_sequences: []       # Up to 8
+  # seed: 0                  # Per-request seed (vLLM)
+
+provider_options:
+  openai_compatible:
+    repetition_penalty: 1.05   # Recommended 1.05 · >0 (vLLM)
+    # presence_penalty: 0      # 0–2 cuts repeats
+    # frequency_penalty: 0     # -2 to 2
+    # min_p: 0                 # 0–1 (vLLM)
+    # Not accepted: reasoning_effort, thinking, chat_template_kwargs enable_thinking (no thinking)

@@ -1,0 +1,42 @@
+# Sample config for Kolibri 1. Copy it, change the id's variant and the values, then register it.
+# Hugging Face repo: Aleph-Alpha/Kolibri-1, now renamed Aleph-Alpha/Bienenelfe-1 (the old
+# name redirects; a newer Bienenelfe-1.1 exists). Self-hosted on vLLM ≥ 0.33.0.
+# Sources (checked 2026-12-31):
+#   huggingface.co/Aleph-Alpha/Kolibri-1 (README, generation_config.json, tokenizer_config.json
+#     chat template: reasoning_effort and enable_thinking handling)
+#   huggingface.co/api/models/Aleph-Alpha/Kolibri-1 (resolves to Bienenelfe-1, created 2026-10-02)
+#   models.dev/api.json (hosted as kolibri-1 by cortecs, hetzner, llmgateway, nano-gpt)
+#   testingcatalog.com, aiweekly.co (release as Kolibri-1: 78B MoE, 1M context; per them)
+#
+# Aleph Alpha runs no public API for it; serve it yourself (self_hosted) or use a host such
+# as cortecs or hetzner. 78B MoE, 3.46B active, text only, German and English.
+# Context 1,048,576 (needs --hf-overrides); Aleph Alpha recommends ≤ 262,144, the native length.
+# Thinking is on by default at high effort. Set it in the chat template:
+# reasoning_effort low | medium | high, or none (or enable_thinking: false) to turn it off.
+# vLLM needs --reasoning-parser hf to split the thinking from the answer.
+# Recommended sampling (README and generation_config.json): temperature 1.0, top_p 0.97,
+# top_k 128. Max output depends on the host: models.dev lists 81920 to 943718.
+
+id: kolibri-1--sample-3e7892
+model: kolibri-1
+name: Kolibri 1 · sample
+description: Medium thinking effort, Aleph Alpha's recommended sampling
+tags: [sample]
+
+generation:
+  temperature: 1             # Recommended 1.0 · 0–2
+  top_p: 0.97                # Recommended 0.97 · 0–1
+  top_k: 128                 # Recommended 128
+  max_output_tokens: 16384   # Thinking and the answer share this · context 1048576
+  # stop_sequences: []       # Up to 8
+  # seed: 0                  # Per-request seed (vLLM)
+
+provider_options:
+  openai_compatible:
+    chat_template_kwargs:
+      reasoning_effort: medium   # none | low | medium | high (default high)
+    # presence_penalty: 0      # -2 to 2
+    # frequency_penalty: 0     # -2 to 2
+    # min_p: 0                 # 0–1 (vLLM)
+    # repetition_penalty: 1    # >0, 1 = off (vLLM)
+    # Not accepted: reasoning_effort, thinking at the top level (use chat_template_kwargs)

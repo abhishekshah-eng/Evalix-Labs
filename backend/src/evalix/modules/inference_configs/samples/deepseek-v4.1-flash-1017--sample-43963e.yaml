@@ -1,0 +1,43 @@
+# Sample config for DeepSeek V4.1 Flash 1017. Copy it, change the id's variant and the values,
+# then register it.
+# Hugging Face repo: deepseek-ai/DeepSeek-V4.1-Flash-1017. Self-hosted on vLLM/SGLang.
+# Sources (checked 2026-12-31):
+#   huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1017 (README, config.json)
+#   github.com/vllm-project/recipes models/deepseek-ai/DeepSeek-V4.1-Flash.yaml (1017 default)
+#   www.alibabacloud.com/help/en/model-studio/deepseek-v4-1-flash (1017 snapshot, limits)
+#   www.alibabacloud.com/help/en/model-studio/qwen-api-via-openai-chat-completions
+#   api-docs.deepseek.com/quick_start/pricing (DeepSeek's API now serves V4.1-Flash-1214)
+#   openrouter.ai/api/v1/models (deepseek/deepseek-v4.1-flash-1017)
+#
+# DeepSeek V4.1 Flash 1017 (552B MoE): text and image in, 1048576 context (max_position_embeddings).
+# DeepSeek's own API no longer takes this name (deepseek-flash is 1214); hosts serve the weights.
+# vLLM: thinking is ON at effort 50 when nothing is sent. reasoning_effort takes low (25),
+# high (50), xhigh (75), max (100) or none (off); minimal and medium are rejected.
+# chat_template_kwargs can carry thinking (bool) and reasoning_effort as an integer 1-100.
+# Card sampling: temperature 1.0, top_p 1.0, max_tokens >= 256K; published runs used top_p 0.95.
+# Alibaba Model Studio (id deepseek-v4.1-flash-1017): low | high | max, default high,
+# 393216 max output; thinking off there is enable_thinking (not sendable through Evalix yet).
+
+id: deepseek-v4.1-flash-1017--sample-43963e
+model: deepseek-v4.1-flash-1017
+name: DeepSeek V4.1 Flash 1017 · sample
+description: Thinking on, high effort, DeepSeek's recommended sampling
+tags: [sample]
+
+generation:
+  temperature: 1             # DeepSeek recommends 1.0 · 0–2
+  top_p: 1                   # 1.0 · 0.95 for agentic runs · 0–1
+  max_output_tokens: 65536   # Thinking and the answer share this · card wants >= 256K at max
+  # stop_sequences: []       # Up to 8
+  # seed: 0                  # Per-request seed (vLLM)
+
+provider_options:
+  openai_compatible:
+    reasoning_effort: high     # low | high | xhigh | max · none = no thinking (vLLM)
+    # chat_template_kwargs:
+    #   thinking: true         # Or false; drop reasoning_effort with false
+    #   reasoning_effort: 60   # Integer 1-100 instead of a named level
+    # presence_penalty: 0      # -2 to 2
+    # frequency_penalty: 0     # -2 to 2
+    # Not accepted: reasoning_effort minimal and medium (vLLM rejects them)
+    # thinking (official API shape): not documented for vLLM; use chat_template_kwargs

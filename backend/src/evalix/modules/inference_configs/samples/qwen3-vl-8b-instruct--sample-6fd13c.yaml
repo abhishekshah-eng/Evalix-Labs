@@ -1,0 +1,35 @@
+# Sample config for Qwen3 VL 8B Instruct. Copy it, change the id's variant and the values,
+# then register it.
+# Hugging Face repo: Qwen/Qwen3-VL-8B-Instruct. Self-hosted on vLLM/SGLang.
+# Sources (checked 2026-12-31):
+#   huggingface.co/Qwen/Qwen3-VL-8B-Instruct (README, config.json, generation_config.json)
+#   openrouter.ai/api/v1/models (qwen/qwen3-vl-8b-instruct)
+#   models.dev/api.json (openrouter: 262144 context, 32768 output)
+#
+# Qwen3 VL 8B Instruct: text, image and video in; 262144 native context (expandable to 1M).
+# Instruct edition: no thinking (a separate Thinking edition exists).
+# generation_config.json: temperature 0.7, top_p 0.8, top_k 20, repetition_penalty 1.0.
+# This card, vision tasks: the same plus presence_penalty 1.5 and 16384 output;
+# text tasks: temperature 1.0, top_p 1.0, top_k 40, presence_penalty 2.0, 32768 output.
+
+id: qwen3-vl-8b-instruct--sample-6fd13c
+model: qwen3-vl-8b-instruct
+name: Qwen3 VL 8B Instruct · sample
+description: No thinking, Qwen's vision-task sampling
+tags: [sample]
+
+generation:
+  temperature: 0.7           # Vision 0.7 · text 1.0 · 0–2
+  top_p: 0.8                 # Vision 0.8 · text 1.0 · 0–1
+  top_k: 20                  # Vision 20 · text 40
+  max_output_tokens: 16384   # Vision 16384 · text 32768 · context 262144
+  # stop_sequences: []       # Up to 8
+  # seed: 0                  # Per-request seed (vLLM)
+
+provider_options:
+  openai_compatible:
+    presence_penalty: 1.5      # Vision 1.5 · text 2.0 · -2 to 2
+    repetition_penalty: 1      # Recommended 1.0 · >0 (vLLM)
+    # frequency_penalty: 0     # -2 to 2
+    # min_p: 0                 # 0–1 (vLLM)
+    # Not accepted: reasoning_effort, thinking, chat_template_kwargs enable_thinking (no thinking)

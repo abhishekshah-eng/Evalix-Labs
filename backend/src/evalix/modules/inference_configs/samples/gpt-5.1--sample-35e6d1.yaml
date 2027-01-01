@@ -1,0 +1,35 @@
+# Sample config for GPT-5.1. Copy it, change the id's variant and the values, then register it.
+# Sources (checked 2026-12-31):
+#   developers.openai.com/api/docs/models/gpt-5.1
+#   developers.openai.com/api/docs/deprecations (shutdown 2027-04-01, replacement gpt-6.2-sol)
+#   developers.openai.com/api/reference/resources/chat/subresources/completions/methods/create
+#   github.com/livekit/agents livekit-agents/livekit/agents/inference/llm.py
+#     (gpt-5 sampling params accepted only at effort none)
+#   github.com/vercel/ai packages/openai/src/openai-model-catalog.ts (efforts, sampling at none)
+#   models.dev/api.json, LiteLLM model_prices_and_context_window.json (limits, no xhigh)
+#
+# GPT-5.1 (deprecated; snapshot gpt-5.1-2025-11-13, shuts down 2027-04-01): effort
+# none (default) | low | medium | high. No minimal, xhigh or max.
+# At none it accepts temperature and top_p; at any other effort they are a 400 error.
+# 400K context (272K input). LiveKit strips presence_penalty and frequency_penalty on every
+# gpt-5 model; OpenAI doesn't say. stop_sequences: unverified on this model.
+# It takes max_completion_tokens, not max_tokens; set the deployment's max_tokens_param.
+
+id: gpt-5.1--sample-35e6d1
+model: gpt-5.1
+name: GPT-5.1 · sample
+description: Low reasoning effort for quick, cheaper answers
+tags: [sample]
+
+generation:
+  max_output_tokens: 16000   # Reasoning and the answer share this cap · model max 128000
+  # seed: 0                  # Beta, best effort: not guaranteed to repeat
+  # stop_sequences: []       # Up to 4 · unverified on this model
+  # Only with reasoning_effort: none:
+  # temperature: 1           # 0–2
+  # top_p: 1                 # 0–1
+
+provider_options:
+  openai_compatible:
+    reasoning_effort: low      # none | low | medium | high
+    # Not accepted: presence_penalty and frequency_penalty (per LiveKit, unverified with OpenAI).

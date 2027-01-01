@@ -1,0 +1,35 @@
+# Sample config for DeepSeek R1 0528. Copy it, change the id's variant and the values,
+# then register it.
+# Hugging Face repo: deepseek-ai/DeepSeek-R1-0528. Self-hosted on vLLM/SGLang.
+# Sources (checked 2026-12-31):
+#   huggingface.co/deepseek-ai/DeepSeek-R1-0528 (README, config.json, generation_config.json)
+#   github.com/vllm-project/recipes models/deepseek-ai/DeepSeek-R1.yaml (r1_0528 variant)
+#   openrouter.ai/api/v1/models (deepseek/deepseek-r1-0528)
+#   models.dev/api.json (163840 context on hosts)
+#
+# DeepSeek R1 0528 (671B MoE): text only, 163840 context (max_position_embeddings).
+# Always thinks; there is no switch and no effort level. System prompts work now and
+# "<think>\n" no longer has to be forced. vLLM needs --reasoning-parser deepseek_r1.
+# DeepSeek recommends temperature 0.6, top_p 0.95; its benchmarks capped output at 64K.
+# OpenRouter lists 32768 max output on its hosts.
+
+id: deepseek-r1-0528--sample-67e28d
+model: deepseek-r1-0528
+name: DeepSeek R1 0528 · sample
+description: Always thinks, DeepSeek's recommended sampling
+tags: [sample]
+
+generation:
+  temperature: 0.6           # DeepSeek recommends 0.6 · 0–2
+  top_p: 0.95                # DeepSeek recommends 0.95 · 0–1
+  max_output_tokens: 32768   # Thinking and the answer share this · 64K in DeepSeek's evals
+  # stop_sequences: []       # Up to 8
+  # seed: 0                  # Per-request seed (vLLM)
+
+provider_options:
+  openai_compatible:
+    # presence_penalty: 0      # -2 to 2
+    # frequency_penalty: 0     # -2 to 2
+    # min_p: 0                 # 0–1 (vLLM)
+    # repetition_penalty: 1    # >0, 1 = off (vLLM)
+    # Not accepted: reasoning_effort, thinking (always thinks, no switch)

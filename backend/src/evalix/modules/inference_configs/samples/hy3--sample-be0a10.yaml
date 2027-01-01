@@ -1,0 +1,36 @@
+# Sample config for Hy3. Copy it, change the id's variant and the values, then register it.
+# Hugging Face id: tencent/Hy3 (open weights).
+# Sources (checked 2026-12-31):
+#   cloud.tencent.com/document/product/1823/132252 (Hunyuan guide: 256k context, 128k output)
+#   cloud.tencent.com/document/product/1823/131208 (thinking and reasoning_effort per model)
+#   cloud.tencent.com/document/product/1823/135872 (Chat Completions fields and ranges)
+#   cloud.tencent.com/document/product/1823/130051 (model list: 192k max input)
+#   huggingface.co/tencent/Hy3 (256K context; recommended temperature 0.9, top_p 1.0)
+#   models.dev/api.json (tencent-tokenhub hy3, siliconflow tencent/Hy3)
+#
+# Hy3: thinking on by default on TokenHub; thinking: disabled turns it off. reasoning_effort
+# default high; Tencent lists low | high | no_think (no_think is outside Evalix's enum: use
+# thinking). In tool calls it picks its own depth (adaptive). Text only. Self-hosted (vLLM/SGLang)
+# defaults to no_think instead: there reasoning_effort goes in chat_template_kwargs. TokenHub
+# silently ignores top_k.
+
+id: hy3--sample-be0a10
+model: hy3
+name: Hy3 · sample
+description: Thinking on, high effort (the default)
+tags: [sample]
+
+generation:
+  max_output_tokens: 32000   # Thinking and the answer share this cap · model max 128k
+  # temperature: 0.9         # Tencent's card recommends 0.9 · 0–2, default 1.0
+  # top_p: 1                 # (0, 1], default 1.0
+  # stop_sequences: []       # Up to 4
+  # seed: 0                  # Best effort
+  # Not accepted: top_k (TokenHub ignores it).
+
+provider_options:
+  openai_compatible:
+    reasoning_effort: high     # low | high (no_think: use thinking: disabled)
+    # thinking: disabled       # Non-thinking mode; drop reasoning_effort with it
+    # presence_penalty: 0      # -2 to 2
+    # frequency_penalty: 0     # -2 to 2

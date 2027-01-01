@@ -1,0 +1,45 @@
+# Sample config for Qwen3.6 27B. Copy it, change the id's variant and the values,
+# then register it.
+# Hugging Face repo: Qwen/Qwen3.6-27B. Self-hosted on vLLM/SGLang.
+# Sources (checked 2026-12-31):
+#   huggingface.co/Qwen/Qwen3.6-27B (README, config.json, generation_config.json)
+#   github.com/vllm-project/recipes models/Qwen/Qwen3.6-27B.yaml (thinking switch)
+#   www.alibabacloud.com/help/en/model-studio/qwen3-6-27b (same id on Model Studio)
+#   openrouter.ai/api/v1/models (qwen/qwen3.6-27b), models.dev/api.json
+#
+# Qwen3.6 27B: text, image and video in; 262144 native context (up to 1010000 with YaRN).
+# Thinking is on by default; chat_template_kwargs: {enable_thinking: false} turns it off.
+# preserve_thinking (chat_template_kwargs) keeps earlier turns' thinking; off by default.
+# The chat template has no effort levels.
+# Thinking (general): temperature 1.0, top_p 0.95, top_k 20, min_p 0, presence_penalty 0;
+# coding: temperature 0.6, presence_penalty 0.
+# Non-thinking: temperature 0.7, top_p 0.8, top_k 20, min_p 0, presence_penalty 1.5.
+# Output: 32768 recommended, 81920 for hard math and code.
+# Conflict: OpenRouter lists 32768 max output; Model Studio and DeepInfra list 65536.
+# On Model Studio (provider alibaba) the same id has 65536 max output; thinking there is
+# enable_thinking (not sendable through Evalix yet).
+
+id: qwen3.6-27b--sample-0794f4
+model: qwen3.6-27b
+name: Qwen3.6 27B · sample
+description: Thinking on (the default), Qwen's thinking-mode sampling
+tags: [sample]
+
+generation:
+  temperature: 1             # Thinking 1.0 · non-thinking 0.7 · 0–2
+  top_p: 0.95                # Thinking 0.95 · non-thinking 0.8 · 0–1
+  top_k: 20                  # Both modes
+  max_output_tokens: 32768   # Recommended · 81920 for hard tasks · context 262144
+  # stop_sequences: []       # Up to 8
+  # seed: 0                  # Per-request seed (vLLM)
+
+provider_options:
+  openai_compatible:
+    min_p: 0                   # Recommended 0 · 0–1 (vLLM)
+    presence_penalty: 0        # Thinking 0 · non-thinking 1.5 · 0–2 recommended
+    repetition_penalty: 1      # Recommended 1 · >0 (vLLM)
+    # chat_template_kwargs:
+    #   enable_thinking: false # Non-thinking; use its sampling above
+    #   preserve_thinking: true # Keep thinking from earlier turns
+    # frequency_penalty: 0     # -2 to 2
+    # Not accepted: reasoning_effort (no effort levels), thinking (use chat_template_kwargs)

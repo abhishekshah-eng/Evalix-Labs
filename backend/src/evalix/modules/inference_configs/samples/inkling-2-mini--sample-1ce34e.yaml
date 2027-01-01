@@ -1,0 +1,42 @@
+# Sample config for Inkling 2 Mini. Copy it, change the id's variant and the values, then register it.
+# Hugging Face repo: thinkingmachines/Inkling-2-Mini (Apache 2.0). Self-hosted on vLLM/SGLang.
+# Tinker Serving id: thinkingmachines/Inkling-2-Mini:peft:262144:serving
+# (OpenAI-compatible base https://serving.thinkingmachines.dev/prod/oai/api/v1).
+# Sources (checked 2026-12-31):
+#   tinker-docs.thinkingmachines.ai/tinker/reference/openai/chat-completions/index.md (fields)
+#   tinker-docs.thinkingmachines.ai/tinker/serving/features/index.md (effort levels, images)
+#   tinker-docs.thinkingmachines.ai/tinker/models/models_and_pricing/index.md (ids, 256K serving)
+#   tinker-docs.thinkingmachines.ai/cookbook/inkling/thinking-effort/index.md (effort scale)
+#   huggingface.co/thinkingmachines/Inkling-2-Mini (README: up to 1M context)
+#   recipes.vllm.ai/thinkingmachines/Inkling-2-Mini.md (--reasoning-parser inkling)
+#   openrouter.ai/api/v1/models (thinkingmachines/inkling-2-mini), models.dev/api.json
+#
+# Inkling 2 Mini: text and image in, text out. Up to 1M context; Tinker Serving runs it at 256K.
+# reasoning_effort none | minimal | low | medium | high | xhigh | max (default high), or a number
+# 0.0–0.99 on Tinker (numbers are outside Evalix's enum). Reasoning can't be turned off:
+# none is the lowest level and the model can still reason. xhigh and max are the same level.
+# Tinker: temperature ≥0 (default 1), top_p (0, 1] (default 1), top_k -1 or 0 = off, seed,
+# stop. presence_penalty, frequency_penalty and response_format are accepted but ignored.
+# No output cap of its own: unset, generation can run to the end of the context.
+# 26B looped MoE (Tinker: 5.4B active; vLLM recipe: 3.5B). The card warns of reasoning
+# loops: cap output tokens.
+
+id: inkling-2-mini--sample-1ce34e
+model: inkling-2-mini
+name: Inkling 2 Mini · sample
+description: High reasoning effort (the default)
+tags: [sample]
+
+generation:
+  max_output_tokens: 32000   # Reasoning and the answer share this · hosts cap 65536
+  # temperature: 1           # ≥0, default 1 · Evalix allows 0–2
+  # top_p: 1                 # (0, 1], default 1
+  # top_k: 0                 # -1 or 0 = off (Tinker extension)
+  # stop_sequences: []       # Up to 8
+  # seed: 0                  # Sampling seed
+
+provider_options:
+  openai_compatible:
+    reasoning_effort: high     # none | minimal | low | medium | high | xhigh | max
+    # Not accepted: thinking (reasoning can't be turned off)
+    # Ignored on Tinker: presence_penalty, frequency_penalty

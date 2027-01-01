@@ -1,0 +1,32 @@
+# Sample config for Kimi K2.5 on Bedrock. Copy it, change the id's variant and the values,
+# then register it.
+# Sources (checked 2026-12-31):
+#   docs.aws.amazon.com/bedrock/latest/userguide/model-card-moonshot-ai-kimi-k2-5.html
+#   huggingface.co/moonshotai/Kimi-K2.5 (thinking and instant modes, recommended sampling)
+#   platform.kimi.ai/docs/platform-changelog.md (kimi-k2.5 retired on Moonshot, Aug 2026)
+#   github.com/BerriAI/litellm model_prices_and_context_window.json (moonshotai.kimi-k2.5)
+#   models.dev/api.json (amazon-bedrock moonshotai.kimi-k2.5)
+#
+# Bedrock model id: moonshotai.kimi-k2.5, In-Region only (no Geo or Global profile). Moonshot
+# retired kimi-k2.5 on its own API in August 2026; Bedrock keeps it (Legacy since Oct 25, 2026,
+# EOL Apr 25, 2027). Kimi K2.5: 256K context, 16K max output on Bedrock; text and image input.
+# Thinking mode is the default per Moonshot's card; how to switch to instant mode on Bedrock is
+# not documented by AWS, so it is left out. Moonshot recommends temperature 1.0 (0.6 for instant
+# mode) and top_p 0.95.
+
+id: moonshotai.kimi-k2.5--sample-887817
+model: moonshotai.kimi-k2.5
+name: Kimi K2.5 (Bedrock) · sample
+description: Moonshot's recommended sampling for thinking mode
+tags: [sample]
+
+generation:
+  temperature: 1             # Moonshot recommends 1.0 (thinking) / 0.6 (instant)
+  top_p: 0.95                # Moonshot recommends 0.95
+  max_output_tokens: 16000   # Thinking and the answer share this cap · model max 16K (AWS)
+  # stop_sequences: []       # Bedrock limit for Kimi not documented (Evalix max 8)
+  # Not accepted: top_k and seed (the adapter sends neither for this model).
+
+provider_options:
+  bedrock: {}
+  # Instant mode (thinking off): no AWS-documented field; not sent.
