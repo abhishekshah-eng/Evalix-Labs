@@ -35,8 +35,10 @@ class AnthropicOptions(ProviderOptions):
     effort: Literal["low", "medium", "high", "xhigh", "max"] | None = Field(
         None, description="How much work goes into the answer, thinking included (output_config.effort)"
     )
-    thinking: Literal["adaptive", "disabled"] | None = Field(
-        None, description="adaptive: the model decides when to think · disabled: no thinking"
+    thinking: Literal["adaptive", "disabled", "between_tools"] | None = Field(
+        None,
+        description="adaptive: the model decides when to think · disabled: no thinking · "
+        "between_tools: no up-front thinking (Claude Sonnet 5.5 only, effort high or lower)",
     )
     thinking_budget: int | None = Field(
         None,
@@ -57,6 +59,8 @@ class AnthropicOptions(ProviderOptions):
             errors.append("this model has no thinking mode; remove the thinking options")
         if caps.thinking == "required" and self.thinking == "disabled":
             errors.append("thinking cannot be turned off on this model")
+        if self.thinking == "between_tools" and self.effort in ("xhigh", "max"):
+            errors.append("between_tools works only at effort high or lower")
         if self.thinking_budget and caps.thinking_control == "level":
             errors.append("this model is controlled by effort; it rejects thinking_budget")
         if caps.thinking_levels and self.effort and self.effort not in caps.thinking_levels:
