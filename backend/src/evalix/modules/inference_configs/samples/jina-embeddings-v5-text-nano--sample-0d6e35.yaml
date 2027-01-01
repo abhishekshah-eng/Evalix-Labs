@@ -1,0 +1,30 @@
+# Sample config for Jina Embeddings v5 Text Nano. Copy it, change the id's variant and the values, then register it.
+# Sources (checked 2026-12-31):
+#   jina.ai/llms-full.txt (models, context, dimensions)
+#   api.jina.ai/openapi.json (request schema)
+#   api.jina.ai/v1/models (context length)
+#   LiteLLM model_prices_and_context_window.json (8,192 context)
+#
+# Jina Embeddings v5 Text Nano: 239M multilingual text model (EuroBERT-210M base). 8K context.
+# POST /v1/embeddings (OpenAI-style input/data). Default 768 dimensions, Matryoshka down to 32
+# (32 64 128 256 512 768). task: retrieval.query | retrieval.passage |
+# text-matching (default) | clustering | classification. Vectors are L2-normalized by default.
+# Weights are CC-BY-NC-4.0 (HF: jinaai/jina-embeddings-v5-text-nano).
+
+id: jina-embeddings-v5-text-nano--sample-0d6e35
+model: jina-embeddings-v5-text-nano
+name: Jina Embeddings v5 Text Nano · sample
+description: Retrieval-query vectors at the full 768 dimensions
+tags: [sample]
+kind: embedding
+
+embedding:
+  dimensions: 768            # Up to 768; 32 and up
+  # Not accepted: task_type (Gemini only; Jina's task goes in extra_body).
+  # encoding_format: not in Jina's schema (Jina's field is embedding_type, default float)
+
+provider_options:
+  openai_compatible:
+    extra_body:
+      task: retrieval.query          # retrieval.passage for the corpus side
+      # truncate: false              # true cuts over-long input instead of erroring

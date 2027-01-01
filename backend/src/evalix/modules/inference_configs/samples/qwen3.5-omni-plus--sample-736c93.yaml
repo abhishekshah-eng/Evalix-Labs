@@ -1,0 +1,35 @@
+# Sample config for Qwen3.5 Omni Plus. Copy it, change the id's variant and the values, then register it.
+# Sources (checked 2026-12-31):
+#   alibabacloud.com/help/en/model-studio/qwen3-5-omni-plus (capabilities, context limits)
+#   alibabacloud.com/help/en/model-studio/qwen-omni (streaming only, modalities, voices)
+#   alibabacloud.com/help/en/model-studio/qwen-api-via-openai-chat-completions (defaults, ranges)
+#   models.dev/api.json (262144 context, 196608 input, 65536 output, no reasoning)
+#
+# Qwen3.5 Omni Plus: text, image, audio and video in; text or text + speech out.
+# Streaming only: a request without stream=true fails, so stream is on below.
+# No thinking mode (enable_thinking and thinking_budget don't apply).
+# Defaults: temperature 0.7, top_p 0.8, top_k 20, presence_penalty 1.5, repetition_penalty 1.05.
+# Current alias of snapshot qwen3.5-omni-plus-2026-03-15.
+
+id: qwen3.5-omni-plus--sample-736c93
+model: qwen3.5-omni-plus
+name: Qwen3.5 Omni Plus · sample
+description: Text answers, streamed, default sampling
+tags: [sample]
+
+generation:
+  temperature: 0.7           # Default 0.7 · 0 to below 2
+  top_p: 0.8                 # Default 0.8 · above 0 to 1
+  # top_k: 20                # Default 20 · >100 turns top_k off
+  max_output_tokens: 16384   # Model max 65536 · input max 196608
+  # stop_sequences: []       # Up to 8
+  # seed: 0                  # 0 to 2^31-1
+
+provider_options:
+  openai_compatible:
+    stream: true               # Required: the model only answers when streamed
+    # presence_penalty: 1.5    # Default 1.5 · -2 to 2
+    # repetition_penalty: 1.05 # Default 1.05 · >0
+    # Speech output (modalities ["text","audio"], audio {voice, format: wav}) can go in
+    # extra_body, but Evalix keeps only the streamed text.
+    # Not accepted: thinking, thinking_budget, reasoning_effort (no deep thinking)

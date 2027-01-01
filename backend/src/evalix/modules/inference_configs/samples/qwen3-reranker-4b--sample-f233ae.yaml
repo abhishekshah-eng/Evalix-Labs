@@ -1,0 +1,25 @@
+# Sample config for Qwen3 Reranker 4B. Copy it, change the id's variant and the values, then register it.
+# Hugging Face repo: Qwen/Qwen3-Reranker-4B. Open weights; served on vLLM as /v1/rerank.
+# Sources (checked 2026-12-31):
+#   huggingface.co/Qwen/Qwen3-Reranker-4B (README)
+#   github.com/vllm-project/vllm docs/models/pooling_models/scoring.md (Qwen3 Reranker note)
+#   github.com/vllm-project/vllm vllm/entrypoints/pooling/scoring/protocol.py (rerank fields)
+#   github.com/BerriAI/litellm model_prices_and_context_window.json (mode rerank)
+#
+# Qwen3 Reranker 4B: scores query/document pairs ("yes"/"no" logits). 32K context, 100+ languages.
+# The original checkpoint needs vLLM started with
+#   --hf-overrides '{"architectures": ["Qwen3ForSequenceClassification"],
+#   "classifier_from_token": ["no", "yes"], "is_original_qwen3_reranker": true}'
+# The card's prompt adds an instruction; the default is "Given a web search query,
+# retrieve relevant passages that answer the query".
+
+id: qwen3-reranker-4b--sample-f233ae
+model: qwen3-reranker-4b
+name: Qwen3 Reranker 4B · sample
+description: Rank all documents, best first
+tags: [sample]
+kind: rerank
+
+rerank:
+  # top_n: 10                # Return only the best n · vLLM default 0 = all
+  # Not accepted: max_tokens_per_doc (vLLM ignores it)

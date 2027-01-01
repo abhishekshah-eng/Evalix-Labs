@@ -1,0 +1,34 @@
+# Sample config for Grok Imagine Image. Copy it, change the id's variant and the values, then register it.
+# Sources (checked 2026-12-31):
+#   docs.grok.com/developers/models/grok-imagine-image
+#   docs.grok.com/developers/model-capabilities/images/generation
+#   docs.grok.com/developers/rest-api-reference/inference/images
+#   docs.grok.com/developers/migration/imagine-image-quality-nov-2
+#   github.com/vercel/ai packages/xai/src/xai-model-catalog.ts, xai-image-model.ts
+#
+# Grok Imagine Image (1.0, alias grok-imagine-image-2026-03-02): text (and image) to image on
+# /v1/images/generations. Shape is set by aspect_ratio and resolution, sent here through
+# extra_body because they are not OpenAI image fields.
+# Images come back as temporary URLs unless response_format b64_json.
+# Not accepted: size, seed.
+# quality: unverified. xAI says only 2.0 adds quality; the Vercel AI SDK says 1.0 takes
+# low | medium | high and rejects auto.
+
+id: grok-imagine-image--sample-cbf7c1
+model: grok-imagine-image
+name: Grok Imagine Image · sample
+description: Square image at 1k
+tags: [sample]
+kind: image
+
+image:
+  n: 1                       # 1–10
+  # quality: low             # unverified, see above
+
+provider_options:
+  openai_compatible:
+    extra_body:
+      aspect_ratio: "1:1"        # 1:1 3:4 4:3 9:16 16:9 2:3 3:2 9:19.5 19.5:9 9:20 20:9 1:2 2:1
+                                 # auto (default). 21:9 and 5:2: 2.0 only per xAI
+      resolution: 1k             # 1k (default) | 2k
+      # response_format: b64_json  # url (default) | b64_json

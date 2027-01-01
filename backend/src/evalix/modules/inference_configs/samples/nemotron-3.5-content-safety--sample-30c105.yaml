@@ -1,0 +1,31 @@
+# Sample config for Nemotron 3.5 Content Safety. Copy it, change the id's variant and the values, then register it.
+# Hugging Face repo: nvidia/Nemotron-3.5-Content-Safety. Self-hosted on vLLM/SGLang.
+# Sources (checked 2026-12-31):
+#   huggingface.co/nvidia/Nemotron-3.5-Content-Safety (README: vLLM example, output format)
+#   github.com/BerriAI/litellm model_prices_and_context_window.json (chat, /v1/chat/completions)
+#   models.dev/api.json (131072 context; text and image in)
+#
+# Nemotron 3.5 Content Safety: 4B moderator fine-tuned from Gemma 3 4B IT; text and one image in.
+# Send the user prompt, and the assistant response if any. It answers "User Safety",
+# "Response Safety" and "Safety Categories" lines. Context up to 128K; 12 languages.
+# Standard mode: enable_thinking false. Custom policies: enable_thinking true and
+# custom_policy in chat_template_kwargs; it writes a <think> trace first (card uses 500 tokens).
+
+id: nemotron-3.5-content-safety--sample-30c105
+model: nemotron-3.5-content-safety
+name: Nemotron 3.5 Content Safety · sample
+description: Standard taxonomy, no reasoning, card's settings
+tags: [sample]
+
+generation:
+  temperature: 0.01          # The card's value · 0–2
+  max_output_tokens: 100     # Card: 100 standard, 500 with reasoning · context 131072
+  # stop_sequences: []       # Up to 8
+
+provider_options:
+  openai_compatible:
+    chat_template_kwargs:
+      request_categories: /categories   # Also list violated categories
+      enable_thinking: false            # true for custom-policy reasoning
+      # custom_policy: "<policy text>"  # Your own safety policy (reasoning mode)
+    # reasoning_effort: unverified; the card only documents enable_thinking

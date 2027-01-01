@@ -1,0 +1,29 @@
+# Sample config for GPT-4o mini TTS. Copy it, change the id's variant and the values, then register it.
+# Sources (checked 2026-12-31):
+#   developers.openai.com/api/docs/models/gpt-4o-mini-tts
+#   developers.openai.com/api/docs/deprecations (shutdown 2027-01-06)
+#   developers.openai.com/api/docs/guides/text-to-speech (voice options, output formats)
+#   github.com/openai/openai-python src/openai/types/audio/speech_create_params.py
+#   github.com/vercel/ai packages/openai/src/speech/openai-speech-model.ts, -model-options.ts
+#
+# GPT-4o mini TTS: text to speech on /v1/audio/speech; snapshot gpt-4o-mini-tts-2025-12-15.
+# Deprecated: OpenAI shuts it down on 2027-01-06. The listed replacement (gpt-realtime-2.1-mini)
+# runs only on the Realtime API, which Evalix can't call yet.
+# Input up to 4096 characters (2000 input tokens per the model page).
+# Output mp3 (default) | opus | aac | flac | wav | pcm (24 kHz). speed 0.25–4, default 1.
+# 13 voices: alloy, ash, ballad, coral, echo, fable, nova, onyx, sage, shimmer, verse, marin,
+# cedar (OpenAI recommends marin or cedar). instructions steer tone, accent, pace and emotion.
+
+id: gpt-4o-mini-tts--sample-72cb8c
+model: gpt-4o-mini-tts
+name: GPT-4o mini TTS · sample
+description: Marin voice with a style instruction, mp3
+tags: [sample]
+kind: speech
+
+speech:
+  voice: marin               # alloy ash ballad coral echo fable nova onyx sage shimmer verse
+                             # marin cedar
+  response_format: mp3       # mp3 | opus | aac | flac | wav | pcm
+  instructions: Speak clearly in a calm, neutral tone.
+  # speed: 1                 # 0.25–4

@@ -1,0 +1,26 @@
+# Sample config for Qwen3 Embedding 8B. Copy it, change the id's variant and the values, then register it.
+# Hugging Face repo: Qwen/Qwen3-Embedding-8B. Open weights; served on vLLM as /v1/embeddings.
+# Sources (checked 2026-12-31):
+#   huggingface.co/Qwen/Qwen3-Embedding-8B (README, config.json)
+#   github.com/vllm-project/vllm docs/models/pooling_models/embed.md (Qwen3ForCausalLM, dimensions)
+#   github.com/vllm-project/vllm vllm/entrypoints/pooling/base/protocol.py (request fields)
+#   models.dev/api.json (32768 context)
+#
+# Qwen3 Embedding 8B: text in, one vector out. 32K context, 100+ languages.
+# Output size 4096; the card says any size from 32 to 4096 works (MRL).
+# Queries should start with a one-line task: "Instruct: <task>\nQuery:<text>".
+# Documents need no instruction. Evalix sends the texts as written.
+# vLLM only takes dimensions when the server is started with
+# --hf-overrides '{"is_matryoshka": true}'; otherwise it returns an error.
+
+id: qwen3-embedding-8b--sample-dd271a
+model: qwen3-embedding-8b
+name: Qwen3 Embedding 8B · sample
+description: Full-size 4096-dim float vectors
+tags: [sample]
+kind: embedding
+
+embedding:
+  encoding_format: float     # float | base64
+  # dimensions: 4096         # 32–4096; needs is_matryoshka on the vLLM server
+  # Not accepted: task_type (Gemini only; put the task in the query text)

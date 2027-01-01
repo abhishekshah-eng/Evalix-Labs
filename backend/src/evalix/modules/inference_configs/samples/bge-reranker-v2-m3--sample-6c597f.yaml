@@ -1,0 +1,22 @@
+# Sample config for BGE Reranker v2 M3. Copy it, change the id's variant and the values, then register it.
+# Hugging Face repo: BAAI/bge-reranker-v2-m3. Open weights; served on vLLM as /v1/rerank.
+# Sources (checked 2026-12-31):
+#   huggingface.co/BAAI/bge-reranker-v2-m3 (README, config.json)
+#   github.com/vllm-project/vllm docs/models/pooling_models/scoring.md (XLMRobertaForSequenceClassification)
+#   github.com/vllm-project/vllm vllm/entrypoints/pooling/scoring/protocol.py (rerank fields)
+#   models.dev/api.json (8192 context)
+#
+# BGE Reranker v2 M3: multilingual cross-encoder built on bge-m3 (XLM-RoBERTa).
+# Scores are mapped to 0–1 with a sigmoid. 8192-token position limit (config.json 8194).
+# Loads on vLLM with no overrides.
+
+id: bge-reranker-v2-m3--sample-6c597f
+model: bge-reranker-v2-m3
+name: BGE Reranker v2 M3 · sample
+description: Rank all documents, best first
+tags: [sample]
+kind: rerank
+
+rerank:
+  # top_n: 10                # Return only the best n · vLLM default 0 = all
+  # Not accepted: max_tokens_per_doc (vLLM ignores it)

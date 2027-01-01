@@ -1,0 +1,28 @@
+# Sample config for Gemini 3 Pro Image. Copy it, change the id's variant and the values, then register it.
+# Sources (checked 2026-12-31):
+#   ai.google.dev/gemini-api/docs/models/gemini-3-pro-image
+#   ai.google.dev/gemini-api/docs/image-generation (sizes, aspect ratios, thinking)
+#   ai.google.dev/api/generate-content (imageConfig, seed)
+#   docs.cloud.google.com/vertex-ai/generative-ai/docs/models/gemini/3-pro-image
+#   github.com/googleapis/python-genai google/genai/types.py (ImageConfig)
+#   openrouter.ai/api/v1/models (seed listed)
+#
+# Gemini 3 Pro Image (Nano Banana Pro): reasoning-driven image generation and editing.
+# 65,536 input tokens. Thinking is always on and can't be turned off; no thinking levels listed.
+# Sizes: 1K (default), 2K, 4K.
+# Aspect ratios per Google's Gemini API table: 1:1 2:3 3:2 3:4 4:3 4:5 5:4 9:16 16:9 21:9.
+# Vertex AI also lists 1:4 4:1 1:8 8:1 for this model; the Gemini API docs don't (used here).
+# Don't send max_output_tokens: image models don't support it.
+
+id: gemini-3-pro-image--sample-e9623b
+model: gemini-3-pro-image
+name: Gemini 3 Pro Image · sample
+description: Square 1K image
+tags: [sample]
+kind: image
+
+image:
+  aspect_ratio: "1:1"        # 1:1 2:3 3:2 3:4 4:3 4:5 5:4 9:16 16:9 21:9
+  image_size: 1K             # 1K (default) | 2K | 4K
+  # seed: 0                  # generationConfig.seed; repeatable images not promised
+  # Not accepted: image_size 512, size, quality, n, output_format, background.

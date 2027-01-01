@@ -1,0 +1,26 @@
+# Sample config for GPT-Transcribe. Copy it, change the id's variant and the values, then register it.
+# Sources (checked 2026-12-31):
+#   developers.openai.com/api/docs/models/gpt-transcribe
+#   developers.openai.com/api/docs/guides/speech-to-text
+#   github.com/openai/openai-python src/openai/types/audio/transcription_create_params.py
+#   github.com/BerriAI/litellm litellm/llms/openai/transcriptions/gpt_transformation.py
+#
+# GPT-Transcribe: speech to text for recorded files on /v1/audio/transcriptions (also Realtime).
+# Files up to 25 MB: flac, mp3, mp4, mpeg, mpga, m4a, ogg, wav, webm.
+# Output json only (no verbose_json or diarized_json). prompt guides spelling and style.
+# Not accepted: language (this model takes a languages list instead; don't send both),
+# timestamp_granularities (needs verbose_json).
+# languages, keywords: not sendable through Evalix's openai_compatible adapter yet.
+# temperature: unverified (the reference lists it for all models; LiteLLM omits it here).
+
+id: gpt-transcribe--sample-beb967
+model: gpt-transcribe
+name: GPT-Transcribe · sample
+description: Plain JSON transcript, no hints
+tags: [sample]
+kind: transcription
+
+transcription:
+  response_format: json      # json only
+  # prompt: ""               # Names, acronyms, style to keep
+  # temperature: 0           # unverified, 0–1

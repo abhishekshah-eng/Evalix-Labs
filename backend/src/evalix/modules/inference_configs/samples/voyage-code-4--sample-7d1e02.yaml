@@ -1,0 +1,30 @@
+# Sample config for Voyage Code 4. Copy it, change the id's variant and the values, then register it.
+# Sources (checked 2026-12-31):
+#   docs.voyageai.com/docs/embeddings (models, context, dimensions)
+#   docs.voyageai.com/reference/embeddings-api (request fields)
+#   LiteLLM model_prices_and_context_window.json (32,000 context, 1,024 dims)
+#
+# Voyage Code 4: tuned for code retrieval and coding agents. 32,000-token context; at most 1,000
+# texts per request (unverified: the per-request token cap for this model isn't listed).
+# POST /v1/embeddings returns OpenAI-style data[{embedding, index}]. Voyage's own fields:
+# input_type (null | query | document), output_dimension (256 | 512 | 1024 default | 2048),
+# output_dtype (float | int8 | uint8 | binary | ubinary), truncation (default true).
+# encoding_format takes only base64 (omit it for float arrays).
+
+id: voyage-code-4--sample-7d1e02
+model: voyage-code-4
+name: Voyage Code 4 · sample
+description: Query vectors at the default 1,024 dimensions
+tags: [sample]
+kind: embedding
+
+embedding:
+  # encoding_format: base64  # base64 only; omit for plain float arrays
+  # Not accepted: dimensions (Voyage's field is output_dimension), task_type (Gemini only).
+
+provider_options:
+  openai_compatible:
+    extra_body:
+      input_type: query              # query | document; null embeds the text as is
+      # output_dimension: 1024       # 256 | 512 | 1024 | 2048 (per Voyage's model table)
+      # truncation: true             # false errors on over-long input

@@ -1,0 +1,31 @@
+# Sample config for Jina Embeddings v5 Text Small. Copy it, change the id's variant and the values, then register it.
+# Sources (checked 2026-12-31):
+#   jina.ai/llms-full.txt (models, context, dimensions)
+#   api.jina.ai/openapi.json (request schema)
+#   api.jina.ai/v1/models (context length)
+#   LiteLLM model_prices_and_context_window.json (32,768 context)
+#
+# Jina Embeddings v5 Text Small: 677M multilingual text model (Qwen3-0.6B base). 32K context.
+# Jina's default embedding model. Text output matches jina-embeddings-v5-omni-small.
+# POST /v1/embeddings (OpenAI-style input/data). Default 1024 dimensions, Matryoshka down to 32
+# (32 64 128 256 512 1024 listed). task: retrieval.query | retrieval.passage |
+# text-matching (default) | clustering | classification. Vectors are L2-normalized by default.
+# Weights are CC-BY-NC-4.0 (HF: jinaai/jina-embeddings-v5-text-small).
+
+id: jina-embeddings-v5-text-small--sample-c4c8d9
+model: jina-embeddings-v5-text-small
+name: Jina Embeddings v5 Text Small · sample
+description: Retrieval-query vectors at the full 1024 dimensions
+tags: [sample]
+kind: embedding
+
+embedding:
+  dimensions: 1024           # Up to 1024; 32 and up
+  # Not accepted: task_type (Gemini only; Jina's task goes in extra_body).
+  # encoding_format: not in Jina's schema (Jina's field is embedding_type, default float)
+
+provider_options:
+  openai_compatible:
+    extra_body:
+      task: retrieval.query          # retrieval.passage for the corpus side
+      # truncate: false              # true cuts over-long input instead of erroring

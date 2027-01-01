@@ -1,0 +1,27 @@
+# Sample config for Grok Voice Transcribe 2.0. Copy it, change the id's variant and the values, then register it.
+# Sources (checked 2026-12-31):
+#   docs.grok.com/developers/model-capabilities/audio/speech-to-text
+#   docs.grok.com/developers/rest-api-reference/inference/voice (Speech to text - REST)
+#   github.com/vercel/ai packages/xai/src/xai-transcription-model.ts, xai-model-catalog.ts
+#   github.com/BerriAI/litellm model_prices_and_context_window.json
+#
+# Grok Voice Transcribe 2.0: xAI's speech-to-text model (the default, and the only one listed).
+# REST is POST /v1/stt (multipart), not /v1/audio/transcriptions, so Evalix can't call it yet.
+# Files up to 500 MB; containers are auto-detected (wav, mp3, ogg, opus, flac, aac, mp4, m4a,
+# mkv, webm, avi, mov). 38+ languages, detected automatically.
+# language biases toward one language and, with format=true, turns spoken numbers into written
+# form (ar, de, en, es, fr, ja, pt, ru, sv, vi, zh).
+# Not accepted: prompt, response_format, temperature, timestamp_granularities (not in the API;
+# word timings are always returned).
+# format, diarize, multichannel, keyterm, filler_words, vad_threshold, redact:
+# not sendable through Evalix's openai_compatible adapter yet.
+
+id: grok-voice-transcribe-2.0--sample-9e785e
+model: grok-voice-transcribe-2.0
+name: Grok Voice Transcribe 2.0 · sample
+description: English hint (Evalix can't call this API yet)
+tags: [sample]
+kind: transcription
+
+transcription:
+  language: en               # e.g. en, fr, de, ja; omit to auto-detect
