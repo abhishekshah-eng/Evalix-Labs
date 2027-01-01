@@ -10,7 +10,7 @@
 # z-ai/glm-4.6v.
 # GLM-4.6V: vision model (image, video, file input), max output 32K per BigModel. Thinking on
 # by default and the model decides when to think; thinking: disabled turns it off.
-# Also served as glm-4.6v-flashx and glm-4.6v-flash (free).
+# Also served as glm-4.6v-flashx. glm-4.6v-flash is a separate ~10B model (HF zai-org/GLM-4.6V-Flash).
 # Defaults: temperature 0.8, top_p 0.6; tune only one. Z.ai's API lists no seed, top_k or
 # penalty fields. It allows up to 4 stop strings but says only 1 is supported.
 
