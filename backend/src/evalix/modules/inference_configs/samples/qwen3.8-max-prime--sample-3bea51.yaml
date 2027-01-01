@@ -7,12 +7,11 @@
 #   www.alibabacloud.com/help/en/model-studio/qwen3-8-max (the base Qwen3.8 Max, for comparison)
 #
 # Alibaba's Model Studio docs don't list a qwen3.8-max-prime id (unverified on Alibaba's own API),
-# so the alibaba key is not used. OpenRouter and Vercel both call it a higher-throughput edition
-# of Qwen3.8 Max. Text and image in (OpenRouter also lists video). 1M context, 131072 max output.
+# so the alibaba key is not used. OpenRouter and Vercel both call it a higher-throughput edition of
+# Qwen3.8 Max. Text and image in (OpenRouter also lists video). 1M context, 131072 max output.
 # Reasoning model with a toggle; Vercel lists effort low | medium | xhigh and a thinking budget of
-# 0 to 262144. The default level is not documented (unverified). OpenRouter takes
-# reasoning_effort, temperature, top_p, top_k, seed, stop and both penalties. thinking_budget: not
-# sendable through Evalix's openai_compatible adapter yet.
+# 0 to 262144. The default level is not documented (unverified). OpenRouter takes reasoning_effort,
+# temperature, top_p, top_k, seed, stop and both penalties.
 
 id: qwen3.8-max-prime--sample-3bea51
 model: qwen3.8-max-prime
@@ -31,5 +30,6 @@ generation:
 provider_options:
   openai_compatible:
     reasoning_effort: medium   # low | medium | xhigh per Vercel · none = no thinking (unverified)
+    # thinking_budget: 4096    # 0 to 262144 per Vercel · not with reasoning_effort
     # presence_penalty: 0      # -2 to 2
     # frequency_penalty: 0     # -2 to 2

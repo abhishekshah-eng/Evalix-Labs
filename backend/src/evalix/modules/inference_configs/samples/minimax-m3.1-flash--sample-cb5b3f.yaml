@@ -24,5 +24,5 @@ generation:
 provider_options:
   openai_compatible:
     reasoning_effort: low      # low | medium | high | xhigh | max
-    # Not accepted: thinking (only adaptive, which Evalix can't send; it is the default).
+    # Not accepted: thinking enabled | disabled (only adaptive, the default).
     # Not accepted: presence_penalty and frequency_penalty (ignored).

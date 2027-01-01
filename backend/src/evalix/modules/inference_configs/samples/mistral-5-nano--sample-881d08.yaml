@@ -10,7 +10,7 @@
 # and image input. Alias mistral-5-0-nano. Always reasons. reasoning_effort: low | high | max,
 # default high (per the HF card; Mistral's reasoning page doesn't cover this model yet). The HF
 # card recommends temperature 1.0, top_p 1.0, min_p 0.005. Mistral names its seed random_seed;
-# Evalix sends seed, which only OpenRouter takes.
+# Evalix maps seed to it.
 
 id: mistral-5-nano--sample-881d08
 model: mistral-5-nano
@@ -23,7 +23,7 @@ generation:
   # top_p: 1                 # 0–1; HF card recommends 1.0
   max_output_tokens: 16000   # Thinking and the answer share this cap · model max 256000
   # stop_sequences: []
-  # seed: 0                  # Mistral's API names it random_seed (not sendable yet)
+  # seed: 0                  # Sent as Mistral's random_seed
   # Not accepted: top_k (Vercel AI SDK flags it unsupported for Mistral).
 
 provider_options:

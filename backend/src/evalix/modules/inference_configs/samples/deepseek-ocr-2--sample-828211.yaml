@@ -13,7 +13,7 @@
 # No thinking mode. The recipe uses temperature 0.0 and serves with
 # --logits_processors ...deepseek_ocr:NGramPerReqLogitsProcessor --no-enable-prefix-caching.
 # skip_special_tokens: false and vllm_xargs (ngram_size 30, window_size 90, table-tag
-# whitelist): not sendable through Evalix's openai_compatible adapter yet.
+# whitelist) go in extra_body.
 # DeepSeek's own OCR API is a separate endpoint, not this chat model id.
 
 id: deepseek-ocr-2--sample-828211
@@ -31,4 +31,7 @@ generation:
 provider_options:
   openai_compatible:
     # repetition_penalty: 1    # >0, 1 = off (vLLM)
+    # extra_body:
+    #   skip_special_tokens: false
+    #   vllm_xargs: {ngram_size: 30, window_size: 90}  # plus the recipe's table-tag whitelist
     # Not accepted: reasoning_effort, thinking (no thinking mode)

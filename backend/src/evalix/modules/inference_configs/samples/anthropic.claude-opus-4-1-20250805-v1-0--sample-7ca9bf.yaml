@@ -25,10 +25,10 @@ tags: [sample]
 generation:
   temperature: 0             # 0–1, default 1 · only without thinking
   # top_p: 0.999             # 0–1 · only without thinking
-  # top_k: 250               # 0–500 (the adapter sends it in additionalModelRequestFields)
+  # top_k: 250               # 0–500
   max_output_tokens: 8192    # Model max 32000
   # stop_sequences: []       # Up to 8
-  # Not accepted: seed (the adapter never sends it).
+  # Not accepted: seed (Claude has no seed parameter).
 
 provider_options:
   bedrock: {}

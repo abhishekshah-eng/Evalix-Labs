@@ -36,5 +36,4 @@ provider_options:
     #   enable_thinking: false
     # min_p: 0                 # 0–1 · listed by OpenRouter's endpoint
     # reasoning_effort: not in the card or OpenRouter's endpoint list (unverified)
-    # OpenRouter reasoning {enabled: false}: not sendable through Evalix's
-    # openai_compatible adapter yet
+    # thinking: disabled       # Turns thinking off (also on OpenRouter)

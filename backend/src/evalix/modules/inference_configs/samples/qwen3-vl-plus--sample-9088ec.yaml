@@ -10,9 +10,8 @@
 # Qwen3-VL Plus: text, image and video in; 262144 context, 32768 max output, max chain-of-thought
 # 81920. Hybrid thinking; the docs don't say if it's on by default. Defaults: temperature 0.8,
 # top_p 0.95 while thinking; 0.7, 0.8, presence_penalty 1.5 off. repetition_penalty default 1.0.
-# max_tokens caps only the answer. enable_thinking and thinking_budget: not sendable through
-# Evalix's openai_compatible adapter yet, so the server default applies. reasoning_effort is not
-# documented for it.
+# max_tokens caps only the answer. This sample leaves thinking at the server default.
+# reasoning_effort is not documented for it.
 
 id: qwen3-vl-plus--sample-9088ec
 model: qwen3-vl-plus
@@ -30,6 +29,8 @@ generation:
 
 provider_options:
   openai_compatible:
+    # thinking: enabled        # enabled | disabled · default not documented
+    # thinking_budget: 4096    # Caps thinking · max 81920
     # presence_penalty: 1.5    # -2 to 2 · default 1.5 with thinking off
     # frequency_penalty: 0     # -2 to 2
     # repetition_penalty: 1.0  # >0 · default 1.0 = no penalty

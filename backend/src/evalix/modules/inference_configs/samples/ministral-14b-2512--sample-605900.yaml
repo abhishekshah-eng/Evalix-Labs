@@ -9,7 +9,7 @@
 # Alias ministral-14b-latest. Open weights (Apache 2.0): mistralai/Ministral-3-14B-Instruct-2512
 # on vLLM; a separate Reasoning-2512 checkpoint exists, but the API id is the instruct model. No
 # reasoning mode. The HF card advises temperature below 0.1 for production use. Mistral names its
-# seed random_seed; Evalix sends seed, which only OpenRouter documents. Same model as
+# seed random_seed; Evalix maps seed to it. Same model as
 # ministral-14b-latest. Max output is not in Mistral's docs: models.dev and LiteLLM 262144,
 # OpenRouter 209715.
 
@@ -24,7 +24,7 @@ generation:
   # top_p: 1                 # 0–1
   max_output_tokens: 8000    # Max unverified (see above)
   # stop_sequences: []
-  # seed: 0                  # Mistral's API names it random_seed (not sendable yet)
+  # seed: 0                  # Sent as Mistral's random_seed
   # Not accepted: top_k (Vercel AI SDK flags it unsupported for Mistral).
 
 provider_options:

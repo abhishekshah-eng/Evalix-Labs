@@ -26,7 +26,7 @@ generation:
   temperature: 0.2           # HF card: 0.2 for chat · 0–1 on Bedrock
   top_p: 0.95                # HF card: 0.95 for chat · 0–1
   # stop_sequences: []
-  # Not sendable: top_k and seed (not documented by Bedrock; the adapter never sends seed).
+  # Not accepted: top_k and seed (not documented by Bedrock for this model).
 
 provider_options:
   bedrock: {}

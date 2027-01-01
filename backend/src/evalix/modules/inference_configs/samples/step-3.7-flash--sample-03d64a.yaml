@@ -11,7 +11,7 @@
 # 256000, OpenRouter 230400. API: temperature 0–2, top_p, stop, frequency_penalty 0–1 (default 0).
 # max_tokens defaults to no limit; input plus output must fit the context. No top_k, seed or
 # presence_penalty field. reasoning_format deepseek-style returns reasoning_content (default
-# general: a reasoning field); Evalix can't set it.
+# general: a reasoning field); set it in extra_body.
 
 id: step-3.7-flash--sample-03d64a
 model: step-3.7-flash
@@ -30,4 +30,4 @@ provider_options:
     reasoning_effort: medium   # low | medium (default) | high
     # frequency_penalty: 0     # 0–1 on StepFun
     # Not accepted: thinking (no off switch documented), presence_penalty
-    # reasoning_format: not sendable through Evalix's openai_compatible adapter yet
+    # extra_body: {reasoning_format: deepseek-style}  # reasoning_content field

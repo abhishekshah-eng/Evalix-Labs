@@ -11,8 +11,7 @@
 # reasoning_effort: low | high | max, default high (per the HF card; Mistral's reasoning page
 # doesn't cover this model yet). Text and image input. The HF card recommends temperature 1.0,
 # top_p 1.0, min_p 0.005. OpenRouter lists no temperature for it (conflict; Mistral's API accepts
-# temperature in general). Mistral names its seed random_seed; Evalix sends seed, which only
-# OpenRouter takes.
+# temperature in general). Mistral names its seed random_seed; Evalix maps seed to it.
 
 id: mistral-5-flash--sample-b56445
 model: mistral-5-flash
@@ -25,7 +24,7 @@ generation:
   # top_p: 1                 # 0–1; HF card recommends 1.0
   max_output_tokens: 32000   # Thinking and the answer share this cap · model max 262144
   # stop_sequences: []
-  # seed: 0                  # Mistral's API names it random_seed (not sendable yet)
+  # seed: 0                  # Sent as Mistral's random_seed
   # Not accepted: top_k (Vercel AI SDK flags it unsupported for Mistral).
 
 provider_options:

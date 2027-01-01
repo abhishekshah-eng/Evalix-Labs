@@ -11,9 +11,7 @@
 # values return an error. Snapshot: qwen3.8-max-0902 (alias qwen3.8-max-2026-09-02). Text, image
 # and video in. Max output 131072; thinking up to 262144 (max chain-of-thought). While thinking,
 # text-input temperature defaults to 1.0 and values below 0.6 become 0.6. max_tokens caps only the
-# answer; thinking is capped by thinking_budget (default 131072). thinking_budget, enable_thinking
-# and preserve_thinking: not sendable through Evalix's openai_compatible adapter yet (use
-# reasoning_effort: none to turn thinking off).
+# answer; thinking is capped by thinking_budget (default 131072).
 
 id: qwen3.8-max--sample-592029
 model: qwen3.8-max
@@ -32,6 +30,8 @@ generation:
 provider_options:
   openai_compatible:
     reasoning_effort: xhigh    # low | medium | xhigh (others map to these) · none = no thinking
+    # thinking_budget: 4096    # Caps thinking · default 131072, max 262144
+    # preserve_thinking: true  # Keep earlier turns' reasoning
     # presence_penalty: 0      # -2 to 2 · default 1.5 with thinking off
     # frequency_penalty: 0     # -2 to 2
     # repetition_penalty: 1.0  # >0 · default 1.0 = no penalty

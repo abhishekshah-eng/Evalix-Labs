@@ -9,7 +9,7 @@
 # It takes temperature, top_p, max_tokens, stop, seed, presence/frequency_penalty and
 # reasoning_effort; it does not take n, logit_bias or Cohere-only fields. top_k isn't listed.
 # Reasoning is on by default. reasoning_effort: none | high only (low and medium rejected).
-# A thinking token budget exists only in Cohere's own API: not sendable here.
+# A thinking token budget exists only in Cohere's own API, not in the Compatibility API.
 # Ranges below are from Cohere's native Chat API. OpenRouter lists 192000 context; Cohere
 # says 128K, used here.
 
