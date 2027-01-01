@@ -1,0 +1,36 @@
+# Sample config for Seed 2.1 Pro. Copy it, change the id's variant and the values,
+# then register it.
+# Sources (checked 2026-12-31):
+#   volcengine.com/docs/82379/1330310 (model list: 260915 1024K / 256K out; 260628 256K)
+#   volcengine.com/docs/82379/1449737 (deep thinking: thinking switch, reasoning_effort mapping)
+#   volcengine.com/docs/82379/1494384 (Chat API: ranges, stop, penalties, max_tokens)
+#   volcengine.com/docs/82379/2662855 (per-model thinking and reasoning_effort values)
+#   models.dev/api.json (volcengine), LiteLLM (volcengine/doubao-seed-2-1-pro-260915)
+#
+# Not on BytePlus ModelArk or OpenRouter. The older snapshot doubao-seed-2-1-pro-260628 (256K
+# context, same controls) is still listed. Thinking on by default; thinking: disabled turns it
+# off. reasoning_effort default high; minimal or none turns thinking off and xhigh/max map to
+# high, so the real levels are none | low | medium | high. Text, image, video and PDF in. Context
+# 1024K, max output 256K (LiteLLM: 1024000 / 256000). Defaults: temperature 1.0 (0–2), top_p 0.7
+# (0–1); tune only one. Ark's max_tokens caps the answer only (default 4096);
+# max_completion_tokens caps answer plus thinking but is documented as [1, 65536]. Set the
+# deployment's max_tokens_param to choose.
+
+id: doubao-seed-2-1-pro-260915--sample-f08168
+model: doubao-seed-2-1-pro-260915
+name: Seed 2.1 Pro · sample
+description: Thinking on, high effort (the default)
+tags: [sample]
+
+generation:
+  max_output_tokens: 32000   # See the max_tokens note above · model max 262144
+  # temperature: 1           # 0–2, default 1.0
+  # top_p: 0.7               # 0–1, default 0.7
+  # stop_sequences: []       # Up to 4; only with thinking disabled
+  # Not accepted: top_k and seed (not in Ark's Chat API).
+
+provider_options:
+  openai_compatible:
+    reasoning_effort: high     # none | low | medium | high
+    # thinking: disabled       # Non-thinking mode; drop reasoning_effort with it
+    # Not accepted: presence_penalty and frequency_penalty (not supported from Seed 2.0 on).

@@ -1,0 +1,33 @@
+# Sample config for GPT-4o. Copy it, change the id's variant and the values, then register it.
+# Sources (checked 2026-12-31):
+#   developers.openai.com/api/docs/models/gpt-4o
+#   developers.openai.com/api/docs/deprecations (shutdown 2027-01-14, replacement gpt-6-luna)
+#   developers.openai.com/api/reference/resources/chat/subresources/completions/methods/create
+#   learn.microsoft.com/en-us/azure/foundry/openai/concepts/model-retirement-schedule
+#   github.com/vercel/ai packages/openai/src/openai-model-catalog.ts (no reasoning, sampling)
+#   models.dev/api.json, LiteLLM model_prices_and_context_window.json, openrouter.ai/api/v1/models
+#
+# GPT-4o (deprecated; alias of gpt-4o-2024-08-06, shuts down on OpenAI 2027-01-14).
+# On Azure OpenAI, version 2024-11-20 stays until 2027-04-14 (2024-08-06 too).
+# No reasoning step and no reasoning_effort. 128,000 context, 16,384 max output,
+# text and image in. Standard sampling fields: temperature 0–2, top_p 0–1,
+# penalties -2 to 2, up to 4 stop sequences, seed (beta).
+
+id: gpt-4o--sample-174c66
+model: gpt-4o
+name: GPT-4o · sample
+description: Deterministic-leaning sampling for evals
+tags: [sample]
+
+generation:
+  temperature: 0             # 0–2, default 1
+  # top_p: 1                 # 0–1 · change this or temperature, not both
+  max_output_tokens: 4096    # Model max 16384
+  # stop_sequences: []       # Up to 4
+  # seed: 0                  # Beta, best effort: not guaranteed to repeat
+
+provider_options:
+  openai_compatible: {}
+  # presence_penalty: 0        # -2 to 2
+  # frequency_penalty: 0       # -2 to 2
+  # Not accepted: reasoning_effort and thinking (no reasoning mode).

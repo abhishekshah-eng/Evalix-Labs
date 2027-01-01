@@ -1,0 +1,37 @@
+# Sample config for Qwen2.5 VL 72B Instruct. Copy it, change the id's variant and the values,
+# then register it.
+# Hugging Face repo: Qwen/Qwen2.5-VL-72B-Instruct. Self-hosted on vLLM/SGLang.
+# Sources (checked 2026-12-31):
+#   huggingface.co/Qwen/Qwen2.5-VL-72B-Instruct (README, config.json, generation_config.json)
+#   github.com/vllm-project/recipes models/Qwen/Qwen2.5-VL-72B-Instruct.yaml (128000 context)
+#   openrouter.ai/api/v1/models (qwen/qwen2.5-vl-72b-instruct: 128000 context, 115200 output)
+#   www.alibabacloud.com/help/en/model-studio/model-depreciation (offline in Beijing, Singapore)
+#
+# Qwen2.5 VL 72B Instruct: text, image and video in; no thinking mode.
+# config.json and the vLLM recipe set 128000 context; the README's long-text section still
+# says 32768 with YaRN beyond it (stale; config.json used). The card gives no max output.
+# generation_config.json: temperature 0.000001 (near greedy), repetition_penalty 1.05.
+# vLLM: --limit-mm-per-prompt caps images and videos per request (recipe).
+# Evalix sends text and images only.
+
+id: qwen2.5-vl-72b-instruct--sample-7f9c9e
+model: qwen2.5-vl-72b-instruct
+name: Qwen2.5 VL 72B Instruct · sample
+description: No thinking, near-greedy sampling from generation_config.json
+tags: [sample]
+
+generation:
+  temperature: 0             # generation_config.json 0.000001 · 0–2
+  max_output_tokens: 4096    # No card max · context 128000
+  # top_p: 1                 # 0–1
+  # top_k: 20                # int ≥1
+  # stop_sequences: []       # Up to 8
+  # seed: 0                  # Per-request seed (vLLM)
+
+provider_options:
+  openai_compatible:
+    repetition_penalty: 1.05   # generation_config.json 1.05 · >0 (vLLM)
+    # presence_penalty: 0      # -2 to 2
+    # frequency_penalty: 0     # -2 to 2
+    # min_p: 0                 # 0–1 (vLLM)
+    # Not accepted: reasoning_effort, thinking (no thinking mode)

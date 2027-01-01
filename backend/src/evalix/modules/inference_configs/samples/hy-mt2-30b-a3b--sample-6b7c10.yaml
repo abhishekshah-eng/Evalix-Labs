@@ -1,0 +1,35 @@
+# Sample config for Hy-MT2-30B-A3B. Copy it, change the id's variant and the values, then register it.
+# Hugging Face repo: tencent/Hy-MT2-30B-A3B (open weights, Apache-2.0).
+# Sources (checked 2026-12-31):
+#   huggingface.co/tencent/Hy-MT2-30B-A3B (README: recommended sampling, 33 languages, vLLM/SGLang)
+#   openrouter.ai/api/v1/models/tencent/hy-mt2-30b-a3b/endpoints (served by Tencent: 8192 / 4096)
+#   cloud.tencent.com/document/product/1823/130051 (TokenHub list: MT rows, 8k context, 4k output)
+#   models.dev/api.json (openrouter, kilo, aimlapi entries)
+#
+# Hy-MT2-30B-A3B: translation-only model (33 languages), text in, text out, no reasoning mode and
+# no default system prompt; prompt it with the README's translation templates. Context 8192, max
+# output 4096 (OpenRouter; Tencent lists 8k / 4k for its MT models). OpenRouter's Tencent endpoint
+# lists only temperature, stop and max_tokens (plus response_format). HF README sampling:
+# temperature 0.7, top_p 1.0, top_k -1 (off), repetition_penalty 1.0, max_tokens 4096. Tencent
+# TokenHub has no hy-mt2-30b-a3b id: it lists hy-mt3-* with hy-mt2-pro/plus/lite as extra ids on
+# the MT3 rows, so those may route to MT3 (unverified). Tencent now recommends Hy-MT3.
+
+id: hy-mt2-30b-a3b--sample-6b7c10
+model: hy-mt2-30b-a3b
+name: Hy-MT2-30B-A3B · sample
+description: Translation, HF-recommended temperature
+tags: [sample]
+
+generation:
+  temperature: 0.7           # HF README 0.7
+  max_output_tokens: 4096    # model max 4096
+  # top_p: 1.0               # HF README
+  # top_k: README -1 (disabled), so leave it unset
+  # stop_sequences: []
+  # seed: not in OpenRouter's endpoint parameter list (unverified elsewhere)
+
+provider_options:
+  openai_compatible:
+    # repetition_penalty: 1.0  # HF README; self-hosted vLLM
+    # Not accepted: reasoning_effort and thinking (no reasoning mode)
+    # presence/frequency penalties: unverified

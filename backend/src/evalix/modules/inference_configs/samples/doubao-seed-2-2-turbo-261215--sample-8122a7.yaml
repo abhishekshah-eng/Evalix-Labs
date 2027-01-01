@@ -1,0 +1,34 @@
+# Sample config for Seed 2.2 Turbo. Copy it, change the id's variant and the values,
+# then register it.
+# Sources (checked 2026-12-31):
+#   volcengine.com/docs/82379/2889916 (Coze/Seed-2.2-Turbo page: limits, key parameters)
+#   volcengine.com/docs/82379/1330310 (model list: 1024K context, 256K output, 256K CoT)
+#   volcengine.com/docs/82379/1449737 (deep thinking: thinking switch, reasoning_effort mapping)
+#   volcengine.com/docs/82379/1494384 (Chat API: ranges, stop, penalties, max_tokens)
+#   models.dev/api.json (volcengine, volcengine-coding-plan: 1048576 / 262144, temperature off)
+#
+# Not on BytePlus ModelArk or OpenRouter. Thinking on by default; thinking: disabled turns it off.
+# reasoning_effort default high; real levels low | high | max; none or minimal turns thinking off,
+# medium maps to high, xhigh to max. temperature is fixed at 1.0 and top_p at 0.95: values you
+# send are ignored. Text, image, video, audio and PDF in. Context 1024K. Here max_tokens covers
+# answer plus thinking (default 262144) and is cut off silently when reached. Stop words (up to
+# 64) only take effect with thinking disabled. Shares one doc page and the same limits with
+# coze-2-2-turbo-261215 (same weights unverified).
+
+id: doubao-seed-2-2-turbo-261215--sample-8122a7
+model: doubao-seed-2-2-turbo-261215
+name: Seed 2.2 Turbo · sample
+description: Thinking on, high effort (the default)
+tags: [sample]
+
+generation:
+  max_output_tokens: 32000   # Answer plus thinking · model max 262144
+  # stop_sequences: []       # Up to 64; only with thinking disabled
+  # Not accepted: temperature and top_p (fixed at 1.0 / 0.95; values sent are ignored).
+  # Not accepted: top_k and seed (not in Ark's Chat API).
+
+provider_options:
+  openai_compatible:
+    reasoning_effort: high     # none | low | high | max
+    # thinking: disabled       # Non-thinking mode; drop reasoning_effort with it
+    # Not accepted: presence_penalty and frequency_penalty (not supported from Seed 2.0 on).

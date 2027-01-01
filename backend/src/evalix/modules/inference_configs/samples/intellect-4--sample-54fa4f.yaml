@@ -1,0 +1,33 @@
+# Sample config for INTELLECT-4. Copy it, change the id's variant and the values, then register it.
+# Hugging Face repo: PrimeIntellect/INTELLECT-4 (open weights, MIT). Prime Inference API id:
+# PrimeIntellect/INTELLECT-4 (put it in the provider model id).
+# Sources (checked 2026-12-31):
+#   huggingface.co/PrimeIntellect/INTELLECT-4 (README: efforts, 1M context, sampling, vLLM)
+#   api.pinference.ai/api/v1/models (1048576 context, 131072 max output, supported params,
+#   efforts low | high | max, default max)
+#   openrouter.ai/api/v1/models/prime-intellect/intellect-4/endpoints (same limits; defaults
+#   temperature 1, top_p 0.95)
+#
+# INTELLECT-4: 284B MoE (13B active), post-trained from DeepSeek-V4-Flash-Base; text only. Trained
+# as a recursive LM for agentic work (best in Prime's own harness); a plain chat call also works.
+# Reasoning is always on: reasoning_effort low | high | max (default max). Prime strongly
+# recommends temperature 1.0 and top_p 0.95 (generation_config.json defaults). Prime's hosted API
+# lists only max_tokens, temperature, top_p, tools and reasoning params.
+
+id: intellect-4--sample-54fa4f
+model: intellect-4
+name: INTELLECT-4 · sample
+description: Max reasoning effort (the default), Prime's recommended sampling
+tags: [sample]
+
+generation:
+  temperature: 1             # Prime: strongly recommended 1.0 · 0–2
+  top_p: 0.95                # Prime: strongly recommended 0.95 · 0–1
+  max_output_tokens: 65536   # Reasoning and the answer share it · max 131072 · context 1048576
+  # Not accepted: top_k, stop_sequences, seed (not in Prime's or OpenRouter's parameter list).
+
+provider_options:
+  openai_compatible:
+    reasoning_effort: max      # low | high | max (default)
+    # Not accepted: thinking, presence_penalty, frequency_penalty (hosted API)
+    # min_p / repetition_penalty: vLLM self-hosting only; unverified for this model

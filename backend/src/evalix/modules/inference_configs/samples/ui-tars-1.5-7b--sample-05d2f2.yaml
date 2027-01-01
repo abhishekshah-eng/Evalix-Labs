@@ -1,0 +1,35 @@
+# Sample config for UI-TARS-1.5-7B. Copy it, change the id's variant and the values, then register it.
+# Hugging Face repo: ByteDance-Seed/UI-TARS-1.5-7B (open weights, Apache-2.0). No ByteDance hosted
+# API id; the id here is the lowercase HF name.
+# Sources (checked 2026-12-31):
+#   huggingface.co/ByteDance-Seed/UI-TARS-1.5-7B (README: GUI agent VLM, prompt templates)
+#   huggingface.co/ByteDance-Seed/UI-TARS-1.5-7B/blob/main/config.json (qwen2_5_vl, 128000 pos.)
+#   openrouter.ai/api/v1/models/bytedance/ui-tars-1.5-7b/endpoints (Parasail bf16: 128000 / 2048)
+#   models.dev/api.json (openrouter, kilo, huggingface: 128000 / 2048, no reasoning)
+#
+# UI-TARS-1.5-7B (April 2025): GUI-agent vision-language model built on Qwen2.5-VL; image and text
+# in, text out (actions as text). Use the README's computer/mobile prompt templates. No reasoning
+# switch. Context 128000; OpenRouter's only endpoint caps output at 2048. The HF card publishes no
+# recommended sampling and no generation_config.json. OpenRouter's endpoint lists temperature,
+# top_p, top_k, stop, seed, penalties and repetition_penalty.
+
+id: ui-tars-1.5-7b--sample-05d2f2
+model: ui-tars-1.5-7b
+name: UI-TARS-1.5-7B · sample
+description: GUI agent model, endpoint defaults
+tags: [sample]
+
+generation:
+  max_output_tokens: 2048    # model max 2048
+  # temperature: 0           # 0–2; no recommended value published
+  # top_p: 1                 # 0–1
+  # top_k: 1                 # int ≥1 (listed by OpenRouter's endpoint)
+  # stop_sequences: []
+  # seed: 0                  # Listed by OpenRouter's endpoint
+
+provider_options:
+  openai_compatible:
+    # presence_penalty: 0      # -2 to 2
+    # frequency_penalty: 0     # -2 to 2
+    # repetition_penalty: 1    # > 0
+    # Not accepted: reasoning_effort and thinking (no reasoning mode per models.dev and OpenRouter)

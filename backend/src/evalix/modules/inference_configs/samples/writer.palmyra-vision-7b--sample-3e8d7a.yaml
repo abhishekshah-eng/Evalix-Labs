@@ -1,0 +1,26 @@
+# Sample config for Palmyra Vision 7B (Bedrock). Copy it, change the id's variant and the values,
+# then register it.
+# Sources (checked 2026-12-31):
+#   docs.aws.amazon.com/bedrock/latest/userguide/model-card-writer-palmyra-vision-7b.md
+#   models.dev/api.json, LiteLLM (writer.palmyra-vision-7b: 4096 context, 4096 output, vision)
+#
+# Bedrock model id: writer.palmyra-vision-7b, In-Region only. Active; EOL no sooner than
+# 2027-03-26. Text and image in, text out. 4K context, which the prompt (with images) and the
+# answer share. No reasoning mode. AWS documents no parameter ranges or defaults for it.
+
+id: writer.palmyra-vision-7b--sample-3e8d7a
+model: writer.palmyra-vision-7b
+name: Palmyra Vision 7B (Bedrock) · sample
+description: Short answers to fit the 4K window
+tags: [sample]
+
+generation:
+  max_output_tokens: 1024    # Max 4096, shared with the prompt
+  # temperature: 0.7         # 0–1 in Converse; default unverified
+  # top_p: 1                 # 0–1 in Converse; default unverified
+  # stop_sequences: []
+  # Not sendable: top_k and seed (not documented; the adapter never sends seed).
+
+provider_options:
+  bedrock: {}
+  # No model-specific fields documented. Not thinking_budget: no thinking.

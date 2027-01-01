@@ -1,0 +1,39 @@
+# Sample config for MiniCPM-V 4.7 1B. Copy it, change the id's variant and the values, then register it.
+# Hugging Face repo: openbmb/MiniCPM-V-4.7-1B (open weights, Apache-2.0). OpenBMB has no hosted
+# API, so the id here is the lowercase HF name.
+# Sources (checked 2026-12-31):
+#   huggingface.co/openbmb/MiniCPM-V-4.7-1B (README: instruct sampling, enable_thinking,
+#     vLLM/SGLang)
+#   huggingface.co/openbmb/MiniCPM-V-4.7-1B/blob/main/chat_template.jinja (thinking off unless
+#     enabled)
+#   huggingface.co/openbmb/MiniCPM-V-4.7-1B/blob/main/config.json (max_position_embeddings 262144)
+#   models.dev/api.json (amd-tokenlab, amd entries: amd-tokenlab 200000 context vs amd 262144)
+#
+# MiniCPM-V 4.7 1B: MiniCPM-V 4.7 vision model (1B; Qwen3.5 text backbone per config.json); image,
+# multi-image and video in, text out. Thinking is off by default (chat template);
+# chat_template_kwargs {enable_thinking: true} turns it on. No effort levels. README instruct-mode
+# sampling: temperature 0.7, top_p 0.95, top_k 100, min_p 0, presence_penalty 0,
+# repetition_penalty 1.03. Context 262144 (config.json); no published output cap.
+
+id: minicpm-v-4.7-1b--sample-bb1945
+model: minicpm-v-4.7-1b
+name: MiniCPM-V 4.7 1B · sample
+description: Instruct mode (thinking off, the default), README sampling
+tags: [sample]
+
+generation:
+  temperature: 0.7           # README instruct mode
+  top_p: 0.95                # README instruct mode
+  top_k: 100                 # README instruct mode (vLLM/SGLang)
+  max_output_tokens: 8192    # No published cap; input plus output must fit 262144
+  # stop_sequences: []
+  # seed: 0                  # vLLM/SGLang per-request seed
+
+provider_options:
+  openai_compatible:
+    min_p: 0                   # README 0 · 0–1 (vLLM)
+    repetition_penalty: 1.03   # README 1.03 · >0 (vLLM)
+    # presence_penalty: 0      # README 0
+    # chat_template_kwargs:    # Thinking mode (sampling for it is unpublished)
+    #   enable_thinking: true
+    # Not accepted: thinking and reasoning_effort (the template reads enable_thinking only)

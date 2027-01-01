@@ -1,0 +1,32 @@
+# Sample config for Palmyra X5. Copy it, change the id's variant and the values, then register it.
+# Sources (checked 2026-12-31):
+#   dev.writer.com/home/models.md (1M context, 8192 max output; deprecated 2026-12-14)
+#   dev.writer.com/home/model-parameters.md (temperature 0–1, default 0.7; top_p default 1)
+#   docs.aws.amazon.com/bedrock/latest/userguide/model-card-writer-palmyra-x5.md (Legacy)
+#   openrouter.ai/api/v1/models (writer/palmyra-x5: params, 1040000 context, 8192 output)
+#   models.dev/api.json, LiteLLM (writer.palmyra-x5-v1:0)
+#
+# Writer deprecated palmyra-x5 on 2026-12-14 (replacement palmyra-x6); Writer's API path is
+# /v1/chat, not /chat/completions. Bedrock (writer.palmyra-x5-v1:0) has it as Legacy, EOL
+# 2027-03-21, closed to new customers. Text only, "adaptive reasoning" with no documented control.
+# Context: Writer 1M, OpenRouter 1.04M, Bedrock card 128K. Max output 8192 everywhere. OpenRouter
+# lists max_tokens, stop, temperature, top_k, top_p only.
+
+id: palmyra-x5--sample-0f8dc4
+model: palmyra-x5
+name: Palmyra X5 · sample
+description: Writer's default temperature, via OpenRouter
+tags: [sample]
+
+generation:
+  temperature: 0.7           # Writer default 0.7 · Writer says 0–1
+  # top_p: 1                 # 0–1, Writer default 1
+  # top_k: 40                # OpenRouter lists it; Writer says it is not active
+  max_output_tokens: 8192    # Model max 8192
+  # stop_sequences: []
+  # Not accepted: seed (not in OpenRouter's list).
+
+provider_options:
+  openai_compatible:
+    # Not accepted: reasoning_effort (no documented control), presence_penalty,
+    # frequency_penalty (not in OpenRouter's list).

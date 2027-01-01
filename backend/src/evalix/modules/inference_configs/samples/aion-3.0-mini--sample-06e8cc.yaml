@@ -1,0 +1,33 @@
+# Sample config for Aion 3.0 Mini. Copy it, change the id's variant and the values, then register it.
+# API model id: aion-labs/aion-3.0-mini (put the full id in the deployment's provider model id).
+# Sources (checked 2026-12-31):
+#   aionlabs.ai/docs/api-reference/ (Chat Completions fields, reasoning_effort levels)
+#   api.aionlabs.ai/v1/models (131072 context, 32768 max output, levels and default)
+#   aionlabs.ai/models/ (multi-model system built on DeepSeek; released 2026-05-14)
+#   openrouter.ai/api/v1/models/aion-labs/aion-3.0-mini/endpoints (AionLabs route: 131072 / 32768)
+#
+# Uncensored roleplay and storytelling model; it works as a normal chat model. Text in, text out;
+# tool calls supported. reasoning_effort: none (reasoning off) | low | medium | high | max;
+# default medium. Aion: tuned to run with reasoning on; turning it off can degrade output. Other
+# values: HTTP 400. max_tokens covers reasoning plus the answer; reasoning comes back in a
+# "reasoning" field. Aion's reference lists temperature and stop only; top_p is listed by
+# OpenRouter alone.
+
+id: aion-3.0-mini--sample-06e8cc
+model: aion-3.0-mini
+name: Aion 3.0 Mini · sample
+description: Medium reasoning effort (the default)
+tags: [sample]
+
+generation:
+  # temperature: 1           # Listed by Aion, range and default unpublished · Evalix 0–2
+  # top_p: 1                 # unverified: OpenRouter lists it, Aion's reference does not
+  max_output_tokens: 16384   # Reasoning and the answer share it · max 32768 · context 131072
+  # stop_sequences: []       # Up to 8 (Aion: stop string[])
+  # Not accepted: seed, top_k (not in Aion's reference or OpenRouter's parameter list).
+
+provider_options:
+  openai_compatible:
+    reasoning_effort: medium   # none | low | medium (default) | high | max
+    # Not accepted: thinking, min_p, repetition_penalty (not in Aion's reference)
+    # presence_penalty / frequency_penalty: unverified (not in Aion's reference or OpenRouter)

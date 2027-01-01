@@ -1,0 +1,35 @@
+# Sample config for Gemma SEA-LION v4 27B IT. Copy it, change the id's variant and the values, then register it.
+# Hugging Face repo: aisingapore/Gemma-SEA-LION-v4-27B-IT (open weights; Gemma 3 27B IT
+# fine-tune).
+# Sources (checked 2026-12-31):
+#   huggingface.co/aisingapore/Gemma-SEA-LION-v4-27B-IT (README: 128K context, image and text;
+#   generation_config.json: top_k 64, top_p 0.95)
+#   developers.cloudflare.com/workers-ai/models/gemma-sea-lion-v4-27b-it/index.md (128,000
+#   context; max_tokens default 2000; temperature 0–5 default 0.6; top_k 1–50; seed)
+#   developers.cloudflare.com/workers-ai/configuration/open-ai-compatibility/index.md (base URL)
+#   models.dev/api.json (cloudflare-workers-ai, edenai: 128000 / 128000)
+#
+# SEA-LION v4: instruct model for Southeast Asian languages; no reasoning mode. Image input per
+# the HF card (vision only trained on the text back-end); Cloudflare lists text only. Cloudflare
+# caps top_k at 50, below the HF default of 64, so top_k stays commented out.
+
+id: gemma-sea-lion-v4-27b-it--sample-0a25d3
+model: gemma-sea-lion-v4-27b-it
+name: Gemma SEA-LION v4 27B IT · sample
+description: HF generation_config sampling (top_p 0.95)
+tags: [sample]
+
+generation:
+  # temperature: 0.6         # Cloudflare default 0.6 (allows 0–5) · Evalix 0–2
+  top_p: 0.95                # HF generation_config.json · Cloudflare 0.001–1
+  # top_k: 50                # HF default 64; Cloudflare allows 1–50
+  max_output_tokens: 2000    # Cloudflare default · context 128000 shared with the prompt
+  # stop_sequences: []       # unverified: not in Cloudflare's parameter list
+  # seed: 1                  # Cloudflare 1–9999999999
+
+provider_options:
+  openai_compatible:
+    # presence_penalty: 0      # -2 to 2 (Cloudflare)
+    # frequency_penalty: 0     # -2 to 2 (Cloudflare)
+    # repetition_penalty: 1    # 0–2 (Cloudflare)
+    # Not accepted: reasoning_effort, thinking (no reasoning mode)

@@ -1,0 +1,40 @@
+# Sample config for Qwen3 VL 235B A22B Thinking. Copy it, change the id's variant and the
+# values, then register it.
+# Hugging Face repo: Qwen/Qwen3-VL-235B-A22B-Thinking. Self-hosted on vLLM/SGLang.
+# Sources (checked 2026-12-31):
+#   huggingface.co/Qwen/Qwen3-VL-235B-A22B-Thinking (README, config.json,
+#   generation_config.json, chat_template.json)
+#   huggingface.co/Qwen/Qwen3-VL-8B-Thinking (README: sampling and output length)
+#   github.com/vllm-project/recipes models/Qwen/Qwen3-VL-235B-A22B-Instruct.yaml (Instruct: 262144)
+#   www.alibabacloud.com/help/en/model-studio/model-depreciation (offline on Model Studio)
+#   BerriAI/litellm (fireworks 262144; dashscope 131072 in, 32768 out), models.dev/api.json
+#
+# Qwen3 VL 235B A22B Thinking: text, image and video in; 262144 native context (expandable
+# to 1M, per the README). MoE, 22B active. Alibaba Model Studio has taken it offline.
+# Thinking only: the chat template always opens <think>. No switch and no effort level.
+# generation_config.json: temperature 0.8, top_p 0.95, top_k 20, repetition_penalty 1.0.
+# The 8B-Thinking card advises temperature 1.0 with presence_penalty 0 (vision, 40960
+# output) or 1.5 (text, 32768 output; 81920 for hard tasks). Its own card gives none.
+# Evalix sends text and images only.
+
+id: qwen3-vl-235b-a22b-thinking--sample-e0529c
+model: qwen3-vl-235b-a22b-thinking
+name: Qwen3 VL 235B A22B Thinking · sample
+description: Always thinks, sampling from its generation_config.json
+tags: [sample]
+
+generation:
+  temperature: 0.8           # generation_config.json 0.8 · 8B-Thinking card 1.0 · 0–2
+  top_p: 0.95                # generation_config.json and 8B card · 0–1
+  top_k: 20                  # generation_config.json and 8B card
+  max_output_tokens: 32768   # 8B card: 40960 vision, 32768 text · context 262144
+  # stop_sequences: []       # Up to 8
+  # seed: 0                  # Per-request seed (vLLM)
+
+provider_options:
+  openai_compatible:
+    repetition_penalty: 1      # generation_config.json 1.0 · >0 (vLLM)
+    # presence_penalty: 0      # 8B card: 0 vision, 1.5 text
+    # frequency_penalty: 0     # -2 to 2
+    # min_p: 0                 # 0–1 (vLLM)
+    # Not accepted: reasoning_effort, thinking (always thinks, no switch)

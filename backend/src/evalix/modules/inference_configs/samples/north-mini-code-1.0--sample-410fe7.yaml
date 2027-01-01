@@ -1,0 +1,34 @@
+# Sample config for North Mini Code. Copy it, change the id's variant and the values,
+# then register it. Hugging Face repo: CohereLabs/North-Mini-Code-1.0 (Apache 2.0).
+# Sources (checked 2026-12-31):
+#   docs.cohere.com/docs/models (Live; 256K context, 64K max output, text only)
+#   docs.cohere.com/v2/docs/north-mini-code-1.0.md
+#   huggingface.co/CohereLabs/North-Mini-Code-1.0 (sampling, interleaved thinking, vLLM)
+#   docs.cohere.com/docs/compatibility-api (reasoning_effort none | high)
+#   docs.cohere.com/docs/reasoning (thinking on by default)
+#   models.dev/api.json, LiteLLM (north-mini-code-1.0: 256000 in, 64000 out, reasoning)
+#
+# Register under self_hosted with your Cohere API key and base URL
+# https://api.cohere.ai/compatibility/v1 (Cohere offers it for evaluation), or self_hosted vLLM
+# (vLLM main, --reasoning-parser cohere_command4). Thinking is interleaved and works best on.
+# Cohere recommends temperature 1.0 and top_p 0.95.
+
+id: north-mini-code-1.0--sample-410fe7
+model: north-mini-code-1.0
+name: North Mini Code · sample
+description: Thinking on, Cohere's recommended sampling
+tags: [sample]
+
+generation:
+  temperature: 1             # Cohere recommends 1.0 · 0–2
+  top_p: 0.95                # Cohere recommends 0.95
+  max_output_tokens: 32000   # Thinking and the answer share this cap · model max 64K
+  # stop_sequences: []       # Up to 5
+  # seed: 0                  # Best effort, not guaranteed to repeat
+  # Not accepted: top_k (not listed by the Compatibility API).
+
+provider_options:
+  openai_compatible:
+    reasoning_effort: high     # none | high on the Compatibility API (high = thinking on)
+    # presence_penalty: 0      # 0–1
+    # frequency_penalty: 0     # 0–1

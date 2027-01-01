@@ -1,0 +1,37 @@
+# Sample config for Qwen Max. Copy it, change the id's variant and the values,
+# then register it.
+# Sources (checked 2026-12-31):
+#   www.alibabacloud.com/help/en/model-studio/qwen-max (same as qwen-max-2025-01-25, limits)
+#   qwenlm.github.io/blog/qwen2.5-max (qwen-max-2025-01-25 is Qwen2.5-Max)
+#   www.alibabacloud.com/help/en/model-studio/qwen-api-via-openai-chat-completions (defaults)
+#   www.alibabacloud.com/help/en/model-studio/model-depreciation (offline March 1, 2027)
+#   models.dev/api.json (alibaba: 32768 context, 8192 output), BerriAI/litellm (dashscope/qwen-max)
+#
+# Today it points to qwen-max-2025-01-25 (Qwen2.5-Max), not to the newer Qwen3.x Max models
+# (qwen3.8-max, qwen4-max have their own ids). Alibaba takes qwen-max offline on March 1, 2027 (no
+# new purchases from December 30, 2026). The deprecation page already lists qwen-max-2025-01-25 as
+# offline in Beijing and Singapore since May 13, 2026, while the qwen-max page still names it
+# (unverified which one is live). Text only, no thinking mode. 32768 context (30720 input), 8192
+# max output. Defaults: temperature 0.7, top_p 0.8, top_k 20, presence_penalty 1.5, repetition
+# 1.0.
+
+id: qwen-max--sample-09616c
+model: qwen-max
+name: Qwen Max · sample
+description: No thinking, Alibaba's default sampling
+tags: [sample]
+
+generation:
+  max_output_tokens: 4096    # Model max 8192 · context 32768
+  # temperature: 0.7         # Default 0.7 · 0 to under 2
+  # top_p: 0.8               # Default 0.8 · over 0, up to 1
+  # top_k: 20                # Default 20 · over 100 turns top_k off
+  # stop_sequences: []
+  # seed: 1234               # 0 to 2^31-1 · best effort
+
+provider_options:
+  openai_compatible:
+    # presence_penalty: 1.5    # -2 to 2 · default 1.5
+    # frequency_penalty: 0     # -2 to 2
+    # repetition_penalty: 1.0  # >0 · default 1.0 = no penalty
+    # Not accepted: reasoning_effort, thinking (no thinking mode)

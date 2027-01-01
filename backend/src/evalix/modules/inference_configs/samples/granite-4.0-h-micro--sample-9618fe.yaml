@@ -1,0 +1,33 @@
+# Sample config for Granite 4.0 H Micro. Copy it, change the id's variant and the values,
+# then register it. Hugging Face repo: ibm-granite/granite-4.0-h-micro (Apache 2.0).
+# Sources (checked 2026-12-31):
+#   huggingface.co/ibm-granite/granite-4.0-h-micro (README: 3B instruct, 128K, released 2025-10-02)
+#   developers.cloudflare.com/workers-ai/models/granite-4.0-h-micro (131000 context, params)
+#   developers.cloudflare.com/workers-ai/configuration/open-ai-compatibility (/ai/v1 base URL)
+#   models.dev/api.json, LiteLLM (cloudflare @cf/ibm-granite/granite-4.0-h-micro: 131000)
+#
+# Granite 4.0 H Micro: 3B hybrid (Mamba-2 + attention) instruct model, text only, 128K context. No
+# reasoning mode. IBM publishes no sampling advice for it; Cloudflare's default temperature is
+# 0.6. Ranges below are from Cloudflare's model page (its native input schema); Cloudflare
+# defaults max_tokens to 256 if unset.
+
+id: granite-4.0-h-micro--sample-9618fe
+model: granite-4.0-h-micro
+name: Granite 4.0 H Micro · sample
+description: No reasoning, Cloudflare's default temperature
+tags: [sample]
+
+generation:
+  temperature: 0.6           # Cloudflare default 0.6 · 0–2 in Evalix
+  # top_p: 1                 # 0.001–1
+  # top_k: 50                # 1–50 on Cloudflare
+  max_output_tokens: 4096    # Context 131000 (shared)
+  # stop_sequences: []
+  # seed: 0                  # 1–9999999999 on Cloudflare
+
+provider_options:
+  openai_compatible:
+    # presence_penalty: 0      # -2 to 2
+    # frequency_penalty: 0     # -2 to 2
+    # repetition_penalty: 1    # 0–2 on Cloudflare
+    # Not accepted: reasoning_effort, thinking (no reasoning mode)

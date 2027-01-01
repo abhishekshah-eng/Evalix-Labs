@@ -1,0 +1,34 @@
+# Sample config for Skyfall 36B v2. Copy it, change the id's variant and the values, then register it.
+# Hugging Face repo: TheDrummer/Skyfall-36B-v2 (open weights; an upscaled Mistral Small 2501).
+# Sources (checked 2026-12-31):
+#   huggingface.co/TheDrummer/Skyfall-36B-v2 (README: Mistral v7 Tekken recommended;
+#   config.json: 32768 positions)
+#   openrouter.ai/api/v1/models/thedrummer/skyfall-36b-v2/endpoints (Parasail route: 32768
+#   context, 29491 max output, sampling params incl. seed and repetition_penalty)
+#   models.dev/api.json (openrouter, kilo, aimlapi: 32768 context)
+#   github.com/vllm-project/vllm vllm/entrypoints/openai/chat_completion/protocol.py (params)
+#
+# Creative-writing and roleplay fine-tune; works as a normal chat model. No reasoning mode, text
+# only, 32K context. The card publishes no recommended sampling.
+
+id: skyfall-36b-v2--sample-1b19f3
+model: skyfall-36b-v2
+name: Skyfall 36B v2 · sample
+description: Defaults (the card has no sampling recommendation)
+tags: [sample]
+
+generation:
+  # temperature: 0.7         # 0–2 · no recommended value published
+  # top_p: 1                 # 0–1
+  # top_k: 50                # vLLM, OpenRouter
+  max_output_tokens: 4096    # OpenRouter max 29491 · context 32768 shared with the prompt
+  # stop_sequences: []       # Up to 8
+  # seed: 0                  # vLLM, OpenRouter
+
+provider_options:
+  openai_compatible:
+    # presence_penalty: 0      # -2 to 2
+    # frequency_penalty: 0     # -2 to 2
+    # repetition_penalty: 1    # >0, 1 = off (vLLM, OpenRouter)
+    # min_p: 0                 # 0–1 (vLLM)
+    # Not accepted: reasoning_effort, thinking (no reasoning mode)

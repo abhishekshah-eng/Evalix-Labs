@@ -1,0 +1,30 @@
+# Sample config for Solar Mini 4.5. Copy it, change the id's variant and the values, then register it.
+# Sources (checked 2026-12-31):
+#   console.upstage.ai/docs/models/solar-mini-4-5.md (512K context, 128K max output, versions)
+#   console.upstage.ai/docs/models/history.md (solar-mini-4-5-261203, released 2026-12-03)
+#   console.upstage.ai/docs/capabilities/generate/reasoning.md (reasoning_effort table)
+#   console.upstage.ai/api/chat.md (request parameters and defaults)
+#   openrouter.ai/api/v1/models (upstage/solar-mini-4-5), models.dev/api.json (limits)
+#
+# Reasoning is off unless you set reasoning_effort: low | medium | high | xhigh | max turn it on;
+# none or minimal (or omitting it) keep it off. Reasoning tokens count toward max_tokens.
+# Upstage's API defaults: temperature 1.0, top_p 1, frequency_penalty 1.1, presence_penalty 0.
+# Upstage documents no stop or seed; OpenRouter lists neither for this model.
+
+id: solar-mini-4-5--sample-91eaaf
+model: solar-mini-4-5
+name: Solar Mini 4.5 · sample
+description: Low reasoning effort for fast agentic use
+tags: [sample]
+
+generation:
+  max_output_tokens: 16384   # Reasoning and the answer share this cap · model max 128K
+  # temperature: 1           # 0–2, default 1.0
+  # top_p: 1                 # 0–1, default 1
+  # Not accepted: stop_sequences, seed (not documented by Upstage or OpenRouter).
+
+provider_options:
+  openai_compatible:
+    reasoning_effort: low      # none | minimal (off) | low | medium | high | xhigh | max
+    # frequency_penalty: 1.1   # -2 to 2, Upstage default 1.1
+    # presence_penalty: 0      # -2 to 2, default 0

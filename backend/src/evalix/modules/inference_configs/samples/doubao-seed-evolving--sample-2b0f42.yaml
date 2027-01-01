@@ -1,0 +1,36 @@
+# Sample config for Seed Evolving. Copy it, change the id's variant and the values,
+# then register it.
+# Sources (checked 2026-12-31):
+#   volcengine.com/docs/82379/2549861 (Seed-Evolving page: rolling id, limits, thinking, effort)
+#   volcengine.com/docs/82379/1330310 (model list: 1024K context, 256K output, 256K CoT)
+#   volcengine.com/docs/82379/1449737 (deep thinking: thinking switch, reasoning_effort mapping)
+#   volcengine.com/docs/82379/1494384 (Chat API: ranges, stop, penalties, max_tokens)
+#   models.dev/api.json (volcengine, volcengine-coding-plan, ofox: 1048576 / 262144)
+#
+# Not on BytePlus ModelArk or OpenRouter. Rolling model: one id that Volcengine upgrades in place
+# (latest 2026-12-16, adds audio input), so results drift between runs. Record the run date.
+# Thinking on by default; thinking: disabled turns it off. reasoning_effort default high; the
+# deep-thinking table maps medium to high and xhigh to max, so low | high | max are the real
+# levels; none or minimal turns thinking off. Text, image, video, audio and PDF in. Context 1024K,
+# max output 256K. Ark's max_tokens caps the answer only (default 4096); whether this model
+# follows the 2.2 Turbo rule (answer plus thinking) is unverified. Set the deployment's
+# max_tokens_param to choose. Stop words (up to 4) only take effect with thinking disabled.
+
+id: doubao-seed-evolving--sample-2b0f42
+model: doubao-seed-evolving
+name: Seed Evolving · sample
+description: Thinking on, high effort (the default)
+tags: [sample]
+
+generation:
+  max_output_tokens: 32000   # See the max_tokens note above · model max 262144
+  # temperature: 1           # 0–2, default 1.0 (unverified whether fixed, as on 2.2 Turbo)
+  # top_p: 0.7               # 0–1, default 0.7 (unverified for this model)
+  # stop_sequences: []       # Up to 4; only with thinking disabled
+  # Not accepted: top_k and seed (not in Ark's Chat API).
+
+provider_options:
+  openai_compatible:
+    reasoning_effort: high     # none | low | high | max
+    # thinking: disabled       # Non-thinking mode; drop reasoning_effort with it
+    # Not accepted: presence_penalty and frequency_penalty (not supported from Seed 2.0 on).

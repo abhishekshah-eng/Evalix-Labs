@@ -1,0 +1,36 @@
+# Sample config for Macaron V1 Tall. Copy it, change the id's variant and the values, then register it.
+# Alibaba Model Studio id: mindlab/macaron-v1-tall (Singapore only). Hugging Face repo:
+# mindlab-research/Macaron-V1-Tall (open weights).
+# Sources (checked 2026-12-31):
+#   alibabacloud.com/help/en/model-studio/macaron-v1-tall-by-mindlab (262144 context, 65536
+#   max output and max chain-of-thought, text only, function calling)
+#   alibabacloud.com/help/en/model-studio/macaron-mindlab (compatible-mode base URL; series
+#   parameter table: enable_thinking, reasoning_effort, thinking_budget, temperature, top_p)
+#   huggingface.co/mindlab-research/Macaron-V1-Tall (README: Qwen3.6-35B-A3B base with routed
+#   LoRA specialists, 262K; generation_config.json: temperature 1.0, top_p 0.95, top_k 20)
+#   api.novita.ai/v3/openai/models (mindai/macaron-v1-tall: 262144 context, 32768 max output)
+#
+# Mind Lab's "mixture of LoRA" model: a router picks a specialist per request. Text only.
+# Reasoning comes back in a "reasoning" field on Alibaba. Thinking controls are documented for the
+# Macaron series as a whole, not for Tall: whether Tall takes reasoning_effort (low | medium |
+# high | xhigh | max) is unverified. Max output: Alibaba 65536, Novita 32768.
+
+id: macaron-v1-tall--sample-60804d
+model: macaron-v1-tall
+name: Macaron V1 Tall · sample
+description: Defaults; no reasoning control sent
+tags: [sample]
+
+generation:
+  # temperature: 1           # HF generation_config default · Alibaba lists temperature
+  # top_p: 0.95              # HF generation_config default · Alibaba lists top_p
+  # top_k: 20                # unverified: HF default only; not in Alibaba's table
+  max_output_tokens: 16384   # Alibaba max 65536 · Novita 32768 · context 262144
+  # stop_sequences, seed: unverified (not in Alibaba's Macaron parameter table)
+
+provider_options:
+  openai_compatible:
+    # reasoning_effort: high   # unverified for Tall (series table: low ... max)
+    # Not accepted: thinking (Alibaba uses enable_thinking, not thinking.type)
+    # enable_thinking / thinking_budget / preserve_thinking: not sendable through Evalix's
+    #   openai_compatible adapter yet

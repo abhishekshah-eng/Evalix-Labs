@@ -1,0 +1,40 @@
+# Sample config for LingSante 3.1 Air VL. Copy it, change the id's variant and the values, then register it.
+# Hugging Face repo: inclusionAI/LingSante-3.1-air-VL (open weights, MIT). Ant's own API does not
+# serve it, so the id here is the lowercase HF name.
+# Sources (checked 2026-12-31):
+#   huggingface.co/inclusionAI/LingSante-3.1-air-VL (README: medical VLM on Ling-3.0-flash-VL)
+#   huggingface.co/inclusionAI/LingSante-3.1-air-VL/blob/main/chat_template.jinja (thinking on)
+#   huggingface.co/inclusionAI/LingSante-3.1-air-VL/blob/main/generation_config.json
+#   openrouter.ai/api/v1/models/inclusionai/lingsante-3.1-air-vl/endpoints (DeepInfra fp4)
+#   api.deepinfra.com/models/list (131072 context; scheduled deprecation 2027-01-10)
+#   developer.ant-ling.com/en/docs/models/deprecation/ (not in Ant's model list)
+#   models.dev/api.json (openrouter, deepinfra, kilo: 131072 / 32768)
+#
+# Self-hosting the HF weights (SGLang) is the fallback. LingSante 3.1 Air VL: healthcare model
+# (124B MoE), text and image in, text out. Research model, not a medical device. Context 131072,
+# max output 32768 (OpenRouter). Thinking on by default (chat template); enable_thinking false
+# turns it off when self-hosted. HF card (README and generation_config.json): temperature 1.0,
+# top_p 0.95, top_k 20.
+
+id: lingsante-3.1-air-vl--sample-28673d
+model: lingsante-3.1-air-vl
+name: LingSante 3.1 Air VL · sample
+description: Thinking on (the default), recommended sampling
+tags: [sample]
+
+generation:
+  temperature: 1             # HF card 1.0
+  top_p: 0.95                # HF card 0.95
+  top_k: 20                  # HF card 20 · listed by OpenRouter's endpoint
+  max_output_tokens: 16384   # model max 32768
+  # stop_sequences: []
+  # seed: 0                  # Listed by OpenRouter's endpoint
+
+provider_options:
+  openai_compatible:
+    # chat_template_kwargs:    # Self-hosted SGLang/vLLM: turns thinking off
+    #   enable_thinking: false
+    # min_p: 0                 # 0–1 · listed by OpenRouter's endpoint
+    # reasoning_effort: not in the card or OpenRouter's endpoint list (unverified)
+    # OpenRouter reasoning {enabled: false}: not sendable through Evalix's
+    # openai_compatible adapter yet

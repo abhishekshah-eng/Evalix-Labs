@@ -1,0 +1,32 @@
+# Sample config for Gemma 4 E2B IT (Bedrock). Copy it, change the id's variant and the values,
+# then register it.
+# Sources (checked 2026-12-31):
+#   docs.aws.amazon.com/bedrock/latest/userguide/model-card-google-gemma-4-e2b.md
+#   huggingface.co/google/gemma-4-E2B-it (README, generation_config.json)
+#   models.dev/api.json (amazon-bedrock google.gemma-4-e2b: 131072 context, 8192 output)
+#   LiteLLM (bedrock_mantle/google.gemma-4-e2b: 128000 in and out)
+#
+# Bedrock serves Gemma 4 only on bedrock-mantle (OpenAI Chat Completions), not on Converse, so the
+# bedrock adapter can't call it. In-Region only: us-east-1, us-east-2, us-west-2, eu-central-1,
+# us-gov-west-1. Active; EOL no sooner than 2027-03-31. Gemma 4 E2B: 2.3B effective, text, image,
+# audio and video in, 128K context. AWS recommends reasoning_effort high (it turns on thinking and
+# keeps the reasoning out of the answer). Chat Completions does not return the reasoning text,
+# only the answer. Google recommends temperature 1.0, top_p 0.95, top_k 64 for all uses.
+
+id: google.gemma-4-e2b--sample-0b0034
+model: google.gemma-4-e2b
+name: Gemma 4 E2B IT (Bedrock) · sample
+description: Reasoning effort high, as AWS recommends
+tags: [sample]
+
+generation:
+  temperature: 1             # Google recommends 1.0 · 0–2
+  top_p: 0.95                # Google recommends 0.95 · 0–1
+  max_output_tokens: 8192    # Max 8192 per models.dev, 128000 per LiteLLM (AWS doesn't say)
+  # top_k: 64                # Google recommends 64; unverified on bedrock-mantle
+  # stop_sequences: []       # unverified on bedrock-mantle
+  # seed: 0                  # unverified on bedrock-mantle
+
+provider_options:
+  openai_compatible:
+    reasoning_effort: high     # AWS recommends high; other levels not documented

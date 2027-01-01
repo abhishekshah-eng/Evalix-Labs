@@ -1,0 +1,33 @@
+# Sample config for Grok 4.20 Multi-Agent. Copy it, change the id's variant and the values,
+# then register it.
+# Sources (checked 2026-12-31):
+#   docs.grok.com/developers/models/grok-4.20-multi-agent-0309.md (1M context, aliases, beta)
+#   docs.grok.com/developers/model-capabilities/text/multi-agent.md (agent count, limitations)
+#   openrouter.ai/api/v1/models (x-ai/grok-4.20-multi-agent: params, 2M context)
+#   models.dev/api.json (xai grok-4.20-multi-agent-0309: 30000 output), LiteLLM
+#
+# xAI's multi-agent model does not work on Chat Completions (xAI SDK or Responses API only), so
+# Evalix can't call api.grok.com for it. Several agents research in parallel and a leader agent
+# writes the answer; only the leader's output is returned. Always reasons. reasoning_effort picks
+# the team: low or medium = 4 agents, high or xhigh = 16 agents (more tokens and latency). Beta:
+# the interface may change. OpenRouter lists temperature, top_p, seed, reasoning_effort; no stop,
+# top_k or penalties. Limits disagree: xAI 1M context, OpenRouter 2M; max output models.dev 30000,
+# OpenRouter 1.8M.
+
+id: grok-4.20-multi-agent-0309--sample-cbe679
+model: grok-4.20-multi-agent-0309
+name: Grok 4.20 Multi-Agent · sample
+description: Four agents (medium effort), via OpenRouter
+tags: [sample]
+
+generation:
+  max_output_tokens: 16000   # Max unverified (see above)
+  # temperature: 1           # 0–2 (OpenRouter lists it; xAI documents none for this model)
+  # top_p: 1                 # 0–1
+  # seed: 0                  # OpenRouter lists it
+  # Not accepted: stop_sequences, top_k (not in OpenRouter's list).
+
+provider_options:
+  openai_compatible:
+    reasoning_effort: medium   # low | medium = 4 agents · high | xhigh = 16 agents
+    # Not accepted: presence_penalty, frequency_penalty (not in OpenRouter's list).

@@ -1,0 +1,37 @@
+# Sample config for Sarvam 105B. Copy it, change the id's variant and the values, then register it.
+# Sources (checked 2026-12-31):
+#   docs.sarvam.ai/api/token-factory/models/sarvam-105b.md (128K context, limits, defaults,
+#   conversational variant)
+#   docs.sarvam.ai/api/token-factory/how-to/adjust-the-models-thinking-level.md (effort levels)
+#   docs.sarvam.ai/api/token-factory/chat-completions.md (fields; stop up to 4; n = 1 only)
+#   api.sarvam.ai/v2/models (no key: efforts none | low | medium | high, seed_reproducible)
+#   docs.sarvam.ai/llms.txt (use /v2 Chat Completions for Token Factory models)
+#   models.dev/api.json (sarvam), LiteLLM (sarvam/sarvam-105b: 128000 / 128000)
+#
+# Sarvam 105B: MoE reasoning model for 22 Indian languages and English; text only. Reasoning on by
+# default; reasoning_effort none turns it off (low | medium | high). Conflict: the how-to says the
+# default effort is medium, /v2/models says low; set it. temperature 0–2: default 1.0 with
+# reasoning on, 0.6 off (docs); /v2/models lists 0.5. max_tokens cap depends on plan: Starter
+# 4096, Pro 16384, Business 128000. sarvam-105b-conversations is a separate 32K, reasoning-off
+# variant for voice agents.
+
+id: sarvam-105b--sample-98f6d4
+model: sarvam-105b
+name: Sarvam 105B · sample
+description: Medium reasoning effort, set explicitly
+tags: [sample]
+
+generation:
+  # temperature: 1           # 0–2 · default 1.0 with reasoning on, 0.6 off
+  # top_p: 1                 # 0–1
+  max_output_tokens: 4096    # Reasoning counts toward it · Starter plan max 4096 · context 128000
+  # stop_sequences: []       # Up to 4 (more returns 400)
+  # seed: 0                  # Best-effort repeatable sampling (Sarvam how-to)
+  # Not accepted: top_k (not in Sarvam's chat reference).
+
+provider_options:
+  openai_compatible:
+    reasoning_effort: medium   # none (off) | low | medium | high
+    # presence_penalty: 0      # -2 to 2
+    # frequency_penalty: 0     # -2 to 2
+    # Not accepted: thinking, min_p, repetition_penalty (not in Sarvam's chat reference)

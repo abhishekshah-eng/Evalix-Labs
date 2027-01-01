@@ -1,0 +1,33 @@
+# Sample config for StepAudio 2.5 Chat. Copy it, change the id's variant and the values, then register it.
+# Sources (checked 2026-12-31):
+#   platform.stepfun.ai/docs/en/guides/models/stepaudio-2.5-chat.md (id, input, output, language)
+#   platform.stepfun.ai/docs/en/guides/models/audio.md (model table)
+#   platform.stepfun.ai/docs/en/api-reference/chat/chat-completion-create.md (request fields)
+#   platform.stepfun.ai/docs/en/guides/model-migration.md (not on the retirement list)
+#   models.dev/api.json (stepfun, stepfun-ai, empiriolabs), LiteLLM (empiriolabs/stepaudio-2-5-chat)
+#
+# StepAudio 2.5 Chat: speech-understanding chat model; audio (mp3, wav) or text in, text only out.
+# StepFun lists English as its language. Sending "audio" in modalities returns 400. No reasoning
+# mode (models.dev: reasoning false; StepFun documents none). StepFun publishes no context or
+# output cap; empiriolabs lists 262144 / 131072 (per models.dev and LiteLLM). API: temperature
+# 0–2, top_p, stop, frequency_penalty 0–1 (default 0). max_tokens defaults to no limit. No top_k,
+# seed or presence_penalty field.
+
+id: stepaudio-2.5-chat--sample-519a1c
+model: stepaudio-2.5-chat
+name: StepAudio 2.5 Chat · sample
+description: Text or audio in, text out, API defaults
+tags: [sample]
+
+generation:
+  max_output_tokens: 4096    # No published cap; input plus output must fit the context
+  # temperature: 1           # 0–2 (no recommended value published)
+  # top_p: 1                 # 0–1 (default not published)
+  # stop_sequences: []
+  # top_k, seed: not in StepFun's API reference (unverified whether rejected)
+
+provider_options:
+  openai_compatible:
+    # frequency_penalty: 0     # 0–1 on StepFun
+    # Not accepted: reasoning_effort and thinking (no reasoning mode)
+    # presence_penalty: not in StepFun's API reference (unverified whether rejected)
