@@ -1,0 +1,22 @@
+# Sample config for text-embedding-3-small. Copy it, change the id's variant and the values, then register it.
+# Sources (checked 2026-12-31):
+#   developers.openai.com/api/docs/models/text-embedding-3-small
+#   developers.openai.com/api/docs/guides/embeddings (models table, reducing dimensions)
+#   github.com/openai/openai-python src/openai/types/embedding_create_params.py
+#   models.dev/api.json, github.com/BerriAI/litellm model_prices_and_context_window.json
+#
+# text-embedding-3-small: text embeddings on /v1/embeddings. Small, cheaper embedding model.
+# Default vector length 1536; dimensions shortens it (the model was trained for this).
+# Input up to 8,192 tokens each (LiteLLM and models.dev say 8,191), 1–2,048 inputs and
+# 300,000 tokens per request. encoding_format float (default) | base64.
+
+id: text-embedding-3-small--sample-e249bb
+model: text-embedding-3-small
+name: text-embedding-3-small · sample
+description: Full 1536-dimension vectors, float
+tags: [sample]
+kind: embedding
+
+embedding:
+  # dimensions: 512          # up to 1536 (default 1536)
+  encoding_format: float     # float | base64

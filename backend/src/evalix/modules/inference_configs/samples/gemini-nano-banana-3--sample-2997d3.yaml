@@ -1,0 +1,31 @@
+# Sample config for Gemini Nano Banana 3. Copy it, change the id's variant and the values, then register it.
+# Sources (checked 2026-12-31):
+#   ai.google.dev/gemini-api/docs/models/gemini-nano-banana-3
+#   ai.google.dev/gemini-api/docs/image-generation (sizes, aspect ratios, thinking levels)
+#   ai.google.dev/api/generate-content (imageConfig, seed)
+#   docs.cloud.google.com/gemini/platform/models/gemini/nano-banana-3
+#   github.com/googleapis/python-genai google/genai/types.py (ImageConfig)
+#   openrouter.ai/api/v1/models (seed listed)
+#
+# Gemini Nano Banana 3: image generation and editing on generateContent. 131,072 input tokens.
+# Aspect ratios: 1:1 1:4 1:8 2:3 3:2 3:4 4:1 4:3 4:5 5:4 8:1 9:16 16:9 21:9.
+# Sizes: 1K (default), 2K, 4K, 8K (8K needs v1beta and long timeouts). No 512.
+# Thinking is always on: minimal | medium (default) | high.
+# Don't send max_output_tokens: image models don't support it. temperature/top_p don't
+# affect image sampling.
+
+id: gemini-nano-banana-3--sample-2997d3
+model: gemini-nano-banana-3
+name: Gemini Nano Banana 3 · sample
+description: Square 1K image, default thinking (medium)
+tags: [sample]
+kind: image
+
+image:
+  aspect_ratio: "1:1"        # 1:1 1:4 1:8 2:3 3:2 3:4 4:1 4:3 4:5 5:4 8:1 9:16 16:9 21:9
+  image_size: 1K             # 1K (default) | 2K | 4K
+  # seed: 0                  # generationConfig.seed; repeatable images not promised
+  # 8K output: not in Evalix's image_size values yet.
+  # background (auto | opaque | transparent): not sendable through Evalix's gemini adapter yet
+  # thinking_level (minimal | medium | high): not sendable through Evalix's gemini adapter yet
+  # Not accepted: size, quality, n, output_format (Gemini uses aspect_ratio and image_size).

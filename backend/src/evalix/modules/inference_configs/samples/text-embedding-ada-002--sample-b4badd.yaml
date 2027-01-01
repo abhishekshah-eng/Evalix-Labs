@@ -1,0 +1,21 @@
+# Sample config for text-embedding-ada-002. Copy it, change the id's variant and the values, then register it.
+# Sources (checked 2026-12-31):
+#   developers.openai.com/api/docs/models/text-embedding-ada-002
+#   developers.openai.com/api/docs/guides/embeddings (models table, reducing dimensions)
+#   github.com/openai/openai-python src/openai/types/embedding_create_params.py
+#   models.dev/api.json, github.com/BerriAI/litellm model_prices_and_context_window.json
+#
+# text-embedding-ada-002: older embedding model on /v1/embeddings; fixed 1536-dimension vectors.
+# Input up to 8,192 tokens each (LiteLLM and models.dev say 8,191), 1–2,048 inputs and
+# 300,000 tokens per request. encoding_format float (default) | base64.
+# Not accepted: dimensions (text-embedding-3 and later only).
+
+id: text-embedding-ada-002--sample-b4badd
+model: text-embedding-ada-002
+name: text-embedding-ada-002 · sample
+description: Fixed 1536-dimension vectors, float
+tags: [sample]
+kind: embedding
+
+embedding:
+  encoding_format: float     # float | base64

@@ -1,0 +1,29 @@
+# Sample config for Gemini 3.1 Flash Image. Copy it, change the id's variant and the values, then register it.
+# Sources (checked 2026-12-31):
+#   ai.google.dev/gemini-api/docs/models/gemini-3.1-flash-image
+#   ai.google.dev/gemini-api/docs/image-generation (sizes, aspect ratios, thinking levels)
+#   ai.google.dev/api/generate-content (imageConfig, seed)
+#   docs.cloud.google.com/vertex-ai/generative-ai/docs/models/gemini/3-1-flash-image
+#   github.com/googleapis/python-genai google/genai/types.py (ImageConfig)
+#   openrouter.ai/api/v1/models (seed listed)
+#
+# Gemini 3.1 Flash Image (Nano Banana 2): image generation and editing. 131,072 input tokens.
+# No shutdown date announced; Google recommends gemini-nano-banana-3 for new projects.
+# Aspect ratios: 1:1 1:4 1:8 2:3 3:2 3:4 4:1 4:3 4:5 5:4 8:1 9:16 16:9 21:9.
+# Sizes: 512 (this model only), 1K (default), 2K, 4K.
+# Thinking is always on: minimal (default) | high.
+# Don't send max_output_tokens: image models don't support it.
+
+id: gemini-3.1-flash-image--sample-34050d
+model: gemini-3.1-flash-image
+name: Gemini 3.1 Flash Image · sample
+description: Square 1K image, default thinking (minimal)
+tags: [sample]
+kind: image
+
+image:
+  aspect_ratio: "1:1"        # 1:1 1:4 1:8 2:3 3:2 3:4 4:1 4:3 4:5 5:4 8:1 9:16 16:9 21:9
+  image_size: 1K             # "512" | 1K (default) | 2K | 4K
+  # seed: 0                  # generationConfig.seed; repeatable images not promised
+  # thinking_level (minimal | high): not sendable through Evalix's gemini adapter yet
+  # Not accepted: size, quality, n, output_format, background.

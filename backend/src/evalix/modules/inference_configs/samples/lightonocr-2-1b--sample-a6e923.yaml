@@ -1,0 +1,32 @@
+# Sample config for LightOnOCR-2 1B. Copy it, change the id's variant and the values, then register it.
+# Hugging Face repo: lightonai/LightOnOCR-2-1B. Self-hosted on vLLM.
+# Sources (checked 2026-12-31):
+#   huggingface.co/lightonai/LightOnOCR-2-1B (README: vLLM example; config.json,
+#     generation_config.json)
+#   github.com/vllm-project/vllm docs/models/supported_models.md (LightOnOCRForConditionalGeneration)
+#   models.dev/api.json (16384 context)
+#
+# LightOnOCR-2 1B: OCR vision-language model; one page image in, text in reading order out.
+# Send the page as the only user content (no text prompt needed). One image per prompt:
+# the card serves it with --limit-mm-per-prompt '{"image": 1}'.
+# 16384-token context (config.json). Render PDFs at 200 DPI, longest side about 1540 px.
+# Recommended sampling (card and generation_config.json): temperature 0.2, top_p 0.9.
+# No reasoning mode. Newer versions exist (LightOnOCR-3).
+
+id: lightonocr-2-1b--sample-a6e923
+model: lightonocr-2-1b
+name: LightOnOCR-2 1B · sample
+description: One page to text, the card's sampling
+tags: [sample]
+
+generation:
+  temperature: 0.2           # Recommended 0.2 · 0–2
+  top_p: 0.9                 # Recommended 0.9 · 0–1
+  max_output_tokens: 4096    # The card's value · context 16384 (page image included)
+  # stop_sequences: []       # Up to 8
+  # seed: 0                  # Per-request seed (vLLM)
+
+provider_options:
+  openai_compatible:
+    # repetition_penalty: 1    # >0 (vLLM)
+    # Not accepted: reasoning_effort, thinking (no reasoning mode); more than one image

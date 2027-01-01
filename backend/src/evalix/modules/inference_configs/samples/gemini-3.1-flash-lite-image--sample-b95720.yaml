@@ -1,0 +1,30 @@
+# Sample config for Gemini 3.1 Flash Lite Image. Copy it, change the id's variant and the values, then register it.
+# Sources (checked 2026-12-31):
+#   ai.google.dev/gemini-api/docs/models/gemini-3.1-flash-lite-image
+#   ai.google.dev/gemini-api/docs/image-generation (thinking levels)
+#   ai.google.dev/api/generate-content (imageConfig, seed)
+#   docs.cloud.google.com/vertex-ai/generative-ai/docs/models/gemini/3-1-flash-lite-image
+#   models.dev/api.json, LiteLLM model_prices_and_context_window.json (limits)
+#   openrouter.ai/api/v1/models (seed listed)
+#
+# Gemini 3.1 Flash Lite Image (Nano Banana 2 Lite): fastest, cheapest Gemini image model.
+# 65,536 input tokens, 4,096 output tokens. Not tuned for many reference images or multi-turn edits.
+# Sizes: 1K only (2K and 4K unsupported).
+# Aspect ratios: 14 per Google and Vertex (1:1 1:4 1:8 2:3 3:2 3:4 4:1 4:3 4:5 5:4 8:1 9:16
+# 16:9 21:9); Google's model page lists only ten of them by name.
+# Thinking is always on: minimal (default) | high.
+# Don't send max_output_tokens: image models don't support it.
+
+id: gemini-3.1-flash-lite-image--sample-b95720
+model: gemini-3.1-flash-lite-image
+name: Gemini 3.1 Flash Lite Image · sample
+description: Square 1K image, default thinking (minimal)
+tags: [sample]
+kind: image
+
+image:
+  aspect_ratio: "1:1"        # 1:1 2:3 3:2 3:4 4:3 4:5 5:4 9:16 16:9 21:9 (+1:4 4:1 1:8 8:1, header)
+  image_size: 1K             # 1K only
+  # seed: 0                  # generationConfig.seed; repeatable images not promised
+  # thinking_level (minimal | high): not sendable through Evalix's gemini adapter yet
+  # Not accepted: image_size 512/2K/4K, size, quality, n, output_format, background.

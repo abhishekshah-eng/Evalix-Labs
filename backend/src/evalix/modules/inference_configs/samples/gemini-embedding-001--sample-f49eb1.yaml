@@ -1,0 +1,26 @@
+# Sample config for Gemini Embedding. Copy it, change the id's variant and the values, then register it.
+# Sources (checked 2026-12-31):
+#   ai.google.dev/gemini-api/docs/embeddings (dimensions, task types)
+#   ai.google.dev/gemini-api/docs/models/gemini-embedding-001
+#   ai.google.dev/api/embeddings (TaskType, outputDimensionality)
+#   ai.google.dev/gemini-api/docs/deprecations (shutdown date)
+#   LiteLLM model_prices_and_context_window.json (2,048 input, 3,072 dims)
+#
+# Gemini Embedding (gemini-embedding-001): text only, 2,048 input tokens. Shuts down May 14, 2028;
+# Google's replacement is gemini-embedding-2 (incompatible vector space).
+# Default 3,072 dimensions; any value 128–3,072 works (768, 1,536, 3,072 recommended).
+# Only 3,072-dim vectors come normalized; normalize smaller ones yourself.
+# task_type: SEMANTIC_SIMILARITY, CLASSIFICATION, CLUSTERING, RETRIEVAL_DOCUMENT, RETRIEVAL_QUERY,
+# CODE_RETRIEVAL_QUERY, QUESTION_ANSWERING, FACT_VERIFICATION.
+
+id: gemini-embedding-001--sample-f49eb1
+model: gemini-embedding-001
+name: Gemini Embedding · sample
+description: Full 3,072-dimension vectors, retrieval-query task type
+tags: [sample]
+kind: embedding
+
+embedding:
+  dimensions: 3072           # 128–3072; 768, 1536, 3072 recommended
+  task_type: RETRIEVAL_QUERY # See the list above; RETRIEVAL_DOCUMENT for the corpus side
+  # encoding_format: not sendable through Evalix's gemini adapter (always float)

@@ -1,0 +1,31 @@
+# Sample config for GPT-4o Mini Transcribe. Copy it, change the id's variant and the values, then register it.
+# Sources (checked 2026-12-31):
+#   developers.openai.com/api/docs/models/gpt-4o-mini-transcribe
+#   developers.openai.com/api/docs/deprecations (shutdown 2027-02-26)
+#   developers.openai.com/api/docs/guides/speech-to-text
+#   github.com/openai/openai-python src/openai/types/audio/transcription_create_params.py
+#   github.com/BerriAI/litellm litellm/llms/openai/transcriptions/gpt_transformation.py
+#   github.com/BerriAI/litellm model_prices_and_context_window.json (16000 in, 2000 out)
+#
+# GPT-4o Mini Transcribe: speech to text on /v1/audio/transcriptions.
+# Default snapshot gpt-4o-mini-transcribe-2025-12-15 (the 2025-03-20 one shuts down 2027-01-20).
+# Deprecated: OpenAI shuts it down on 2027-02-26; replacement gpt-transcribe or
+# gpt-live-transcribe. 16,000-token context, 2,000 max output tokens.
+# Files up to 25 MB: flac, mp3, mp4, mpeg, mpga, m4a, ogg, wav, webm.
+# Takes one language hint (ISO-639-1), a prompt and temperature 0–1.
+# Output json (verbose_json, srt, vtt are whisper-1 only).
+# Not accepted: timestamp_granularities (needs verbose_json).
+# include [logprobs]: not sendable through Evalix's openai_compatible adapter yet.
+
+id: gpt-4o-mini-transcribe--sample-1c20fd
+model: gpt-4o-mini-transcribe
+name: GPT-4o Mini Transcribe · sample
+description: English hint, JSON transcript, temperature 0
+tags: [sample]
+kind: transcription
+
+transcription:
+  language: en               # ISO-639-1
+  response_format: json      # json
+  temperature: 0             # 0–1
+  # prompt: ""               # Names, acronyms, style to keep

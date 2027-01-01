@@ -1,0 +1,33 @@
+# Sample config for StepAudio 2.5 TTS. Copy it, change the id's variant and the values, then register it.
+# Sources (checked 2026-12-31):
+#   platform.stepfun.ai/docs/en/api-reference/audio/create-audio (request fields, ranges)
+#   platform.stepfun.ai/docs/en/guides/models/stepaudio-2.5-tts (limits, instruction, voice)
+#   models.dev/api.json (text in, audio out)
+#
+# StepAudio 2.5 TTS: contextual text to speech, OpenAI-style /v1/audio/speech.
+# Input up to 1,000 characters; text in () is read as a stage direction, not spoken.
+# Tone for the whole clip goes in instruction (max 200 characters), Step's own field:
+# Evalix's instructions setting uses a different name, so send it through extra_body.
+# Voices: Step's system voice list or a cloned voice id. Returns the audio file.
+# Newer: stepaudio-3-tts is Step's recommended model for new integrations.
+
+id: stepaudio-2.5-tts--sample-1134ff
+model: stepaudio-2.5-tts
+name: StepAudio 2.5 TTS · sample
+description: The docs' example voice, MP3, normal speed
+tags: [sample]
+kind: speech
+
+speech:
+  voice: cixingnansheng      # The docs' example; any system or cloned voice id
+  response_format: mp3       # mp3 (default) | wav | flac | opus | pcm
+  speed: 1                   # Default 1.0 · 0.5–2.0
+  # Not accepted: instructions (Step's field is instruction; see extra_body); aac
+
+provider_options:
+  openai_compatible:
+    extra_body:
+      language: en             # zh | en (default) | ja | ko | fr | es (ja–es preview)
+      # instruction: "Calm, warm tone, slightly slow pace"  # Max 200 characters
+      # volume: 1.0            # 0.1–2.0
+      # sample_rate: 24000     # 8000 | 16000 | 22050 | 24000 (default) | 48000

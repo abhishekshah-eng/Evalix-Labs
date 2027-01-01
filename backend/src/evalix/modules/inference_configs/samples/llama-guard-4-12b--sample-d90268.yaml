@@ -1,0 +1,33 @@
+# Sample config for Llama Guard 4 12B. Copy it, change the id's variant and the values, then register it.
+# Hugging Face repo: meta-llama/Llama-Guard-4-12B (gated). Self-hosted on vLLM/SGLang.
+# Sources (checked 2026-12-31):
+#   github.com/meta-llama/PurpleLlama Llama-Guard4/12B/MODEL_CARD.md (categories S1–S14)
+#   dev.meta.ai/llama/docs/model-cards-and-prompt-formats/llama-guard-4 (output format, roles)
+#   huggingface.co/api/models/meta-llama/Llama-Guard-4-12B (chat template: categories,
+#     excluded_category_keys)
+#   models.dev/api.json, openrouter.ai/api/v1/models (163840 context, per both)
+#
+# Llama Guard 4 12B: safety classifier pruned from Llama 4 Scout; text and images in.
+# It answers "safe", or "unsafe" and a line of violated categories (e.g. "S1,S2").
+# The chat template builds the classifier prompt: send the conversation to check,
+# roles alternating user/assistant, no system message. The last turn is judged.
+# S14 (Code Interpreter Abuse) is text only; optimized for English text.
+# No reasoning mode.
+
+id: llama-guard-4-12b--sample-d90268
+model: llama-guard-4-12b
+name: Llama Guard 4 12B · sample
+description: Classify the last turn against all default categories
+tags: [sample]
+
+generation:
+  max_output_tokens: 32      # The verdict is a few tokens · context 163840 (per models.dev)
+  # temperature: 0           # unverified: Meta gives no sampling settings
+  # stop_sequences: []       # Up to 8
+
+provider_options:
+  openai_compatible:
+    # chat_template_kwargs:    # vLLM template variables
+    #   excluded_category_keys: [S14]   # Leave out categories
+    #   categories: {S1: "Violent Crimes.", S2: "Non-Violent Crimes."}  # Replace the list
+    # Not accepted: reasoning_effort, thinking (no reasoning mode)

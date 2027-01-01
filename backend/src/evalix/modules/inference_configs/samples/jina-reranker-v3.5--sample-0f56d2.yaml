@@ -1,0 +1,29 @@
+# Sample config for Jina Reranker v3.5. Copy it, change the id's variant and the values, then register it.
+# Sources (checked 2026-12-31):
+#   jina.ai/llms-full.txt (models, context, dimensions)
+#   api.jina.ai/openapi.json (request schema)
+#   api.jina.ai/v1/models (context length)
+#   LiteLLM model_prices_and_context_window.json (131,072 context)
+#
+# Jina Reranker v3.5: 0.6B listwise multilingual reranker (scores the candidates together),
+# text only, 131,072-token context. Drop-in replacement for jina-reranker-v3.
+# POST /v1/rerank takes query, documents, top_n, return_documents (default true),
+# max_doc_length (1–8192 tokens, default 8192) and return_embeddings. Results carry index and
+# relevance_score. Weights are CC-BY-NC-4.0 (HF: jinaai/jina-reranker-v3.5).
+
+id: jina-reranker-v3.5--sample-0f56d2
+model: jina-reranker-v3.5
+name: Jina Reranker v3.5 · sample
+description: All documents ranked, no document text echoed back
+tags: [sample]
+kind: rerank
+
+rerank:
+  # top_n: 10                # Return only the best n; all documents when unset
+  # Not accepted: max_tokens_per_doc (Cohere's name; Jina uses max_doc_length below).
+
+provider_options:
+  openai_compatible:
+    extra_body:
+      return_documents: false        # Default true; false keeps responses small
+      # max_doc_length: 8192         # 1–8192 tokens per document

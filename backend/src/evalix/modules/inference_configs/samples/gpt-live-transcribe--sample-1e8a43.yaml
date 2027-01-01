@@ -1,0 +1,23 @@
+# Sample config for GPT-Live-Transcribe. Copy it, change the id's variant and the values, then register it.
+# Sources (checked 2026-12-31):
+#   developers.openai.com/api/docs/models/gpt-live-transcribe
+#   developers.openai.com/api/docs/guides/realtime-transcription
+#   developers.openai.com/api/docs/guides/transcription
+#   github.com/BerriAI/litellm model_prices_and_context_window.json (endpoints)
+#
+# GPT-Live-Transcribe: streaming speech to text for live audio. It runs only in Realtime
+# transcription sessions (WebSocket or WebRTC), not on /v1/audio/transcriptions, so
+# Evalix can't call it yet. Use gpt-transcribe for recorded files.
+# Session settings: prompt, keywords, languages (a list; the singular language is not
+# accepted). Omit turn_detection: server_vad and semantic_vad are not supported.
+# The block below lists what maps onto Evalix's fields once Realtime is supported.
+
+id: gpt-live-transcribe--sample-1e8a43
+model: gpt-live-transcribe
+name: GPT-Live-Transcribe · sample
+description: Realtime-only transcription, no hints (Evalix can't call it yet)
+tags: [sample]
+kind: transcription
+
+transcription:
+  # prompt: ""               # Describe the recording or its setting

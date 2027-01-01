@@ -1,0 +1,38 @@
+# Sample config for GPT-Image-2. Copy it, change the id's variant and the values, then register it.
+# Sources (checked 2026-12-31):
+#   developers.openai.com/api/docs/models/gpt-image-2
+#   developers.openai.com/api/docs/deprecations (shutdown 2027-02-10)
+#   developers.openai.com/api/docs/guides/image-generation (Earlier GPT Image models)
+#   github.com/openai/openai-python src/openai/types/image_generate_params.py
+#   learn.microsoft.com/en-us/azure/foundry/openai/how-to/dall-e (model comparison table)
+#   learn.microsoft.com/en-us/azure/foundry/openai/concepts/model-retirement-schedule
+#   github.com/vercel/ai packages/openai/src/image/openai-image-model.ts (seed unsupported)
+#
+# GPT-Image-2: deprecated. OpenAI shuts it down on 2027-02-10; replacement gpt-image-2.6-sunburst
+# or gpt-image-2.6-flare. Snapshot gpt-image-2-2026-04-21. Always returns base64.
+# Quality low | medium | high | auto, default auto (no xhigh or max).
+# Size: auto (default) or WIDTHxHEIGHT: edges multiples of 16, long edge at most 3840,
+# ratio up to 3:1, 655,360–8,294,400 pixels (e.g. 2048x2048, 3840x2160).
+# Transparent backgrounds are in preview for this model.
+# Not accepted: seed. input_fidelity (the model always uses high fidelity).
+
+id: gpt-image-2--sample-da6b2c
+model: gpt-image-2
+name: GPT-Image-2 · sample
+description: Square image at medium quality
+tags: [sample]
+kind: image
+
+image:
+  size: 1024x1024            # auto | 1024x1024 | 1536x1024 | 1024x1536 | custom WIDTHxHEIGHT
+  quality: medium            # low | medium | high | auto
+  # n: 1                     # 1–10
+  # output_format: png       # png (default) | webp | jpeg
+  # background: auto         # auto | transparent (preview; needs png or webp)
+  #                          # opaque: unverified for this model
+
+# provider_options:
+#   openai_compatible:
+#     extra_body:
+#       moderation: auto         # auto (default) | low
+#       output_compression: 100  # 0–100, webp or jpeg only

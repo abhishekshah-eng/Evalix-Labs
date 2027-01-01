@@ -1,0 +1,23 @@
+# Sample config for BGE-M3. Copy it, change the id's variant and the values, then register it.
+# Hugging Face repo: BAAI/bge-m3. Open weights; served on vLLM as /v1/embeddings (dense).
+# Sources (checked 2026-12-31):
+#   huggingface.co/BAAI/bge-m3 (README, config.json)
+#   github.com/vllm-project/vllm docs/models/pooling_models/specific_models.md (BAAI/bge-m3)
+#   github.com/vllm-project/vllm docs/models/pooling_models/embed.md (Matryoshka note)
+#   models.dev/api.json (8192 context)
+#
+# BGE-M3: multilingual (100+ languages), inputs up to 8192 tokens, 1024-dim dense vectors.
+# Sparse and ColBERT outputs need vLLM's /pooling API, which Evalix doesn't call.
+# vLLM docs serve it with --runner pooling
+#   --hf-overrides '{"architectures": ["BgeM3EmbeddingModel"]}' --pooler-config.task embed
+
+id: bge-m3--sample-95e20d
+model: bge-m3
+name: BGE-M3 · sample
+description: Dense 1024-dim float vectors
+tags: [sample]
+kind: embedding
+
+embedding:
+  encoding_format: float     # float | base64
+  # Not accepted: dimensions (not Matryoshka; vLLM returns 400), task_type (Gemini only)

@@ -1,0 +1,29 @@
+# Sample config for Llama Guard 3 8B. Copy it, change the id's variant and the values, then register it.
+# Hugging Face repo: meta-llama/Llama-Guard-3-8B (gated). Self-hosted on vLLM/SGLang.
+# Sources (checked 2026-12-31):
+#   github.com/meta-llama/PurpleLlama Llama-Guard3/8B/MODEL_CARD.md (categories, languages)
+#   huggingface.co/api/models/meta-llama/Llama-Guard-3-8B (base Llama-3.1-8B, chat template)
+#   models.dev/api.json, LiteLLM model_prices_and_context_window.json (131072 context)
+#
+# Llama Guard 3 8B: text-only safety classifier fine-tuned from Llama 3.1 8B.
+# It answers "safe", or "unsafe" and a line of violated categories (S1–S14).
+# Content safety in English, French, German, Hindi, Italian, Portuguese, Spanish, Thai.
+# The chat template builds the classifier prompt: send the conversation to check,
+# roles alternating user/assistant. The last turn is judged. No reasoning mode.
+
+id: llama-guard-3-8b--sample-eca808
+model: llama-guard-3-8b
+name: Llama Guard 3 8B · sample
+description: Classify the last turn against all default categories
+tags: [sample]
+
+generation:
+  max_output_tokens: 32      # The verdict is a few tokens · context 131072
+  # temperature: 0           # unverified: Meta gives no sampling settings
+  # stop_sequences: []       # Up to 8
+
+provider_options:
+  openai_compatible:
+    # chat_template_kwargs:    # vLLM template variable
+    #   categories: {S1: "Violent Crimes.", S2: "Non-Violent Crimes."}  # Replace the list
+    # Not accepted: reasoning_effort, thinking (no reasoning mode); image input
