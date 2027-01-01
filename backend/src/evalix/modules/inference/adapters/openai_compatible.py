@@ -12,6 +12,7 @@ from urllib.parse import quote
 import httpx
 from pydantic import Field
 
+from evalix.modules.inference.adapters import dialects
 from evalix.modules.inference.adapters.base import (
     InferenceAdapter,
     ProviderOptions,
@@ -49,7 +50,19 @@ class OpenAICompatibleOptions(ProviderOptions):
         None, description="Values differ by model, e.g. GPT-6.x: none to max · DeepSeek: low, high, max"
     )
     thinking: Literal["enabled", "disabled"] | None = Field(
-        None, description='DeepSeek: sent as thinking: {type: ...}; "disabled" turns thinking off'
+        None,
+        description="Thinking on or off, sent the way the API expects: thinking: {type} (DeepSeek, "
+        "Z.ai, Moonshot), enable_thinking (Alibaba, vLLM templates), reasoning.enabled (OpenRouter)",
+    )
+    thinking_budget: int | None = Field(
+        None,
+        ge=1,
+        description="Thinking token cap: thinking_budget (Alibaba), reasoning.max_tokens (OpenRouter)",
+    )
+    preserve_thinking: bool | None = Field(
+        None,
+        description="Keep earlier turns' reasoning as input: preserve_thinking (Alibaba), "
+        "thinking.clear_thinking false (Z.ai), thinking.keep all (Moonshot)",
     )
     presence_penalty: float | None = Field(None, ge=-2, le=2)
     frequency_penalty: float | None = Field(None, ge=-2, le=2)
@@ -58,6 +71,9 @@ class OpenAICompatibleOptions(ProviderOptions):
     chat_template_kwargs: dict[str, Any] | None = Field(
         None, description='vLLM chat template args, e.g. {"enable_thinking": false} for Qwen3'
     )
+    extra_body: dict[str, Any] | None = Field(
+        None, description="Other request fields, sent as-is (e.g. a provider-only control)"
+    )
 
     def capability_errors(self, caps: ModelCapabilities) -> list[str]:
         errors: list[str] = []
@@ -65,6 +81,8 @@ class OpenAICompatibleOptions(ProviderOptions):
             errors.append("this model has no reasoning mode; remove reasoning_effort")
         if caps.thinking == "required" and (self.reasoning_effort == "none" or self.thinking == "disabled"):
             errors.append("reasoning cannot be turned off on this model")
+        if caps.thinking == "none" and self.thinking_budget:
+            errors.append("this model has no reasoning mode; remove thinking_budget")
         effort = self.reasoning_effort
         if caps.thinking_levels and effort and effort not in caps.thinking_levels:
             errors.append(f"reasoning_effort must be one of {caps.thinking_levels}")
@@ -117,10 +135,7 @@ class OpenAICompatibleAdapter(InferenceAdapter):
             payload["top_k"] = p["top_k"]  # vLLM extension
         if p.get("stop_sequences"):
             payload["stop"] = p["stop_sequences"]
-        opts = {k: v for k, v in request.options.items() if v is not None}
-        if "thinking" in opts:
-            opts["thinking"] = {"type": opts["thinking"]}
-        payload.update(opts)
+        dialects.apply(dialects.dialect(self.deployment), payload, dict(request.options))
         return payload
 
     async def generate(self, request: InferenceRequest) -> InferenceResponse:
