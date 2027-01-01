@@ -104,6 +104,7 @@ def test_server_url_is_required_and_key_is_optional() -> None:
 def test_hardware_is_recorded_on_the_deployment() -> None:
     c = conn(engine="vLLM", gpu="NVIDIA T4", gpu_count="2", quantization="", gpu_hour_cost="0.35")
     assert c.deployment_settings() == {
+        "provider": "self_hosted",
         "engine": "vLLM",
         "gpu": "NVIDIA T4",
         "gpu_count": 2,

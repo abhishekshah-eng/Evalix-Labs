@@ -26,7 +26,8 @@ def test_region_picks_the_address_and_is_kept_on_the_deployment() -> None:
     assert china.deployment_settings()["location"] == "china"
     default = Connection(provider="moonshot", api_key="k", model_id="kimi-k3.2-flash")
     assert default.endpoint() == "https://api.moonshot.ai/v1"
-    assert Connection(provider="deepseek", api_key="k", model_id="x").deployment_settings() == {}
+    plain = Connection(provider="deepseek", api_key="k", model_id="x")
+    assert plain.deployment_settings() == {"provider": "deepseek"}
     with pytest.raises(ValidationError):
         Connection(provider="moonshot", api_key="k", model_id="x", location="mars").endpoint()
 

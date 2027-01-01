@@ -120,6 +120,21 @@ def _content(m: dict[str, Any], media: dict[str, bytes]) -> list[dict[str, Any]]
     return blocks
 
 
+def _put_top_k(model: str, top_k: int, extra: dict[str, Any]) -> None:
+    """Converse has no top_k field; each model family takes it in additionalModelRequestFields."""
+    dev = developer_of(model)
+    if dev == "anthropic":
+        extra.setdefault("top_k", top_k)
+    elif dev == "amazon" and "nova" in model.lower():  # Nova user guide, Converse API page
+        extra.setdefault("inferenceConfig", {}).setdefault("topK", top_k)
+    elif "top_k" not in extra:
+        raise InferenceError(
+            ErrorCode.CONFIG_ERROR,
+            "top_k has no known field for this Bedrock model; put this model's own field in "
+            "additional_model_request_fields",
+        )
+
+
 def build_payload(model: str, request: InferenceRequest) -> dict[str, Any]:
     system = [{"text": m["content"]} for m in request.messages if m["role"] == "system" and m["content"]]
     messages: list[dict[str, Any]] = []
@@ -143,8 +158,8 @@ def build_payload(model: str, request: InferenceRequest) -> dict[str, Any]:
     if system:
         payload["system"] = system
     extra = dict(request.options.get("additional_model_request_fields") or {})
-    if p.get("top_k") is not None and developer_of(model) == "anthropic":
-        extra.setdefault("top_k", p["top_k"])
+    if p.get("top_k") is not None:
+        _put_top_k(model, p["top_k"], extra)
     if budget := request.options.get("thinking_budget"):
         extra["thinking"] = {"type": "enabled", "budget_tokens": budget}
     if extra:
