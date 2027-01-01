@@ -63,9 +63,17 @@ def test_payload_has_system_alternating_roles_and_settings() -> None:
     }
 
 
-def test_top_k_only_goes_to_claude() -> None:
+def test_top_k_goes_in_each_familys_field() -> None:
     req = InferenceRequest(messages=[{"role": "user", "content": "a"}], params={"top_k": 40})
-    assert "additionalModelRequestFields" not in build_payload("meta.llama3-70b-instruct-v1:0", req)
+    assert build_payload("us.anthropic.claude-x", req)["additionalModelRequestFields"] == {"top_k": 40}
+    nova = build_payload("amazon.nova-lite-v1:0", req)["additionalModelRequestFields"]
+    assert nova == {"inferenceConfig": {"topK": 40}}
+    with pytest.raises(InferenceError, match="additional_model_request_fields"):
+        build_payload("meta.llama3-70b-instruct-v1:0", req)
+    own = InferenceRequest(
+        messages=req.messages, params={"top_k": 40}, options={"additional_model_request_fields": {"top_k": 5}}
+    )
+    assert build_payload("mistral.x", own)["additionalModelRequestFields"] == {"top_k": 5}
 
 
 def test_images_become_image_blocks() -> None:
@@ -225,7 +233,7 @@ def test_form_secret_and_hint() -> None:
     conn = Connection(provider="bedrock", access_key_id=CREDS["access_key_id"], secret_access_key="s3cret")
     stored = json.loads(conn.typed_secret() or "")
     assert stored["access_key_id"] == CREDS["access_key_id"] and "session_token" not in stored
-    assert conn.deployment_settings() == {"location": "us-east-1"}
+    assert conn.deployment_settings() == {"provider": "bedrock", "location": "us-east-1"}
     assert credentials.hint(conn.typed_secret() or "") == "AKIAEXAM…"
     with pytest.raises(ValidationError):
         Connection(provider="bedrock", access_key_id=CREDS["access_key_id"]).typed_secret()
