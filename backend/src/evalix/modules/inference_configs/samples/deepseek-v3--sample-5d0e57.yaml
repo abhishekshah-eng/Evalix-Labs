@@ -1,0 +1,39 @@
+# Sample config for DeepSeek V3. Copy it, change the id's variant and the values,
+# then register it.
+# Hugging Face repo: deepseek-ai/DeepSeek-V3 (December 2024). Self-hosted on vLLM/SGLang.
+# Sources (checked 2026-12-31):
+#   huggingface.co/deepseek-ai/DeepSeek-V3 (README, config.json)
+#   github.com/vllm-project/recipes models/deepseek-ai/DeepSeek-V3.yaml (163840 context)
+#   openrouter.ai/api/v1/models and /models/deepseek/deepseek-chat/endpoints (deepseek-chat-v3)
+#   api-docs.deepseek.com/updates (deepseek-chat history), /quick_start/pricing
+#   models.dev/api.json (deepinfra, huggingface: 163840 context, 8192 output)
+#
+# DeepSeek V3 (671B MoE, 37B active): text only, no thinking mode. The README says 128K
+# context; config.json and the vLLM recipe set 163840. DeepSeek's evals capped output at 8K.
+# The README gives no recommended sampling (its demo uses temperature 0.7), so it is left
+# at the server default. No generation_config.json in the repo.
+# DeepSeek's own API no longer serves V3: the deepseek-chat name moved on (V3-0324, V3.1,
+# V3.2, V4 Flash) and was retired on 2026-07-24. OpenRouter's deepseek/deepseek-chat is
+# this V3 (slug deepseek-chat-v3) on DeepInfra and StreamLake, 16000-147456 output by host.
+# Some other routers map deepseek-chat to DeepSeek's current Flash model instead.
+
+id: deepseek-v3--sample-5d0e57
+model: deepseek-v3
+name: DeepSeek V3 · sample
+description: No thinking, server-default sampling
+tags: [sample]
+
+generation:
+  max_output_tokens: 8192    # 8K in DeepSeek's evals · context 163840 shared with the prompt
+  # temperature: 0.7         # README demo 0.7 (no recommendation) · 0–2
+  # top_p: 1                 # 0–1
+  # stop_sequences: []       # Up to 8
+  # seed: 0                  # Per-request seed (vLLM)
+
+provider_options:
+  openai_compatible:
+    # presence_penalty: 0      # -2 to 2
+    # frequency_penalty: 0     # -2 to 2
+    # min_p: 0                 # 0–1 (vLLM)
+    # repetition_penalty: 1    # >0, 1 = off (vLLM)
+    # Not accepted: reasoning_effort, thinking (no thinking mode)

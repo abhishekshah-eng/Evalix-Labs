@@ -1,0 +1,44 @@
+# Sample config for Qwen3 235B A22B. Copy it, change the id's variant and the values,
+# then register it.
+# Hugging Face repo: Qwen/Qwen3-235B-A22B. Self-hosted on vLLM/SGLang.
+# Sources (checked 2026-12-31):
+#   huggingface.co/Qwen/Qwen3-235B-A22B (README, config.json, generation_config.json)
+#   www.alibabacloud.com/help/en/model-studio/model-depreciation (qwen3-235b-a22b offline)
+#   BerriAI/litellm (deepinfra 40960, fireworks 131072, nebius 262144 on hosts)
+#   models.dev/api.json (merge-gateway, qiniu-ai: 128K-131K context on hosts)
+#
+# Qwen3 235B A22B (April 2025): text only, 32768 native context (131072 with YaRN).
+# config.json sets 40960: 32768 for output plus 8192 for the prompt.
+# MoE, 22B active. Its 2507 update ships as separate Instruct-2507 and Thinking-2507 repos.
+# Alibaba Model Studio has taken its qwen3-235b-a22b offline; use the open weights.
+# Thinking is on by default; chat_template_kwargs: {enable_thinking: false} turns it off.
+# /think and /no_think in a message switch it per turn while enable_thinking is true.
+# Thinking: temperature 0.6, top_p 0.95, top_k 20, min_p 0 (generation_config.json).
+# Don't use greedy decoding in thinking mode (endless repeats).
+# Non-thinking: temperature 0.7, top_p 0.8, top_k 20, min_p 0.
+# presence_penalty 0–2 cuts repeats; high values can mix languages.
+# Output: 32768 recommended, 38912 for hard math and code.
+
+id: qwen3-235b-a22b--sample-d5804d
+model: qwen3-235b-a22b
+name: Qwen3 235B A22B · sample
+description: Thinking on (the default), Qwen's thinking-mode sampling
+tags: [sample]
+
+generation:
+  temperature: 0.6           # Thinking 0.6 · non-thinking 0.7 · 0–2
+  top_p: 0.95                # Thinking 0.95 · non-thinking 0.8 · 0–1
+  top_k: 20                  # Both modes
+  max_output_tokens: 32768   # Recommended · 38912 for hard tasks · context 40960 as shipped
+  # stop_sequences: []       # Up to 8
+  # seed: 0                  # Per-request seed (vLLM)
+
+provider_options:
+  openai_compatible:
+    min_p: 0                   # Recommended 0 · 0–1 (vLLM)
+    # presence_penalty: 0      # 0–2 cuts repeats
+    # chat_template_kwargs:
+    #   enable_thinking: false # Non-thinking; use its sampling above
+    # frequency_penalty: 0     # -2 to 2
+    # repetition_penalty: 1    # >0, 1 = off (vLLM)
+    # Not accepted: reasoning_effort (no effort levels), thinking (use chat_template_kwargs)

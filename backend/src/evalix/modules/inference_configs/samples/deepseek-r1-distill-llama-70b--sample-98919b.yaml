@@ -1,0 +1,38 @@
+# Sample config for DeepSeek R1 Distill Llama 70B. Copy it, change the id's variant and the
+# values, then register it.
+# Hugging Face repo: deepseek-ai/DeepSeek-R1-Distill-Llama-70B. Self-hosted on vLLM/SGLang.
+# Sources (checked 2026-12-31):
+#   huggingface.co/deepseek-ai/DeepSeek-R1-Distill-Llama-70B (README, config.json,
+#   generation_config.json)
+#   www.alibabacloud.com/help/en/model-studio/model-depreciation (same id, offline 2027-03-01)
+#   github.com/vllm-project/vllm docs/features/reasoning_outputs.md (deepseek_r1 parser)
+#   BerriAI/litellm (deepinfra, fireworks: 131072), models.dev/api.json (hosts)
+#
+# DeepSeek R1 Distill Llama 70B: Llama-3.3-70B-Instruct fine-tuned on R1 outputs. Text only,
+# 131072 context (max_position_embeddings). Always thinks; there is no switch or effort level.
+# DeepSeek: temperature 0.5-0.7 (0.6 advised), top_p 0.95; no system prompt (put all
+# instructions in the user message). It may skip thinking; forcing "<think>\n" at the start
+# of the answer helps (needs a custom chat template). DeepSeek's evals used 32768 output.
+# vLLM: --reasoning-parser deepseek_r1 splits out the thinking (vLLM docs, R1 series).
+# Model Studio still serves the same id until March 1, 2027 (provider alibaba).
+
+id: deepseek-r1-distill-llama-70b--sample-98919b
+model: deepseek-r1-distill-llama-70b
+name: DeepSeek R1 Distill Llama 70B · sample
+description: Always thinks, DeepSeek's recommended sampling
+tags: [sample]
+
+generation:
+  temperature: 0.6           # DeepSeek advises 0.5-0.7 · 0–2
+  top_p: 0.95                # DeepSeek advises 0.95 · 0–1
+  max_output_tokens: 32768   # As in DeepSeek's evals · context 131072
+  # stop_sequences: []       # Up to 8
+  # seed: 0                  # Per-request seed (vLLM)
+
+provider_options:
+  openai_compatible:
+    # presence_penalty: 0      # -2 to 2
+    # frequency_penalty: 0     # -2 to 2
+    # min_p: 0                 # 0–1 (vLLM)
+    # repetition_penalty: 1    # >0, 1 = off (vLLM)
+    # Not accepted: reasoning_effort, thinking (always thinks, no switch)

@@ -1,0 +1,33 @@
+# Sample config for Qwen-MT Plus. Copy it, change the id's variant and the values,
+# then register it.
+# Sources (checked 2026-12-31):
+#   www.alibabacloud.com/help/en/model-studio/qwen-mt-plus (16384 context, 8192 output)
+#   www.alibabacloud.com/help/en/model-studio/machine-translation (how to call, custom prompts)
+#   www.alibabacloud.com/help/en/model-studio/qwen-mt-api (parameters and defaults)
+#   models.dev/api.json (alibaba: 16384 context, 8192 output), BerriAI/litellm (novita)
+#
+# Qwen-MT Plus: translation model, text only, 92 languages. 16384 context (8192 input), 8192 max
+# output. No thinking mode. Send one user message only: no multi-turn chat and no system message.
+# translation_options (source_lang, target_lang, terms, domains): not sendable through Evalix's
+# openai_compatible adapter yet. The API reference marks it required, but the guide's
+# custom-prompt example calls qwen-mt-plus without it: put the target language in the prompt.
+# Defaults: temperature 0.65, top_p 0.8, top_k 1, repetition_penalty 1.0. Set temperature or
+# top_p, not both. stop and presence/frequency penalties are not listed (unverified).
+
+id: qwen-mt-plus--sample-c93169
+model: qwen-mt-plus
+name: Qwen-MT Plus · sample
+description: Translation, target language set in the prompt, default sampling
+tags: [sample]
+
+generation:
+  max_output_tokens: 4096    # Model max 8192 · context 16384
+  # temperature: 0.65        # Default 0.65 · 0 to under 2
+  # top_p: 0.8               # Default 0.8 · over 0, up to 1
+  # top_k: 1                 # Default 1 · over 100 turns top_k off
+  # seed: 1234               # 0 to 2^31-1
+
+provider_options:
+  openai_compatible:
+    # repetition_penalty: 1.0  # >0 · default 1.0 = no penalty
+    # Not accepted: reasoning_effort, thinking (no thinking mode)

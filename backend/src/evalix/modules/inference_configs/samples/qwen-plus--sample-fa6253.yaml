@@ -1,0 +1,38 @@
+# Sample config for Qwen Plus. Copy it, change the id's variant and the values,
+# then register it.
+# Sources (checked 2026-12-31):
+#   www.alibabacloud.com/help/en/model-studio/qwen-plus (alias of qwen-plus-2025-12-01, limits)
+#   www.alibabacloud.com/help/en/model-studio/qwen-api-via-openai-chat-completions (defaults)
+#   www.alibabacloud.com/help/en/model-studio/deep-thinking (thinking off by default)
+#   www.alibabacloud.com/help/en/model-studio/model-depreciation (offline March 1, 2027)
+#   models.dev/api.json (alibaba: 1M context, 32768 output), BerriAI/litellm (dashscope/qwen-plus)
+#   openrouter.ai/api/v1/models (qwen/qwen-plus, served by Alibaba)
+#
+# Today it is the Qwen3 hybrid model qwen-plus-2025-12-01. Alibaba takes qwen-plus and all its
+# snapshots offline on March 1, 2027 (no new purchases from December 30, 2026). Text only. 1M
+# context (997952 input), 32768 max output, max chain-of-thought 81920. Hybrid thinking, off by
+# default. Turning it on needs enable_thinking, which is not sendable through Evalix's
+# openai_compatible adapter yet. reasoning_effort is not documented for qwen-plus (unverified), so
+# it is left out. Thinking off: temperature 0.7, top_p 0.8, top_k 20, presence_penalty 0,
+# repetition 1.05.
+
+id: qwen-plus--sample-fa6253
+model: qwen-plus
+name: Qwen Plus · sample
+description: Thinking off (the default), Alibaba's default sampling
+tags: [sample]
+
+generation:
+  max_output_tokens: 8192    # Model max 32768
+  # temperature: 0.7         # Default 0.7 · 0 to under 2
+  # top_p: 0.8               # Default 0.8 · over 0, up to 1
+  # top_k: 20                # Default 20 · over 100 turns top_k off
+  # stop_sequences: []
+  # seed: 1234               # 0 to 2^31-1 · best effort
+
+provider_options:
+  openai_compatible:
+    # presence_penalty: 0      # -2 to 2 · default 0 (0.5 while thinking)
+    # frequency_penalty: 0     # -2 to 2
+    # repetition_penalty: 1.05 # >0 · default 1.05 · 1.0 = no penalty
+    # reasoning_effort: not documented for qwen-plus (unverified), so left out
